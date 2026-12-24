@@ -253,8 +253,9 @@ test('MCP OAuth: sign in, consent, back to the client', async ({ page }) => {
 test('/docs lists the public and private route groups', async ({ page }) => {
   await page.goto(`${API}/docs`);
   for (const group of ['public', 'private']) {
+    // The sidebar: the page itself renders a group only when it scrolls into view.
     await expect(
-      page.getByRole('heading', { name: group }).first(),
+      page.getByRole('link', { name: group, exact: true }),
     ).toBeVisible({ timeout: 30_000 });
   }
 });

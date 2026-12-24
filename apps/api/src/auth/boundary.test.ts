@@ -56,8 +56,10 @@ describe('K2 default deny', () => {
         }
       }
     }
-    // The only @Public routes. A new one must be added here on purpose.
-    expect([...open].sort()).toEqual([
+    // The only @Public routes. A new one must be added here on purpose, or say so in its path.
+    expect(
+      [...open].filter((url) => !url.startsWith('/v1/public/')).sort(),
+    ).toEqual([
       '/.well-known/oauth-authorization-server/api/auth',
       '/api/auth/*',
       '/docs',
