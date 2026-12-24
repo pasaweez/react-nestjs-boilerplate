@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { LiveGateway } from '../../live/live.gateway.ts';
 import { signUp, startTestApp } from '../../testing.ts';
 import { REMINDER_LEAD_MS, remindDueTasks } from './task-reminders.ts';
 import { TASKS_REPOSITORY, type TasksRepository } from './tasks.repository.ts';
@@ -18,7 +19,11 @@ const now = new Date();
 const inMinutes = (minutes: number) =>
   new Date(now.getTime() + minutes * MINUTE).toISOString();
 const scan = () =>
-  remindDueTasks(test.app.get<TasksRepository>(TASKS_REPOSITORY), now);
+  remindDueTasks(
+    test.app.get<TasksRepository>(TASKS_REPOSITORY),
+    test.app.get(LiveGateway),
+    now,
+  );
 const create = async (dueAt: string | null, status = 'todo') =>
   (await user.post('/v1/tasks', { title: 'Pay rent', status, dueAt })).body!
     .id as string;

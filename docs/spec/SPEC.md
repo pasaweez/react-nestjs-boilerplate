@@ -4,7 +4,7 @@ Written 2026-12-20. Status: accepted by the owner on 2026-12-21. It replaces the
 
 Updated later on 2026-12-20 with the owner's picks (impact file part C, decisions.md last line): the MongoDB service is `events`; tasks live in api on SQLite (option B), so the event outbox moves to api (ADR-0041, ADR-0042, both proposed); the external API is OpenHolidays API with `HOLIDAY_COUNTRY` default `DE`; the package scope is `@repo/*`; "triage inbox", `tracker-stub` and the task limits as recommended.
 
-Updated 2026-12-24: E2, E3, E5 and E7 are built. The owner also asked for E4, for one api process. E6 is deferred, with the inbound webhook helper. Why: `spikes/example-need/README.md`.
+Updated 2026-12-24: E2, E3, E4, E5 and E7 are built, for one api process. E6 is deferred, with the inbound webhook helper. Why: `spikes/example-need/README.md`.
 
 Format, unchanged from the earlier spec. Each feature has a user story ("As a…, I want…, so that…", GOV.UK and Atlassian, sources.md 1.2 and 1.3) and acceptance tests in Gherkin Given/When/Then (Cucumber reference, sources.md 1.1). The set is the smallest end-to-end slice that touches every capability once, Patton's "walking skeleton" (sources.md 1.4).
 
@@ -43,8 +43,8 @@ Field names follow the four fields the owner named (title, status, due date, own
 
 ### 3.1 Core and examples
 
-Core stays in every project and is never inside an `examples/` folder. The Socket.IO gateway (E4) and the inbound webhook helper (E6) in this list are not built:
-- api: Better Auth (2FA TOTP with the replay hook, passkeys, OIDC, `mcp()` provider, API keys), users, `SessionGuard` + `@Public()`, internal token guard, `config.ts`, exception filter, `PrismaService`, Socket.IO gateway with the session handshake and the `live-push` consumer, inbound webhook verify + dedup helper, `/internal/api-keys/verify`, OpenAPI generation and Scalar, BullMQ bootstrap for api jobs, the event outbox (`OutboxEvent` table) and its relay that hands each event to BullMQ (ADR-0042).
+Core stays in every project and is never inside an `examples/` folder. The inbound webhook helper (E6) in this list is not built:
+- api: Better Auth (2FA TOTP with the replay hook, passkeys, OIDC, `mcp()` provider, API keys), users, `SessionGuard` + `@Public()`, internal token guard, `config.ts`, exception filter, `PrismaService`, Socket.IO gateway with the session handshake, inbound webhook verify + dedup helper, `/internal/api-keys/verify`, OpenAPI generation and Scalar, BullMQ bootstrap for api jobs, the event outbox (`OutboxEvent` table) and its relay that hands each event to BullMQ (ADR-0042).
 - events (the MongoDB service, renamed from `alerts`, impact file C1): `PrismaService` (Prisma 6), internal token guard, worker entry with BullMQ bootstrap, webhook endpoints with SSRF checks, the `fan-out-event` consumer, deliveries with their attempt log, the delivery relay, a `webhook.test` event per endpoint. No example lives in events (section 7.4).
 - mcp: server bootstrap, Origin and Host check, OAuth (JWKS) and API key auth, one core tool `whoami`.
 - web: sign-in, `/settings/security`, `/settings/webhooks`, `/settings/api-keys`, the layout, the orval mutator.
@@ -114,14 +114,16 @@ Capability numbers are in section 5.
 - Proof test: "One reminder per due date".
 
 ### E4. Live task updates (Socket.IO)
-- Not built yet. The owner asked for it on 2026-12-24 (`spikes/example-need/README.md`).
 - Story: As a user with the tasks page open in two tabs or devices, I want changes and reminders to appear at once, so that I don't have to reload.
-- Capabilities: 7, 5 (the `live-push` queue).
-- Events to room `user:<id>`: `task.changed` (after create, update, delete, complete) and `task.reminder` (from E3). No anonymous rooms.
-- api publishes after each committed change. The `live-push` job id is `task-changed-<taskId>-<updatedAt as epoch ms>`, so a retried publish does not push twice (two-services.md 2.5 found a retry after commit wrote the event twice).
-- Key files: `apps/api/src/examples/live-tasks/task-changes.publisher.ts`; `apps/web/src/examples/live-tasks/use-task-events.ts`; event schemas in `apps/api/asyncapi.yaml`.
-- Run: `pnpm --filter api test src/examples/live-tasks`
-- Proof test: "Changes reach the user across api instances".
+- Capabilities: 7.
+- Built for one api process (owner, 2026-12-24): api sends straight to its own sockets, with no Redis adapter and no queue. ADR-0010 says what to add for two.
+- Events to the user's own room, `user:<id>`: `task.changed` (after create, update, delete and complete, also through MCP) and `task.reminder` (from E3). No anonymous rooms.
+- The events are small signals: a task id, and the due date for a reminder. The page loads the list again over HTTP. It also does so on every connect, because events are lost while there is no connection.
+- The page waits with that load while a row is being edited, so nothing typed is lost.
+- Handshake (core, `apps/api/src/live/live.gateway.ts`): WebSocket only, a valid session, and an `Origin` equal to `WEB_URL`. The session is checked again before each event; a socket whose session ended is closed.
+- Key files: `apps/api/src/examples/tasks/tasks.service.ts` and `task-reminders.ts` (send); `packages/schemas/src/examples/live-tasks.ts`; `apps/web/src/examples/tasks/use-task-events.ts`; `apps/api/asyncapi.yaml` (generated).
+- Run: `pnpm --filter @repo/api test src/examples/tasks src/live`
+- Proof test: "Changes and reminders reach the open pages of the owner only".
 
 ### E5. `task.completed` webhooks (outbound)
 - Story: As a user who links tasks to another tool (for example a chat bot or an invoice system), I want a signed message when I complete a task, so that the other tool can act on it.
@@ -177,9 +179,9 @@ The 12 capabilities of the earlier spec (plan.md) are kept and renumbered in the
 | 2 | Public, private and internal REST with default deny [1, 2] | K2, E2 | 0 of 43 routes public by mistake (two-services.md 2.3) |
 | 3 | zod + OpenAPI + Scalar + orval hooks [11] | E1, K5 | WEAK: code-first `webhooks` block untested (mcp-apidocs.md 3.4) |
 | 4 | Job schedulers [4] | E3 | 30 of 30 ticks, 2 instances (queue-scheduler.md 3.5) |
-| 5 | BullMQ queue [5] | E4, K3 (event hand-off) | measured on the earlier demo; the api-to-events hand-off not run before |
+| 5 | BullMQ queue [5] | K3 (event hand-off) | measured on the earlier demo; the api-to-events hand-off not run before |
 | 6 | Outbound HTTP client with timeout and retry [6] | E2 | run against a fake upstream (E2) |
-| 7 | Socket.IO live push [3] | E4 | 500 of 500 across instances (two-services.md 2.5) |
+| 7 | Socket.IO live push [3] | E4 | one process: `live.gateway.test.ts`. Two: 500 of 500 on the earlier demo (two-services.md 2.5), not built |
 | 8 | Standard Webhooks out (outbox) and in (signature + dedup) [7] | K3, E3, E5, E6 | out: Mongo delivery claim 0 duplicates in 20 of 20 and the SQLite claim statement 0 in 10 of 10 on `node:sqlite` (outbox-mongo.md 3.3); the Prisma 7 SQLite path and the hand-off are untested (section 7.4); in: raw body beside Better Auth untested |
 | 9 | MCP server with OAuth and API keys [8] | K4, E7 | two-services.md 2.4, sec-hardening.md 4.2 to 4.4 |
 | 10 | SQLite and MongoDB, one database per service [10] | SQLite: K1, E1, E5 (event outbox), E6; MongoDB: K3 (endpoints, deliveries, attempt log) | two-services.md 2.1 |
@@ -189,7 +191,7 @@ The 12 capabilities of the earlier spec (plan.md) are kept and renumbered in the
 | 14 | CI, compose, agent files [12] | K6 | `ci.yml` ran on GitHub for PR #1 and PR #4 and all 5 jobs passed; ADR-0037 proposed |
 | 15 | Example removal (new) | K7 | WEAK: the README steps were run once by hand with E1 (2026-12-24); no CI job |
 
-Not built: 7 (E4) and the inbound half of 8 (E6). 4 and 5 are shown by core (`relay-outbox-events`, `fan-out-event`). Weak: 3, 14, 15.
+Not built: the inbound half of 8 (E6). 4 and 5 are shown by core (`relay-outbox-events`, `fan-out-event`). Weak: 3, 14, 15.
 
 The earlier list also counted argon2id passwords and the TOTP replay fix under auth. They stay in K1.
 
@@ -321,7 +323,7 @@ erDiagram
 - `webhook.test` writes one `Delivery` straight into events, with no api outbox row: the test is started by an api call that events serves. A test delivery gets exactly one attempt and no retry schedule: on failure it is `dead` at once and the user can test again. While one is pending, a second test is 409.
 
 ### 7.3 Redis (not a database of record)
-- BullMQ queues: `live-push` (core, consumed in api), `fan-out-event` (core, consumed in events). `relay-deliveries` is an in-process loop in the events worker (10 senders), not a BullMQ schedule (core build step 4).
+- BullMQ queues: `fan-out-event` (core, consumed in events). `relay-deliveries` is an in-process loop in the events worker (10 senders), not a BullMQ schedule (core build step 4).
 - Every timed job in api uses one queue, `api-schedules`: `relay-outbox-events` (core, every 1 s) and `remind-due-tasks` (E3, every 60 s). At boot, api lists the schedulers in this queue (`getJobSchedulers`) and removes each one that has no job in the code (`removeJobScheduler`), so a removed example leaves no scheduler in Redis. Worker concurrency is at least the number of timed jobs, so a slow scan does not delay the relay. Owner decision 2026-12-22. Prior art: Solid Queue and sidekiq-cron both remove schedules that are no longer in the config when they start.
 - Delivery retention: the events worker deletes `delivered` and `dead` rows created more than `DELIVERY_RETENTION_DAYS` ago (default 30, minimum 7), at start and then once a day. `pending` rows stay. The minimum keeps the (`eventKey`, `endpointId`) dedup key longer than the fan-out job retries (about 6 days). Prior art: GitHub shows [3 days of deliveries](https://docs.github.com/en/webhooks/testing-and-troubleshooting-webhooks/viewing-webhook-deliveries), Svix keeps [payloads 90 days](https://docs.svix.com/retention), and [OWASP ASVS 5.0 16.1.1](https://raw.githubusercontent.com/OWASP/ASVS/master/5.0/en/0x25-V16-Security-Logging-and-Error-Handling.md) asks to document how long logs are kept.
 - Failed BullMQ jobs: a job that fails its last attempt is logged as `failed for good` with its name and id. The failed set is capped (`fan-out-event`: 10,000, timed jobs: 100). Alerting on failed jobs is the adopter's job ([BullMQ going to production](https://docs.bullmq.io/guide/going-to-production): "You get alerts when jobs fail, workers stop or jobs pile up").
@@ -694,29 +696,37 @@ Feature: Due-date reminders
 
 ```gherkin
 Feature: Live task updates
-  # Layer: integration (two-services.md 2.5; 500/500 measured on the earlier demo)
-  Scenario: Changes reach the user across api instances
-    Given 2 api instances and a socket.io-client v4 connected to instance B as user A
-    When api instance A publishes 500 task.changed events for user A through the live-push queue
-    Then the client receives 500 task.changed events, 0 lost, 0 duplicate
-    And the p99 from enqueue to client is under 50 ms
+  # Layer: integration (run: `live-tasks.test.ts`)
+  Scenario: Changes and reminders reach the open pages of the owner only
+    Given user A and user B each have a socket open
+    When user A creates, edits and deletes a task, an MCP tool completes it, and the reminder scan runs
+    Then A gets one event for each, and B gets none
 
-  # Layer: integration (not run before)
-  Scenario: Another user's changes are not delivered
-    Given user B is connected
-    When user A completes a task
-    Then user B receives 0 task.changed events within 2 s
-
-  # Layer: integration (better-auth.md 3.4)
+  # Layer: integration, core (run: `live.gateway.test.ts`)
   Scenario: Handshake without a session
-    When a client connects with no cookie, an expired session, or a random bearer
+    When a client connects with no cookie, a signed-out session, a random bearer, or from another origin
     Then each connect fails with "unauthorized"
 
-  # Layer: e2e (not run before)
+  # Layer: integration, core (run: `live.gateway.test.ts`)
+  Scenario: A session that ended gets nothing
+    Given an open socket whose session was signed out
+    When an event is sent to that user
+    Then the socket receives nothing and is closed
+
+  # Layer: e2e (run: `apps/web/e2e/examples/live-tasks.spec.ts`)
+  Scenario: A change in another tab appears without a reload
+    Given two tabs with /examples/tasks open
+    When a task is added in one
+    Then it shows in the other
+    And a tab that is editing a row keeps the row and the typed text until the edit ends
+    And a tab that lost its connection catches up when it is back
+
+  # Layer: e2e (run: `live-tasks.spec.ts`; the socket event is put in by the test, the scan is covered above)
   Scenario: Reminder appears in the open page
     Given user A has /examples/tasks open and a task due in 30 minutes
-    When the scan runs
-    Then the reminder shows in the page within 5 s
+    When task.reminder arrives
+    Then the reminder shows in the page
+    And it goes away when the task is done
 ```
 
 ### E5 `task.completed` webhooks
@@ -831,7 +841,7 @@ Feature: Task tools
     Then the SDK returns a validation error and api receives 0 calls
 ```
 
-Count: 63 scenarios (the Outline counts as 1): 28 core, 35 examples. The earlier spec had 51. The extra ones are the removal tests (K7), the `webhook.test` check, the per-tool MCP checks, the two OpenHolidays checks (regional filter, attribution) and the three option-B event path checks in E5 (rollback, crash in the hand-off, two api processes). Core scenarios use only core routes, so they still pass after the examples are removed. Every number in a tasks scenario is a target until it runs; numbers labelled "measured on the earlier demo" came from weather or earthquake spikes.
+Count: 64 scenarios (the Outline counts as 1): 28 core, 36 examples. The earlier spec had 51. The extra ones are the removal tests (K7), the `webhook.test` check, the per-tool MCP checks, the two OpenHolidays checks (regional filter, attribution) and the three option-B event path checks in E5 (rollback, crash in the hand-off, two api processes). Core scenarios use only core routes, so they still pass after the examples are removed. Every number in a tasks scenario is a target until it runs; numbers labelled "measured on the earlier demo" came from weather or earthquake spikes.
 
 ## 9. Quality goals rewrite
 

@@ -5,8 +5,8 @@ This document explains each technology pick in `react-nestjs-boilerplate`: what 
 ## What the boilerplate is
 
 - A domain-agnostic NestJS + React monorepo. Capabilities are shown by small examples on one resource, `tasks`, that you can delete (`README.md`, "Remove the examples").
-- Built: private REST, public rate-limited REST, an external API client, webhooks out, MCP, queue and scheduler, a database per service, API docs, and CI with compose and agent files.
-- Picked and measured, but not built: the circuit breaker, the Redis cache, Socket.IO, and inbound webhooks (`spikes/example-need/README.md`). The sections below still explain those picks.
+- Built: private REST, public rate-limited REST, an external API client, live updates over Socket.IO, webhooks out, MCP, queue and scheduler, a database per service, API docs, and CI with compose and agent files.
+- Picked and measured, but not built: the circuit breaker, the Redis cache, the Socket.IO adapter for a second api process, and inbound webhooks (`spikes/example-need/README.md`). The sections below still explain those picks.
 - Architecture: `docs/design/DESIGN.md`. Decisions: `docs/adr/` (38 accepted, ADR-0037 proposed). Index of every pick with its evidence: `docs/research/decisions.md`.
 
 ## Method
@@ -215,7 +215,7 @@ Evidence (`docs/research/queue-scheduler.md` section 5):
 - Retry, dead letter, delay and dedup are built into BullMQ.
 - Scheduler on 2 instances: BullMQ job schedulers ran exactly once per tick, 30 of 30, with no lock code. In-process crons ran 60 times without a lock.
 
-Pick: BullMQ for queue and scheduler (ADR-0009). Reason: Redis is already in the stack (cache, Socket.IO, rate limit), so BullMQ adds no new server. Live push to browsers also goes through a BullMQ queue consumed by api: 500 of 500 events arrived, 0 duplicates, p99 8 ms (`docs/research/two-services.md` section 2; ADR-0032).
+Pick: BullMQ for queue and scheduler (ADR-0009). Reason: Redis is already in the stack (cache, Socket.IO, rate limit), so BullMQ adds no new server. Live push to browsers can also go through a BullMQ queue (not built, one api process needs none): 500 of 500 events arrived, 0 duplicates, p99 8 ms (`docs/research/two-services.md` section 2; ADR-0032).
 
 Rejected: NATS JetStream was faster and had tight spreads, but it is a second server to run. Plain Redis Streams needs hand-written claim and delay code.
 
@@ -230,7 +230,7 @@ Evidence (`docs/research/websocket.md`):
 - The Socket.IO docs: "For new developments, we recommend using the sharded adapter, which takes advantage of the sharded Pub/Sub feature introduced in Redis 7.0." (https://socket.io/docs/v4/redis-adapter/).
 - Only the streams adapter recovered the room and the missed message after a graceful server restart.
 
-Pick: Socket.IO with the sharded Redis adapter (ADR-0010).
+Pick: Socket.IO with the sharded Redis adapter (ADR-0010) when a second api process exists. Built for one process, without an adapter.
 
 Trade-off: we followed the docs' recommendation, not the one measured advantage. If missed messages across restarts matter for your app, the streams adapter is the measured better choice.
 

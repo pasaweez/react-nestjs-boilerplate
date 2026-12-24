@@ -97,7 +97,7 @@ apps/api/
   src/auth/                    Better Auth, SessionGuard, @Public, TOTP replay guard
   src/outbox/                  decision.ts, outbox.repository.ts, outbox.prisma-repository.ts, outbox.jobs.ts
   src/jobs/jobs.ts             JobDef table and runner
-  src/live/                    Socket.IO gateway, live-push consumer
+  src/live/                    Socket.IO gateway
   src/webhooks-in/             verify on raw body, record webhook id once
   src/webhook-endpoints/       /v1/webhook-endpoints, forwards to events
   src/internal/                /internal/api-keys/verify

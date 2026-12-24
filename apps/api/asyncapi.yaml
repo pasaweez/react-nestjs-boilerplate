@@ -19,7 +19,60 @@ servers:
     host: localhost:3000
     protocol: wss
     description: The API (local address).
-channels: {}
-operations: {}
+channels:
+  task.changed:
+    address: task.changed
+    messages:
+      task.changed:
+        $ref: "#/components/messages/task.changed"
+  task.reminder:
+    address: task.reminder
+    messages:
+      task.reminder:
+        $ref: "#/components/messages/task.reminder"
+operations:
+  task.changed:
+    action: send
+    summary: A task was created, changed or deleted.
+    description: A task was created, changed or deleted.
+    channel:
+      $ref: "#/channels/task.changed"
+    messages:
+      - $ref: "#/channels/task.changed/messages/task.changed"
+  task.reminder:
+    action: send
+    summary: A task is due within the next hour.
+    description: A task is due within the next hour.
+    channel:
+      $ref: "#/channels/task.reminder"
+    messages:
+      - $ref: "#/channels/task.reminder/messages/task.reminder"
 components:
-  messages: {}
+  messages:
+    task.changed:
+      name: task.changed
+      summary: A task was created, changed or deleted.
+      payload:
+        type: object
+        properties:
+          taskId:
+            type: string
+        required:
+          - taskId
+        additionalProperties: false
+    task.reminder:
+      name: task.reminder
+      summary: A task is due within the next hour.
+      payload:
+        type: object
+        properties:
+          taskId:
+            type: string
+          dueAt:
+            type: string
+            format: date-time
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+        required:
+          - taskId
+          - dueAt
+        additionalProperties: false

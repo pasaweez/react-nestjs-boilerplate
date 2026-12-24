@@ -1,5 +1,11 @@
 import type { Task, TaskStatus } from '@repo/schemas';
-import { useEffect, useRef, useState } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react';
 import { ApiError } from '../../api/mutator.ts';
 import {
   useCreateTask,
@@ -11,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { ConfirmButton } from '../../components/confirm-button.tsx';
 import { QueryState } from '../../components/query-state.tsx';
 import { TaskForm } from './task-form.tsx';
+import { useTaskEvents } from './use-task-events.ts';
 
 const STATUS: Record<TaskStatus, string> = {
   todo: 'To do',
@@ -24,6 +31,14 @@ const gone = (error: unknown) =>
 const explain = (error: unknown) =>
   gone(error) ? new Error(GONE) : (error as Error);
 
+const formatDue = (dueAt: string) =>
+  new Date(dueAt).toLocaleString(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    // Matches the date input, also in a Thai browser.
+    calendar: 'gregory',
+  });
+
 /** A row that left its place: moved to `status`, or deleted when there is none. */
 type Left = { id: string; status?: TaskStatus };
 
@@ -36,6 +51,24 @@ export function Tasks() {
   const focused = useRef<Left>(undefined);
   const heading = useRef<HTMLHeadingElement>(null);
   const summary = useRef<HTMLElement>(null);
+
+  // Changes from elsewhere. They wait while a row is being edited, for the same reason, and while
+  // the list loads: that answer can be older than the change.
+  const [changes, setChanges] = useState(0);
+  const [editing, setEditing] = useState(0);
+  const [reminded, setReminded] = useState<string[]>([]);
+  const loaded = useRef(0);
+  const { isFetching, refetch } = tasks;
+  useTaskEvents({
+    change: () => setChanges((n) => n + 1),
+    reminder: ({ taskId, dueAt }) =>
+      setReminded((keys) => [...keys, `${taskId} ${dueAt}`]),
+  });
+  useEffect(() => {
+    if (loaded.current === changes || editing || isFetching) return;
+    loaded.current = changes;
+    void refetch();
+  }, [changes, editing, isFetching, refetch]);
 
   const all = tasks.data ?? [];
   const open = all.filter((task) => task.status !== 'done');
@@ -65,6 +98,7 @@ export function Tasks() {
       onChanged={() => tasks.refetch()}
       onLeft={setLeft}
       onNotice={setNotice}
+      onEditing={setEditing}
     />
   );
 
@@ -82,6 +116,18 @@ export function Tasks() {
         }}
       />
       <output className="text-sm empty:sr-only">{notice}</output>
+      {/* A reminder goes away when its task is done, deleted or gets another due date. */}
+      <output className="text-sm font-semibold empty:sr-only">
+        {open.map(
+          ({ id, title, dueAt }) =>
+            dueAt &&
+            reminded.includes(`${id} ${dueAt}`) && (
+              <span key={id} className="block wrap-anywhere">
+                Reminder: {title} is due {formatDue(dueAt)}.
+              </span>
+            ),
+        )}
+      </output>
       <QueryState
         query={tasks}
         empty="No tasks yet. Add your first task above."
@@ -114,6 +160,7 @@ function Row({
   onChanged,
   onLeft,
   onNotice,
+  onEditing,
 }: {
   task: Task;
   /** When the list was loaded. */
@@ -121,6 +168,8 @@ function Row({
   onChanged: () => Promise<unknown>;
   onLeft: (left: Left) => void;
   onNotice: (notice: string) => void;
+  /** Counts the rows in edit mode. */
+  onEditing: Dispatch<SetStateAction<number>>;
 }) {
   const { id, title, status, dueAt } = task;
   const save = useUpdateTask();
@@ -136,6 +185,12 @@ function Row({
     if (wasEditing.current && !editing) edit.current?.focus();
     wasEditing.current = editing;
   }, [editing]);
+
+  useEffect(() => {
+    if (!editing) return;
+    onEditing((n) => n + 1);
+    return () => onEditing((n) => n - 1);
+  }, [editing, onEditing]);
 
   async function setStatus(next: TaskStatus) {
     onNotice('');
@@ -183,13 +238,7 @@ function Row({
         <p className="wrap-anywhere">{title}</p>
         {dueAt && (
           <p className="text-sm text-muted-foreground">
-            Due{' '}
-            {new Date(dueAt).toLocaleString(undefined, {
-              dateStyle: 'medium',
-              timeStyle: 'short',
-              // Matches the date input, also in a Thai browser.
-              calendar: 'gregory',
-            })}
+            Due {formatDue(dueAt)}
             {overdue && (
               <strong className="ml-2 text-destructive">Overdue</strong>
             )}

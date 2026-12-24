@@ -1,8 +1,8 @@
-# Tasks (examples E1, E3, E5 and E7)
+# Tasks (examples E1, E3, E4, E5 and E7)
 
 ## Capabilities
 
-E1: 1 (auth and private REST), 3 (API docs), 10 (database). E3, the due-date reminder: 4 (scheduler), 8 (webhooks out). E5, the `task.completed` webhook: 5 (queue), 8 (webhooks out). E7, the MCP tools: 9 (MCP server).
+E1: 1 (auth and private REST), 3 (API docs), 10 (database). E3, the due-date reminder: 4 (scheduler), 8 (webhooks out). E4, live updates: 7 (Socket.IO). E5, the `task.completed` webhook: 5 (queue), 8 (webhooks out). E7, the MCP tools: 9 (MCP server).
 
 ## Key files
 
@@ -19,9 +19,11 @@ E1: 1 (auth and private REST), 3 (API docs), 10 (database). E3, the due-date rem
 - `apps/mcp/src/examples/tasks/task-tools.ts`: the tools `list_tasks`, `create_task` and `complete_task`. Their inputs are in `packages/schemas/src/examples/task-tools.ts`.
 - `apps/web/src/routes/_authed/examples/tasks.tsx`: the route `/examples/tasks`, signed-in users only.
 - `apps/web/src/examples/tasks/tasks.tsx`: the list, the status select and delete.
+- `packages/schemas/src/examples/live-tasks.ts`: the socket events `task.changed` and `task.reminder`. `asyncapi.yaml` reads them from the catalog. The service and the timed job send them through core's `LiveGateway`.
+- `apps/web/src/examples/tasks/use-task-events.ts`: the socket of the page.
 - `apps/web/src/examples/tasks/task-form.tsx`: the add and edit form.
 - `apps/web/src/examples/tasks/local-time.ts`: `datetime-local` to ISO UTC and back.
-- `apps/web/e2e/examples/tasks.spec.ts`: the browser test.
+- `apps/web/e2e/examples/tasks.spec.ts` and `live-tasks.spec.ts`: the browser tests.
 
 ## Run
 
@@ -33,5 +35,6 @@ pnpm --filter @repo/api test src/examples/tasks
 
 - E1: `tasks.test.ts`, "Tasks are private to their owner".
 - E3: `task-reminders.test.ts`, "One reminder per due date".
+- E4: `live-tasks.test.ts`, "Changes and reminders reach the open pages of the owner only".
 - E5: `scripts/test/cross/examples/task-completed.test.ts`, "Completing a task writes one delivery per endpoint" (`pnpm test:repo`, needs Docker).
 - E7: `scripts/test/cross/examples/task-tools.test.ts`, "Inspector lists and calls every task tool" (`pnpm test:repo`, needs Docker).

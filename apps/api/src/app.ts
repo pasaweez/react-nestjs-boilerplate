@@ -25,6 +25,7 @@ import { HealthController } from './health/health.controller.ts';
 import { ApiKeysInternalController } from './internal/api-keys.controller.ts';
 import { INTERNAL_TOKEN } from './internal/internal-token.guard.ts';
 import { Jobs } from './jobs/jobs.ts';
+import { LiveGateway, WEB_URL } from './live/live.gateway.ts';
 import { OutboxPrismaRepository } from './outbox/outbox.prisma-repository.ts';
 import { OUTBOX_REPOSITORY } from './outbox/outbox.repository.ts';
 import { EventsClient } from './webhook-endpoints/events-client.ts';
@@ -46,9 +47,10 @@ export class AppModule implements OnApplicationShutdown {
   ): DynamicModule {
     return {
       module: AppModule,
-      // Feature modules in `imports` inject the database, and the token for `/internal/*` routes.
+      // Feature modules in `imports` inject the database, the live events, and the token for
+      // `/internal/*` routes.
       global: true,
-      exports: [DB, INTERNAL_TOKEN],
+      exports: [DB, INTERNAL_TOKEN, LiveGateway],
       imports: [...apiExamples.modules, ...imports],
       controllers: [
         AuthController,
@@ -68,6 +70,8 @@ export class AppModule implements OnApplicationShutdown {
           useFactory: (db: Db) => authFactory(config, db),
         },
         { provide: APP_GUARD, useClass: SessionGuard },
+        LiveGateway,
+        { provide: WEB_URL, useValue: config.WEB_URL },
         { provide: INTERNAL_TOKEN, useValue: config.INTERNAL_TOKEN },
         {
           provide: OUTBOX_REPOSITORY,

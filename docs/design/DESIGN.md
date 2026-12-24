@@ -6,7 +6,7 @@ Domain-agnostic since 2026-12-20 (ADR-0040). Examples spec: `docs/spec/SPEC.md`.
 
 How to read the citations: `report.md 3.2` means section 3.2 of `docs/research/report.md`. `sources/x.md` means `docs/research/sources/x.md`.
 
-> Status 2026-12-24: this is the full design. These parts are not in the code: Socket.IO and live push (E4), and the triage inbox, inbound webhooks and `tracker-stub` (E6). See `spikes/example-need/README.md`.
+> Status 2026-12-24: this is the full design. These parts are not in the code: a second api process (so no Socket.IO adapter), and the triage inbox, inbound webhooks and `tracker-stub` (E6). See `spikes/example-need/README.md`.
 
 ## 1. What changed since the inputs were written
 
@@ -52,7 +52,7 @@ C4Container
     Container(mcp, "mcp", "Official MCP TS SDK", "Core tool whoami; example tools list_tasks, create_task, complete_task")
     ContainerDb(sqlite, "SQLite file", "Volume owned by api", "Users, sessions, API keys, processed webhook ids, event outbox; examples: tasks, triage items")
     ContainerDb(mongo, "MongoDB", "Single-node replica set", "Webhook endpoints, deliveries, attempt logs")
-    ContainerDb(redis, "Redis 7+", "Private network only", "BullMQ, cache, Socket.IO sharded adapter, rate-limit counters")
+    ContainerDb(redis, "Redis 7+", "Private network only", "BullMQ")
     Container(stub, "tracker-stub", "Node script, examples/compose.examples.yaml only", "Signs and sends example inbound webhooks")
   }
   System_Ext(holidays, "OpenHolidays API")
@@ -77,7 +77,7 @@ C4Container
 
 One line per container, with its evidence:
 - web: React SPA, TanStack Router file routes and TanStack Query (decisions.md, Frontend); shadcn/ui + Tailwind (plan.md section 13).
-- api: NestJS + Fastify (decisions.md, Backend); Prisma 7 on SQLite (decisions.md, Data layer); Better Auth with argon2id (decisions.md); Socket.IO sharded adapter (websocket.md 3.1). Under ADR-0041 (proposed) api also holds the tasks example, the event outbox and the jobs that read tasks; they run in the api process. Design call, not measured.
+- api: NestJS + Fastify (decisions.md, Backend); Prisma 7 on SQLite (decisions.md, Data layer); Better Auth with argon2id (decisions.md); Socket.IO, one process (ADR-0010). Under ADR-0041 (proposed) api also holds the tasks example, the event outbox and the jobs that read tasks; they run in the api process. Design call, not measured.
 - events: the MongoDB service the owner asked for ("2 services in the boilerplate to show both", decisions.md Data layer), renamed from `alerts` on 2026-12-20. Role (ADR-0041, proposed): webhook endpoints, deliveries and their attempt logs, all core, so MongoDB keeps a real role after the examples are removed; the Mongo claim is the tested case (outbox-mongo.md 3.1 to 3.4). Design call, not measured.
 - worker: a second entry point of the events app, not its own service (ADR-0026). It consumes `fan-out-event` and runs the delivery relay. Design call, not measured.
 - mcp: separate server on the official TS SDK (decisions.md, MCP; mcp-apidocs.md 3.1: Inspector 5/5 on stdio and HTTP).
@@ -99,7 +99,7 @@ C4Component
     Component(triage, "triage (example)", "Controllers, repository", "Triage items from tracker webhooks")
     Component(outbox, "event outbox", "Repository + relay job", "Claims OutboxEvent rows, adds fan-out-event jobs")
     Component(gw, "events-gateway module", "Controller + http-client", "Forwards webhook endpoint calls to events")
-    Component(live, "live module", "Socket.IO gateway + BullMQ consumer", "Consumes live-push jobs, emits to user rooms")
+    Component(live, "live module", "Socket.IO gateway", "Checks the session, sends to user rooms")
     Component(inbound, "webhooks-in module", "Verify + dedup helper", "Verifies Standard Webhooks, dedups on webhook-id")
     Component(internal, "internal module", "Controllers under /internal", "API-key verify (core) and task calls for mcp (example)")
     Component(httpc, "holidays service (example)", "@nestjs/http-client", "Timeout, retries, single-flight cache in memory")
@@ -126,7 +126,7 @@ C4Component
   UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
 
-The events app has the same shape with Prisma 6 and core modules only: `endpoints` and `deliveries`, each with a repository interface; the worker entry adds `jobs/fan-out-event` and `jobs/relay-deliveries`. api's jobs are `relay-outbox-events` (core), `remind-due-tasks` (example), and the `live-push` consumer (core).
+The events app has the same shape with Prisma 6 and core modules only: `endpoints` and `deliveries`, each with a repository interface; the worker entry adds `jobs/fan-out-event` and `jobs/relay-deliveries`. api's jobs are `relay-outbox-events` (core), and `remind-due-tasks` (example).
 
 Render check: all three diagrams rendered with `@mermaid-js/mermaid-cli` (section 15).
 
@@ -138,9 +138,9 @@ Render check: all three diagrams rendered with `@mermaid-js/mermaid-cli` (sectio
 | 2 | Public, private and internal REST with default deny | K2, E2 | api `SessionGuard` + `@Public()`; api `internal`; events internal token guard |
 | 3 | zod + OpenAPI + Scalar + orval hooks | E1, K5 | api `openapi.json`, Scalar route; web `src/api/gen/` |
 | 4 | Job schedulers | E3 | api `examples/tasks/task-reminders.ts`, BullMQ job schedulers |
-| 5 | BullMQ queue | E4, K3 | api `live-push`; api to events `fan-out-event` |
+| 5 | BullMQ queue | K3 | api to events `fan-out-event` |
 | 6 | Outbound HTTP client with timeout and retry | E2 | api `examples/holidays/holidays.service.ts` |
-| 7 | Socket.IO live push | E4 | api `live` gateway, Redis sharded adapter |
+| 7 | Socket.IO live push | E4 | api `src/live/live.gateway.ts`; web `examples/tasks/use-task-events.ts` |
 | 8 | Standard Webhooks out and in | K3, E3, E5, E6 | api event outbox + relay; events `deliveries` + worker `relay-deliveries`; api `webhooks-in` |
 | 9 | MCP server with OAuth and API keys | K4, E7 | mcp, api `internal`, api `mcp()` OAuth provider |
 | 10 | SQLite and MongoDB, one database per service | K1, K3, E1, E5, E6 | api `*.prisma-repository.ts` (Prisma 7); events (Prisma 6) |
@@ -150,13 +150,13 @@ Render check: all three diagrams rendered with `@mermaid-js/mermaid-cli` (sectio
 | 14 | CI, compose, agent files | K6 | `.github/workflows/ci.yml`, `compose.yaml`, root and per-app agent files |
 | 15 | Example removal | K7 | Steps in `README.md`, `src/examples.ts` per app, Oxlint import rule |
 
-Not built (`spikes/example-need/README.md`): 7 and the inbound half of 8. Weakest evidence: 3 (code-first `webhooks` block untested, mcp-apidocs.md 3.4), 15 (run once by hand). Mapping source: SPEC.md section 5.
+Not built (`spikes/example-need/README.md`): the inbound half of 8. Weakest evidence: 3 (code-first `webhooks` block untested, mcp-apidocs.md 3.4), 15 (run once by hand). Mapping source: SPEC.md section 5.
 
 ## 6. Main flows
 
 - Reminder scan (SPEC E3): the job scheduler `remind-due-tasks` fires every 60 s in the api process (30 of 30 ticks with 2 instances, queue-scheduler.md 3.5). One transaction marks the tasks due soon (`remindedDueAt`) and appends their `task.reminder` events to the outbox.
 - Task completed (SPEC E5): one Prisma 7 `$transaction` on SQLite writes the task update and one `OutboxEvent` row. The api relay claims the row and adds a `fan-out-event` job (job id = event id); the events worker writes one delivery per subscribed endpoint, unique on (`eventKey`, `endpointId`). ADR-0042, proposed. The SQLite claim statement gave 0 duplicates in 10 of 10 runs on `node:sqlite` (outbox-mongo.md 3.3); the Prisma 7 path and the hand-off are not tested (SPEC.md section 7.4).
-- Live push: api consumes `live-push` and emits `task.changed` and `task.reminder` to the room `user:<id>`; the sharded adapter fans out to every api instance (0 of 60,000 messages lost, websocket.md 3.5). Design call, not measured: the queue uses only tested parts.
+- Live push (SPEC E4): after the commit, `LiveGateway.send` checks the session of each open socket of the user again and emits a small signal, `task.changed` or `task.reminder`. The page then loads the list over HTTP. One api process: no queue and no adapter (ADR-0010, ADR-0032, both amended).
 - Outbound webhook: `relay-deliveries` claims one delivery with `updateMany` on `status` and `lockedUntil`, signs with `standardwebhooks`, posts, appends to the attempt log, marks delivered (0 duplicate sends in 20 of 20 runs with 2 workers, outbox-mongo.md 3.3).
 - Inbound webhook: api verifies the signature on the raw body, then in one SQLite transaction inserts `webhook-id` (unique) and the triage item (1 side effect for 3 sequential and 10 concurrent repeats, security.md 3.2).
 - Public read: `GET /v1/public/holidays`; a cached year returns at once, also when it is old; on a miss, one upstream call serves 100 concurrent callers (`holidays.test.ts`).
@@ -196,7 +196,7 @@ react-nestjs-boilerplate/
       prisma/schema/examples/    example models (task, triage)
       prisma.config.ts           Prisma 7 config (datasource URL lives here)
       openapi.json               generated spec, committed; CI fails on drift
-      asyncapi.yaml              Socket.IO events, hand-written
+      asyncapi.yaml              Socket.IO events; generated from the socket event catalog
       src/main.ts                bootstrap only
       src/app.module.ts          imports every feature module
       src/config.ts              the only reader of process.env
@@ -204,7 +204,7 @@ react-nestjs-boilerplate/
       src/auth/                  Better Auth instance and its Nest routes
       src/<feature>/             module, controller, service, repository, prisma-repository, tests
       src/outbox/                event outbox repository and relay-outbox-events job (core)
-      src/examples/<example>/    tasks/, holidays/, live-tasks/, task-webhooks/, triage/
+      src/examples/<example>/    tasks/, holidays/, triage/
       src/examples.ts            the only core file that imports from examples/
       src/generated/prisma/      Prisma 7 client; generated, gitignored
       test/                      e2e tests
@@ -354,7 +354,7 @@ STRIDE letters: S spoofing, T tampering, R repudiation, I information disclosure
 | S | CSRF on cookie routes | trusted origins check; SameSite Lax | evil Origin got 403 `INVALID_ORIGIN` (better-auth.md 3.2) | The origin check covers Better Auth routes; our own POST routes rely on SameSite Lax. Not tested |
 | S | TOTP code replay | 2FA plugin | Same code in the same 30 s window was accepted (better-auth.md 3.6) | Open; needs a used-code check or acceptance |
 | E | Revoked session still works | Cookie cache off by default | Sign-out replay 401 at once; with cache on, 200 after 5 s, up to 300 s (better-auth.md 3.2) | Keep the cache off or accept up to its max age |
-| S | Socket without a session | `io.use` check at handshake | 9 bad cases rejected (better-auth.md 3.4) | A live socket is not dropped when the session ends (inferred, websocket.md 5) |
+| S | Socket without a session | `io.use` check at handshake | 9 bad cases rejected (better-auth.md 3.4) | A socket stays open after its session ends, until the next event for that user: the check runs again before each event, so it gets no data |
 
 ### MCP server
 
@@ -396,7 +396,7 @@ Each item has my recommendation and its basis.
 4. Prisma 6 and 7 as one major per package (ADR-0029). Recommend it, with the CI image check; fallback is the measured copy step (better-auth.md 3.12). Not measured.
 5. API boundary and the in-house guard (ADR-0030). Recommend default deny with `@Public()`: removes the lookup cost on public routes and the 83% single-author dependency (better-auth.md 3.12, 4).
 6. How mcp and events learn who the user is (ADR-0031). `mcp()` needs `/token` disabled, so other services cannot fetch session JWTs from the same instance (better-auth.md 3.9). Options: (a) api is the only gateway; mcp and events get the user id from api over the internal network with a shared token; (b) a second Better Auth instance for MCP; (c) events calls api's get-session on each request (about 42 ms p50 at 16 connections, better-auth.md 3.11). Recommend (a): fewest moving parts. Not tested. Related: mcp serves its own Protected Resource Metadata and verifies MCP access tokens against api's JWKS; both are untested outside one process (section 6).
-7. Live push through a `live-push` BullMQ queue consumed by api (ADR-0032). Recommend it: only tested parts. Not measured end to end.
+7. Live push through a `live-push` BullMQ queue consumed by api (ADR-0032). Not built: one api process sends straight to its sockets.
 8. Superseded on 2026-12-20: the outbox moves to api SQLite and events keeps the deliveries (ADR-0042, proposed). Was: outbox only in alerts (Mongo), relay in the worker entry (ADR-0033). Recommended then: the Mongo claim was tested with 2 worker processes (outbox-mongo.md 3.3).
 9. Shared zod package with no Nest imports (ADR-0034). Recommend it: a DTO that imports `@nestjs/swagger` cannot be bundled for the browser (validation-nest.md 3.4). Cost 98.7 KB gzip for zod in the SPA; `zod/mini` not tried.
 10. SSRF controls for customer webhook URLs (ADR-0035). Recommend the controls in section 11 and a spike before release: the spec calls SSRF out and nothing was tested.
