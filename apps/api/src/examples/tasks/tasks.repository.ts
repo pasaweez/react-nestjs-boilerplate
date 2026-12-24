@@ -1,4 +1,4 @@
-import type { TaskStatus } from '@repo/schemas';
+import type { EventDraft, TaskStatus } from '@repo/schemas';
 import type { Decision } from '../../outbox/decision.ts';
 
 export interface TaskData {
@@ -15,7 +15,14 @@ export interface TaskRow extends TaskData {
   updatedAt: Date;
 }
 
-/** Every method is scoped to one owner: another user's task does not exist here. */
+export interface DueTask {
+  id: string;
+  ownerId: string;
+  title: string;
+  dueAt: Date;
+}
+
+/** Scoped to one owner, except `remindDue`: another user's task does not exist here. */
 export interface TasksRepository {
   list(ownerId: string): Promise<TaskRow[]>;
   find(ownerId: string, id: string): Promise<TaskRow | null>;
@@ -30,6 +37,14 @@ export interface TasksRepository {
     decide: (current: TaskRow) => Decision<Partial<TaskData>>,
   ): Promise<TaskRow | null>;
   delete(ownerId: string, id: string): Promise<boolean>;
+  /**
+   * For the timed job, all owners. Marks at most `limit` open tasks due in the window that had no
+   * reminder for their due date, and raises the events in the same transaction.
+   */
+  remindDue(
+    window: { after: Date; until: Date; limit: number },
+    event: (task: DueTask) => EventDraft,
+  ): Promise<DueTask[]>;
 }
 
 export const TASKS_REPOSITORY = Symbol('TASKS_REPOSITORY');

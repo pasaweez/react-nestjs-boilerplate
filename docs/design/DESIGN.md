@@ -6,7 +6,7 @@ Domain-agnostic since 2026-12-20 (ADR-0040). Examples spec: `docs/spec/SPEC.md`.
 
 How to read the citations: `report.md 3.2` means section 3.2 of `docs/research/report.md`. `sources/x.md` means `docs/research/sources/x.md`.
 
-> Status 2026-12-24: this is the full design. These parts are not in the code: reminders (E3), Socket.IO and live push (E4), and the triage inbox, inbound webhooks and `tracker-stub` (E6). See `spikes/example-need/README.md`.
+> Status 2026-12-24: this is the full design. These parts are not in the code: Socket.IO and live push (E4), and the triage inbox, inbound webhooks and `tracker-stub` (E6). See `spikes/example-need/README.md`.
 
 ## 1. What changed since the inputs were written
 
@@ -126,7 +126,7 @@ C4Component
   UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
 
-The events app has the same shape with Prisma 6 and core modules only: `endpoints` and `deliveries`, each with a repository interface; the worker entry adds `jobs/fan-out-event` and `jobs/relay-deliveries`. api's jobs are `relay-outbox-events` (core), `scan-due-tasks` and `send-reminder` (example), and the `live-push` consumer (core).
+The events app has the same shape with Prisma 6 and core modules only: `endpoints` and `deliveries`, each with a repository interface; the worker entry adds `jobs/fan-out-event` and `jobs/relay-deliveries`. api's jobs are `relay-outbox-events` (core), `remind-due-tasks` (example), and the `live-push` consumer (core).
 
 Render check: all three diagrams rendered with `@mermaid-js/mermaid-cli` (section 15).
 
@@ -137,8 +137,8 @@ Render check: all three diagrams rendered with `@mermaid-js/mermaid-cli` (sectio
 | 1 | Auth and private REST | K1, E1, E6, E7 | api `auth`, `SessionGuard`; api `examples/tasks`, `examples/triage` |
 | 2 | Public, private and internal REST with default deny | K2, E2 | api `SessionGuard` + `@Public()`; api `internal`; events internal token guard |
 | 3 | zod + OpenAPI + Scalar + orval hooks | E1, K5 | api `openapi.json`, Scalar route; web `src/api/gen/` |
-| 4 | Job schedulers | E3 | api `examples/reminders` (`scan-due-tasks`), BullMQ job schedulers |
-| 5 | BullMQ queue | E3, E4, K3 | api `send-reminder`, `live-push`; api to events `fan-out-event` |
+| 4 | Job schedulers | E3 | api `examples/tasks/task-reminders.ts`, BullMQ job schedulers |
+| 5 | BullMQ queue | E4, K3 | api `live-push`; api to events `fan-out-event` |
 | 6 | Outbound HTTP client with timeout and retry | E2 | api `examples/holidays/holidays.service.ts` |
 | 7 | Socket.IO live push | E4 | api `live` gateway, Redis sharded adapter |
 | 8 | Standard Webhooks out and in | K3, E5, E6 | api event outbox + relay; events `deliveries` + worker `relay-deliveries`; api `webhooks-in` |
@@ -150,11 +150,11 @@ Render check: all three diagrams rendered with `@mermaid-js/mermaid-cli` (sectio
 | 14 | CI, compose, agent files | K6 | `.github/workflows/ci.yml`, `compose.yaml`, root and per-app agent files |
 | 15 | Example removal | K7 | Steps in `README.md`, `src/examples.ts` per app, Oxlint import rule |
 
-Not built (`spikes/example-need/README.md`): 7, the inbound half of 8, and E3. Weakest evidence: 3 (code-first `webhooks` block untested, mcp-apidocs.md 3.4), 15 (run once by hand). Mapping source: SPEC.md section 5.
+Not built (`spikes/example-need/README.md`): 7 and the inbound half of 8. Weakest evidence: 3 (code-first `webhooks` block untested, mcp-apidocs.md 3.4), 15 (run once by hand). Mapping source: SPEC.md section 5.
 
 ## 6. Main flows
 
-- Reminder scan (SPEC E3): a BullMQ job scheduler with a fixed id fires `scan-due-tasks` in the api process (30 of 30 ticks with 2 instances, queue-scheduler.md 3.5). It enqueues `send-reminder` per task due soon; the processor sets `reminderSentAt` with a conditional update, then enqueues `live-push`.
+- Reminder scan (SPEC E3): the job scheduler `remind-due-tasks` fires every 60 s in the api process (30 of 30 ticks with 2 instances, queue-scheduler.md 3.5). One transaction marks the tasks due soon (`remindedDueAt`) and appends their `task.reminder` events to the outbox.
 - Task completed (SPEC E5): one Prisma 7 `$transaction` on SQLite writes the task update and one `OutboxEvent` row. The api relay claims the row and adds a `fan-out-event` job (job id = event id); the events worker writes one delivery per subscribed endpoint, unique on (`eventKey`, `endpointId`). ADR-0042, proposed. The SQLite claim statement gave 0 duplicates in 10 of 10 runs on `node:sqlite` (outbox-mongo.md 3.3); the Prisma 7 path and the hand-off are not tested (SPEC.md section 7.4).
 - Live push: api consumes `live-push` and emits `task.changed` and `task.reminder` to the room `user:<id>`; the sharded adapter fans out to every api instance (0 of 60,000 messages lost, websocket.md 3.5). Design call, not measured: the queue uses only tested parts.
 - Outbound webhook: `relay-deliveries` claims one delivery with `updateMany` on `status` and `lockedUntil`, signs with `standardwebhooks`, posts, appends to the attempt log, marks delivered (0 duplicate sends in 20 of 20 runs with 2 workers, outbox-mongo.md 3.3).
@@ -204,7 +204,7 @@ react-nestjs-boilerplate/
       src/auth/                  Better Auth instance and its Nest routes
       src/<feature>/             module, controller, service, repository, prisma-repository, tests
       src/outbox/                event outbox repository and relay-outbox-events job (core)
-      src/examples/<example>/    tasks/, holidays/, reminders/, live-tasks/, task-webhooks/, triage/
+      src/examples/<example>/    tasks/, holidays/, live-tasks/, task-webhooks/, triage/
       src/examples.ts            the only core file that imports from examples/
       src/generated/prisma/      Prisma 7 client; generated, gitignored
       test/                      e2e tests

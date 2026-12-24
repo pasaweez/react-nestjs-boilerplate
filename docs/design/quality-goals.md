@@ -6,7 +6,7 @@ Model: ISO/IEC 25010:2023 product quality, 9 characteristics (source: https://is
 
 Context: react-nestjs-boilerplate is a boilerplate. Its users are (1) the owner starting a new project, (2) coding agents that extend it, (3) end users of whatever app is built on it. Capabilities are shown by examples on one resource, `tasks` (`docs/spec/SPEC.md`).
 
-Goals about Socket.IO, reminders or inbound webhooks wait until those parts are built (`spikes/example-need/README.md`).
+Goals about Socket.IO or inbound webhooks wait until those parts are built (`spikes/example-need/README.md`).
 
 ## Priority
 

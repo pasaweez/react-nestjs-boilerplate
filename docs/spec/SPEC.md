@@ -4,7 +4,7 @@ Written 2026-12-20. Status: accepted by the owner on 2026-12-21. It replaces the
 
 Updated later on 2026-12-20 with the owner's picks (impact file part C, decisions.md last line): the MongoDB service is `events`; tasks live in api on SQLite (option B), so the event outbox moves to api (ADR-0041, ADR-0042, both proposed); the external API is OpenHolidays API with `HOLIDAY_COUNTRY` default `DE`; the package scope is `@repo/*`; "triage inbox", `tracker-stub` and the task limits as recommended.
 
-Updated 2026-12-24: E2, E5 and E7 are built. The owner then asked for E3 and E4 too, for one api process. E6 is deferred, with the inbound webhook helper. Why: `spikes/example-need/README.md`.
+Updated 2026-12-24: E2, E3, E5 and E7 are built. The owner also asked for E4, for one api process. E6 is deferred, with the inbound webhook helper. Why: `spikes/example-need/README.md`.
 
 Format, unchanged from the earlier spec. Each feature has a user story ("As a…, I want…, so that…", GOV.UK and Atlassian, sources.md 1.2 and 1.3) and acceptance tests in Gherkin Given/When/Then (Cucumber reference, sources.md 1.1). The set is the smallest end-to-end slice that touches every capability once, Patton's "walking skeleton" (sources.md 1.4).
 
@@ -102,14 +102,15 @@ Capability numbers are in section 5.
 - Proof test: "Upstream down, cached value served".
 - Attribution (required): the data is under ODbL-1.0. The hint, the API answer (`notice`) and the example README show the notice in section 6. All go away with the example.
 
-### E3. Due-date reminders (scheduler, queue worker)
-- Not built yet. The owner asked for it on 2026-12-24 (`spikes/example-need/README.md`).
+### E3. Due-date reminders (scheduler)
 - Story: As a user with a task due soon, I want a reminder before the due time, so that I don't miss it.
-- Capabilities: 4, 5.
-- Flow: the jobs run in the api process, because the tasks are in api's SQLite file and no other container opens it (ADR-0041). A BullMQ job scheduler with a fixed id (`scan-due-tasks`, every 60 s) finds tasks with status not `done`, `dueAt` within `REMINDER_LEAD` (default 60 min) and no reminder sent for that `dueAt`. For each it enqueues `send-reminder` with job id `reminder-<taskId>-<dueAt as epoch ms>`. BullMQ rejects `:` in a custom job id (`Custom Id cannot contain :`, two-services.md 2.5), so ids use `-`. The processor sets `reminderSentAt` with a conditional update (only if still null for that `dueAt`) and then enqueues `live-push` (E4).
-- Changing `dueAt` clears `reminderSentAt`, so the new due date gets its own reminder.
-- Key files: `apps/api/src/examples/reminders/{scan-due-tasks.processor,send-reminder.processor,reminders.module}.ts`; `packages/schemas/src/examples/jobs/send-reminder.ts`.
-- Run: `pnpm --filter api test src/examples/reminders`
+- Capabilities: 4, 8 (out).
+- Flow: `remind-due-tasks` runs every 60 s in the api process, because the tasks are in api's SQLite file and no other container opens it (ADR-0041). It finds tasks with status not `done`, `dueAt` within the next 60 min, and no reminder for that `dueAt`. One transaction marks them (`remindedDueAt = dueAt`) and appends one `task.reminder` event each, at most 100 tasks per transaction. The core event path (section 7.4) delivers the event to the user's webhook endpoints. E4 also shows it in the open page.
+- A new `dueAt` differs from `remindedDueAt`, so it gets its own reminder. Nothing has to be cleared. The event key `<taskId>:<dueAt>` stops a second event for the same due date.
+- No queue per reminder: the scan only writes to SQLite, and the outbox already retries the hand-off.
+- A task whose due time passed while api was down gets no reminder.
+- Key files: `apps/api/src/examples/tasks/task-reminders.ts`; `packages/schemas/src/examples/task-reminder.ts`.
+- Run: `pnpm --filter @repo/api test src/examples/tasks`
 - Proof test: "One reminder per due date".
 
 ### E4. Live task updates (Socket.IO)
@@ -176,7 +177,7 @@ The 12 capabilities of the earlier spec (plan.md) are kept and renumbered in the
 | 2 | Public, private and internal REST with default deny [1, 2] | K2, E2 | 0 of 43 routes public by mistake (two-services.md 2.3) |
 | 3 | zod + OpenAPI + Scalar + orval hooks [11] | E1, K5 | WEAK: code-first `webhooks` block untested (mcp-apidocs.md 3.4) |
 | 4 | Job schedulers [4] | E3 | 30 of 30 ticks, 2 instances (queue-scheduler.md 3.5) |
-| 5 | BullMQ queue [5] | E3, E4, K3 (event hand-off) | measured on the earlier demo; the api-to-events hand-off not run before |
+| 5 | BullMQ queue [5] | E4, K3 (event hand-off) | measured on the earlier demo; the api-to-events hand-off not run before |
 | 6 | Outbound HTTP client with timeout and retry [6] | E2 | run against a fake upstream (E2) |
 | 7 | Socket.IO live push [3] | E4 | 500 of 500 across instances (two-services.md 2.5) |
 | 8 | Standard Webhooks out (outbox) and in (signature + dedup) [7] | K3, E5, E6 | out: Mongo delivery claim 0 duplicates in 20 of 20 and the SQLite claim statement 0 in 10 of 10 on `node:sqlite` (outbox-mongo.md 3.3); the Prisma 7 SQLite path and the hand-off are untested (section 7.4); in: raw body beside Better Auth untested |
@@ -225,7 +226,7 @@ erDiagram
   USER ||--o{ TASK : owns
   USER ||--o{ TRIAGE_ITEM : owns
   PROCESSED_WEBHOOK ||--o| TRIAGE_ITEM : records
-  TASK ||--o{ OUTBOX_EVENT : "task.completed, one per completion"
+  TASK ||--o{ OUTBOX_EVENT : "task.completed and task.reminder"
   USER {
     string id PK
     string email
@@ -238,7 +239,7 @@ erDiagram
     string status "todo, doing, done"
     datetime dueAt
     datetime completedAt
-    datetime reminderSentAt "example E3"
+    datetime remindedDueAt "example E3"
     datetime createdAt
     datetime updatedAt
   }
@@ -320,8 +321,8 @@ erDiagram
 - `webhook.test` writes one `Delivery` straight into events, with no api outbox row: the test is started by an api call that events serves. A test delivery gets exactly one attempt and no retry schedule: on failure it is `dead` at once and the user can test again. While one is pending, a second test is 409.
 
 ### 7.3 Redis (not a database of record)
-- BullMQ queues: `send-reminder` (E3, consumed in api), `live-push` (core, consumed in api), `fan-out-event` (core, consumed in events). `relay-deliveries` is an in-process loop in the events worker (10 senders), not a BullMQ schedule (core build step 4).
-- Every timed job in api uses one queue, `api-schedules`: `relay-outbox-events` (core, every 1 s) and `scan-due-tasks` (E3, every 60 s). At boot, api lists the schedulers in this queue (`getJobSchedulers`) and removes each one that has no job in the code (`removeJobScheduler`), so a removed example leaves no scheduler in Redis. Worker concurrency is at least the number of timed jobs, so a slow scan does not delay the relay. Owner decision 2026-12-22. Prior art: Solid Queue and sidekiq-cron both remove schedules that are no longer in the config when they start.
+- BullMQ queues: `live-push` (core, consumed in api), `fan-out-event` (core, consumed in events). `relay-deliveries` is an in-process loop in the events worker (10 senders), not a BullMQ schedule (core build step 4).
+- Every timed job in api uses one queue, `api-schedules`: `relay-outbox-events` (core, every 1 s) and `remind-due-tasks` (E3, every 60 s). At boot, api lists the schedulers in this queue (`getJobSchedulers`) and removes each one that has no job in the code (`removeJobScheduler`), so a removed example leaves no scheduler in Redis. Worker concurrency is at least the number of timed jobs, so a slow scan does not delay the relay. Owner decision 2026-12-22. Prior art: Solid Queue and sidekiq-cron both remove schedules that are no longer in the config when they start.
 - Delivery retention: the events worker deletes `delivered` and `dead` rows created more than `DELIVERY_RETENTION_DAYS` ago (default 30, minimum 7), at start and then once a day. `pending` rows stay. The minimum keeps the (`eventKey`, `endpointId`) dedup key longer than the fan-out job retries (about 6 days). Prior art: GitHub shows [3 days of deliveries](https://docs.github.com/en/webhooks/testing-and-troubleshooting-webhooks/viewing-webhook-deliveries), Svix keeps [payloads 90 days](https://docs.svix.com/retention), and [OWASP ASVS 5.0 16.1.1](https://raw.githubusercontent.com/OWASP/ASVS/master/5.0/en/0x25-V16-Security-Logging-and-Error-Handling.md) asks to document how long logs are kept.
 - Failed BullMQ jobs: a job that fails its last attempt is logged as `failed for good` with its name and id. The failed set is capped (`fan-out-event`: 10,000, timed jobs: 100). Alerting on failed jobs is the adopter's job ([BullMQ going to production](https://docs.bullmq.io/guide/going-to-production): "You get alerts when jobs fail, workers stop or jobs pile up").
 
@@ -567,7 +568,7 @@ Feature: Example removal
   Scenario: Specs shrink with the examples
     Given the README steps "Remove the examples" are done
     When spec:generate runs
-    Then openapi.json has no /v1/tasks, /v1/triage-items or /v1/public/holidays path and no task.completed webhook
+    Then openapi.json has no /v1/tasks, /v1/triage-items or /v1/public/holidays path and no task.completed or task.reminder webhook
     And MCP Inspector lists exactly the tool whoami
 ```
 
@@ -651,30 +652,42 @@ Feature: Holiday check
 
 ```gherkin
 Feature: Due-date reminders
-  # Layer: integration (2 api processes; queue-scheduler.md 3.5 measured 30/30 with 2 worker processes on the earlier demo)
+  # Layer: spike only (queue-scheduler.md 3.5 measured 30/30 with 2 worker processes; the api job has no such test)
   Scenario: Each tick runs once
-    Given 2 api processes with the 60-second scheduler shortened to 2 s
+    Given 2 processes with one scheduler shortened to 2 s
     When 30 ticks pass
-    Then scan-due-tasks ran exactly 30 times in total
+    Then the job ran exactly 30 times in total
 
-  # Layer: integration (not run before)
+  # Layer: integration (run: `task-reminders.test.ts`)
   Scenario: One reminder per due date
-    Given a task due in 30 minutes with no reminder sent
-    When scan-due-tasks runs 5 times
-    Then exactly 1 send-reminder job completed for that task
-    And reminderSentAt is set
+    Given a task due in 30 minutes with no reminder raised
+    When the scan runs 5 times, two of them at once
+    Then exactly 1 task.reminder event exists for that task
+    And an edit that keeps dueAt raises no second one
 
-  # Layer: integration (not run before)
+  # Layer: integration (run: `task-reminders.test.ts`)
   Scenario: A new due date gets a new reminder
-    Given a task whose reminder was sent
+    Given a task whose reminder was raised
     When the user moves dueAt to 40 minutes from now and the scan runs
-    Then a second reminder is sent for the new dueAt
+    Then a second event is raised for the new dueAt
 
-  # Layer: integration (not run before)
-  Scenario: Done tasks get no reminder
-    Given a task due in 30 minutes with status "done"
-    When scan-due-tasks runs
-    Then 0 send-reminder jobs are added
+  # Layer: integration (run: `task-reminders.test.ts`)
+  Scenario: Only open tasks inside the window
+    Given a done task due in 30 minutes, a task with no due date, one that is overdue and one due in 61 minutes
+    When the scan runs
+    Then no event is raised for them
+
+  # Layer: integration (run: `task-reminders.test.ts`)
+  Scenario: A failed event write leaves the reminder for the next scan
+    Given the OutboxEvent insert is forced to fail
+    When the scan runs
+    Then no task is marked, and the next scan raises the event
+
+  # Layer: integration (api SQLite + Redis + events Mongo; run: `scripts/test/cross/examples/task-completed.test.ts`)
+  Scenario: A task due soon writes one reminder delivery
+    Given an endpoint subscribed to task.reminder and the job running on its schedule
+    When the user creates a task due in 30 minutes
+    Then exactly 1 delivery exists for that endpoint
 ```
 
 ### E4 Live task updates
