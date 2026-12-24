@@ -60,11 +60,11 @@ Examples live in these folders only:
 ### 3.2 How core loads examples without depending on them
 
 - Each Nest app and the mcp server has one file outside `examples/`: `src/examples.ts`, which exports the list of example modules (or tools). It is the only core file allowed to import from `examples/`.
-- `pnpm examples:remove` deletes every `examples/` folder listed in 3.1, rewrites each `src/examples.ts` to an empty list, and deletes the web route folder so TanStack Router regenerates the route tree.
-- An Oxlint `no-restricted-imports` rule fails any import of `**/examples/**` from a file other than `src/examples.ts`.
+- `pnpm examples:remove` deletes every `examples/` folder listed in 3.1, rewrites each `src/examples.ts` (api, mcp, web, `packages/schemas`; events has none) to an empty list, deletes the web route folder, then runs `spec:generate` and `build` so the specs, the web client and the route tree match.
+- An Oxlint `no-restricted-imports` rule fails any import of `**/examples/**` from a core file. `src/examples.ts` and files inside an `examples/` folder may import examples.
 - The tracker stub runs only with `docker compose -f compose.yaml -f examples/compose.examples.yaml up`. `compose.yaml` never names it.
 - Prior art: react-boilerplate's `npm run clean` deletes the example app and moves blank templates in (`internals/scripts/clean.js`: `shell.rm('-rf', 'app/components/*')`, then `shell.mv('internals/templates/containers', 'app')`; checked with `gh api` on 2026-12-20). Here the blank state is the empty list, so nothing is moved.
-- Migration after removal: on SQLite the dropped example tables need one new migration (`pnpm --filter api prisma migrate dev --name remove-examples`). The script prints this step and does not run it. Design call, not measured.
+- Migration after removal: on SQLite the dropped example tables need one new migration (`pnpm --filter @repo/api exec prisma migrate dev --name remove-examples`). The script prints this step and does not run it. Design call, not measured.
 
 ### 3.3 Each example README
 
@@ -178,10 +178,10 @@ The 12 capabilities of the earlier spec (plan.md) are kept and renumbered in the
 | 11 | Rate limit on the public API [2] | E2 | 10 x 200, 20 x 429 across 2 instances (sec-hardening.md 3.2) |
 | 12 | SSRF control on webhook URLs (new row; ADR-0035) | K3 | 16 of 16 refused (sec-hardening.md 2.3) |
 | 13 | Redis cache with single-flight [9] | E2 | 1 call for 100 callers in 27 of 27 (resilience.md 3.6) |
-| 14 | CI, compose, agent files [12] | K6 | WEAK: compose, the e2e run against it and the secret scan ran on one machine; `ci.yml` passes actionlint but never ran on GitHub; ADR-0037 proposed |
-| 15 | Example removal (new) | K7 | not run before |
+| 14 | CI, compose, agent files [12] | K6 | WEAK: `ci.yml` ran on GitHub for PR #1 and all 5 jobs passed; ADR-0037 proposed |
+| 15 | Example removal (new) | K7 | Built. `pnpm test:examples` passes on one machine with a probe example, including compose; not yet run on GitHub. Runs again with E1 |
 
-Every capability has at least one example or core feature. Weak: 3, 14, 15.
+Every capability has at least one example or core feature. Weak: 3, 14, 15 (15 until a real example is removed).
 
 The earlier list also counted argon2id passwords and the TOTP replay fix under auth. They stay in K1.
 
@@ -497,7 +497,7 @@ Feature: MCP auth
 
 ```gherkin
 Feature: API docs
-  # Layer: integration in CI (not run before: CI never ran, ADR-0037 proposed)
+  # Layer: integration in CI (`spec:check` ran in CI for PR #1; a red run on drift was not tried there; ADR-0037 proposed)
   Scenario: Spec drift fails CI
     Given a response field is renamed in a controller and openapi.json is not regenerated
     When the spec:check task runs
@@ -524,18 +524,18 @@ Feature: API docs
 
 ```gherkin
 Feature: Run and ship
-  # Layer: e2e (not run before)
+  # Layer: e2e (passed in the CI job `e2e`, PR #1)
   Scenario: Clean start
     Given a fresh clone and a copy of .env.example
     When docker compose up runs on a machine with Docker
     Then all containers report healthy within 10 minutes and / loads after sign-in
 
-  # Layer: integration (not run before)
+  # Layer: integration (passed in the CI job `e2e`, PR #1: `compose.spec.ts`)
   Scenario: Container restart
     When the redis container restarts
     Then GET /health on api returns 200 within 30 s, and the relay-outbox schedule resumes with no manual restart
 
-  # Layer: integration, run as a CI step (not run before)
+  # Layer: integration, run as a CI step (passed in the CI job `secrets`, PR #1)
   Scenario: No secret in git
     When the secret scanner runs on the repo
     Then it reports 0 findings
@@ -545,7 +545,8 @@ Feature: Run and ship
 
 ```gherkin
 Feature: Example removal
-  # Layer: CI job on a scratch copy of the repo (not run before)
+  # Layer: steps of the CI job `static`, on a scratch copy of the repo (`pnpm test:examples`;
+  # passed locally with a probe example, not yet run on GitHub)
   Scenario: The repo builds and runs with no examples
     Given a clean checkout
     When pnpm examples:remove runs
@@ -553,12 +554,13 @@ Feature: Example removal
     And pnpm build, pnpm typecheck, pnpm lint and pnpm test exit 0
     And docker compose up reports every container healthy within 10 minutes
 
-  # Layer: lint (not run before)
+  # Layer: lint (passed locally in `pnpm test:examples`)
   Scenario: Core never imports an example
     When Oxlint runs on the repo
     Then 0 files other than src/examples.ts import a path under examples/
 
-  # Layer: integration (not run before)
+  # Layer: integration (`pnpm test:examples` shows the specs return to core only, with a probe example;
+  # MCP Inspector and the real example paths wait for E1)
   Scenario: Specs shrink with the examples
     Given pnpm examples:remove has run
     When spec:generate runs

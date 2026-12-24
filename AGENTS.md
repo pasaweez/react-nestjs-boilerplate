@@ -15,6 +15,7 @@ Domain-agnostic NestJS + React boilerplate. Feature examples live in `examples/`
 - Lint and format: `pnpm lint`, `pnpm format:check`
 - Secret scan of the git history (needs Docker): `pnpm secrets:scan`
 - Remove all examples: `pnpm examples:remove`, then run the printed migration step.
+- Check the removal on a scratch copy (needs Docker and the compose ports): `pnpm test:examples`. A change to a `src/examples.ts` or its manifest also goes into `scripts/examples-remove.ts` and `scripts/test/fixtures/probe-example/`.
 
 ## Where new code goes
 

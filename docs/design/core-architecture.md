@@ -56,7 +56,7 @@ The base is candidate 2, "explicit manifest, plain data". Nothing is found at ru
 
 - Each app has `src/manifest.ts` (the manifest type and an empty value) and `src/examples.ts` (the list of Nest modules, jobs, MCP tools, or nav links).
 - Core reads only the manifest. Oxlint fails any other import of `examples/`.
-- `pnpm examples:remove` deletes every `examples` folder, rewrites each `src/examples.ts` to the empty value, deletes the route tree, and regenerates the specs. Then it prints the migration step.
+- `pnpm examples:remove` deletes the example folders listed in SPEC 3.1 (not every folder named `examples`), the Prisma clients and `dist/`, rewrites each `src/examples.ts` to the empty value, then regenerates the specs and builds, which also rebuilds the route tree. Then it prints the migration step.
 
 ### Jobs
 

@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "noEmit": true, "lib": ["es2024"] },
+  "include": ["examples-remove.ts", "test/examples-remove"]
+}

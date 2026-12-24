@@ -29,6 +29,16 @@ docker compose up --wait
 - Create the OAuth client for an MCP client: `printf %s "$PASSWORD" | docker compose exec -T api node scripts/seed-mcp-client.ts <email> <name> <redirect-uri>`
 - `docker compose down` keeps the data. `docker compose down --volumes` deletes it.
 
+## Remove the examples
+
+```sh
+pnpm examples:remove
+```
+
+Commit your work first: it deletes files. It deletes the example folders listed in `docs/spec/SPEC.md` 3.1, empties each `src/examples.ts`, then regenerates the API specs and builds. If your database already has the example tables, run the migration command that it prints. No example is built yet, so today it changes no file in git.
+
+`pnpm test:examples` checks the removal on a temporary copy of the repo with a test-only example. It needs Docker and the same free ports as the stack.
+
 ## Read
 
 - Why each library was picked, with measurements: `docs/WHY.md`

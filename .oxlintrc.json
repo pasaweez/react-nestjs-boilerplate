@@ -43,7 +43,24 @@
     "prefer-const": "error",
     "prefer-rest-params": "error",
     "prefer-spread": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["**/examples/**"],
+            "message": "Core code never imports an example. Register it in src/examples.ts."
+          }
+        ]
+      }
+    ],
     "preserve-caught-error": "error",
     "typescript/consistent-type-imports": "off"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["**/examples/**", "**/src/examples.ts"],
+      "rules": { "no-restricted-imports": "off" }
+    }
+  ]
 }

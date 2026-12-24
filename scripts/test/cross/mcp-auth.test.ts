@@ -172,7 +172,8 @@ async function whoami(stack: Stack, credential: string) {
   );
   try {
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name)).toEqual(['whoami']);
+    // Examples may add tools; the core tool must be there.
+    expect(tools.map((tool) => tool.name)).toContain('whoami');
     const { content } = await client.callTool({
       name: 'whoami',
       arguments: {},

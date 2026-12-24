@@ -1,6 +1,7 @@
 {
   "name": "react-nestjs-boilerplate",
   "private": true,
+  "type": "module",
   "license": "MIT",
   "packageManager": "pnpm@11.25.0",
   "engines": {
@@ -13,6 +14,8 @@
     "test:e2e": "turbo run test:e2e",
     "test:e2e:compose": "turbo run generate && E2E_COMPOSE=1 pnpm --filter @repo/web test:e2e",
     "secrets:scan": "docker run --rm -v \"$PWD:/repo:ro\" ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git /repo --redact --no-banner",
+    "examples:remove": "node scripts/examples-remove.ts",
+    "test:examples": "vitest run --dir scripts/test/examples-remove",
     "typecheck": "turbo run typecheck",
     "lint": "oxlint --disable-nested-config --no-error-on-unmatched-pattern",
     "format": "prettier --write .",

@@ -1,0 +1,4 @@
+model ProbeItem {
+  id      String @id @default(cuid())
+  ownerId String
+}
