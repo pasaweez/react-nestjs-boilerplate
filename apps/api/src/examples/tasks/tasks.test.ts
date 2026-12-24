@@ -98,6 +98,58 @@ describe('Tasks', () => {
     expect((await row(born)).completedAt).toBeInstanceOf(Date);
   });
 
+  it('raises task.completed once per completion, and rolls back with it', async () => {
+    const user = await signUp(test.app, 'events@example.test');
+    const ownerId = await userId(user);
+    const id = await create(user, { title: 'x', status: 'doing' });
+    const patch = async (body: object) =>
+      (await user.send('PATCH', `/v1/tasks/${id}`, body)).status;
+    const events = async () =>
+      (
+        await test.db.client.outboxEvent.findMany({
+          where: { ownerId },
+          orderBy: { createdAt: 'asc' },
+        })
+      ).map((e) => ({
+        type: e.eventType,
+        data: JSON.parse(e.payload) as object,
+      }));
+
+    // The event and the task change are one transaction.
+    const { client } = test.db;
+    await client.$executeRaw`CREATE TRIGGER "fail_outbox" BEFORE INSERT ON "OutboxEvent"
+      BEGIN SELECT RAISE(ABORT, 'forced'); END`;
+    expect(await patch({ status: 'done' })).toBe(500);
+    await client.$executeRaw`DROP TRIGGER "fail_outbox"`;
+    expect(await row(id)).toMatchObject({ status: 'doing', completedAt: null });
+    expect(await events()).toEqual([]);
+
+    expect(await patch({ title: 'y', status: 'done' })).toBe(200);
+    const first = {
+      type: 'task.completed',
+      data: {
+        taskId: id,
+        title: 'y',
+        completedAt: (await row(id)).completedAt!.toISOString(),
+        ownerId,
+      },
+    };
+    expect(await events()).toEqual([first]);
+    // A repeat and an edit of a done task raise nothing.
+    expect(await patch({ status: 'done' })).toBe(200);
+    expect(await patch({ title: 'z' })).toBe(200);
+    expect(await events()).toEqual([first]);
+
+    expect(await patch({ status: 'todo' })).toBe(200);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(await patch({ status: 'done' })).toBe(200);
+    expect(await events()).toHaveLength(2);
+
+    // A task that is created as done was never completed here.
+    await create(user, { title: 'born done', status: 'done' });
+    expect(await events()).toHaveLength(2);
+  });
+
   it('refuses a task over the limit, also for parallel creates', async () => {
     const user = await signUp(test.app, 'full@example.test');
     const ownerId = await userId(user);

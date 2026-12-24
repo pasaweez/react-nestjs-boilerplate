@@ -1,4 +1,5 @@
 import type { TaskStatus } from '@repo/schemas';
+import type { Decision } from '../../outbox/decision.ts';
 
 export interface TaskData {
   title: string;
@@ -20,11 +21,13 @@ export interface TasksRepository {
   find(ownerId: string, id: string): Promise<TaskRow | null>;
   /** Null when the owner already has `max` tasks. Count and insert are one transaction. */
   create(ownerId: string, data: TaskData, max: number): Promise<TaskRow | null>;
-  /** Reads and writes in one transaction. Null when the owner has no such task. */
+  /**
+   * Reads, writes and raises the events in one transaction. Null when the owner has no such task.
+   */
   update(
     ownerId: string,
     id: string,
-    decide: (current: TaskRow) => Partial<TaskData>,
+    decide: (current: TaskRow) => Decision<Partial<TaskData>>,
   ): Promise<TaskRow | null>;
   delete(ownerId: string, id: string): Promise<boolean>;
 }

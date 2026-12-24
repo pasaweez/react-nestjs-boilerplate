@@ -56,6 +56,7 @@ Examples live in these folders only:
 - `apps/mcp/src/examples/<example>/`
 - `apps/web/src/examples/<example>/`, `apps/web/src/routes/_authed/examples/` (signed-in pages under the URL `/examples/...`) and `apps/web/e2e/examples/`
 - `packages/schemas/src/examples/`
+- `scripts/test/cross/examples/` (tests that need more than one app)
 - `apps/<app>/prisma/schema/examples/` (Prisma multi-file schema)
 - `examples/` at the repo root: the tracker stub and `examples/compose.examples.yaml`
 
@@ -124,9 +125,9 @@ Capability numbers are in section 5.
 ### E5. `task.completed` webhooks (outbound)
 - Story: As a user who links tasks to another tool (for example a chat bot or an invoice system), I want a signed message when I complete a task, so that the other tool can act on it.
 - Capabilities: 8 (out), 12 (through the core endpoint checks), 10, 5 (the hand-off queue).
-- Flow: when `PATCH /v1/tasks/{id}` sets `status: done`, api writes the task update and one `OutboxEvent` row in one Prisma 7 `$transaction` on SQLite. The row's `eventKey` is `task.completed:<taskId>:<completedAt>` (unique). The core event path in section 7.4 then hands the event to events, which writes one `Delivery` per active endpoint subscribed to `task.completed`, signs (Standard Webhooks) and delivers. The example owns only the producer; the path is core.
-- Key files: `apps/api/src/examples/task-webhooks/task-completed.producer.ts`; `packages/schemas/src/examples/events/task-completed.ts`; the `webhooks` block entry in `apps/api/openapi.json`.
-- Run: `pnpm --filter api test src/examples/task-webhooks`
+- Flow: when `PATCH /v1/tasks/{id}` sets `status: done`, api writes the task update and one `OutboxEvent` row in one Prisma 7 `$transaction` on SQLite. The row's `eventKey` is `task.completed:<taskId>:<completedAt>` (unique). The core event path in section 7.4 then hands the event to events, which writes one `Delivery` per active endpoint subscribed to `task.completed`, signs (Standard Webhooks) and delivers. The example owns only the producer; the path is core. A task created with `status: done` raises nothing: only a change to done does.
+- Key files: `apps/api/src/examples/tasks/tasks.service.ts` (raises the event) and `tasks.prisma-repository.ts` (writes both in one transaction); `packages/schemas/src/examples/task-completed.ts`; the `webhooks` block entry in `apps/api/openapi.json`.
+- Run: `pnpm --filter @repo/api test src/examples/tasks`; the whole path: `pnpm test:repo`
 - Proof test: "Completing a task writes one delivery per endpoint".
 
 ### E6. Triage inbox (inbound webhook)
@@ -716,7 +717,7 @@ Feature: Live task updates
 
 ```gherkin
 Feature: task.completed webhooks
-  # Layer: integration (api SQLite + Redis + events Mongo; not run before for tasks)
+  # Layer: integration (api SQLite + Redis + events Mongo; run: `scripts/test/cross/examples/task-completed.test.ts`)
   Scenario: Completing a task writes one delivery per endpoint
     Given user A has 2 active endpoints subscribed to task.completed and 1 that is not
     When user A sets a task to status "done"
@@ -725,7 +726,7 @@ Feature: task.completed webhooks
     And each delivered payload has taskId, title, completedAt and ownerId
     And it validates against the "task.completed" webhooks entry in openapi.json
 
-  # Layer: integration (not run before through Prisma 7; pattern of security.md 3.3 and outbox-mongo.md 3.1 case 1)
+  # Layer: integration (run: `tasks.test.ts`)
   Scenario: A failed outbox write rolls back the task change
     Given user A has a task with status "doing" and 1 subscribed endpoint
     When user A sets it to "done" and the OutboxEvent insert is forced to fail inside the transaction
@@ -733,18 +734,18 @@ Feature: task.completed webhooks
     And the task status is still "doing" with completedAt null
     And 0 OutboxEvent rows and 0 deliveries exist for that task
 
-  # Layer: integration (two-services.md 2.5 regression)
+  # Layer: integration (two-services.md 2.5 regression; run: `tasks.test.ts`)
   Scenario: A retried request writes no second event
     Given the PATCH that completed the task is replayed with the same completedAt
     When the producer runs again
     Then 0 new OutboxEvent rows and 0 new deliveries are written
 
-  # Layer: integration (not run before)
+  # Layer: integration (run: `task-completed.test.ts`)
   Scenario: Reopen and complete again
     When a done task is set to "todo" and then "done" again
     Then each endpoint receives 2 task.completed deliveries with different webhook-ids
 
-  # Layer: integration (not run before; pattern of outbox-mongo.md 3.1 case 3)
+  # Layer: integration (core, partly run with a test event: `outbox.test.ts` fails the step between add and mark; the kill -9 did not run)
   Scenario: Relay dies between the hand-off and the mark
     Given 1 pending OutboxEvent and 2 subscribed endpoints
     When the api relay is killed with kill -9 after the fan-out-event job is added and before the row is marked handed_off
@@ -752,7 +753,7 @@ Feature: task.completed webhooks
     Then the row ends handed_off
     And events holds exactly 2 deliveries for that event, and the receiver records 2 side effects
 
-  # Layer: integration (not run before through Prisma 7; the claim statement gave 0 duplicates in 10/10 on node:sqlite, outbox-mongo.md 3.3)
+  # Layer: integration (core, partly run with a test event: `event-path.test.ts` runs the 2 relays on 200 rows, without the 500 updates)
   Scenario: Two api processes share one SQLite file
     Given 2 api processes on one SQLite file through Prisma 7 with the better-sqlite3 adapter
     And 200 pending OutboxEvent rows

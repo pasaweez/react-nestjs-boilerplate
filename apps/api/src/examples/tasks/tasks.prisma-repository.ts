@@ -1,6 +1,8 @@
 import type { TaskStatus } from '@repo/schemas';
 import type { Db } from '../../db/db.ts';
 import type { Task } from '../../generated/client.ts';
+import type { Decision } from '../../outbox/decision.ts';
+import { appendEvents } from '../../outbox/outbox.prisma-repository.ts';
 import type { TaskData, TaskRow, TasksRepository } from './tasks.repository.ts';
 
 // SQLite stores the status as text. Only the validated schemas write it.
@@ -42,13 +44,14 @@ export class TasksPrismaRepository implements TasksRepository {
   update(
     ownerId: string,
     id: string,
-    decide: (current: TaskRow) => Partial<TaskData>,
+    decide: (current: TaskRow) => Decision<Partial<TaskData>>,
   ) {
     return this.db.transaction(async (tx) => {
       const current = await tx.task.findFirst({ where: { id, ownerId } });
       if (!current) return null;
-      const data = decide(row(current));
-      return row(await tx.task.update({ where: { id }, data }));
+      const { next, events } = decide(row(current));
+      await appendEvents(tx, events);
+      return row(await tx.task.update({ where: { id }, data: next }));
     });
   }
 
