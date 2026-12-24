@@ -6,9 +6,11 @@ export class ApiError extends Error {
   readonly body: unknown;
   constructor(status: number, body: unknown) {
     const { message } = (body ?? {}) as { message?: unknown };
+    // Validation errors come as a list, one line per field.
+    const text = Array.isArray(message) ? message.join('. ') : message;
     super(
-      typeof message === 'string'
-        ? message
+      typeof text === 'string' && text
+        ? text
         : `API request failed with status ${status}`,
     );
     this.status = status;

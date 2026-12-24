@@ -8,6 +8,8 @@ import { PrismaClient, type Prisma } from '../generated/client.ts';
 // (only that) when Prisma ships PR #30701, after the tests in db.test.ts pass on that version.
 // A transaction that waits behind a long one fails with P2028 after Prisma's maxWait (2 s default).
 
+/** The Nest injection token of the one `Db`. */
+export const DB = Symbol('DB');
 export type Tx = Prisma.TransactionClient & { readonly __tx: true };
 /**
  * `$transaction` is undefined at runtime too: Better Auth then takes its non-transaction path.

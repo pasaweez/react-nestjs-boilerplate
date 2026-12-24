@@ -1,0 +1,109 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  Req,
+  StandardSchemaValidationPipe,
+  UsePipes,
+} from '@nestjs/common';
+import { ApiBody, ApiCookieAuth, ApiTags } from '@nestjs/swagger';
+import {
+  createTaskSchema,
+  taskSchema,
+  updateTaskSchema,
+  type CreateTask,
+  type UpdateTask,
+} from '@repo/schemas';
+import { z } from 'zod';
+import type { SessionRequest } from '../../auth/session.guard.ts';
+import { ApiDoc, openApiSchema } from '../../docs/api-doc.ts';
+import { TasksService } from './tasks.service.ts';
+
+@ApiTags('private')
+@ApiCookieAuth()
+@Controller('v1/tasks')
+@UsePipes(new StandardSchemaValidationPipe())
+export class TasksController {
+  private readonly tasks: TasksService;
+  constructor(@Inject(TasksService) tasks: TasksService) {
+    this.tasks = tasks;
+  }
+
+  @Get()
+  @ApiDoc({
+    id: 'listTasks',
+    summary: 'List your tasks',
+    description: 'Newest first. All of them: the task limit bounds the list.',
+    response: z.array(taskSchema),
+    errors: [401],
+  })
+  list(@Req() { user }: SessionRequest) {
+    return this.tasks.list(user.id);
+  }
+
+  @Post()
+  @ApiDoc({
+    id: 'createTask',
+    summary: 'Add a task',
+    description: 'Refused with 409 when you are at the task limit.',
+    status: 201,
+    response: taskSchema,
+    errors: [400, 401, 409],
+  })
+  @ApiBody({ schema: openApiSchema(createTaskSchema, 'input') })
+  create(
+    @Req() { user }: SessionRequest,
+    @Body({ schema: createTaskSchema }) body: CreateTask,
+  ) {
+    return this.tasks.create(user.id, body);
+  }
+
+  @Get(':id')
+  @ApiDoc({
+    id: 'getTask',
+    summary: 'One task',
+    description: 'Only your own.',
+    response: taskSchema,
+    errors: [401, 404],
+  })
+  get(@Req() { user }: SessionRequest, @Param('id') id: string) {
+    return this.tasks.get(user.id, id);
+  }
+
+  @Patch(':id')
+  @ApiDoc({
+    id: 'updateTask',
+    summary: 'Change a task',
+    description:
+      'Absent fields keep their value. The server sets `completedAt` from `status`.',
+    response: taskSchema,
+    errors: [400, 401, 404],
+  })
+  @ApiBody({ schema: openApiSchema(updateTaskSchema, 'input') })
+  update(
+    @Req() { user }: SessionRequest,
+    @Param('id') id: string,
+    @Body({ schema: updateTaskSchema }) body: UpdateTask,
+  ) {
+    return this.tasks.update(user.id, id, body);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  @ApiDoc({
+    id: 'deleteTask',
+    summary: 'Delete a task',
+    description: 'Only your own.',
+    status: 204,
+    errors: [401, 404],
+  })
+  delete(@Req() { user }: SessionRequest, @Param('id') id: string) {
+    return this.tasks.delete(user.id, id);
+  }
+}

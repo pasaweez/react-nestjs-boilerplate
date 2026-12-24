@@ -1,0 +1,129 @@
+import { MAX_TASKS_PER_USER } from '@repo/schemas';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { signUp, startTestApp, type Client } from '../../testing.ts';
+import { TasksPrismaRepository } from './tasks.prisma-repository.ts';
+
+let test: Awaited<ReturnType<typeof startTestApp>>;
+beforeAll(async () => {
+  test = await startTestApp();
+}, 60_000);
+afterAll(() => test.close());
+
+const userId = async (user: Client) =>
+  (await user.get('/v1/me')).body!.id as string;
+const row = (id: string) =>
+  test.db.client.task.findUniqueOrThrow({ where: { id } });
+const create = async (user: Client, task: object) => {
+  const response = await user.post('/v1/tasks', task);
+  expect(response.status).toBe(201);
+  return response.body!.id as string;
+};
+
+describe('Tasks', () => {
+  it('Tasks are private to their owner', async () => {
+    const a = await signUp(test.app, 'a@example.test');
+    const b = await signUp(test.app, 'b@example.test');
+    const id = await create(a, { title: 'Pay rent' });
+    const before = await row(id);
+    expect(before.ownerId).toBe(await userId(a));
+
+    expect((await b.get('/v1/tasks')).body).toEqual([]);
+    expect((await b.get(`/v1/tasks/${id}`)).status).toBe(404);
+    const patch = await b.send('PATCH', `/v1/tasks/${id}`, { title: 'Mine' });
+    expect(patch.status).toBe(404);
+    expect((await b.send('DELETE', `/v1/tasks/${id}`)).status).toBe(404);
+    expect(await row(id)).toEqual(before);
+    // The owner comes from the session: a client cannot name one.
+    const forged = { title: 'x', ownerId: before.ownerId };
+    expect((await b.post('/v1/tasks', forged)).status).toBe(400);
+
+    // The same routes work for the owner.
+    expect((await a.get('/v1/tasks')).body).toMatchObject([{ id }]);
+    expect((await a.get(`/v1/tasks/${id}`)).status).toBe(200);
+    expect((await a.send('DELETE', `/v1/tasks/${id}`)).status).toBe(204);
+    expect((await a.get(`/v1/tasks/${id}`)).status).toBe(404);
+  });
+
+  it('Bad input', async () => {
+    const user = await signUp(test.app, 'bad@example.test');
+    const cases = [
+      ['title', { title: '   ' }],
+      ['title', { title: 'x'.repeat(201) }],
+      ['status', { title: 'x', status: 'blocked' }],
+      ['dueAt', { title: 'x', dueAt: 'tomorrow' }],
+      ['dueAt', { title: 'x', dueAt: '9999-12-31T23:59:59-14:00' }],
+    ] as const;
+    for (const [field, body] of cases) {
+      const response = await user.post('/v1/tasks', body);
+      expect(response.status).toBe(400);
+      expect(response.body!.message).toEqual([
+        expect.stringMatching(`^${field}: `),
+      ]);
+    }
+    const where = { ownerId: await userId(user) };
+    expect(await test.db.client.task.count({ where })).toBe(0);
+  });
+
+  it('completedAt follows the status', async () => {
+    const user = await signUp(test.app, 'done@example.test');
+    const id = await create(user, {
+      title: 'x',
+      status: 'doing',
+      dueAt: '2030-01-01T09:00:00+07:00',
+    });
+    const patch = async (body: object) => {
+      const response = await user.send('PATCH', `/v1/tasks/${id}`, body);
+      expect(response.status).toBe(200);
+      return row(id);
+    };
+    expect((await row(id)).completedAt).toBeNull();
+
+    const done = await patch({ status: 'done' });
+    expect(done.completedAt).toBeInstanceOf(Date);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect((await patch({ status: 'done' })).completedAt).toEqual(
+      done.completedAt,
+    );
+    // A partial update resets nothing.
+    expect(await patch({ title: 'y' })).toMatchObject({
+      title: 'y',
+      status: 'done',
+      completedAt: done.completedAt,
+      dueAt: new Date('2030-01-01T02:00:00Z'),
+    });
+    expect((await patch({ dueAt: null })).dueAt).toBeNull();
+    expect((await patch({ status: 'todo' })).completedAt).toBeNull();
+
+    const born = await create(user, { title: 'z', status: 'done' });
+    expect((await row(born)).completedAt).toBeInstanceOf(Date);
+  });
+
+  it('refuses a task over the limit, also for parallel creates', async () => {
+    const user = await signUp(test.app, 'full@example.test');
+    const ownerId = await userId(user);
+    await test.db.client.task.createMany({
+      data: Array.from({ length: MAX_TASKS_PER_USER - 1 }, () => ({
+        ownerId,
+        title: 'x',
+      })),
+    });
+    // Straight to the repository: parallel HTTP requests arrive one by one and would not overlap.
+    const tasks = new TasksPrismaRepository(test.db);
+    const data = {
+      title: 'last',
+      status: 'todo',
+      dueAt: null,
+      completedAt: null,
+    } as const;
+    const created = await Promise.all(
+      Array.from({ length: 10 }, () =>
+        tasks.create(ownerId, data, MAX_TASKS_PER_USER),
+      ),
+    );
+    expect(created.filter(Boolean)).toHaveLength(1);
+    expect((await user.post('/v1/tasks', { title: 'x' })).status).toBe(409);
+    expect(await test.db.client.task.count({ where: { ownerId } })).toBe(
+      MAX_TASKS_PER_USER,
+    );
+  }, 30_000);
+});

@@ -14,6 +14,7 @@ import { Route as ConsentRouteImport } from './routes/consent'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
+import { Route as AuthedExamplesTasksRouteImport } from './routes/_authed/examples/tasks'
 import { Route as AuthedSettingsApiKeysRouteImport } from './routes/_authed/settings/api-keys'
 import { Route as AuthedSettingsSecurityRouteImport } from './routes/_authed/settings/security'
 import { Route as AuthedSettingsWebhooksRouteImport } from './routes/_authed/settings/webhooks'
@@ -42,6 +43,11 @@ const AuthedIndexRoute = AuthedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedExamplesTasksRoute = AuthedExamplesTasksRouteImport.update({
+  id: '/examples/tasks',
+  path: '/examples/tasks',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedSettingsApiKeysRoute = AuthedSettingsApiKeysRouteImport.update({
   id: '/settings/api-keys',
   path: '/settings/api-keys',
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/consent': typeof ConsentRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
+  '/examples/tasks': typeof AuthedExamplesTasksRoute
   '/settings/api-keys': typeof AuthedSettingsApiKeysRoute
   '/settings/security': typeof AuthedSettingsSecurityRoute
   '/settings/webhooks': typeof AuthedSettingsWebhooksRoute
@@ -72,6 +79,7 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/': typeof AuthedIndexRoute
+  '/examples/tasks': typeof AuthedExamplesTasksRoute
   '/settings/api-keys': typeof AuthedSettingsApiKeysRoute
   '/settings/security': typeof AuthedSettingsSecurityRoute
   '/settings/webhooks': typeof AuthedSettingsWebhooksRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/_authed/': typeof AuthedIndexRoute
+  '/_authed/examples/tasks': typeof AuthedExamplesTasksRoute
   '/_authed/settings/api-keys': typeof AuthedSettingsApiKeysRoute
   '/_authed/settings/security': typeof AuthedSettingsSecurityRoute
   '/_authed/settings/webhooks': typeof AuthedSettingsWebhooksRoute
@@ -94,6 +103,7 @@ export interface FileRouteTypes {
     | '/consent'
     | '/sign-in'
     | '/sign-up'
+    | '/examples/tasks'
     | '/settings/api-keys'
     | '/settings/security'
     | '/settings/webhooks'
@@ -103,6 +113,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/'
+    | '/examples/tasks'
     | '/settings/api-keys'
     | '/settings/security'
     | '/settings/webhooks'
@@ -113,6 +124,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/_authed/'
+    | '/_authed/examples/tasks'
     | '/_authed/settings/api-keys'
     | '/_authed/settings/security'
     | '/_authed/settings/webhooks'
@@ -162,6 +174,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedIndexRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/examples/tasks': {
+      id: '/_authed/examples/tasks'
+      path: '/examples/tasks'
+      fullPath: '/examples/tasks'
+      preLoaderRoute: typeof AuthedExamplesTasksRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/settings/api-keys': {
       id: '/_authed/settings/api-keys'
       path: '/settings/api-keys'
@@ -188,6 +207,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthedRouteChildren {
   AuthedIndexRoute: typeof AuthedIndexRoute
+  AuthedExamplesTasksRoute: typeof AuthedExamplesTasksRoute
   AuthedSettingsApiKeysRoute: typeof AuthedSettingsApiKeysRoute
   AuthedSettingsSecurityRoute: typeof AuthedSettingsSecurityRoute
   AuthedSettingsWebhooksRoute: typeof AuthedSettingsWebhooksRoute
@@ -195,6 +215,7 @@ interface AuthedRouteChildren {
 
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedIndexRoute: AuthedIndexRoute,
+  AuthedExamplesTasksRoute: AuthedExamplesTasksRoute,
   AuthedSettingsApiKeysRoute: AuthedSettingsApiKeysRoute,
   AuthedSettingsSecurityRoute: AuthedSettingsSecurityRoute,
   AuthedSettingsWebhooksRoute: AuthedSettingsWebhooksRoute,

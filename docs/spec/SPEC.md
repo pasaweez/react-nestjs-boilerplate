@@ -52,7 +52,7 @@ Core stays in every project and is never inside an `examples/` folder:
 Examples live in these folders only:
 - `apps/api/src/examples/<example>/`
 - `apps/mcp/src/examples/<example>/`
-- `apps/web/src/examples/<example>/` and `apps/web/src/routes/examples/` (pages under the URL `/examples/...`)
+- `apps/web/src/examples/<example>/`, `apps/web/src/routes/_authed/examples/` (signed-in pages under the URL `/examples/...`) and `apps/web/e2e/examples/`
 - `packages/schemas/src/examples/`
 - `apps/<app>/prisma/schema/examples/` (Prisma multi-file schema)
 - `examples/` at the repo root: the tracker stub and `examples/compose.examples.yaml`
@@ -84,8 +84,8 @@ Capability numbers are in section 5.
 - Story: As a signed-in user, I want to create, list, edit and complete my tasks, so that I can track my work.
 - Capabilities: 1, 3, 10 (SQLite).
 - Routes (api, private): `GET /v1/tasks`, `POST /v1/tasks`, `GET /v1/tasks/{id}`, `PATCH /v1/tasks/{id}`, `DELETE /v1/tasks/{id}`. api serves them from its own SQLite file; no internal hop (owner pick C2, option B).
-- Key files: `apps/api/src/examples/tasks/{tasks.module,tasks.controller,tasks.service,tasks.repository,tasks.prisma-repository}.ts`; `apps/api/prisma/schema/examples/task.prisma`; `packages/schemas/src/examples/tasks.ts`; `apps/web/src/routes/examples/tasks.tsx` with orval hooks.
-- Run: `pnpm --filter api test src/examples/tasks`
+- Key files: `apps/api/src/examples/tasks/{tasks.module,tasks.controller,tasks.service,tasks.repository,tasks.prisma-repository}.ts`; `apps/api/prisma/schema/examples/task.prisma`; `packages/schemas/src/examples/tasks.ts`; `apps/web/src/routes/_authed/examples/tasks.tsx`; `apps/web/src/examples/tasks/` with orval hooks.
+- Run: `pnpm --filter @repo/api test src/examples/tasks`
 - Proof test: "Tasks are private to their owner".
 
 ### E2. Holiday check on due dates (public REST, external API, cache, rate limit)
@@ -165,7 +165,7 @@ The 12 capabilities of the earlier spec (plan.md) are kept and renumbered in the
 
 | # | Capability | Examples and core | Evidence |
 |---|---|---|---|
-| 1 | Auth (2FA TOTP, passkeys, mock-OIDC social login) and private REST [1] | K1, E1, E6, E7 | measured on the earlier demo (sec-hardening.md 4.5, better-auth.md); tasks routes not run before |
+| 1 | Auth (2FA TOTP, passkeys, mock-OIDC social login) and private REST [1] | K1, E1, E6, E7 | measured on the earlier demo (sec-hardening.md 4.5, better-auth.md); tasks API routes run (E1) |
 | 2 | Public, private and internal REST with default deny [1, 2] | K2, E2 | 0 of 43 routes public by mistake (two-services.md 2.3) |
 | 3 | zod + OpenAPI + Scalar + orval hooks [11] | E1, K5 | WEAK: code-first `webhooks` block untested (mcp-apidocs.md 3.4) |
 | 4 | Job schedulers [4] | E3 | 30 of 30 ticks, 2 instances (queue-scheduler.md 3.5) |
@@ -226,7 +226,7 @@ erDiagram
   }
   TASK {
     string id PK "example E1"
-    string ownerId FK
+    string ownerId "user id, no FK"
     string title "1 to 200 chars"
     string status "todo, doing, done"
     datetime dueAt
@@ -266,7 +266,7 @@ erDiagram
   }
 ```
 
-- `Task`: index (`ownerId`, `status`, `dueAt`) for the list and the reminder scan. At most 500 per user (design call).
+- `Task`: index (`ownerId`, `createdAt`) for the list, newest first. At most 500 per user (design call).
 - `OutboxEvent` is core: one row per event, not per endpoint, because api cannot read the endpoints (they are in events). The relay marks a row `handed_off` and deletes handed-off rows after 7 days (design call, not measured). The `OUTBOX_EVENT` link to `TASK` is logical only; the table has no foreign key, so other producers can use it.
 - `ProcessedWebhook` is core. `TriageItem` is the example side effect, inserted in the same transaction. A duplicate `webhookId` answers 200 with no new row.
 - The tracker stub sends to one configured user (`TRACKER_OWNER_EMAIL`). A real tracker integration would map senders to users; out of scope.
@@ -570,20 +570,20 @@ Feature: Example removal
 
 ```gherkin
 Feature: Tasks
-  # Layer: integration (api + SQLite temp file; not run before)
+  # Layer: integration (api + SQLite temp file; run)
   Scenario: Tasks are private to their owner
     Given user A created the task "Pay rent"
     When user B calls GET /v1/tasks
     Then the list does not contain "Pay rent"
     And user B's GET, PATCH and DELETE on A's task id each return 404
 
-  # Layer: integration (not run before)
+  # Layer: integration (run)
   Scenario: Bad input
     When a user posts a task with an empty title, a 201-char title, status "blocked", or dueAt "tomorrow"
     Then each response is 400 and names the failing field path
     And no task row is written
 
-  # Layer: integration (not run before)
+  # Layer: integration (run)
   Scenario: completedAt follows the status
     Given user A has a task with status "doing"
     When user A sets status "done", then "todo"
