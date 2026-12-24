@@ -81,7 +81,7 @@ One line per container, with its evidence:
 - events: the MongoDB service the owner asked for ("2 services in the boilerplate to show both", decisions.md Data layer), renamed from `alerts` on 2026-12-20. Role (ADR-0041, proposed): webhook endpoints, deliveries and their attempt logs, all core, so MongoDB keeps a real role after the examples are removed; the Mongo claim is the tested case (outbox-mongo.md 3.1 to 3.4). Design call, not measured.
 - worker: a second entry point of the events app, not its own service (ADR-0026). It consumes `fan-out-event` and runs the delivery relay. Design call, not measured.
 - mcp: separate server on the official TS SDK (decisions.md, MCP; mcp-apidocs.md 3.1: Inspector 5/5 on stdio and HTTP).
-- SQLite file: owned by api only. No other container opens it. Multi-container access to one SQLite file was never tested (security.md 3.3 used processes on one host); 2 api processes writing it through Prisma 7 is also untested (SPEC.md section 7.4).
+- SQLite file: owned by api only. No other container opens it. Multi-container access to one SQLite file was never tested (security.md 3.3 used processes on one host); user writes from 2 api processes through Prisma 7 are also untested (SPEC.md section 7.4).
 - MongoDB: must be a replica set; standalone mongod failed every Prisma 6 write with `P2031` in 5 of 5 runs (outbox-mongo.md 3.2).
 - Redis: one ioredis client type for BullMQ, cache and Socket.IO (decisions.md, Redis client). Redis is trusted infrastructure: "The Redis adapter assumes that Redis is part of the trusted internal infrastructure." (sources/websocket.md). Keep it off public networks.
 - tracker-stub: a sender of signed `issue.created` deliveries for example E6. It runs only with `examples/compose.examples.yaml`.
@@ -150,7 +150,7 @@ Render check: all three diagrams rendered with `@mermaid-js/mermaid-cli` (sectio
 | 14 | CI, compose, agent files | K6 | `.github/workflows/ci.yml`, `compose.yaml`, root and per-app agent files |
 | 15 | Example removal | K7 | Steps in `README.md`, `src/examples.ts` per app, Oxlint import rule |
 
-Not built (`spikes/example-need/README.md`): the inbound half of 8. Weakest evidence: 3 (code-first `webhooks` block untested, mcp-apidocs.md 3.4), 15 (run once by hand). Mapping source: SPEC.md section 5.
+Not built (`spikes/example-need/README.md`): the inbound half of 8. Weakest evidence: 15 (run once by hand). Mapping source: SPEC.md section 5.
 
 ## 6. Main flows
 
@@ -325,7 +325,7 @@ Why this shape:
 
 - Mechanism: one global `SessionGuard`, default deny. A route is public only with `@Public()`. The guard reads that metadata first and calls `auth.api.getSession` only when it is absent. `@thallesp/nestjs-better-auth` calls `getSession` before it checks `@AllowAnonymous()`, so its public routes still pay the lookup (better-auth.md 3.12); the in-house guard avoids that, and it removes the 83%-one-author dependency (better-auth.md 4).
 - The guard also needs the two Fastify fixes the spike found: pass the trusted client IP to Better Auth (otherwise "all clients share one bucket per path") and, for Socket.IO bearer tokens, copy `auth.token` into the handshake headers (better-auth.md 3.2, 3.4).
-- Two OpenAPI documents: `openapi.json` covers public and private routes and the `webhooks` block (code-first `webhooks` not tested, mcp-apidocs.md 3.4); `/internal/*` is excluded with Nest's document `include` option. Design call, not measured.
+- Two OpenAPI documents: `openapi.json` covers public and private routes and the `webhooks` block (real payloads validate against it in `scripts/test/cross/`); `/internal/*` is excluded with Nest's document `include` option. Design call, not measured.
 - Check for S1: an e2e test lists every operation in `openapi.json` without `@Public()` and expects 401 with no body data (quality-goals.md S1).
 - Cookies: same-site deployment (for example `app.` and `api.` on one domain) keeps the Lax default. A cross-site SPA dropped the Lax cookie (401) and needs `SameSite=None; Secure` (better-auth.md 3.3). Compose serves web and api on `localhost` with different ports, which is same-site (measured 200).
 
@@ -378,8 +378,8 @@ STRIDE letters: S spoofing, T tampering, R repudiation, I information disclosure
 | S | Secret rotation breaks delivery | sign with new and old secrets; verifier tries each | rotation pass in all 4 variants (security.md 3.2) | 3 to 5 lines of our code; not in the library |
 | E, I | SSRF through customer webhook URLs | https only; resolve DNS and block loopback, private, link-local and metadata ranges at registration and at each send; no redirects; 15 to 30 s timeout | Spec: "Webhooks implementations are especially vulnerable to SSRF" (sources/security.md); 3xx is failure, not followed (security.md 3.2) | Not tested (security.md 6). DNS rebinding between check and send stays unless the resolved IP is pinned for the request |
 | D | Customer endpoint down for days | backoff schedule, 410 disables endpoint | receiver down then up: delivered after 4 attempts; 410 marks dead (security.md 3.2) | Auto-disable after long failure not built (security.md 6) |
-| I | Event lost after commit | transactional outbox in api SQLite (ADR-0042) | SQLite crash after commit: delivered once (security.md 3.3); Mongo the same, 5 of 5 (outbox-mongo.md 3.1) | Sends are at least once; receivers must dedup. The Prisma 7 path and the api-to-events hand-off are not tested (SPEC.md section 7.4) |
-| D | Two relays send the same row | atomic claim with lease (api: SQLite `UPDATE ... RETURNING`; events: Mongo `updateMany`) | 0 duplicates in 30 of 30 runs (10 SQLite on `node:sqlite`, 20 Mongo) vs 143 to 200 naive (outbox-mongo.md 3.3) | A send slower than the lease is sent twice by design. The SQLite claim through Prisma 7 is not tested |
+| I | Event lost after commit | transactional outbox in api SQLite (ADR-0042) | SQLite crash after commit: delivered once (security.md 3.3); Mongo the same, 5 of 5 (outbox-mongo.md 3.1) | Sends are at least once; receivers must dedup. The Prisma 7 path and the api-to-events hand-off have tests (SPEC.md section 7.4) |
+| D | Two relays send the same row | atomic claim with lease (api: SQLite `UPDATE ... RETURNING`; events: Mongo `updateMany`) | 0 duplicates in 30 of 30 runs (10 SQLite on `node:sqlite`, 20 Mongo) vs 143 to 200 naive (outbox-mongo.md 3.3) | A send slower than the lease is sent twice by design. Through Prisma 7, 2 relay processes claimed 200 rows once each (`event-path.test.ts`) |
 | E | Example code reaches core | Oxlint import rule, K7 tests | not run before | a new example that edits core files outside `examples/` |
 
 ## 12. Decision records
