@@ -119,8 +119,9 @@ Capability numbers are in section 5.
 - Built for one api process (owner, 2026-12-24): api sends straight to its own sockets, with no Redis adapter and no queue. ADR-0010 says what to add for two.
 - Events to the user's own room, `user:<id>`: `task.changed` (after create, update, delete and complete, also through MCP) and `task.reminder` (from E3). No anonymous rooms.
 - The events are small signals: a task id, and the due date for a reminder. The page loads the list again over HTTP. It also does so on every connect, because events are lost while there is no connection.
-- The page waits with that load while a row is being edited, so nothing typed is lost.
-- Handshake (core, `apps/api/src/live/live.gateway.ts`): WebSocket only, a valid session, and an `Origin` equal to `WEB_URL`. The session is checked again before each event; a socket whose session ended is closed.
+- A row in edit mode stays on screen as it was until the edit ends, also when its task is deleted or finished elsewhere, so nothing typed is lost.
+- Limit: a reminder shows only in a page that is open when it is sent, and a reload clears it. The webhook of E3 is the lasting one.
+- Handshake (core, `apps/api/src/live/live.gateway.ts`): WebSocket only, a valid session, and an `Origin` equal to `WEB_URL`. The session is checked again before each event; a socket whose session ended is closed, and the page tries once more with its present cookie.
 - Key files: `apps/api/src/examples/tasks/tasks.service.ts` and `task-reminders.ts` (send); `packages/schemas/src/examples/live-tasks.ts`; `apps/web/src/examples/tasks/use-task-events.ts`; `apps/api/asyncapi.yaml` (generated).
 - Run: `pnpm --filter @repo/api test src/examples/tasks src/live`
 - Proof test: "Changes and reminders reach the open pages of the owner only".
@@ -705,7 +706,7 @@ Feature: Live task updates
   # Layer: integration, core (run: `live.gateway.test.ts`)
   Scenario: Handshake without a session
     When a client connects with no cookie, a signed-out session, a random bearer, or from another origin
-    Then each connect fails with "unauthorized"
+    Then each connect fails
 
   # Layer: integration, core (run: `live.gateway.test.ts`)
   Scenario: A session that ended gets nothing
@@ -719,7 +720,7 @@ Feature: Live task updates
     When a task is added in one
     Then it shows in the other
     And a tab that is editing a row keeps the row and the typed text until the edit ends
-    And a tab that lost its connection catches up when it is back
+    And a tab that lost its connection, or whose session was replaced, catches up
 
   # Layer: e2e (run: `live-tasks.spec.ts`; the socket event is put in by the test, the scan is covered above)
   Scenario: Reminder appears in the open page

@@ -49,4 +49,4 @@ DESIGN.md section 6. Evidence paths are relative to `docs/research/`.
 
 2026-12-20: Context and Confirmation reworded for the tasks examples (ADR-0040). The decision is unchanged.
 
-2026-12-24, amended by the owner: not built. With one api process, the code that saves a change sends the event straight to the sockets after the commit. The events are signals and the page loads the data over HTTP on every connect, so a lost event needs no retry. With two processes, use the adapter of ADR-0010 first; this queue is only needed when a process without sockets must send.
+2026-12-24, amended by the owner: not built. With one api process, the code that saves a change sends the event straight to the sockets after the commit. `task.changed` is a signal and the page loads the data over HTTP on every connect, so a lost one needs no retry. A lost `task.reminder` is not shown later; the webhook event of the same name is the lasting one. With two processes, use the adapter of ADR-0010 first; this queue is only needed when a process without sockets must send.

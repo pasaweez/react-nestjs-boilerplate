@@ -1,6 +1,15 @@
 import { io, type Socket } from 'socket.io-client';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import { z } from 'zod';
+import { AUTH, type Auth } from '../auth/auth.ts';
 import { signUp, startTestApp, WEB, type Client } from '../testing.ts';
 import { LiveGateway } from './live.gateway.ts';
 
@@ -26,17 +35,21 @@ afterAll(async () => {
 }, 5_000);
 
 /** Resolves with the connected socket, rejects with the refusal. */
-const connect = (headers: Record<string, string>, transports = ['websocket']) =>
+const connect = (
+  headers: Record<string, string>,
+  transports = ['websocket'],
+  reconnection = false,
+) =>
   new Promise<Socket>((resolve, reject) => {
     const socket = io(url, {
       forceNew: true,
-      reconnection: false,
+      reconnection,
       transports,
       extraHeaders: { origin: WEB, ...headers },
     });
     sockets.push(socket);
     socket.on('connect', () => resolve(socket));
-    socket.on('connect_error', reject);
+    if (!reconnection) socket.on('connect_error', reject);
   });
 const open = async (user: Client) => {
   const socket = await connect({ cookie: user.cookieHeader() });
@@ -58,9 +71,10 @@ describe('live events', () => {
     await expect(connect({ authorization: 'Bearer x' })).rejects.toThrow(
       'unauthorized',
     );
+    // Refused before the upgrade.
     await expect(
       connect({ cookie, origin: 'http://evil.web.test' }),
-    ).rejects.toThrow('unauthorized');
+    ).rejects.toThrow('websocket error');
     await expect(connect({ cookie }, ['polling'])).rejects.toThrow();
     await expect(connect({ cookie })).resolves.toBeDefined();
 
@@ -93,6 +107,23 @@ describe('live events', () => {
     await send(id, { n: 1 });
     await expect.poll(() => socket.connected).toBe(false);
     expect(got).toEqual([]);
+  });
+
+  it('A failed session check loses one event at most, not the connection', async () => {
+    const user = await signUp(test.app, 'broken@example.test');
+    const id = await userId(user);
+    const getSession = vi.spyOn(test.app.get<Auth>(AUTH).api, 'getSession');
+    const fail = () => getSession.mockRejectedValueOnce(new Error('forced'));
+    fail();
+    const cookie = user.cookieHeader();
+    const socket = await connect({ cookie }, ['websocket'], true);
+    const got: unknown[] = [];
+    socket.on('ping', (data) => got.push(data));
+    fail();
+    await expect(send(id, { n: 1 })).resolves.toBeUndefined();
+    await send(id, { n: 2 });
+    await expect.poll(() => got).toEqual([{ n: 2 }]);
+    getSession.mockRestore();
   });
 
   it('does not throw for an unknown event or bad data', async () => {

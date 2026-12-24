@@ -1,11 +1,5 @@
 import type { Task, TaskStatus } from '@repo/schemas';
-import {
-  useEffect,
-  useRef,
-  useState,
-  type Dispatch,
-  type SetStateAction,
-} from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '../../api/mutator.ts';
 import {
   useCreateTask,
@@ -43,8 +37,13 @@ const formatDue = (dueAt: string) =>
 type Left = { id: string; status?: TaskStatus };
 
 export function Tasks() {
-  // No refetch on window focus: it could drop a row that is being edited.
-  const tasks = useListTasks({ query: { refetchOnWindowFocus: false } });
+  // A reload that a live event asked for has no user to press a button, so it tries again.
+  const tasks = useListTasks({
+    query: {
+      retry: (failures, error) =>
+        failures < 2 && !(error instanceof ApiError && error.status < 500),
+    },
+  });
   const create = useCreateTask();
   const [notice, setNotice] = useState('');
   const [left, setLeft] = useState<Left>();
@@ -52,10 +51,9 @@ export function Tasks() {
   const heading = useRef<HTMLHeadingElement>(null);
   const summary = useRef<HTMLElement>(null);
 
-  // Changes from elsewhere. They wait while a row is being edited, for the same reason, and while
-  // the list loads: that answer can be older than the change.
+  // Changes from elsewhere. They wait while the list loads: that answer can be older than the
+  // change, and a second load would end the wait of the row that asked for the first.
   const [changes, setChanges] = useState(0);
-  const [editing, setEditing] = useState(0);
   const [reminded, setReminded] = useState<string[]>([]);
   const loaded = useRef(0);
   const { isFetching, refetch } = tasks;
@@ -65,12 +63,19 @@ export function Tasks() {
       setReminded((keys) => [...keys, `${taskId} ${dueAt}`]),
   });
   useEffect(() => {
-    if (loaded.current === changes || editing || isFetching) return;
+    if (loaded.current === changes || isFetching) return;
     loaded.current = changes;
     void refetch();
-  }, [changes, editing, isFetching, refetch]);
+  }, [changes, isFetching, refetch]);
 
-  const all = tasks.data ?? [];
+  // A row in edit mode stays as it was, and where it was, until the edit ends. Otherwise a task
+  // that is deleted or finished elsewhere would take the typed text with it.
+  const [editing, setEditing] = useState<Task[]>([]);
+  const isEditing = (id: string) => editing.some((task) => task.id === id);
+  const all = [
+    ...(tasks.data ?? []).filter((task) => !isEditing(task.id)),
+    ...editing,
+  ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const open = all.filter((task) => task.status !== 'done');
   const done = all
     .filter((task) => task.status === 'done')
@@ -98,7 +103,13 @@ export function Tasks() {
       onChanged={() => tasks.refetch()}
       onLeft={setLeft}
       onNotice={setNotice}
-      onEditing={setEditing}
+      editing={isEditing(task.id)}
+      onEditing={(on) =>
+        setEditing((rows) => [
+          ...rows.filter((r) => r.id !== task.id),
+          ...(on ? [task] : []),
+        ])
+      }
     />
   );
 
@@ -160,6 +171,7 @@ function Row({
   onChanged,
   onLeft,
   onNotice,
+  editing,
   onEditing,
 }: {
   task: Task;
@@ -168,15 +180,14 @@ function Row({
   onChanged: () => Promise<unknown>;
   onLeft: (left: Left) => void;
   onNotice: (notice: string) => void;
-  /** Counts the rows in edit mode. */
-  onEditing: Dispatch<SetStateAction<number>>;
+  editing: boolean;
+  onEditing: (on: boolean) => void;
 }) {
   const { id, title, status, dueAt } = task;
   const save = useUpdateTask();
   // Pending until the new list is here, so the select does not flick back.
   const move = useUpdateTask({ mutation: { onSuccess: onChanged } });
   const remove = useDeleteTask();
-  const [editing, setEditing] = useState(false);
   const edit = useRef<HTMLButtonElement>(null);
   const wasEditing = useRef(false);
 
@@ -185,12 +196,6 @@ function Row({
     if (wasEditing.current && !editing) edit.current?.focus();
     wasEditing.current = editing;
   }, [editing]);
-
-  useEffect(() => {
-    if (!editing) return;
-    onEditing((n) => n + 1);
-    return () => onEditing((n) => n - 1);
-  }, [editing, onEditing]);
 
   async function setStatus(next: TaskStatus) {
     onNotice('');
@@ -214,7 +219,7 @@ function Row({
         <TaskForm
           task={task}
           submit="Save"
-          onCancel={() => setEditing(false)}
+          onCancel={() => onEditing(false)}
           onSave={async (data) => {
             onNotice('');
             try {
@@ -224,7 +229,7 @@ function Row({
               throw explain(error);
             }
             await onChanged();
-            setEditing(false);
+            onEditing(false);
           }}
         />
       </li>
@@ -264,7 +269,7 @@ function Row({
           variant="outline"
           size="sm"
           aria-label={`Edit ${title}`}
-          onClick={() => setEditing(true)}
+          onClick={() => onEditing(true)}
         >
           Edit
         </Button>

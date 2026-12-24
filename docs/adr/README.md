@@ -51,6 +51,6 @@ Status: `accepted` = picked by the owner on 2026-12-20 (decisions.md or plan.md)
 
 Amended on 2026-12-24 for one api process, see the last lines of each: 0010, 0017, 0032 and 0036.
 
-Accepted but not built (2026-12-24, `spikes/example-need/README.md`): 0010, 0032, and the receiver half of 0018.
+Accepted but not built (2026-12-24, `spikes/example-need/README.md`): the adapter of 0010, 0032, and the receiver half of 0018.
 
 Count: 38 accepted, 3 superseded, 1 proposed (42 records).

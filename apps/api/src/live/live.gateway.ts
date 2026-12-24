@@ -1,3 +1,4 @@
+import type { IncomingMessage } from 'node:http';
 import { Inject, Logger } from '@nestjs/common';
 import {
   WebSocketGateway,
@@ -19,7 +20,12 @@ type Handshake = Pick<Socket, 'handshake'>;
  * ponytail: reaches the sockets of this process only. ADR-0010 says what to add for two.
  */
 // No long polling: one request is one connection, so a second api process needs no sticky sessions.
-@WebSocketGateway({ transports: ['websocket'], serveClient: false })
+@WebSocketGateway({
+  transports: ['websocket'],
+  serveClient: false,
+  // A refused client that stays is cut after this time.
+  connectTimeout: 10_000,
+})
 export class LiveGateway implements OnGatewayInit<Server> {
   @WebSocketServer()
   private readonly server!: Server;
@@ -33,6 +39,19 @@ export class LiveGateway implements OnGatewayInit<Server> {
 
   // Nest guards do not run on a connection, so the check is a Socket.IO middleware.
   afterInit(server: Server) {
+    // CORS does not cover WebSocket, and the browser sends the cookie from any same-site page.
+    server.engine.use(
+      (
+        request: IncomingMessage,
+        _response: unknown,
+        next: (error?: Error) => void,
+      ) =>
+        next(
+          request.headers.origin === this.webUrl
+            ? undefined
+            : new Error('origin'),
+        ),
+    );
     server.use((socket, next) => {
       this.userId(socket).then(
         (userId) => {
@@ -42,7 +61,8 @@ export class LiveGateway implements OnGatewayInit<Server> {
         },
         (error: Error) => {
           this.logger.error(error.message);
-          next(new Error('unavailable'));
+          // A refusal would be final. The client tries again after a lost connection.
+          socket.conn.close();
         },
       );
     });
@@ -76,8 +96,6 @@ export class LiveGateway implements OnGatewayInit<Server> {
   }
 
   private async userId({ handshake }: Handshake) {
-    // CORS does not cover WebSocket, and the browser sends the cookie from any same-site page.
-    if (handshake.headers.origin !== this.webUrl) return undefined;
     const session = await this.auth.api.getSession({
       headers: toHeaders(handshake.headers),
       // A renewed cookie could not reach the browser from here.

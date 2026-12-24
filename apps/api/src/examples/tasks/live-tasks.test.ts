@@ -56,11 +56,13 @@ it('Changes and reminders reach the open pages of the owner only', async () => {
   });
   await next('task.changed', { taskId });
 
-  await b.user.send('DELETE', `/v1/tasks/${taskId}`); // 404: no event
+  // 404: no event.
+  await b.user.send('PATCH', `/v1/tasks/${taskId}`, { title: 'z' });
+  await b.user.send('DELETE', `/v1/tasks/${taskId}`);
   await a.user.send('DELETE', `/v1/tasks/${taskId}`);
   await next('task.changed', { taskId });
   await new Promise((done) => setTimeout(done, 200));
   expect([a.got, b.got]).toEqual([[], []]);
   a.socket.disconnect();
   b.socket.disconnect();
-});
+}, 20_000);

@@ -4,7 +4,7 @@ import { io } from 'socket.io-client';
 import { API_URL } from '../../config.ts';
 
 /**
- * Example E4: says when the list on the server may differ from the one on screen. `onChange` also
+ * Example E4: says when the list on the server may differ from the one on screen. `change` also
  * runs on every connect, because events are lost while there is no connection. Without a socket
  * the page still works: it shows changes from elsewhere after a reload.
  */
@@ -18,6 +18,11 @@ export function useTaskEvents(on: {
     // The server refuses long polling.
     const socket = io(API_URL, { transports: ['websocket'] });
     socket.on('connect', () => change());
+    // The server closed it: the session ended. Another tab may have a new one, with a new cookie.
+    // Without one the server refuses, and that ends it.
+    socket.on('disconnect', (reason) => {
+      if (reason === 'io server disconnect') socket.connect();
+    });
     socket.on('task.changed', () => change());
     socket.on('task.reminder', (data: TaskReminderSignal) => reminder(data));
     return () => void socket.disconnect();

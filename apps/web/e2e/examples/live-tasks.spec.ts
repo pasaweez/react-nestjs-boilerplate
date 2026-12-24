@@ -1,9 +1,9 @@
 // Example E4: the open page follows changes from elsewhere.
 import { expect, test, type WebSocketRoute } from '@playwright/test';
-import { API } from '../env.ts';
+import { API, PASSWORD, WEB } from '../env.ts';
 import { noSeriousAxeIssue, signUp } from '../helpers.ts';
 
-test('live tasks: another tab, a row being edited, a lost connection, a reminder', async ({
+test('live tasks: another tab, a row being edited, a lost connection, a new session, a reminder', async ({
   page,
 }) => {
   // Due dates ask for holidays (E2). No test calls the real holiday API.
@@ -44,7 +44,8 @@ test('live tasks: another tab, a row being edited, a lost connection, a reminder
   await add('Pay rent');
   await expect(open).toContainText('Pay rent');
 
-  // The row that is being edited is deleted elsewhere: it stays until the edit ends.
+  // The row that is being edited is deleted elsewhere: it stays until the edit ends. The rest of
+  // the list follows.
   await page.getByRole('button', { name: 'Edit Pay rent' }).click();
   const title = page
     .getByRole('form', { name: 'Edit Pay rent' })
@@ -52,11 +53,10 @@ test('live tasks: another tab, a row being edited, a lost connection, a reminder
   await title.fill('Typed, not saved');
   await remove('Pay rent');
   await add('Call mum');
-  await page.waitForTimeout(500); // a reload would have happened by now
-  await expect(title).toHaveValue('Typed, not saved');
-  await expect(open).not.toContainText('Call mum');
-  await title.press('Escape');
   await expect(open).toContainText('Call mum');
+  await expect(title).toHaveValue('Typed, not saved');
+  await expect(title).toBeFocused();
+  await title.press('Escape');
   await expect(open).not.toContainText('Pay rent');
 
   // Events are lost while the connection is down. The page catches up when it is back.
@@ -67,6 +67,24 @@ test('live tasks: another tab, a row being edited, a lost connection, a reminder
   await expect(open).not.toContainText('Water plants');
   down = false;
   await expect(open).toContainText('Water plants', { timeout: 15_000 });
+
+  // The session was replaced: the server closes the old socket, and the page takes a new one.
+  const post = async (path: string, data: object) =>
+    expect(
+      (
+        await page.request.post(`${API}/api/auth/${path}`, {
+          headers: { origin: WEB },
+          data,
+        })
+      ).status(),
+    ).toBe(200);
+  await post('sign-out', {});
+  await post('sign-in/email', {
+    email: 'live@example.test',
+    password: PASSWORD,
+  });
+  await add('Fix the bike');
+  await expect(open).toContainText('Fix the bike');
 
   // The scan runs every 60 s and needs Redis, so the event is put in here.
   const tasks = (await (await page.request.get(`${API}/v1/tasks`)).json()) as {
