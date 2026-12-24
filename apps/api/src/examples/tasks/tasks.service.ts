@@ -11,6 +11,7 @@ import {
   type TaskStatus,
   type UpdateTask,
 } from '@repo/schemas';
+import { raise } from '../../outbox/decision.ts';
 import {
   TASKS_REPOSITORY,
   type TaskRow,
@@ -69,14 +70,31 @@ export class TasksService {
   }
 
   async update(ownerId: string, id: string, { dueAt, ...input }: UpdateTask) {
-    const task = await this.tasks.update(ownerId, id, (current) => ({
-      ...input,
-      ...(dueAt !== undefined && { dueAt: date(dueAt) }),
-      completedAt: completedAt(
+    const task = await this.tasks.update(ownerId, id, (current) => {
+      const completed = completedAt(
         input.status ?? current.status,
         current.completedAt,
-      ),
-    }));
+      );
+      return {
+        next: {
+          ...input,
+          ...(dueAt !== undefined && { dueAt: date(dueAt) }),
+          completedAt: completed,
+        },
+        // Only the change to done is an event, not an edit of a done task.
+        events:
+          completed && !current.completedAt
+            ? [
+                raise('task.completed', {
+                  taskId: id,
+                  title: input.title ?? current.title,
+                  completedAt: completed.toISOString(),
+                  ownerId,
+                }),
+              ]
+            : [],
+      };
+    });
     return found(task);
   }
 

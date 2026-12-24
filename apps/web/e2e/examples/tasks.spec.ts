@@ -179,3 +179,20 @@ test('tasks: add, finish, edit and delete, and keep it after a reload', async ({
   await page.getByText('Done (2)').click();
   await expect(done).toContainText('Pay rent');
 });
+
+test('task.completed: a webhook endpoint can subscribe to it', async ({
+  page,
+}) => {
+  await signUp(page, 'task-hooks@example.test');
+  await page.getByRole('link', { name: 'Webhooks' }).click();
+  // A public address that no test sends to.
+  await page.getByLabel('Endpoint URL (https)').fill('https://93.184.216.34/');
+  await page.getByRole('checkbox', { name: 'A task was completed.' }).check();
+  await noSeriousAxeIssue(page);
+  await page.getByRole('button', { name: 'Add endpoint' }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
+  const endpoint = page.locator('section').filter({
+    has: page.getByRole('heading', { name: 'https://93.184.216.34/' }),
+  });
+  await expect(endpoint).toContainText('task.completed');
+});

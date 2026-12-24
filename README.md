@@ -4,7 +4,7 @@ NestJS + React boilerplate. Prisma (SQLite, MongoDB), Better Auth with 2FA and p
 
 Domain-agnostic: the examples use one small `tasks` resource and stay apart from the core, so you can delete them (see [Remove the examples](#remove-the-examples)).
 
-Status: the core (auth, webhooks, MCP, API docs, compose) is built. Of the examples, `tasks` is built; its webhook and MCP tools are next. Rate limit, cache, Socket.IO and inbound webhooks are designed but not built (`spikes/example-need/`).
+Status: the core (auth, webhooks, MCP, API docs, compose) is built. Of the examples, `tasks` and its `task.completed` webhook are built; its MCP tools are next. Rate limit, cache, Socket.IO and inbound webhooks are designed but not built (`spikes/example-need/`).
 
 ## Run
 
@@ -36,14 +36,14 @@ docker compose up --wait
    ```sh
    git rm -r apps/api/src/examples apps/api/prisma/schema/examples \
      apps/web/src/examples apps/web/src/routes/_authed/examples apps/web/e2e/examples \
-     packages/schemas/src/examples
+     packages/schemas/src/examples scripts/test/cross/examples
    rm -rf apps/api/src/generated
    ```
 
 2. Empty the three lists that name them:
    - `apps/api/src/examples.ts`: delete the `TasksModule` import and set `modules: []`.
    - `apps/web/src/examples.ts`: set `nav: []`.
-   - `packages/schemas/src/examples.ts`: delete the line `export * from './examples/tasks.ts';`.
+   - `packages/schemas/src/examples.ts`: delete the two lines that name `./examples/` and set `exampleEvents = {}`.
 3. Regenerate the API spec, the web client and the route tree: `pnpm spec:generate && pnpm build && pnpm format`
 4. Drop the example table, and the tasks in it, with a new migration: `pnpm --filter @repo/api exec prisma migrate dev --name remove-examples`
 
