@@ -1,5 +1,5 @@
 # Runs the published images instead of a local build. Use a version from the releases page:
-# VERSION=0.1.0 docker compose -f compose.yaml -f compose.images.yaml up --wait
+# VERSION=0.2.0 docker compose -f compose.yaml -f compose.images.yaml up --wait
 x-server: &server
   image: ghcr.io/pasaweez/react-nestjs-boilerplate-server:${VERSION:?set VERSION, for example 0.1.0}
   pull_policy: missing
