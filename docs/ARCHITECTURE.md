@@ -81,15 +81,15 @@ Each app and `packages/schemas` also has `src/examples.ts` and an `examples/` fo
 1. **REST endpoint**: add the route to `<feature>.controller.ts` and the logic to `<feature>.service.ts` in `apps/<app>/src/<feature>/`. Put the request and response zod schemas in `packages/schemas/src/` and export a new file from `index.ts` (an example: from `examples.ts`). In api, run `pnpm spec:generate` at the root (it builds first) and commit `openapi.json`.
 2. **Feature**: create `apps/<app>/src/<feature>/` with controller, service, repository and tests. Core api features have no module file: list the controller and providers in `src/app.ts`. An example, and a feature in events, has a `<feature>.module.ts`.
 3. **Table or collection**: in both apps, add `<feature>.repository.ts` (interface and token) and `<feature>.prisma-repository.ts` (Prisma code).
-   - api: add the model to `prisma/schema/core.prisma`. When a row belongs to one user, add a relation to `User` with `onDelete: Cascade`, as `auth.prisma` does. `OutboxEvent` has none: it is a delivery record. An example keeps only `ownerId`, because core must not name an example. Then run `pnpm --filter @repo/api exec prisma migrate dev --name <name>` and `pnpm --filter @repo/api generate`.
+   - api: add the model to `prisma/schema/core.prisma`. When a row belongs to one user, add a relation to `User` with `onDelete: Cascade`, as `auth.prisma` does. `OutboxEvent` has none: it is a delivery record. An example puts its model in `prisma/schema/examples/` and keeps only `ownerId`, because core must not name an example. Then run `pnpm --filter @repo/api exec prisma migrate dev --name <name>` and `pnpm --filter @repo/api generate`.
    - events: add it to `prisma/schema.prisma`. There are no migrations. Run `pnpm --filter @repo/events db:push`, then `pnpm --filter @repo/events generate`.
 4. **Timed job in api**: a `JobDef` (name, interval, `run`) in the feature folder, added to the job list: `src/main.ts` for core, `src/examples.ts` for an example. A core job that needs a setting is a function that takes the value and returns the `JobDef`; `main.ts` calls it with the config.
 5. **Queue job in events**: the payload schema in `packages/schemas/src/jobs.ts`, the processor in `apps/events/src/jobs/<job>/`, registered in `start-worker.ts`. A job that reads api data runs in api (ADR-0041). A BullMQ job id must not contain `:`.
-6. **Webhook event**: a `defineEvent` entry with `raisedBy: 'app'` in `packages/schemas/src/events/core.ts` (an example: its own file, listed in `examples.ts`). The endpoint page, the fan-out and `openapi.json` read the catalog, so they need no change. In the prisma repository, call `appendEvents(tx, ...)` in the transaction that changes the data (example: `tasks.prisma-repository.ts`). Then run `pnpm spec:generate`.
+6. **Webhook event**: a `defineEvent` entry with `raisedBy: 'app'` in `packages/schemas/src/events/core.ts` (an example: its own file, listed in `examples.ts`). The endpoint page, the fan-out and `openapi.json` read the catalog, so they need no change. Add the name to the list in `catalog.test.ts`. In the prisma repository, call `appendEvents(tx, ...)` in the transaction that changes the data (example: `tasks.prisma-repository.ts`). Then run `pnpm spec:generate`.
 7. **Socket event**: an entry in `coreSocketEvents` in `packages/schemas/src/socket-events.ts` (an example: `exampleSocketEvents` in `examples.ts`). Send it from the service with `LiveGateway.send`, after the commit. Then run `pnpm spec:generate` and commit `asyncapi.yaml`.
 8. **External API**: a service in the feature folder with its own `HttpClient`: set `timeout` and `retry.attempts` (example: `examples/holidays/holidays.service.ts`).
 9. **MCP tool**: a `ToolDef` in `apps/mcp/src/tools.ts` (core) or `apps/mcp/src/examples/<example>/`, with a zod input schema (in `packages/schemas` when api uses it too). It calls api `/internal/*` only, with all input in the body, never in the path.
-10. **Internal route in api**: under `/internal/`, with `@Public()` and the internal token guard. `@Public()` turns off the session check, so the route is open without the guard.
+10. **Internal route in api**: under `/internal/`, with `@Public()`, the internal token guard and `@ApiExcludeController()`. `@Public()` turns off the session check, so the route is open without the guard.
 11. **Page**: `apps/web/src/routes/_authed/<path>.tsx` for a signed-in page with the normal layout, else `routes/<path>.tsx`. The link goes in `src/features/layout/layout.tsx` (an example: in `src/examples.ts`). Feature parts go in `src/features/<feature>/`. Data comes through the orval hooks in `src/api/gen/`. A failed call throws an `Error` (`src/api/mutator.ts`), also where the generated error type names a response body.
 12. **Environment variable**: `.env.example`, that service in `compose.yaml` (without it the container never gets the value), and that app's `src/config.ts`. An example reads its own in `src/examples/<example>/*.config.ts`. A variable for the web page is read at build time: it goes in `build.args` in `compose.yaml` and in an `ARG` in the `Dockerfile`.
 13. **Tests**: unit tests beside the file as `<name>.test.ts`; tests over several services in `scripts/test/cross/`; browser tests in `apps/web/e2e/`.
@@ -98,7 +98,7 @@ Each app and `packages/schemas` also has `src/examples.ts` and an `examples/` fo
 
 ## Patterns
 
-**Repository.** A service gets an interface through `@Inject(TOKEN)`, and one `*.prisma-repository.ts` implements it with the types of `@repo/schemas`. There is no base class: each interface has one implementation. No tool checks that only these files import Prisma, so check it in review (ADR-0027).
+**Repository.** A service gets an interface through `@Inject(TOKEN)`, and one `*.prisma-repository.ts` implements it. The interface never shows a Prisma type. There is no base class: each interface has one implementation. No tool checks that only these files import Prisma, so check it in review (ADR-0027). The two exceptions are in `AGENTS.md`.
 
 **Writes to SQLite.** The Prisma adapter for better-sqlite3 has a bug ([prisma/orm#30623](https://github.com/prisma/orm/issues/30623)): a write can join the open transaction of another request and is lost when that one rolls back. `src/db/db.ts` guards against it with a lock.
 
@@ -106,7 +106,7 @@ Each app and `packages/schemas` also has `src/examples.ts` and an `examples/` fo
 - Remove only the lock, and only when the fix is released and `db.test.ts` passes without it.
 - `@prisma/adapter-libsql` does not have the bug, but inserts were 1.4 to 1.8 times slower and it still needs a write lock.
 
-**Queues.** The code uses BullMQ directly, not `@nestjs/bullmq`. With Redis down, that module never finished its start, so the app could not serve requests. Now `api` starts and answers without Redis.
+**Queues.** The code uses BullMQ directly, not `@nestjs/bullmq`. With Redis down, that module never finished its start, so the app could not serve requests. Also, two processors on one queue shared the jobs at random. Now `api` starts and answers without Redis.
 
 **Raw body.** `api` starts with `rawBody: true`. Never set `bodyParser: false`: it turns the raw body off with no error, and Better Auth needs it.
 
@@ -114,12 +114,12 @@ Each app and `packages/schemas` also has `src/examples.ts` and an `examples/` fo
 
 | Surface | Path | Who can call it |
 |---|---|---|
-| Public | `/v1/public/*` | Anyone. Marked `@Public()`, read only, with a rate limit. |
+| Public | `/v1/public/*` | Anyone. Marked `@Public()`, read only. Give each route a rate limit, as the holidays example does. |
 | Private | `/v1/*` | A browser with a session cookie. The service checks the owner. |
-| Auth | `/api/auth/*`, `/.well-known/*` | Better Auth, with its own origin check and rate limit |
+| Auth | `/api/auth/*`, `/.well-known/oauth-authorization-server/*` | Better Auth, with its own origin check and rate limit |
 | Live | `/socket.io/` | WebSocket only, with a session and the `Origin` of the web app |
 | Internal | `/internal/*` on `api`, all of `events` | Other services with `INTERNAL_TOKEN`. Not in `openapi.json`. |
-| MCP | `/mcp` on `mcp` | An OAuth access token or an API key. Cookies are never read. |
+| MCP | `/mcp` on `mcp` | An OAuth access token or an API key. Cookies are never read. `/.well-known/oauth-protected-resource` tells a client where to sign in. |
 
 One global guard asks for a session on every route that is not `@Public()`.
 
@@ -137,7 +137,7 @@ What the code does:
 What you must know before you go live:
 
 - **OIDC sign-in skips TOTP.** The app does not check `acr` or `amr`. Two-factor for those users is the job of the identity provider.
-- **CSRF on `/v1` rests on `SameSite=Lax`** and on CORS for one origin. Better Auth checks the origin of its own routes; our routes do not, and no test covers this. If you set `SameSite=None`, add an origin check.
+- **CSRF on `/v1` rests on `SameSite=Lax`** and on CORS for one origin. Better Auth checks the origin of its own routes; our routes do not, and no test sends a write from another site. If you set `SameSite=None`, add an origin check.
 - **No account lockout.** The sign-in limit is per IP address and path.
 - **Tokens after sign-out.** An access token works until it expires (`MCP_ACCESS_TOKEN_TTL`, 900 s). A refresh token lives 30 days, each use starts a new 30 days, and it survives sign-out. Revoke is the control. After Revoke, a code that was issued but not used yet still works for up to 600 s.
 - **Webhook secrets are plain text in MongoDB**, because the worker signs with them. There is no route to change a secret. The sender can sign with several.
@@ -145,17 +145,18 @@ What you must know before you go live:
 
 ## Limits
 
-Run **one `api` process**. Four things depend on it:
+Run **one `api` process**. Five things depend on it:
 
 - Writes from two processes to one SQLite file are not tested, except the outbox claim.
 - `LiveGateway` reaches only the sockets of its own process (ADR-0010).
 - The holiday cache is in memory (ADR-0017).
 - The counts of the public rate limit are in memory (ADR-0036).
+- The counts of the sign-in rate limit are in memory, the default of Better Auth.
 
 More limits:
 
 - Timed jobs run in the `api` process, so a slow job slows requests.
-- Users cannot be deleted yet. When you add it, also delete their endpoints and deliveries in MongoDB (`ownerId` has no foreign key) and their example tasks.
+- Users cannot be deleted yet. When you add it, also delete what has no relation to `User`: their API keys (a key would keep working), their endpoints and deliveries in MongoDB, and their example tasks.
 - A job that fails its last attempt logs `failed for good`. Set an alert on that text.
 - There is no load test, no test behind a real reverse proxy, and no test that kills `api` between "add the job" and "mark the row".
 - Limits and intervals, such as 500 tasks or a scan every 60 s, are design choices, not measured. Change them when you need to.

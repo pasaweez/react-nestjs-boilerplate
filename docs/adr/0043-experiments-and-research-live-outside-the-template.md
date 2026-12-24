@@ -3,7 +3,7 @@ status: accepted
 date: 2026-12-24
 ---
 
-# Experiments and research live outside the template
+# 0043. Experiments and research live outside the template
 
 ## Context and Problem Statement
 
@@ -25,13 +25,13 @@ The repository is a template: a new project starts with a copy of every file on 
 
 Chosen option: "Remove them from `main` and link to the last commit that has them".
 
-* The archive is [commit d1bdd93](https://github.com/pasaweez/react-nestjs-boilerplate/tree/).
+* The archive is [commit d1bdd93](https://github.com/pasaweez/react-nestjs-boilerplate/tree/d1bdd93b113c8db5e484ad1ee2a850dedfbc58bb).
 * `docs/ARCHITECTURE.md` and `docs/SPEC.md` replace the long design and spec. They say what is true now, with no history.
 * A new experiment lives in its own repository. The decision record gives its result and a link.
 
 ### Consequences
 
-* Good, because a new project starts with about 330 files, not 2,966
+* Good, because a new project starts with about 320 files, not 2,966
 * Bad, because the evidence is one link away, and that link needs GitHub
 
 ### Confirmation
@@ -43,7 +43,7 @@ A reviewer checks that a pull request adds no experiment or research folder.
 ### Keep them on main
 
 * Good, because code and evidence are together
-* Bad, because each new project must delete them. None of 8 similar boilerplates we looked at has such a folder
+* Bad, because each new project must delete them. None of 8 similar public boilerplates had such a folder (GitHub file lists, 2026-12-24)
 
 ### Rewrite the git history
 

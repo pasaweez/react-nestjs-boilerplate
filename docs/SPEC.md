@@ -18,7 +18,7 @@ The rules the code follows, and the test that proves each one. The ids (K1, E1) 
 
 - Every route needs a session, unless it is marked `@Public()`.
 - `events` answers only calls with the internal token.
-- Tests: `boundary.test.ts` calls every private route in `openapi.json` with no session; `scripts/test/cross/internal-token.test.ts`
+- Tests: `boundary.test.ts` calls every route with no session and compares the open ones with a fixed list; `scripts/test/cross/internal-token.test.ts`
 
 ### K3. Webhook delivery
 
@@ -33,13 +33,13 @@ The rules the code follows, and the test that proves each one. The ids (K1, E1) 
 | Step | Interval and size | Lease | Where |
 |---|---|---|---|
 | Outbox to Redis | Every 1 s, at most 500 rows | 5 s | `apps/api/src/outbox/outbox.jobs.ts` |
-| Fan-out | 20 attempts | - | `apps/events/src/jobs/fan-out-event/` |
-| Send | 10 senders; 10 s for DNS, 15 s for the request | 60 s | `apps/events/src/jobs/relay-deliveries/` |
+| Fan-out | 20 attempts, set in `outbox.jobs.ts` | - | `apps/events/src/jobs/fan-out-event/` |
+| Send | 10 senders; 10 s for DNS, 15 s for the request | 60 s | `apps/events/src/jobs/relay-deliveries/`, `packages/nest-common/src/webhook-sender.ts` |
 
 ### K4. MCP auth
 
 - An MCP client signs in with OAuth (code and PKCE) or sends an API key.
-- Clients are created with `scripts/seed-mcp-client.ts`. They cannot register themselves.
+- Clients are created with `apps/api/scripts/seed-mcp-client.ts`. They cannot register themselves.
 - The user sees connected apps in **Security** settings and can revoke them.
 - One core tool: `whoami`.
 - Tests: `scripts/test/cross/mcp-auth.test.ts`
@@ -55,7 +55,7 @@ The rules the code follows, and the test that proves each one. The ids (K1, E1) 
 - `docker compose up --wait` starts everything. CI runs the same stack in the browser tests.
 - `api` starts and serves requests while Redis is down. The outbox continues when Redis is back.
 - Every timed job in `api` uses one queue, `api-schedules`. At start, `api` removes schedules that are no longer in the code.
-- Tests: `apps/web/e2e/compose.spec.ts`
+- Tests: `apps/api/src/jobs/jobs.test.ts`, `apps/web/e2e/compose.spec.ts`
 
 ### K7. Example removal
 
@@ -84,7 +84,7 @@ A user has at most 500 tasks.
 
 - `GET /v1/public/holidays?year=<yyyy>` is open to anyone, with a limit per client IP. The task form shows a hint when the due date is a holiday.
 - The data comes from the OpenHolidays API for the country in `HOLIDAY_COUNTRY`. Only nationwide holidays count.
-- One call at a time: 2 s per attempt, 3 attempts, then no new call for 30 s. A year stays fresh for 24 h. After that the old list is served, marked `stale`, while a refresh runs. With no list at all the answer is 503.
+- One call at a time for each year: 2 s per attempt, 3 attempts, then no new call for 30 s. A year stays fresh for 24 h. After that the old list is served, marked `stale`, while a refresh runs. With no list at all the answer is 503.
 - An empty list does not say whether the country is covered. `api` logs a warning.
 - **The licence notice is required.** The data is under ODbL-1.0. The answer (`notice`), the hint and the example README show it. We found no terms page and no published rate limit for the API.
 - Nager.Date is not used, because commercial use needs a sponsorship.
@@ -98,10 +98,10 @@ A user has at most 500 tasks.
 
 ### E4. Live tasks
 
-- A change, also one through MCP, sends `task.changed` to the open pages of the owner. A reminder sends `task.reminder`.
-- The page loads the list again on each signal and on each connect, because signals are lost while it is offline.
+- A change, also one through MCP, sends `task.changed` to the open pages of the owner. A reminder sends `task.reminder`, which marks the row.
+- The page loads the list again on each `task.changed` and on each connect, because signals are lost while it is offline.
 - A row in edit mode stays as it is until the edit ends.
-- A reminder shows only in a page that is open at that time. The webhook is the lasting one.
+- A reminder shows only in a page that is open at that time, and a reload clears it. The webhook is the lasting one.
 - Proof: `live-tasks.test.ts`, "Changes and reminders reach the open pages of the owner only"
 
 ### E5. Task webhooks
@@ -116,5 +116,5 @@ A user has at most 500 tasks.
 
 ## Not built
 
-- **Incoming webhooks** (E6, a triage inbox). Nothing needs them yet. ADR-0018 has the design.
+- **Incoming webhooks** (E6, a triage inbox). Nothing needs them yet. The design is in the [old spec](https://github.com/pasaweez/react-nestjs-boilerplate/blob/d1bdd93b113c8db5e484ad1ee2a850dedfbc58bb/docs/spec/SPEC.md#e6-triage-inbox-inbound-webhook).
 - **A second `api` process.** See [Limits](ARCHITECTURE.md#limits).
