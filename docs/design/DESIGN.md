@@ -76,7 +76,7 @@ C4Container
 One line per container, with its evidence:
 - web: React SPA, TanStack Router file routes and TanStack Query (decisions.md, Frontend); shadcn/ui + Tailwind (plan.md section 13).
 - api: NestJS + Fastify (decisions.md, Backend); Prisma 7 on SQLite (decisions.md, Data layer); Better Auth with argon2id (decisions.md); Socket.IO sharded adapter (websocket.md 3.1). Under ADR-0041 (proposed) api also holds the tasks example, the event outbox and the jobs that read tasks; they run in the api process. Design call, not measured.
-- events: the MongoDB service the owner asked for ("2 services in the boilerplate to show both", decisions.md Data layer), renamed from `alerts` on 2026-12-20. Role (ADR-0041, proposed): webhook endpoints, deliveries and their attempt logs, all core, so MongoDB keeps a real role after `examples:remove`; the Mongo claim is the tested case (outbox-mongo.md 3.1 to 3.4). Design call, not measured.
+- events: the MongoDB service the owner asked for ("2 services in the boilerplate to show both", decisions.md Data layer), renamed from `alerts` on 2026-12-20. Role (ADR-0041, proposed): webhook endpoints, deliveries and their attempt logs, all core, so MongoDB keeps a real role after the examples are removed; the Mongo claim is the tested case (outbox-mongo.md 3.1 to 3.4). Design call, not measured.
 - worker: a second entry point of the events app, not its own service (ADR-0026). It consumes `fan-out-event` and runs the delivery relay. Design call, not measured.
 - mcp: separate server on the official TS SDK (decisions.md, MCP; mcp-apidocs.md 3.1: Inspector 5/5 on stdio and HTTP).
 - SQLite file: owned by api only. No other container opens it. Multi-container access to one SQLite file was never tested (security.md 3.3 used processes on one host); 2 api processes writing it through Prisma 7 is also untested (SPEC.md section 7.4).
@@ -146,7 +146,7 @@ Render check: all three diagrams rendered with `@mermaid-js/mermaid-cli` (sectio
 | 12 | SSRF control on webhook URLs | K3 | events `endpoints` (registration) and worker (send) |
 | 13 | Redis cache with single-flight | E2 | `nest-common` HTTP client factory |
 | 14 | CI, compose, agent files | K6 | `.github/workflows/ci.yml`, `compose.yaml`, root and per-app agent files |
-| 15 | Example removal | K7 | `pnpm examples:remove`, `src/examples.ts` per app, Oxlint import rule |
+| 15 | Example removal | K7 | Steps in `README.md`, `src/examples.ts` per app, Oxlint import rule |
 
 Every capability maps to at least one component. Weakest evidence: 3 (code-first `webhooks` block untested, mcp-apidocs.md 3.4), 14 (CI never ran, tooling.md 3.6), 15 (not run before). Mapping source: SPEC.md section 5.
 
@@ -169,7 +169,7 @@ pnpm workspace with `apps/` and `packages/` (Turborepo: "We recommend starting w
 react-nestjs-boilerplate/
   AGENTS.md                      root rules: commands, placement rules, gotchas
   CLAUDE.md                      "@AGENTS.md" plus Claude-only lines
-  package.json                   private root; scripts call turbo; `examples:remove`
+  package.json                   private root; scripts call turbo
   pnpm-workspace.yaml            apps/*, packages/*
   turbo.json                     build, test, lint, typecheck, spec:check
   tsconfig.base.json             shared compiler options (copied into each Docker build)
@@ -183,7 +183,7 @@ react-nestjs-boilerplate/
   apps/
     web/                         React SPA
       src/routes/                TanStack Router file routes, one file per route
-      src/routes/examples/       example pages under /examples/... (deleted by examples:remove)
+      src/routes/_authed/examples/  example pages under /examples/...
       src/features/<feature>/    components and hooks of one feature
       src/examples/<example>/    example components and hooks
       src/api/gen/               orval output; generated, never edited

@@ -1,17 +1,13 @@
 // The type assertions and `@ts-expect-error` lines are checked by `typecheck`, not by Vitest.
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { z } from 'zod';
-import {
-  eventCatalog,
-  raise,
-  raiser,
-  type AppEventType,
-  type EventType,
-} from './catalog.ts';
+import { eventCatalog, raise, raiser, type AppTypesOf } from './catalog.ts';
+import { coreEvents } from './core.ts';
 import { defineEvent } from './define.ts';
 
+// Built on the core catalog, so the test holds whether or not examples are installed.
 const fixture = {
-  ...eventCatalog,
+  ...coreEvents,
   'note.created': defineEvent({
     raisedBy: 'app',
     summary: 'Test only.',
@@ -22,10 +18,13 @@ const fixture = {
 };
 
 describe('event catalog', () => {
-  it('compiles with the empty examples map', () => {
-    expectTypeOf<EventType>().toEqualTypeOf<'webhook.test'>();
-    expectTypeOf<AppEventType>().toEqualTypeOf<never>();
-    expect(Object.keys(eventCatalog)).toEqual(['webhook.test']);
+  it('the core catalog has webhook.test and no app events', () => {
+    expectTypeOf<keyof typeof coreEvents>().toEqualTypeOf<'webhook.test'>();
+    expectTypeOf<AppTypesOf<typeof coreEvents>>().toEqualTypeOf<never>();
+    expect(Object.keys(coreEvents)).toEqual(['webhook.test']);
+    expect(Object.keys(eventCatalog)).toEqual(
+      expect.arrayContaining(['webhook.test']),
+    );
   });
 
   it('raise() accepts only app event types with their data shape', () => {
@@ -50,7 +49,7 @@ describe('event catalog', () => {
       raiseFixture('note.deleted', { noteId: 'n1', ownerId: 'u1' });
       // @ts-expect-error written by events, not through the outbox
       raiseFixture('webhook.test', { endpointId: 'e1', message: 'hi' });
-      // @ts-expect-error the core catalog has no app events
+      // @ts-expect-error webhook.test is written by events, not raised by app
       raise('webhook.test', { endpointId: 'e1', message: 'hi' });
       // @ts-expect-error an app event must name its owner user
       defineEvent({

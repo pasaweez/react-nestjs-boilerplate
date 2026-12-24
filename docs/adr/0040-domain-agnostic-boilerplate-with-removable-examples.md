@@ -61,4 +61,6 @@ SPEC.md K7: after `pnpm examples:remove`, build, typecheck, lint, test and `dock
 
 ## More Information
 
+2026-12-24: the owner dropped the `pnpm examples:remove` command. Removal is now a few manual steps in `README.md`. Today there is one example, and the command with its test cost 393 added lines in 25 files that every new example would have to keep up to date. About 50 repos were checked: some frontend boilerplates have such a command (Ignite, Expo, react-boilerplate, react-slingshot), and none was found in about 20 NestJS repos. The seam (`src/examples.ts`) and the Oxlint import rule stay. Look at the command again when there are enough examples that people make mistakes removing them by hand. Where this record or a later one says `examples:remove`, read "the manual steps".
+
 Supersedes ADR-0001. Spec: `docs/spec/SPEC.md`. Impact on other docs: `docs/spec/domain-agnostic-impact.md`. Prior art for the removal step: react-boilerplate `npm run clean` (`internals/scripts/clean.js`).

@@ -36,7 +36,7 @@ The base is candidate 2, "explicit manifest, plain data". Nothing is found at ru
 - Each event has `raisedBy` (app or events), a zod `data` schema, a `key`, and a `subject` (the owner user id). With no operator events, every event goes to the owner's endpoints, so no `audience` field.
 - `catalog.ts` joins core events and example events in one line.
 - These all come from the catalog: the type of `raise()`, the outbox key, the list of events a user can subscribe to, fan-out routing, payload checks, and the OpenAPI `webhooks` block.
-- After `examples:remove`, the example events are gone from every one of these places.
+- After the examples are removed, the example events are gone from every one of these places.
 
 ### One way to write a row and an event
 
@@ -56,7 +56,7 @@ The base is candidate 2, "explicit manifest, plain data". Nothing is found at ru
 
 - Each app has `src/manifest.ts` (the manifest type and an empty value) and `src/examples.ts` (the list of Nest modules, jobs, MCP tools, or nav links).
 - Core reads only the manifest. Oxlint fails any other import of `examples/`.
-- `pnpm examples:remove` deletes every `examples` folder, rewrites each `src/examples.ts` to the empty value, deletes the route tree, and regenerates the specs. Then it prints the migration step.
+- An adopter removes the examples by hand: delete the example folders, empty each `src/examples.ts`, regenerate, add one migration (`README.md`, "Remove the examples"). There is no script (ADR-0040, 2026-12-24).
 
 ### Jobs
 

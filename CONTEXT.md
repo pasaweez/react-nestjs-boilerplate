@@ -27,7 +27,7 @@ One try at sending a Delivery.
 _Avoid_: Retry, request, call
 
 **Example**:
-Code under an `examples/` folder, which `pnpm examples:remove` deletes.
+Code under an `examples/` folder, which an adopter can delete without touching core.
 _Avoid_: Demo, sample
 
 **Core**:
