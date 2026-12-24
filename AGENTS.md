@@ -12,6 +12,8 @@ Domain-agnostic NestJS + React boilerplate. Feature examples live in `examples/`
 - Browser tests (needs Docker): `pnpm test:e2e`. Do not run it beside `pnpm test:repo`: they share containers. Once: `pnpm --filter @repo/web exec playwright install chromium`
 - Run the stack: `cp .env.example .env && docker compose up --wait`
 - Browser tests against compose, as CI runs them: `pnpm test:e2e:compose` (ports 3000, 3001, 5173, 9090 must be free)
+- After a change to an api route, a shared schema or a socket event: `pnpm spec:generate`, then commit `apps/api/openapi.json` and `apps/api/asyncapi.yaml`.
+- After a change to `apps/api/prisma/schema/`: `pnpm --filter @repo/api exec prisma migrate dev --name <name>`, then `pnpm --filter @repo/api generate`. `apps/events` has no migrations: `pnpm --filter @repo/events db:push`, then `generate`.
 - Lint and format: `pnpm lint`, `pnpm format:check`
 - Secret scan of the git history (needs Docker): `pnpm secrets:scan`
 - Release: `docs/RELEASING.md`. Never move a version tag, and never push with `--tags`.
@@ -21,10 +23,12 @@ Domain-agnostic NestJS + React boilerplate. Feature examples live in `examples/`
 
 Follow `docs/design/DESIGN.md` section 7 ("Folder tree" and "Where new code goes"). Short form:
 
-- Nest code: `apps/<app>/src/<feature>/` with module, controller, service, repository, prisma-repository, tests.
+- Nest code: `apps/<app>/src/<feature>/` with controller, service, repository, prisma-repository, tests. Core api features are registered in `apps/api/src/app.ts`; examples and events features have a module.
 - Shared zod schemas: `packages/schemas/src/` (no Nest imports).
 - Pages: `apps/web/src/routes/`; feature parts in `apps/web/src/features/<feature>/`.
-- Core queue jobs: `apps/events/src/jobs/<job>/` (jobs that read api data run in api, ADR-0041); example code: `apps/<app>/src/examples/<example>/`.
+- Core queue jobs: `apps/events/src/jobs/<job>/` (jobs that read api data run in api, ADR-0041); example code: `apps/<app>/src/examples/<example>/`, registered in `src/examples.ts`.
+- Timed jobs in api: a `JobDef`, listed in `src/main.ts` (core) or `src/examples.ts` (example).
+- A new environment variable: `.env.example`, the service in `compose.yaml`, and the config file. For web: `build.args` in `compose.yaml` and an `ARG` in the `Dockerfile`.
 
 ## Rules
 
