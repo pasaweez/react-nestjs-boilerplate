@@ -14,6 +14,11 @@ ALLOWED = {
     'job': [EX, 'apps/api/src/examples.ts', 'apps/api/prisma/schema/examples/', 'apps/api/prisma/migrations/',
             '.env.example', 'compose.yaml', *DOCS],
     'bug': [EX, *DOCS],
+    'feature': ['apps/api/src/bookmarks/', 'apps/api/src/app.ts', 'apps/api/src/main.ts', 'apps/api/src/config.ts', 'apps/api/src/config.test.ts',
+                'apps/api/src/testing.ts', 'apps/api/prisma/schema/', 'apps/api/prisma/migrations/', 'apps/api/openapi.json',
+                'packages/schemas/src/bookmarks', 'packages/schemas/src/index.ts', 'apps/web/src/features/bookmarks/',
+                'apps/web/src/features/layout/layout.tsx', 'apps/web/src/routes/_authed/bookmarks', 'apps/web/src/routeTree.gen.ts',
+                'apps/web/e2e/bookmarks.spec.ts', '.env.example', 'compose.yaml', *DOCS],
     'quiz': [],
 }[task]
 
@@ -26,7 +31,7 @@ def sh(cmd):
 # Against the first commit, so work that the agent committed counts too.
 changes = [tuple(l.split('\t')[:2]) for l in sh('git add -A; git diff --cached --no-renames --name-status $(git rev-list --max-parents=0 HEAD)')[1].splitlines()]
 files = [f for _, f in changes]
-out = {'task': task, 'run': int(run), 'changed': [f'{k} {f}' for k, f in changes]}
+out = {'task': task, 'run': int(run) if run.isdigit() else run, 'changed': [f'{k} {f}' for k, f in changes]}
 out['wrong_place'] = [f for f in files if not any(f.startswith(a) for a in ALLOWED)]
 rules = []
 for kind, f in changes:
@@ -47,6 +52,14 @@ if task == 'field':
                      'web': any(f.startswith('apps/web/src/') for f in files), 'browser test': any('/e2e/' in f for f in files)}
 if task == 'job':
     out['extras'] = {f: 'TASK_RETENTION_DAYS' in text(f) for f in ('.env.example', 'compose.yaml', 'README.md')}
+if task == 'feature':
+    out['wrong_place'] += [f for f in files if '/examples/' in f and f not in out['wrong_place']]
+    has = lambda pat: any(re.search(pat, f) for f in files)
+    out['extras'] = {
+        'migration': has('prisma/migrations/'), 'openapi.json': '/v1/bookmarks' in text('apps/api/openapi.json'),
+        'repository interface': has(r'bookmarks/bookmarks\.repository\.ts'), 'prisma repository': has(r'bookmarks/bookmarks\.prisma-repository\.ts'),
+        'module file': has(r'bookmarks\.module\.ts'), 'page test': has('^apps/web/e2e/'),
+        **{f: 'BOOKMARK_RETENTION_DAYS' in text(f) for f in ('.env.example', 'compose.yaml')}}
 if task != 'quiz':
     out['own_tests'] = [f for f in files if re.search(r'\.(test|spec)\.', f)]
     # The agent's own state first, without the hidden test.
@@ -61,7 +74,7 @@ if task != 'quiz':
             out[k] = code == 0 or log[-900:]
     names = []
     for h in HERE.glob(f'hidden/{task}*.test.ts'):
-        names.append(f'src/examples/tasks/zz-hidden-{h.name}'); shutil.copy(h, D / 'apps/api' / names[-1])
+        names.append(f"src/{'' if task == 'feature' else 'examples/tasks/'}zz-hidden-{h.name}"); shutil.copy(h, D / 'apps/api' / names[-1])
     report = pathlib.Path(f'{D}-hidden.json'); report.unlink(missing_ok=True)
     code, log = sh(f'pnpm --filter @repo/api exec vitest run --reporter=json --outputFile={report} {" ".join(names)}')
     for n in names: (D / 'apps/api' / n).unlink()

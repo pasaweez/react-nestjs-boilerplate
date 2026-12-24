@@ -25,7 +25,7 @@ Follow `docs/design/DESIGN.md` section 7 ("Folder tree" and "Where new code goes
 
 - Nest code: `apps/<app>/src/<feature>/` with controller, service, repository, prisma-repository, tests. Core api features are registered in `apps/api/src/app.ts`; examples and events features have a module.
 - Shared zod schemas: `packages/schemas/src/` (no Nest imports).
-- Pages: `apps/web/src/routes/`; feature parts in `apps/web/src/features/<feature>/`.
+- Pages: `apps/web/src/routes/_authed/` for a signed-in page, else `apps/web/src/routes/`; feature parts in `apps/web/src/features/<feature>/`.
 - Core queue jobs: `apps/events/src/jobs/<job>/` (jobs that read api data run in api, ADR-0041); example code: `apps/<app>/src/examples/<example>/`, registered in `src/examples.ts`.
 - Timed jobs in api: a `JobDef`, listed in `src/main.ts` (core) or `src/examples.ts` (example).
 - A new environment variable: `.env.example`, the service in `compose.yaml`, and the config file. For web: `build.args` in `compose.yaml` and an `ARG` in the `Dockerfile`.
