@@ -50,8 +50,9 @@ export class TasksPrismaRepository implements TasksRepository {
       const current = await tx.task.findFirst({ where: { id, ownerId } });
       if (!current) return null;
       const { next, events } = decide(row(current));
+      const task = await tx.task.update({ where: { id }, data: next });
       await appendEvents(tx, events);
-      return row(await tx.task.update({ where: { id }, data: next }));
+      return row(task);
     });
   }
 

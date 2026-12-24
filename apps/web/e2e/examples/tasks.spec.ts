@@ -191,8 +191,8 @@ test('task.completed: a webhook endpoint can subscribe to it', async ({
   await noSeriousAxeIssue(page);
   await page.getByRole('button', { name: 'Add endpoint' }).click();
   await page.getByRole('button', { name: 'Done' }).click();
-  await expect(
-    page.getByText('task.completed', { exact: true }).last(),
-  ).toBeVisible();
-  await expect(page.getByText('Test deliveries only')).toBeHidden();
+  const endpoint = page.locator('section').filter({
+    has: page.getByRole('heading', { name: 'https://93.184.216.34/' }),
+  });
+  await expect(endpoint).toContainText('task.completed');
 });

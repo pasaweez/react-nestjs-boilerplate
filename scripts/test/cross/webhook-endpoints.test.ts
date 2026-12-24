@@ -5,6 +5,7 @@ import {
   type Client,
 } from '../../../apps/api/src/testing.ts';
 import { DeliveriesPrismaRepository } from '../../../apps/events/src/deliveries/deliveries.prisma-repository.ts';
+import { PrismaClient } from '../../../apps/events/src/generated/client.ts';
 import { attacks, startCanary } from './attacks.ts';
 import { startStack } from './harness.ts';
 import { MONGO_URL } from './mongo.ts';
@@ -26,6 +27,10 @@ beforeAll(async () => {
 afterAll(async () => {
   canary.close();
   await stack.close();
+  // The files share one database, and a worker in the next file would send what is left here.
+  const mongo = new PrismaClient({ datasourceUrl: MONGO_URL });
+  await mongo.webhookEndpoint.deleteMany(); // cascades to deliveries
+  await mongo.$disconnect();
 });
 
 const create = (who: Client, url: string, eventTypes: string[] = []) =>
