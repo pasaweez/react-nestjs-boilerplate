@@ -1,0 +1,73 @@
+asyncapi: 3.0.0
+info:
+  title: Quake Watch realtime events
+  version: 0.1.0
+  description: Socket.IO events pushed by the Quake Watch server. Clients connect with socket.io-client v4 and an access token in the handshake auth.
+defaultContentType: application/json
+servers:
+  production:
+    host: api.example.com
+    protocol: wss
+    pathname: /socket.io/
+    description: Socket.IO v4 over WebSocket. The AsyncAPI protocol field has no Socket.IO value, so `wss` is used and the path is /socket.io/.
+    security:
+      - $ref: "#/components/securitySchemes/handshakeToken"
+channels:
+  quakeNew:
+    address: quake.new
+    description: Every new quake. Public room, no token needed beyond the handshake.
+    messages:
+      quakeNew:
+        $ref: "#/components/messages/QuakeNew"
+  areaAlert:
+    address: area.alert
+    description: A quake matched one of the user's watch areas. Sent to the owner's private room only.
+    messages:
+      areaAlert:
+        $ref: "#/components/messages/AreaAlert"
+operations:
+  receiveQuakeNew:
+    action: receive
+    channel:
+      $ref: "#/channels/quakeNew"
+    summary: Client receives each new quake
+  receiveAreaAlert:
+    action: receive
+    channel:
+      $ref: "#/channels/areaAlert"
+    summary: Client receives an alert for its watch areas
+components:
+  securitySchemes:
+    handshakeToken:
+      type: httpApiKey
+      name: token
+      in: query
+      description: Access token sent in the Socket.IO handshake `auth` object.
+  messages:
+    QuakeNew:
+      name: quake.new
+      title: New quake
+      payload:
+        $ref: "#/components/schemas/Quake"
+    AreaAlert:
+      name: area.alert
+      title: Watch area alert
+      payload:
+        type: object
+        required: [areaId, quake]
+        properties:
+          areaId:
+            type: integer
+          quake:
+            $ref: "#/components/schemas/Quake"
+  schemas:
+    Quake:
+      type: object
+      required: [id, mag, place, time, lat, lon]
+      properties:
+        id: { type: string }
+        mag: { type: number }
+        place: { type: string }
+        time: { type: integer, description: Unix milliseconds. }
+        lat: { type: number }
+        lon: { type: number }

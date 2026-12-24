@@ -1,0 +1,4 @@
+{ "name": "client-fetch", "private": true, "type": "module",
+  "scripts": { "generate": "openapi-typescript ../../mono/packages/contracts/spec/openapi.yaml -o src/gen/schema.ts", "build": "vite build" },
+  "dependencies": { "openapi-fetch": "0.17.0" },
+  "devDependencies": { "openapi-typescript": "7.13.0", "typescript": "5.9.3", "vite": "8.4.4" } }

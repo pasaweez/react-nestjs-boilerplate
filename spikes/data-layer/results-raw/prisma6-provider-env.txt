@@ -1,0 +1,36 @@
+Prisma schema loaded from ../../../../../../../../tmp/p6env/schema.prisma
+
+Error: Prisma schema validation - (validate wasm)
+Error code: P1012
+[1;91merror[0m: [1mA datasource must not use the env() function in the provider argument.[0m
+  [1;94m-->[0m  [4m/tmp/p6env/schema.prisma:5[0m
+[1;94m   | [0m
+[1;94m 4 | [0m}
+[1;94m 5 | [0m[1;91mdatasource db {[0m
+[1;94m 6 | [0m  provider = env("DB_PROVIDER")
+[1;94m 7 | [0m  url      = env("DATABASE_URL")
+[1;94m 8 | [0m}
+Prisma schema loaded from ../../../../../../../../tmp/p6env/schema2.prisma
+
+Error: Prisma schema validation - (validate wasm)
+Error code: P1012
+[1;91merror[0m: [1mError validating datasource `db`: You defined more than one datasource. This is not allowed yet because support for multiple databases has not been implemented yet.[0m
+  [1;94m-->[0m  [4m/tmp/p6env/schema2.prisma:1[0m
+[1;94m   | [0m
+[1;94m   | [0m
+[1;94m 1 | [0m[1;91mdatasource db {[0m
+[1;94m 2 | [0m  provider = "sqlite"
+[1;94m 3 | [0m  url      = env("DATABASE_URL")
+[1;94m 4 | [0m}
+Prisma schema loaded from ../../../../../../../../tmp/p6env/schema3.prisma
+
+Error: Prisma schema validation - (validate wasm)
+Error code: P1012
+[1;91merror[0m: [1mNative type ObjectId is not supported for sqlite connector.[0m
+  [1;94m-->[0m  [4m/tmp/p6env/schema3.prisma:6[0m
+[1;94m   | [0m
+[1;94m 5 | [0mmodel User {
+[1;94m 6 | [0m  id    String @id @default(auto()) @map("_id") [1;91m@db.ObjectId[0m
+[1;94m   | [0m
+[1;91merror[0m: [1mError parsing attribute "@default": The current connector does not support the `auto()` function.[0m
+  [1;94m-->[0m  [4m/tmp/p6env/schema3.prisma:6[0m

@@ -1,0 +1,972 @@
+{
+ "date": "2026-12-19",
+ "machine": "Apple M3, 16 GB, macOS 27.2.1; shared with other agents (loadavg 30-124 during runs)",
+ "webhooks_ts": {
+  "ts-official-down-up": {
+   "attempts": 4,
+   "delivered_ms": 2885,
+   "effects": 1
+  },
+  "ts-hand-down-up": {
+   "attempts": 4,
+   "delivered_ms": 2825,
+   "effects": 1
+  },
+  "crash-injection": {
+   "outbox: crash inside tx": {
+    "business_rows": 0,
+    "outbox_rows": 0
+   },
+   "outbox: crash after commit, before send": {
+    "effects_for_B1": 1
+   },
+   "dual-write: crash between commit and enqueue": {
+    "business_rows": 1,
+    "effects_for_C1": 0,
+    "note": "event lost, no record anywhere that it was owed"
+   },
+   "outbox: crash after send, before mark delivered": {
+    "sends": 2,
+    "effects_for_D1": 1
+   }
+  },
+  "cross-verify": {
+   "pairs": 16,
+   "ok": 16,
+   "identical_signatures_across_4_signers": true,
+   "matrix": {
+    "ts-official -> ts-official": "ok",
+    "ts-official -> ts-hand": "ok",
+    "ts-official -> go-official": "ok",
+    "ts-official -> go-hand": "ok",
+    "ts-hand -> ts-official": "ok",
+    "ts-hand -> ts-hand": "ok",
+    "ts-hand -> go-official": "ok",
+    "ts-hand -> go-hand": "ok",
+    "go-official -> ts-official": "ok",
+    "go-official -> ts-hand": "ok",
+    "go-official -> go-official": "ok",
+    "go-official -> go-hand": "ok",
+    "go-hand -> ts-official": "ok",
+    "go-hand -> ts-hand": "ok",
+    "go-hand -> go-official": "ok",
+    "go-hand -> go-hand": "ok"
+   }
+  }
+ },
+ "auth_ts": {
+  "wrong_alg": {
+   "alg=none": "ERR_JOSE_ALG_NOT_ALLOWED: \"alg\" (Algorithm) Header Parameter value not allowed",
+   "HS256 signed with RSA public key PEM": "ERR_JOSE_ALG_NOT_ALLOWED: \"alg\" (Algorithm) Header Parameter value not allowed",
+   "jose, no algorithms option, HS256 token + RSA key": "undefined: CryptoKey instances must be of type \"secret\" for the HS256 algorithm",
+   "jose, no algorithms option, alg=none": "ERR_JOSE_NOT_SUPPORTED: alg none is not supported either by JOSE or your javascript runtime",
+   "naive header-trusting verifier (control)": "ACCEPTED both attack tokens"
+  },
+  "claims": {
+   "jose DEFAULT (no requiredClaims), missing exp": "ACCEPTED",
+   "wrong aud": "ERR_JWT_CLAIM_VALIDATION_FAILED",
+   "wrong iss": "ERR_JWT_CLAIM_VALIDATION_FAILED",
+   "missing aud": "ERR_JWT_CLAIM_VALIDATION_FAILED",
+   "signed by another RSA key": "ERR_JWS_SIGNATURE_VERIFICATION_FAILED",
+   "typ=JWT (not at+jwt)": "ERR_JWT_CLAIM_VALIDATION_FAILED",
+   "payload tampered": "ERR_JWS_SIGNATURE_VERIFICATION_FAILED",
+   "missing exp": "ERR_JWT_CLAIM_VALIDATION_FAILED"
+  },
+  "reuse": {
+   "tokens_in_family": 3,
+   "revoked": 3,
+   "used": 2,
+   "access_token_of_revoked_family_still_valid_until_exp": true
+  },
+  "logout": {
+   "refresh_after_logout": "rejected",
+   "access_after_logout": "still valid until exp (<=15 min)"
+  },
+  "concurrent_refresh": {
+   "rounds": 20,
+   "threads_per_round": 8,
+   "rounds_with_exactly_one_winner": 20,
+   "rounds_with_live_token_left_in_revoked_family": 0
+  },
+  "old_order_race_demo": {
+   "live_tokens_left_in_revoked_family": 1
+  },
+  "entry_points": {
+   "http_missing": 401,
+   "http_alg_none": 401,
+   "http_valid": 200,
+   "socket_valid": "accepted",
+   "socket_missing": "rejected",
+   "socket_alg_none": "rejected"
+  }
+ },
+ "hash_ts": {
+  "machine": "Apple M3",
+  "node": "v24.20.0",
+  "runs": [
+   {
+    "run": 1,
+    "loadavg_before": "{ 33.37 39.21 37.19 }",
+    "ms": {
+     "argon2id m=19456,t=2,p=1 (@node-rs/argon2)": {
+      "median": 52.1,
+      "min": 28.1,
+      "max": 153
+     },
+     "argon2id m=19456,t=2,p=1 (argon2)": {
+      "median": 92.7,
+      "min": 57.2,
+      "max": 241.6
+     },
+     "argon2id m=47104,t=1,p=1 (@node-rs/argon2)": {
+      "median": 125.8,
+      "min": 55.2,
+      "max": 221.5
+     },
+     "argon2id m=47104,t=1,p=1 (argon2)": {
+      "median": 116.4,
+      "min": 65.9,
+      "max": 338.4
+     },
+     "bcrypt cost=10 (bcrypt native)": {
+      "median": 218.2,
+      "min": 139.5,
+      "max": 491.9
+     },
+     "bcrypt cost=12 (bcrypt native)": {
+      "median": 874,
+      "min": 543.1,
+      "max": 1966
+     },
+     "bcrypt cost=10 (bcryptjs pure JS)": {
+      "median": 324.2,
+      "min": 164.7,
+      "max": 675.7
+     }
+    },
+    "sample": {
+     "argon2id m=19456,t=2,p=1 (@node-rs/argon2)": "$argon2id$v=19$m=19456,t=2,p=1$JlCpTD5tyJt5MiI5AI4NfA$<salt+",
+     "argon2id m=19456,t=2,p=1 (argon2)": "$argon2id$v=19$m=19456,t=2,p=1$VR8d+mXySvHHiLZXpE4UZg$<salt+",
+     "argon2id m=47104,t=1,p=1 (@node-rs/argon2)": "$argon2id$v=19$m=47104,t=1,p=1$uSvy+Lox5AgAlVVKMTSRLw$<salt+",
+     "argon2id m=47104,t=1,p=1 (argon2)": "$argon2id$v=19$m=47104,t=1,p=1$nG/1DUSy302ryYEy96/MCw$<salt+",
+     "bcrypt cost=10 (bcrypt native)": "$2b$10$<salt+hash>",
+     "bcrypt cost=12 (bcrypt native)": "$2b$12$<salt+hash>",
+     "bcrypt cost=10 (bcryptjs pure JS)": "$2b$10$<salt+hash>"
+    }
+   },
+   {
+    "run": 2,
+    "loadavg_before": "{ 36.58 39.49 37.40 }",
+    "ms": {
+     "argon2id m=19456,t=2,p=1 (@node-rs/argon2)": {
+      "median": 42.1,
+      "min": 32.1,
+      "max": 199.4
+     },
+     "argon2id m=19456,t=2,p=1 (argon2)": {
+      "median": 98.2,
+      "min": 52.7,
+      "max": 225.8
+     },
+     "argon2id m=47104,t=1,p=1 (@node-rs/argon2)": {
+      "median": 63.1,
+      "min": 45.4,
+      "max": 180.9
+     },
+     "argon2id m=47104,t=1,p=1 (argon2)": {
+      "median": 90.6,
+      "min": 68.5,
+      "max": 387.4
+     },
+     "bcrypt cost=10 (bcrypt native)": {
+      "median": 195.7,
+      "min": 145.6,
+      "max": 278.5
+     },
+     "bcrypt cost=12 (bcrypt native)": {
+      "median": 1010,
+      "min": 704.5,
+      "max": 1891.7
+     },
+     "bcrypt cost=10 (bcryptjs pure JS)": {
+      "median": 340.6,
+      "min": 234.8,
+      "max": 631.8
+     }
+    },
+    "sample": {
+     "argon2id m=19456,t=2,p=1 (@node-rs/argon2)": "$argon2id$v=19$m=19456,t=2,p=1$LFWmcIIaKGajvkAggeceOQ$<salt+",
+     "argon2id m=19456,t=2,p=1 (argon2)": "$argon2id$v=19$m=19456,t=2,p=1$/OcVaRn/3JbqF8M/v1FaBw$<salt+",
+     "argon2id m=47104,t=1,p=1 (@node-rs/argon2)": "$argon2id$v=19$m=47104,t=1,p=1$Och2+zJNohID8wZbRWYMRw$<salt+",
+     "argon2id m=47104,t=1,p=1 (argon2)": "$argon2id$v=19$m=47104,t=1,p=1$X1oYTT6ZAaoboiTtPTp8gA$<salt+",
+     "bcrypt cost=10 (bcrypt native)": "$2b$10$<salt+hash>",
+     "bcrypt cost=12 (bcrypt native)": "$2b$12$<salt+hash>",
+     "bcrypt cost=10 (bcryptjs pure JS)": "$2b$10$<salt+hash>"
+    }
+   },
+   {
+    "run": 3,
+    "loadavg_before": "{ 29.82 37.09 36.62 }",
+    "ms": {
+     "argon2id m=19456,t=2,p=1 (@node-rs/argon2)": {
+      "median": 38.8,
+      "min": 28.6,
+      "max": 203.6
+     },
+     "argon2id m=19456,t=2,p=1 (argon2)": {
+      "median": 80.7,
+      "min": 46.4,
+      "max": 496.3
+     },
+     "argon2id m=47104,t=1,p=1 (@node-rs/argon2)": {
+      "median": 120.6,
+      "min": 66.7,
+      "max": 298.8
+     },
+     "argon2id m=47104,t=1,p=1 (argon2)": {
+      "median": 170.1,
+      "min": 83,
+      "max": 563.5
+     },
+     "bcrypt cost=10 (bcrypt native)": {
+      "median": 289.9,
+      "min": 175,
+      "max": 830.9
+     },
+     "bcrypt cost=12 (bcrypt native)": {
+      "median": 3250,
+      "min": 647.3,
+      "max": 9482.7
+     },
+     "bcrypt cost=10 (bcryptjs pure JS)": {
+      "median": 420.6,
+      "min": 169.8,
+      "max": 2107
+     }
+    },
+    "sample": {
+     "argon2id m=19456,t=2,p=1 (@node-rs/argon2)": "$argon2id$v=19$m=19456,t=2,p=1$ejAjUmP/2vpzHYfopTsMqg$<salt+",
+     "argon2id m=19456,t=2,p=1 (argon2)": "$argon2id$v=19$m=19456,t=2,p=1$GwlzAQA2qujfhIfGvbto1Q$<salt+",
+     "argon2id m=47104,t=1,p=1 (@node-rs/argon2)": "$argon2id$v=19$m=47104,t=1,p=1$NkHwtEVPPF1Hsn7GYiMbGA$<salt+",
+     "argon2id m=47104,t=1,p=1 (argon2)": "$argon2id$v=19$m=47104,t=1,p=1$gKz/WLQqXorm97oLbE0hWA$<salt+",
+     "bcrypt cost=10 (bcrypt native)": "$2b$10$<salt+hash>",
+     "bcrypt cost=12 (bcrypt native)": "$2b$12$<salt+hash>",
+     "bcrypt cost=10 (bcryptjs pure JS)": "$2b$10$<salt+hash>"
+    }
+   },
+   {
+    "run": 4,
+    "loadavg_before": "{ 123.86 66.38 47.99 }",
+    "ms": {
+     "argon2id m=19456,t=2,p=1 (@node-rs/argon2)": {
+      "median": 43,
+      "min": 25.7,
+      "max": 155.9
+     },
+     "argon2id m=19456,t=2,p=1 (argon2)": {
+      "median": 208.5,
+      "min": 70.8,
+      "max": 564.2
+     },
+     "argon2id m=47104,t=1,p=1 (@node-rs/argon2)": {
+      "median": 122.1,
+      "min": 45.9,
+      "max": 276.7
+     },
+     "argon2id m=47104,t=1,p=1 (argon2)": {
+      "median": 105.8,
+      "min": 57.5,
+      "max": 241
+     },
+     "bcrypt cost=10 (bcrypt native)": {
+      "median": 206.5,
+      "min": 140.6,
+      "max": 559.6
+     },
+     "bcrypt cost=12 (bcrypt native)": {
+      "median": 860.8,
+      "min": 626.4,
+      "max": 1517.3
+     },
+     "bcrypt cost=10 (bcryptjs pure JS)": {
+      "median": 178.1,
+      "min": 140.3,
+      "max": 379.6
+     }
+    },
+    "sample": {
+     "argon2id m=19456,t=2,p=1 (@node-rs/argon2)": "$argon2id$v=19$m=19456,t=2,p=1$PlcDGyVHIwIV/ZlRhSnBlg$<salt+",
+     "argon2id m=19456,t=2,p=1 (argon2)": "$argon2id$v=19$m=19456,t=2,p=1$MnkqEpD0MzsVWUsLOn/nKA$<salt+",
+     "argon2id m=47104,t=1,p=1 (@node-rs/argon2)": "$argon2id$v=19$m=47104,t=1,p=1$QZtC6VVhWfe8pHzZttWa0g$<salt+",
+     "argon2id m=47104,t=1,p=1 (argon2)": "$argon2id$v=19$m=47104,t=1,p=1$FGzInirVReBM8QYEJgUTbA$<salt+",
+     "bcrypt cost=10 (bcrypt native)": "$2b$10$<salt+hash>",
+     "bcrypt cost=12 (bcrypt native)": "$2b$12$<salt+hash>",
+     "bcrypt cost=10 (bcryptjs pure JS)": "$2b$10$<salt+hash>"
+    }
+   },
+   {
+    "run": 5,
+    "loadavg_before": "{ 96.95 67.65 49.42 }",
+    "ms": {
+     "argon2id m=19456,t=2,p=1 (@node-rs/argon2)": {
+      "median": 31.2,
+      "min": 24.6,
+      "max": 44.9
+     },
+     "argon2id m=19456,t=2,p=1 (argon2)": {
+      "median": 51.9,
+      "min": 38.7,
+      "max": 72.8
+     },
+     "argon2id m=47104,t=1,p=1 (@node-rs/argon2)": {
+      "median": 68.3,
+      "min": 45,
+      "max": 164.2
+     },
+     "argon2id m=47104,t=1,p=1 (argon2)": {
+      "median": 95.1,
+      "min": 56.2,
+      "max": 243.3
+     },
+     "bcrypt cost=10 (bcrypt native)": {
+      "median": 217.8,
+      "min": 142,
+      "max": 513.2
+     },
+     "bcrypt cost=12 (bcrypt native)": {
+      "median": 2636.4,
+      "min": 791.3,
+      "max": 4903.8
+     },
+     "bcrypt cost=10 (bcryptjs pure JS)": {
+      "median": 579.4,
+      "min": 315.6,
+      "max": 1193.7
+     }
+    },
+    "sample": {
+     "argon2id m=19456,t=2,p=1 (@node-rs/argon2)": "$argon2id$v=19$m=19456,t=2,p=1$JWGBOfNCJAA335MyWAbHJA$<salt+",
+     "argon2id m=19456,t=2,p=1 (argon2)": "$argon2id$v=19$m=19456,t=2,p=1$0Lvl1eKWsoGHtUpq44N6nA$<salt+",
+     "argon2id m=47104,t=1,p=1 (@node-rs/argon2)": "$argon2id$v=19$m=47104,t=1,p=1$0GpTnz2PSSL8duOOE7byzQ$<salt+",
+     "argon2id m=47104,t=1,p=1 (argon2)": "$argon2id$v=19$m=47104,t=1,p=1$bB2X5+t5X+OrNcvBTLablw$<salt+",
+     "bcrypt cost=10 (bcrypt native)": "$2b$10$<salt+hash>",
+     "bcrypt cost=12 (bcrypt native)": "$2b$12$<salt+hash>",
+     "bcrypt cost=10 (bcryptjs pure JS)": "$2b$10$<salt+hash>"
+    }
+   }
+  ],
+  "bcrypt72": {
+   "bcrypt native: hash(72 a) verifies 73-byte pw": true,
+   "bcryptjs: hash(72 a) verifies 73-byte pw": true,
+   "bcrypt native: hash(100 bytes) throws": false
+  },
+  "argon2_verify_roundtrip": true
+ },
+ "hash_go": {
+  "bcrypt_73_bytes_error": "bcrypt: password length exceeds 72 bytes",
+  "runs": [
+   {
+    "loadavg_before": "{ 104.36 76.20 54.44 }",
+    "ms": {
+     "argon2id m=19456,t=2,p=1 (x/crypto)": {
+      "max": 158.5,
+      "median": 79.7,
+      "min": 61.1,
+      "sample": "$argon2id$v=19$m=19456,t=2,p=1$Sq+H0DfyEXS4Fqfj7ONyLg$FOv3G8"
+     },
+     "argon2id m=47104,t=1,p=1 (x/crypto)": {
+      "max": 383.6,
+      "median": 148.3,
+      "min": 85.8,
+      "sample": "$argon2id$v=19$m=47104,t=1,p=1$NwMQ6Jh6i/9PpLMQDeaXsw$XjNzf1"
+     },
+     "bcrypt cost=10 (x/crypto)": {
+      "max": 212.7,
+      "median": 142.9,
+      "min": 121.4,
+      "sample": "$2a$10$1V8eGYPFf1n80dtn2zPVSuxnbtyml0PbQksKoWdglKNEcij9rYnoW"
+     },
+     "bcrypt cost=12 (x/crypto)": {
+      "max": 1707.4,
+      "median": 537,
+      "min": 450.8,
+      "sample": "$2a$12$5k7D4McMQ/wgW.ppu4rC5unVghPNTBBvnFNBY/vNyyFMFUBIVZlfi"
+     }
+    },
+    "run": 1
+   },
+   {
+    "loadavg_before": "{ 81.86 73.16 53.97 }",
+    "ms": {
+     "argon2id m=19456,t=2,p=1 (x/crypto)": {
+      "max": 108.2,
+      "median": 70.9,
+      "min": 63.9,
+      "sample": "$argon2id$v=19$m=19456,t=2,p=1$Zw3mXrKM7cvxIT+G8PhCGw$7/j/Bu"
+     },
+     "argon2id m=47104,t=1,p=1 (x/crypto)": {
+      "max": 186.1,
+      "median": 104,
+      "min": 79.9,
+      "sample": "$argon2id$v=19$m=47104,t=1,p=1$dkAybpsHDl8ISrDk4fRMbw$y3BK7C"
+     },
+     "bcrypt cost=10 (x/crypto)": {
+      "max": 207.2,
+      "median": 133.1,
+      "min": 114.2,
+      "sample": "$2a$10$jJBSaLk2FPg3kEzeTj3cT.NT9wCdJmPMejPLwlVx3c8yZNsXDcxQu"
+     },
+     "bcrypt cost=12 (x/crypto)": {
+      "max": 623.9,
+      "median": 542.9,
+      "min": 462.5,
+      "sample": "$2a$12$KhtttdgAH/nz86LOumnYSezOKYXtbhiEK.qBN8UqMaCxwQsQQnQ8m"
+     }
+    },
+    "run": 2
+   },
+   {
+    "loadavg_before": "{ 71.50 71.38 53.78 }",
+    "ms": {
+     "argon2id m=19456,t=2,p=1 (x/crypto)": {
+      "max": 93.3,
+      "median": 66.6,
+      "min": 58.5,
+      "sample": "$argon2id$v=19$m=19456,t=2,p=1$zu+OHiocY7nc0BtmnCPnxA$gJAfLS"
+     },
+     "argon2id m=47104,t=1,p=1 (x/crypto)": {
+      "max": 189.2,
+      "median": 98.8,
+      "min": 75.4,
+      "sample": "$argon2id$v=19$m=47104,t=1,p=1$ss3eSo40vpb1UGaGDn4t2g$QjJdec"
+     },
+     "bcrypt cost=10 (x/crypto)": {
+      "max": 146.2,
+      "median": 129.3,
+      "min": 119.8,
+      "sample": "$2a$10$OjBNCaqsFvncGzIkn/a88.ZWo.p1Bis15VWxsBU7JSvOANOYZY/Ne"
+     },
+     "bcrypt cost=12 (x/crypto)": {
+      "max": 740.1,
+      "median": 547.1,
+      "min": 475.3,
+      "sample": "$2a$12$JP9qxnQO8JBNYiNpeD0YfueW7yT3gVkjzUmNpKNnJ00rmdl4KX2Nu"
+     }
+    },
+    "run": 3
+   },
+   {
+    "loadavg_before": "{ 55.30 67.69 52.87 }",
+    "ms": {
+     "argon2id m=19456,t=2,p=1 (x/crypto)": {
+      "max": 170.4,
+      "median": 80.3,
+      "min": 62.1,
+      "sample": "$argon2id$v=19$m=19456,t=2,p=1$TIryMv0pMyr5Kx9waqmDNg$lKzEev"
+     },
+     "argon2id m=47104,t=1,p=1 (x/crypto)": {
+      "max": 209.3,
+      "median": 114.4,
+      "min": 86.9,
+      "sample": "$argon2id$v=19$m=47104,t=1,p=1$dXFyYcswL6DILfB0tssNOg$9RCYJg"
+     },
+     "bcrypt cost=10 (x/crypto)": {
+      "max": 268.5,
+      "median": 125.6,
+      "min": 108.4,
+      "sample": "$2a$10$Kq.ZYMooOc.qtPxXsAx7WeH/WgSzelkU0yd2FsCIuspz9w2zr6chm"
+     },
+     "bcrypt cost=12 (x/crypto)": {
+      "max": 1132.9,
+      "median": 632.4,
+      "min": 469.8,
+      "sample": "$2a$12$Fplx6igwOhi4.BPzZ8Yf8OnKceva2bZGCpmkvUuYimi6oJzk3J2Mu"
+     }
+    },
+    "run": 4
+   },
+   {
+    "loadavg_before": "{ 51.03 65.82 52.63 }",
+    "ms": {
+     "argon2id m=19456,t=2,p=1 (x/crypto)": {
+      "max": 280.3,
+      "median": 135.2,
+      "min": 67.1,
+      "sample": "$argon2id$v=19$m=19456,t=2,p=1$fO6pnWWwVNpyj+KRvS3uyA$VOuz9Q"
+     },
+     "argon2id m=47104,t=1,p=1 (x/crypto)": {
+      "max": 158.9,
+      "median": 122.1,
+      "min": 86.6,
+      "sample": "$argon2id$v=19$m=47104,t=1,p=1$qyL7l01VAhrPtxNy/jjhzw$tOs2AK"
+     },
+     "bcrypt cost=10 (x/crypto)": {
+      "max": 189,
+      "median": 148.4,
+      "min": 125.5,
+      "sample": "$2a$10$MoNZo8aQ6kl2xbA.JpRsc.ms4jm63YChtRhHjsWaGZwcVS4e6ZRbq"
+     },
+     "bcrypt cost=12 (x/crypto)": {
+      "max": 3265.1,
+      "median": 961,
+      "min": 636.5,
+      "sample": "$2a$12$tQa5RnV82LQ2Ei4vOORd5u7b2yGHIglUY4x47VSm0P/FiPHx46FLG"
+     }
+    },
+    "run": 5
+   }
+  ]
+ },
+ "validation_ts": {
+  "versions": {
+   "zod": "4.6.7",
+   "valibot": "1.6.0",
+   "@valibot/to-json-schema": "1.8.1",
+   "typebox": "1.4.10",
+   "class-validator": "0.15.1",
+   "class-transformer": "0.5.1",
+   "class-validator-jsonschema": "5.2.0",
+   "ajv": "8.20.0",
+   "tinybench": "6.2.5",
+   "typescript": "7.1.2"
+  },
+  "cases": {
+   "zod": {
+    "path_hit": 26,
+    "path_total": 26,
+    "valid_ok": 2,
+    "valid_total": 2,
+    "misses": [],
+    "errors_for_two": [
+     {
+      "path": "name",
+      "code": "too_small",
+      "message": "Too small: expected string to have >=1 characters"
+     },
+     {
+      "path": "radiusKm",
+      "code": "too_big",
+      "message": "Too big: expected number to be <=2000"
+     }
+    ]
+   },
+   "valibot": {
+    "path_hit": 26,
+    "path_total": 26,
+    "valid_ok": 2,
+    "valid_total": 2,
+    "misses": [],
+    "errors_for_two": [
+     {
+      "path": "name",
+      "code": "min_length",
+      "message": "Invalid length: Expected >=1 but received 0"
+     },
+     {
+      "path": "radiusKm",
+      "code": "max_value",
+      "message": "Invalid value: Expected <=2000 but received 5000"
+     }
+    ]
+   },
+   "typebox": {
+    "path_hit": 24,
+    "path_total": 26,
+    "valid_ok": 2,
+    "valid_total": 2,
+    "misses": [
+     "cross: maxMagnitude < minMagnitude: expected path \"maxMagnitude\", got []",
+     "cross: notifyWebhook without webhookUrl: expected path \"webhookUrl\", got []"
+    ],
+    "errors_for_two": [
+     {
+      "path": "name",
+      "code": "minLength",
+      "message": "must not have fewer than 1 characters"
+     },
+     {
+      "path": "radiusKm",
+      "code": "maximum",
+      "message": "must be <= 2000"
+     }
+    ]
+   },
+   "class-validator": {
+    "path_hit": 25,
+    "path_total": 26,
+    "valid_ok": 2,
+    "valid_total": 2,
+    "misses": [
+     "regions[1] \"jpn\": expected path \"regions[1]\", got [\"regions\"]"
+    ],
+    "errors_for_two": [
+     {
+      "path": "name",
+      "code": "isLength",
+      "message": "name must be longer than or equal to 1 characters"
+     },
+     {
+      "path": "radiusKm",
+      "code": "max",
+      "message": "radiusKm must not be greater than 2000"
+     }
+    ]
+   }
+  },
+  "jsonSchema": {
+   "zod": {
+    "emitted": true,
+    "bytes": 2192,
+    "dialect": "https://json-schema.org/draft/2020-12/schema",
+    "meta_valid": true,
+    "compiles": true,
+    "parity": "25/26",
+    "parity_diffs": [
+     "webhookUrl http://: library=invalid jsonschema=valid"
+    ],
+    "cross_field_in_schema": [
+     "maxMagnitude < minMagnitude: schema accepts (rule not expressed)",
+     "notifyWebhook without webhookUrl: schema accepts (rule not expressed)"
+    ]
+   },
+   "valibot": {
+    "emitted": true,
+    "bytes": 2098,
+    "dialect": "https://json-schema.org/draft/2020-12/schema",
+    "meta_valid": true,
+    "compiles": true,
+    "parity": "26/26",
+    "parity_diffs": [],
+    "cross_field_in_schema": [
+     "maxMagnitude < minMagnitude: schema accepts (rule not expressed)",
+     "notifyWebhook without webhookUrl: schema accepts (rule not expressed)"
+    ]
+   },
+   "typebox": {
+    "emitted": true,
+    "bytes": 2263,
+    "dialect": "(none)",
+    "meta_valid": true,
+    "compiles": true,
+    "parity": "26/26",
+    "parity_diffs": [],
+    "cross_field_in_schema": [
+     "maxMagnitude < minMagnitude: schema accepts (rule not expressed)",
+     "notifyWebhook without webhookUrl: schema accepts (rule not expressed)"
+    ]
+   },
+   "class-validator": {
+    "emitted": true,
+    "bytes": 3273,
+    "dialect": "(none)",
+    "meta_valid": true,
+    "compiles": true,
+    "parity": "23/26",
+    "parity_diffs": [
+     "webhookUrl http://: library=invalid jsonschema=valid",
+     "unknown key at root: library=invalid jsonschema=valid",
+     "unknown key nested: library=invalid jsonschema=valid"
+    ],
+    "cross_field_in_schema": [
+     "maxMagnitude < minMagnitude: schema accepts (rule not expressed)",
+     "notifyWebhook without webhookUrl: schema accepts (rule not expressed)"
+    ]
+   }
+  },
+  "rawErrors": {
+   "zod": {
+    "regions[1] \"jpn\"": [
+     {
+      "path": "regions[1]",
+      "code": "invalid_format",
+      "message": "Invalid string: must match pattern /^[A-Z]{2}$/"
+     }
+    ],
+    "cross: notifyWebhook without webhookUrl": [
+     {
+      "path": "webhookUrl",
+      "code": "custom",
+      "message": "webhookUrl required when notifyWebhook"
+     }
+    ],
+    "unknown key nested": [
+     {
+      "path": "user.prefs.role",
+      "code": "unrecognized_keys",
+      "message": "Unrecognized key: \"role\""
+     }
+    ]
+   },
+   "valibot": {
+    "regions[1] \"jpn\"": [
+     {
+      "path": "regions[1]",
+      "code": "regex",
+      "message": "Invalid format: Expected /^[A-Z]{2}$/ but received \"jpn\""
+     }
+    ],
+    "cross: notifyWebhook without webhookUrl": [
+     {
+      "path": "webhookUrl",
+      "code": "partial_check",
+      "message": "webhookUrl required when notifyWebhook"
+     }
+    ],
+    "unknown key nested": [
+     {
+      "path": "user.prefs.role",
+      "code": "strict_object",
+      "message": "Invalid key: Expected never but received \"role\""
+     }
+    ]
+   },
+   "typebox": {
+    "regions[1] \"jpn\"": [
+     {
+      "path": "regions[1]",
+      "code": "pattern",
+      "message": "must match pattern \"^[A-Z]{2}$\""
+     }
+    ],
+    "cross: notifyWebhook without webhookUrl": [],
+    "unknown key nested": [
+     {
+      "path": "user.prefs.role",
+      "code": "boolean",
+      "message": "schema is false"
+     },
+     {
+      "path": "user.prefs.role",
+      "code": "additionalProperties",
+      "message": "must not have additional properties"
+     }
+    ]
+   },
+   "class-validator": {
+    "regions[1] \"jpn\"": [
+     {
+      "path": "regions",
+      "code": "matches",
+      "message": "each value in regions must match /^[A-Z]{2}$/ regular expression"
+     }
+    ],
+    "cross: notifyWebhook without webhookUrl": [
+     {
+      "path": "webhookUrl",
+      "code": "isUrl",
+      "message": "webhookUrl must be a URL address"
+     }
+    ],
+    "unknown key nested": [
+     {
+      "path": "user.prefs.role",
+      "code": "whitelistValidation",
+      "message": "property role should not exist"
+     }
+    ]
+   }
+  },
+  "fieldCount": 23
+ },
+ "validation_go": {
+  "go-playground/validator": {
+   "misses": [
+    "unknown key at root: expected path \"isAdmin\", got []",
+    "unknown key nested: expected path \"user.prefs.role\", got []"
+   ],
+   "path_hit": 24,
+   "path_total": 26,
+   "raw": {
+    "cross: notifyWebhook without webhookUrl": [
+     {
+      "Path": "webhookUrl",
+      "Code": "required_with_notifyWebhook",
+      "Message": "Key: 'WatchArea.webhookUrl' Error:Field validation for 'webhookUrl' failed on the 'required_with_notifyWebhook' tag"
+     }
+    ],
+    "name wrong type": [
+     {
+      "Path": "name",
+      "Code": "json_type",
+      "Message": "json: cannot unmarshal number into Go struct field WatchArea.name of type string"
+     }
+    ],
+    "regions[1] \"jpn\"": [
+     {
+      "Path": "regions[1]",
+      "Code": "regexp_az2",
+      "Message": "Key: 'WatchArea.regions[1]' Error:Field validation for 'regions[1]' failed on the 'regexp_az2' tag"
+     }
+    ],
+    "two errors (name + radiusKm)": [
+     {
+      "Path": "name",
+      "Code": "required",
+      "Message": "Key: 'WatchArea.name' Error:Field validation for 'name' failed on the 'required' tag"
+     },
+     {
+      "Path": "radiusKm",
+      "Code": "lte",
+      "Message": "Key: 'WatchArea.radiusKm' Error:Field validation for 'radiusKm' failed on the 'lte' tag"
+     }
+    ],
+    "unknown key nested": [
+     {
+      "Path": "",
+      "Code": "json_decode",
+      "Message": "json: unknown field \"role\""
+     }
+    ]
+   },
+   "valid_ok": 2,
+   "valid_total": 2
+  },
+  "jsonschema_from_validate_tags": {
+   "bytes": 2322,
+   "contains_enum": false,
+   "contains_maxLength": false,
+   "contains_maximum": false,
+   "contains_pattern": false,
+   "emitter": "github.com/invopop/jsonschema v0.14.0"
+  },
+  "ozzo-validation": {
+   "misses": [
+    "radiusKm 0: expected path \"radiusKm\", got []",
+    "unknown key at root: expected path \"isAdmin\", got []",
+    "unknown key nested: expected path \"user.prefs.role\", got []"
+   ],
+   "path_hit": 23,
+   "path_total": 26,
+   "raw": {
+    "cross: notifyWebhook without webhookUrl": [
+     {
+      "Path": "webhookUrl",
+      "Code": "",
+      "Message": "required when notifyWebhook"
+     }
+    ],
+    "name wrong type": [
+     {
+      "Path": "name",
+      "Code": "json_type",
+      "Message": "json: cannot unmarshal number into Go struct field WatchArea.name of type string"
+     }
+    ],
+    "regions[1] \"jpn\"": [
+     {
+      "Path": "regions[1]",
+      "Code": "validation_match_invalid",
+      "Message": "must be in a valid format"
+     }
+    ],
+    "two errors (name + radiusKm)": [
+     {
+      "Path": "name",
+      "Code": "validation_required",
+      "Message": "cannot be blank"
+     },
+     {
+      "Path": "radiusKm",
+      "Code": "validation_max_less_equal_than_required",
+      "Message": "must be no greater than 2000"
+     }
+    ],
+    "unknown key nested": [
+     {
+      "Path": "",
+      "Code": "json_decode",
+      "Message": "json: unknown field \"role\""
+     }
+    ]
+   },
+   "valid_ok": 2,
+   "valid_total": 2
+  }
+ },
+ "validation_bench_ts": {
+  "note": "indicative only; machine was shared with other agents",
+  "load": "see report",
+  "rows": [
+   {
+    "payload": "valid",
+    "name": "zod 4",
+    "opsPerSec": 119086,
+    "p50_us": 9,
+    "p99_us": 154.5,
+    "rme": 18.1
+   },
+   {
+    "payload": "valid",
+    "name": "valibot",
+    "opsPerSec": 164852,
+    "p50_us": 6,
+    "p99_us": 60.5,
+    "rme": 17.9
+   },
+   {
+    "payload": "valid",
+    "name": "typebox Value.Check",
+    "opsPerSec": 10960,
+    "p50_us": 79.8,
+    "p99_us": 16044.4,
+    "rme": 35.9
+   },
+   {
+    "payload": "valid",
+    "name": "typebox Compile.Check",
+    "opsPerSec": 771199,
+    "p50_us": 1.3,
+    "p99_us": 5.5,
+    "rme": 21
+   },
+   {
+    "payload": "valid",
+    "name": "class-validator (+class-transformer)",
+    "opsPerSec": 11117,
+    "p50_us": 78.7,
+    "p99_us": 2818.6,
+    "rme": 12.1
+   },
+   {
+    "payload": "2 errors",
+    "name": "zod 4",
+    "opsPerSec": 101858,
+    "p50_us": 10.3,
+    "p99_us": 91.2,
+    "rme": 13.5
+   },
+   {
+    "payload": "2 errors",
+    "name": "valibot",
+    "opsPerSec": 138822,
+    "p50_us": 7.4,
+    "p99_us": 57,
+    "rme": 13.2
+   },
+   {
+    "payload": "2 errors",
+    "name": "typebox Value.Check",
+    "opsPerSec": 106051,
+    "p50_us": 9,
+    "p99_us": 123.4,
+    "rme": 29.8
+   },
+   {
+    "payload": "2 errors",
+    "name": "typebox Compile.Check",
+    "opsPerSec": 1523003,
+    "p50_us": 0.7,
+    "p99_us": 0.8,
+    "rme": 8.8
+   },
+   {
+    "payload": "2 errors",
+    "name": "class-validator (+class-transformer)",
+    "opsPerSec": 12380,
+    "p50_us": 72.2,
+    "p99_us": 1787.6,
+    "rme": 10.3
+   }
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+[
+ {
+  "update": "quakes",
+  "updates": [
+   {
+    "q": {},
+    "u": {
+     "$unset": {
+      "depthKm": ""
+     }
+    },
+    "multi": true
+   }
+  ]
+ }
+]

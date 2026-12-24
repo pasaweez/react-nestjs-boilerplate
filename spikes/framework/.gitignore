@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+go/*/server
+results/raw/
+bench/raw/
+.adonisjs/
+tmp/
+bench/launcher/launcher
+bench/raw-check/

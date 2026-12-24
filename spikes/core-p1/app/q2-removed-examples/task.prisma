@@ -1,0 +1,7 @@
+model Task {
+  id      String @id
+  title   String
+  ownerId String
+
+  @@index([ownerId])
+}

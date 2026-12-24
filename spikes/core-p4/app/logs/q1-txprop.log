@@ -1,0 +1,2 @@
+{"txProp":"throws","consumeOne50":{"winners":0,"rejected":50,"firstError":"Error: PROXY_NO_TRANSACTION"},"incrementOne50":{"winners":0,"rejected":50,"firstError":"Error: PROXY_NO_TRANSACTION"},"finalCount":0}
+{"txProp":"hidden","consumeOne50":{"winners":1,"rejected":0,"firstError":null},"incrementOne50":{"winners":5,"rejected":0,"firstError":null},"finalCount":5}

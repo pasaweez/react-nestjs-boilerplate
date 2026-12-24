@@ -1,0 +1,28 @@
+{
+  "name": "p8spike-ts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json; sh scripts/postbuild.sh",
+    "prisma:generate": "DATABASE_URL=x prisma generate --config prisma/sqlite.config.ts && DATABASE_URL=mongodb://x node node_modules/prisma6/build/index.js generate --schema prisma/mongodb.prisma"
+  },
+  "dependencies": {
+    "@mikro-orm/core": "7.2.16",
+    "@mikro-orm/migrations": "7.2.16",
+    "@mikro-orm/migrations-mongodb": "7.2.16",
+    "@mikro-orm/mongodb": "7.2.16",
+    "@mikro-orm/sqlite": "7.2.16",
+    "@prisma/adapter-better-sqlite3": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "better-sqlite3": "13.2.0",
+    "mongodb": "7.10.1"
+  },
+  "devDependencies": {
+    "@prisma/client6": "npm:@prisma/client@^6.19.3",
+    "@types/better-sqlite3": "*",
+    "@types/node": "*",
+    "prisma": "7.10.1",
+    "prisma6": "npm:prisma@6.19.3",
+    "typescript": "7.1.2"
+  }
+}

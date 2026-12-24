@@ -1,0 +1,72 @@
+{
+ "vp check": {
+  "median_ms": 322,
+  "min_ms": 319,
+  "max_ms": 335,
+  "n": 7,
+  "peak_rss_mb": 123,
+  "exit": [
+   1
+  ]
+ },
+ "vp lint": {
+  "median_ms": 279,
+  "min_ms": 275,
+  "max_ms": 316,
+  "n": 7,
+  "peak_rss_mb": 125,
+  "exit": [
+   1
+  ]
+ },
+ "vp fmt --check": {
+  "median_ms": 154,
+  "min_ms": 153,
+  "max_ms": 158,
+  "n": 7,
+  "peak_rss_mb": 125,
+  "exit": [
+   0
+  ]
+ },
+ "eslint": {
+  "median_ms": 2798,
+  "min_ms": 2749,
+  "max_ms": 2896,
+  "n": 7,
+  "peak_rss_mb": 1464,
+  "exit": [
+   1
+  ]
+ },
+ "prettier --check": {
+  "median_ms": 250,
+  "min_ms": 248,
+  "max_ms": 251,
+  "n": 7,
+  "peak_rss_mb": 138,
+  "exit": [
+   0
+  ]
+ },
+ "tsc x6": {
+  "median_ms": 2390,
+  "min_ms": 2373,
+  "max_ms": 2405,
+  "n": 7,
+  "peak_rss_mb": 470,
+  "exit": [
+   0
+  ]
+ },
+ "eslint+prettier+tsc": {
+  "median_ms": 5423,
+  "min_ms": 5358,
+  "max_ms": 5449,
+  "n": 7,
+  "peak_rss_mb": 1304,
+  "exit": [
+   0
+  ]
+ }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "rnb-mono",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.0.0",
+    "eslint": "10.17.0",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "eslint-plugin-import": "2.32.0",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "prettier": "3.10.3",
+    "turbo": "2.11.17",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  },
+  "scripts": {
+    "lint": "turbo run lint",
+    "format:check": "turbo run format:check",
+    "typecheck": "turbo run typecheck"
+  }
+}

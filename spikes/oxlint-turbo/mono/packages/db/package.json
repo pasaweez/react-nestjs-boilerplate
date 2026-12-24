@@ -1,0 +1,30 @@
+{
+  "name": "@rnb/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "oxlint -c ../../.oxlintrc.json --type-aware src",
+    "format:check": "oxfmt --check -c ../../.oxfmtrc.json src",
+    "lint:eslint": "eslint src",
+    "format:check:prettier": "prettier --check --ignore-path ../../.prettierignore src",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@rnb/contracts": "workspace:*",
+    "mongodb": "7.10.1"
+  },
+  "files": [
+    "dist"
+  ]
+}

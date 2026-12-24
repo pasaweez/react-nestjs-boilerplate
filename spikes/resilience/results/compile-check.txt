@@ -1,0 +1,39 @@
+## Go (go build / go vet)
+--- G1: add a new sentinel ErrRateLimited, return it from fetch, do not touch toHTTP
+go build: OK (no message)
+go vet: OK (no message)
+--- G2: call GetRecentQuakes and drop the error (qs, src, _ :=) 
+go build exit=0
+go vet exit=0
+--- G3: call as a bare statement, ignoring all results
+go build exit=0
+go vet exit=0
+--- G4: err declared but never read
+# resspike
+./main.go:90:12: declared and not used: err
+
+## TS
+--- T1 exceptions: add class UpstreamRateLimited, throw it, leave toHttp alone
+tsc exit=0
+--- T2 exceptions: remove the try/catch around getRecentQuakes in handle
+src/exceptions.ts(77,10): error TS6133: 'toHttp' is declared but its value is never read.
+tsc exit=2
+--- T3 neverthrow: use result.value without checking isOk
+src/neverthrow.ts(62,151): error TS2339: Property 'value' does not exist on type 'Result<{ quakes: Quake[]; source: string; }, UpstreamErr>'.
+  Property 'value' does not exist on type 'Err<{ quakes: Quake[]; source: string; }, UpstreamErr>'.
+tsc exit=2
+--- T4 neverthrow: add kind 'rate_limited' to UpstreamErr, leave toHttp alone
+src/neverthrow.ts(60,33): error TS2345: Argument of type '{ kind: "rate_limited"; }' is not assignable to parameter of type 'never'.
+tsc exit=2
+--- T5 neverthrow: drop the result of a Result-returning call (floating)
+tsc exit=0
+--- T6 effect: add class RateLimited to UpstreamErr, leave catchTags alone
+src/effect.ts(56,9): error TS2322: Type 'Effect<Reply, RateLimited, never>' is not assignable to type 'Effect<Reply, never, never>'.
+  Type 'RateLimited' is not assignable to type 'never'.
+tsc exit=2
+--- T7 effect: delete the CircuitOpen entry of catchTags
+src/effect.ts(55,9): error TS2322: Type 'Effect<Reply, CircuitOpen, never>' is not assignable to type 'Effect<Reply, never, never>'.
+  Type 'CircuitOpen' is not assignable to type 'never'.
+tsc exit=2
+--- T8 effect: skip catchTags and call runPromise on the effect that still has typed errors (no annotation on the variable)
+tsc exit=0

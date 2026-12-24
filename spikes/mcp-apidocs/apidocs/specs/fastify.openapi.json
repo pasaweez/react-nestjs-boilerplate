@@ -1,0 +1,322 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Quake Watch API",
+    "version": "0.1.0",
+    "description": "Quake feed and watch areas.",
+    "contact": {
+      "name": "Quake Watch maintainers",
+      "url": "https://example.com/contact"
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Quake": {
+        "type": "object",
+        "required": [
+          "id",
+          "mag",
+          "place",
+          "time",
+          "lat",
+          "lon"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "mag": {
+            "type": "number"
+          },
+          "place": {
+            "type": "string"
+          },
+          "time": {
+            "type": "integer"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          }
+        }
+      },
+      "AreaInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "lat",
+          "lon",
+          "radiusKm",
+          "minMagnitude"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "radiusKm": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "minMagnitude": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          }
+        }
+      },
+      "Area": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "lat",
+          "lon",
+          "radiusKm",
+          "minMagnitude"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "radiusKm": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "minMagnitude": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/public/quakes": {
+      "get": {
+        "operationId": "listQuakes",
+        "summary": "List recent quakes",
+        "tags": [
+          "quakes"
+        ],
+        "description": "Up to 50 recent quakes, optionally filtered by minimum magnitude.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "in": "query",
+            "name": "minMag",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Quake"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/areas": {
+      "get": {
+        "operationId": "listAreas",
+        "summary": "List my watch areas",
+        "tags": [
+          "areas"
+        ],
+        "description": "Watch areas of the signed-in user.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Area"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "addArea",
+        "summary": "Add a watch area",
+        "tags": [
+          "areas"
+        ],
+        "description": "Creates a watch area. Alerts fire for quakes inside it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AreaInput"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Area"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "errors"
+                  ],
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "message"
+                        ],
+                        "properties": {
+                          "field": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:56411"
+    }
+  ],
+  "tags": [
+    {
+      "name": "quakes",
+      "description": "Public quake data"
+    },
+    {
+      "name": "areas",
+      "description": "Watch areas"
+    }
+  ]
+}

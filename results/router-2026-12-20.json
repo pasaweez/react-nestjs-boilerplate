@@ -1,0 +1,182 @@
+{
+  "date": "2026-12-20T03:05:10.268Z",
+  "runs": 5,
+  "loadavg1AtRunEnd": [
+    27.9,
+    22.2,
+    18.5,
+    16.9,
+    20,
+    19.3,
+    18.7,
+    18.4,
+    17.3,
+    18.2
+  ],
+  "node": "v24.20.0",
+  "cpus": 8,
+  "versions": {
+    "rr": {
+      "react-router": "8.5.5",
+      "@react-router/dev": "8.5.5",
+      "@react-router/fs-routes": "8.5.5",
+      "@react-router/node": "8.5.5",
+      "vite": "8.4.4"
+    },
+    "tsr": {
+      "@tanstack/react-router": "1.171.0",
+      "@tanstack/router-plugin": "1.170.1",
+      "vite": "8.4.4"
+    },
+    "shared": {
+      "react": "19.3.1",
+      "@tanstack/react-query": "5.108.9",
+      "tailwindcss": "4.3.5",
+      "orval": "8.54.0",
+      "typescript": "5.9.3",
+      "zod": "4.6.7"
+    }
+  },
+  "apps": {
+    "rr": {
+      "build": {
+        "median": 5948,
+        "min": 5480,
+        "max": 6650,
+        "runs": [
+          5948,
+          5925,
+          6650,
+          6242,
+          5480
+        ]
+      },
+      "typecheck": {
+        "median": 9360,
+        "min": 8782,
+        "max": 10550,
+        "runs": [
+          8782,
+          9319,
+          10550,
+          9360,
+          9914
+        ]
+      },
+      "devReady": {
+        "median": 4423,
+        "min": 3502,
+        "max": 4882,
+        "runs": [
+          3502,
+          4882,
+          4705,
+          4423,
+          4340
+        ]
+      },
+      "devFirstPage": {
+        "median": 8567,
+        "min": 8126,
+        "max": 8685,
+        "runs": [
+          8685,
+          8567,
+          8585,
+          8131,
+          8126
+        ]
+      },
+      "hmr": {
+        "median": 172,
+        "min": 109,
+        "max": 249,
+        "runs": [
+          249,
+          172,
+          109,
+          109,
+          223
+        ]
+      },
+      "bundle": {
+        "jsFiles": 28,
+        "jsGzipTotal": 162780,
+        "largestChunk": 67730,
+        "largestName": "entry.client-n6HvPbz3.js",
+        "cssGzip": 6110,
+        "rawJs": 496377
+      }
+    },
+    "tsr": {
+      "build": {
+        "median": 4928,
+        "min": 3231,
+        "max": 5620,
+        "runs": [
+          5620,
+          4928,
+          5523,
+          3231,
+          3805
+        ]
+      },
+      "typecheck": {
+        "median": 8651,
+        "min": 6659,
+        "max": 8720,
+        "runs": [
+          8720,
+          8651,
+          8681,
+          6659,
+          7688
+        ]
+      },
+      "devReady": {
+        "median": 2383,
+        "min": 1956,
+        "max": 5119,
+        "runs": [
+          1956,
+          2383,
+          3408,
+          5119,
+          2152
+        ]
+      },
+      "devFirstPage": {
+        "median": 5445,
+        "min": 4930,
+        "max": 9079,
+        "runs": [
+          4930,
+          5445,
+          6422,
+          9079,
+          5014
+        ]
+      },
+      "hmr": {
+        "median": 261,
+        "min": 188,
+        "max": 281,
+        "runs": [
+          277,
+          261,
+          281,
+          188,
+          193
+        ]
+      },
+      "bundle": {
+        "jsFiles": 11,
+        "jsGzipTotal": 140395,
+        "largestChunk": 122973,
+        "largestName": "index-Ml2nL4fe.js",
+        "cssGzip": 6110,
+        "rawJs": 437931
+      }
+    }
+  }
+}

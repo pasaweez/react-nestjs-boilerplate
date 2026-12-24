@@ -1,0 +1,4 @@
+transaction threw: boom
+doc present after thrown transaction (rollback failed if non-null): YES - NOT ROLLED BACK
+queryRunner.startTransaction: returned without error
+rollbackTransaction: returned without error

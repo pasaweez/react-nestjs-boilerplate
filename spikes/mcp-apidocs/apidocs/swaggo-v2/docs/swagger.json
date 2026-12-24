@@ -1,0 +1,292 @@
+{
+    "components": {
+        "schemas": {
+            "main.Area": {
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "lat": {
+                        "maximum": 90,
+                        "minimum": -90,
+                        "type": "number"
+                    },
+                    "lon": {
+                        "maximum": 180,
+                        "minimum": -180,
+                        "type": "number"
+                    },
+                    "minMagnitude": {
+                        "maximum": 10,
+                        "minimum": 0,
+                        "type": "number"
+                    },
+                    "name": {
+                        "maxLength": 80,
+                        "minLength": 1,
+                        "type": "string"
+                    },
+                    "radiusKm": {
+                        "maximum": 500,
+                        "minimum": 1,
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "lat",
+                    "lon",
+                    "name",
+                    "radiusKm"
+                ],
+                "type": "object"
+            },
+            "main.AreaInput": {
+                "properties": {
+                    "lat": {
+                        "maximum": 90,
+                        "minimum": -90,
+                        "type": "number"
+                    },
+                    "lon": {
+                        "maximum": 180,
+                        "minimum": -180,
+                        "type": "number"
+                    },
+                    "minMagnitude": {
+                        "maximum": 10,
+                        "minimum": 0,
+                        "type": "number"
+                    },
+                    "name": {
+                        "maxLength": 80,
+                        "minLength": 1,
+                        "type": "string"
+                    },
+                    "radiusKm": {
+                        "maximum": 500,
+                        "minimum": 1,
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "lat",
+                    "lon",
+                    "name",
+                    "radiusKm"
+                ],
+                "type": "object"
+            },
+            "main.ErrorBody": {
+                "properties": {
+                    "error": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "main.FieldError": {
+                "properties": {
+                    "field": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "main.Quake": {
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "lat": {
+                        "type": "number"
+                    },
+                    "lon": {
+                        "type": "number"
+                    },
+                    "mag": {
+                        "type": "number"
+                    },
+                    "place": {
+                        "type": "string"
+                    },
+                    "time": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "main.ValidationError": {
+                "properties": {
+                    "errors": {
+                        "items": {
+                            "$ref": "#/components/schemas/main.FieldError"
+                        },
+                        "type": "array",
+                        "uniqueItems": false
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "BearerAuth": {
+                "scheme": "bearer",
+                "type": "http"
+            }
+        }
+    },
+    "info": {
+        "title": "Quake Watch API",
+        "version": "0.1.0"
+    },
+    "externalDocs": {
+        "description": "",
+        "url": ""
+    },
+    "paths": {
+        "/me/areas": {
+            "get": {
+                "operationId": "list-areas",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/main.Area"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/main.ErrorBody"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "summary": "List my watch areas",
+                "tags": [
+                    "areas"
+                ]
+            },
+            "post": {
+                "operationId": "add-area",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/main.AreaInput",
+                                "summary": "body",
+                                "description": "area"
+                            }
+                        }
+                    },
+                    "description": "area",
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/main.Area"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/main.ValidationError"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/main.ErrorBody"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "summary": "Add a watch area",
+                "tags": [
+                    "areas"
+                ]
+            }
+        },
+        "/public/quakes": {
+            "get": {
+                "operationId": "list-quakes",
+                "parameters": [
+                    {
+                        "description": "minimum magnitude",
+                        "in": "query",
+                        "name": "minMag",
+                        "schema": {
+                            "maximum": 10,
+                            "minimum": 0,
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/main.Quake"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "List recent quakes",
+                "tags": [
+                    "quakes"
+                ]
+            }
+        }
+    },
+    "openapi": "3.1.0",
+    "security": [
+        {
+            "BearerAuth": []
+        },
+        {
+            "BearerAuth": []
+        }
+    ]
+}

@@ -1,0 +1,16 @@
+[
+ {
+  "update": "watch_areas",
+  "updates": [
+   {
+    "q": {},
+    "u": {
+     "$unset": {
+      "minMagnitude": ""
+     }
+    },
+    "multi": true
+   }
+  ]
+ }
+]

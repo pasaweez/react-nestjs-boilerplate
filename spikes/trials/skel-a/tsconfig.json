@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "types": ["node"],
+    "paths": {
+      "@rnb/db": ["./packages/db/src/index.ts"],
+      "@rnb/contracts": ["./packages/contracts/src/index.ts"]
+    }
+  },
+  "include": ["apps", "packages"]
+}

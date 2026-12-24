@@ -1,0 +1,6 @@
+specs/fastify.openapi.json openapi:3.1.0 errors 0 warnings 12 {'oas3-api-servers': 1, 'info-contact': 1, 'info-description': 1, 'operation-description': 3, 'operation-operationId': 3, 'operation-tag-defined': 3}
+specs/hono.openapi.json openapi:3.1.0 errors 0 warnings 12 {'oas3-api-servers': 1, 'info-contact': 1, 'info-description': 1, 'operation-description': 3, 'operation-operationId': 3, 'operation-tag-defined': 3}
+specs/nest.openapi.json openapi:3.1.0 errors 0 warnings 8 {'operation-description': 3, 'operation-tag-defined': 3, 'info-description': 1, 'oas3-api-servers': 1}
+specs/swaggo-v1.swagger.json swagger:2.0 errors 0 warnings 9 {'oas2-api-host': 1, 'oas2-api-schemes': 1, 'info-description': 1, 'operation-description': 3, 'operation-tag-defined': 3}
+specs/huma.openapi.yaml openapi:3.1.0 errors 0 warnings 9 {'oas3-api-servers': 1, 'info-contact': 1, 'info-description': 1, 'operation-description': 3, 'operation-tag-defined': 3}
+specs/swaggo-v2.openapi.yaml openapi:3.1.0 errors 1 warnings 9 {'oas3-api-servers': 1, 'oas3-schema': 1, 'info-contact': 1, 'info-description': 1, 'operation-description': 3, 'operation-tag-defined': 3}

@@ -1,0 +1,3307 @@
+{
+ "date": "2026-12-20",
+ "area": "websocket",
+ "environment": {
+  "machine": "Apple M3, 16 GB, macOS 27.2.1",
+  "docker": "29.1.3, 8 CPUs, 8.2 GB",
+  "node": "v24.20.0",
+  "go": "1.27.5",
+  "redis": "redis:7-alpine = 7.4.12 (docker, 127.0.0.1:56700, container ws-redis, no persistence)",
+  "ts": {
+   "socket.io": "4.8.4",
+   "@socket.io/redis-adapter": "8.3.0",
+   "@socket.io/redis-streams-adapter": "0.3.1",
+   "ioredis": "6.2.0",
+   "jose": "6.3.1"
+  },
+  "client": {
+   "socket.io-client": "4.8.4"
+  },
+  "go_modules": {
+   "github.com/zishang520/socket.io/servers/socket/v3": "v3.0.6",
+   "github.com/zishang520/socket.io/adapters/redis/v3": "v3.0.6",
+   "github.com/redis/go-redis/v9": "v9.24.1",
+   "github.com/golang-jwt/jwt/v5": "v5.4.0",
+   "github.com/googollee/go-socket.io": "v1.7.0"
+  },
+  "background_load": "owner browser and Docker; 1-minute load average on 8 cores: 4.9 to 12 before and after the 60 s runs (one reading of 17.5), 13 to 20 during the headroom probe (see loadavg1_before/after per run)"
+ },
+ "checks_1_to_4": {
+  "go-classic": {
+   "S3_valid_ws": true,
+   "S3_valid_polling_upgrade": true,
+   "S3_bad_tokens_rejected": {
+    "no_token": true,
+    "garbage": true,
+    "expired": true,
+    "no_exp": true,
+    "wrong_aud": true,
+    "wrong_iss": true,
+    "wrong_typ": true,
+    "alg_none": true,
+    "expired_polling": true
+   },
+   "rooms_and_F4": {
+    "emit_on_A": {
+     "X_A_room1": 1,
+     "Y_B_room1": 1,
+     "Z_A_room2": 0,
+     "W_B_room2": 0
+    },
+    "emit_on_B_room2": {
+     "X_A_room1": 1,
+     "Y_B_room1": 1,
+     "Z_A_room2": 1,
+     "W_B_room2": 1
+    },
+    "cross_latency_ms": 2.53
+   },
+   "restart": {
+    "without_resubscribe": {
+     "reconnect_ms_after_kill": 3536,
+     "reconnect_ms_after_server_up": 2469,
+     "msgs_before": 1,
+     "msgs_after_restart": 0
+    },
+    "with_resubscribe": {
+     "reconnect_ms_after_kill": 1383,
+     "reconnect_ms_after_server_up": 315,
+     "msgs_before": 1,
+     "msgs_after_restart": 1
+    }
+   },
+   "token_expiry": {
+    "connected_after_exp": true,
+    "received_after_exp": 1,
+    "static_auth_expired_token_after_restart": [
+     "connect",
+     "connect_error:websocket error",
+     "connect_error:websocket error",
+     "connect_error:unauthorized"
+    ],
+    "static_auth_connected_at_end": false
+   },
+   "cross_ready_ms": 340,
+   "load_before": [
+    3.78,
+    6.36,
+    9.47
+   ],
+   "load_after": [
+    4.39,
+    6.28,
+    9.35
+   ]
+  },
+  "go-sharded": {
+   "S3_valid_ws": true,
+   "S3_valid_polling_upgrade": true,
+   "S3_bad_tokens_rejected": {
+    "no_token": true,
+    "garbage": true,
+    "expired": true,
+    "no_exp": true,
+    "wrong_aud": true,
+    "wrong_iss": true,
+    "wrong_typ": true,
+    "alg_none": true,
+    "expired_polling": true
+   },
+   "rooms_and_F4": {
+    "emit_on_A": {
+     "X_A_room1": 1,
+     "Y_B_room1": 1,
+     "Z_A_room2": 0,
+     "W_B_room2": 0
+    },
+    "emit_on_B_room2": {
+     "X_A_room1": 1,
+     "Y_B_room1": 1,
+     "Z_A_room2": 1,
+     "W_B_room2": 1
+    },
+    "cross_latency_ms": 1.73
+   },
+   "restart": {
+    "without_resubscribe": {
+     "reconnect_ms_after_kill": 2131,
+     "reconnect_ms_after_server_up": 1065,
+     "msgs_before": 1,
+     "msgs_after_restart": 0
+    },
+    "with_resubscribe": {
+     "reconnect_ms_after_kill": 2288,
+     "reconnect_ms_after_server_up": 1229,
+     "msgs_before": 1,
+     "msgs_after_restart": 1
+    }
+   },
+   "token_expiry": {
+    "connected_after_exp": true,
+    "received_after_exp": 1,
+    "static_auth_expired_token_after_restart": [
+     "connect",
+     "connect_error:websocket error",
+     "connect_error:unauthorized"
+    ],
+    "static_auth_connected_at_end": false
+   },
+   "cross_ready_ms": 346,
+   "load_before": [
+    4.39,
+    6.28,
+    9.35
+   ],
+   "load_after": [
+    3.85,
+    6,
+    9.16
+   ]
+  },
+  "go-streams": {
+   "S3_valid_ws": true,
+   "S3_valid_polling_upgrade": true,
+   "S3_bad_tokens_rejected": {
+    "no_token": true,
+    "garbage": true,
+    "expired": true,
+    "no_exp": true,
+    "wrong_aud": true,
+    "wrong_iss": true,
+    "wrong_typ": true,
+    "alg_none": true,
+    "expired_polling": true
+   },
+   "rooms_and_F4": {
+    "emit_on_A": {
+     "X_A_room1": 1,
+     "Y_B_room1": 1,
+     "Z_A_room2": 0,
+     "W_B_room2": 0
+    },
+    "emit_on_B_room2": {
+     "X_A_room1": 1,
+     "Y_B_room1": 1,
+     "Z_A_room2": 1,
+     "W_B_room2": 1
+    },
+    "cross_latency_ms": 1.92
+   },
+   "restart": {
+    "without_resubscribe": {
+     "reconnect_ms_after_kill": 2735,
+     "reconnect_ms_after_server_up": 1669,
+     "msgs_before": 1,
+     "msgs_after_restart": 0
+    },
+    "with_resubscribe": {
+     "reconnect_ms_after_kill": 1383,
+     "reconnect_ms_after_server_up": 322,
+     "msgs_before": 1,
+     "msgs_after_restart": 1
+    }
+   },
+   "token_expiry": {
+    "connected_after_exp": true,
+    "received_after_exp": 1,
+    "static_auth_expired_token_after_restart": [
+     "connect",
+     "connect_error:websocket error",
+     "connect_error:websocket error",
+     "connect_error:unauthorized"
+    ],
+    "static_auth_connected_at_end": false
+   },
+   "cross_ready_ms": 378,
+   "load_before": [
+    3.85,
+    6,
+    9.16
+   ],
+   "load_after": [
+    3.83,
+    5.82,
+    9
+   ]
+  },
+  "ts-classic": {
+   "S3_valid_ws": true,
+   "S3_valid_polling_upgrade": true,
+   "S3_bad_tokens_rejected": {
+    "no_token": true,
+    "garbage": true,
+    "expired": true,
+    "no_exp": true,
+    "wrong_aud": true,
+    "wrong_iss": true,
+    "wrong_typ": true,
+    "alg_none": true,
+    "expired_polling": true
+   },
+   "rooms_and_F4": {
+    "emit_on_A": {
+     "X_A_room1": 1,
+     "Y_B_room1": 1,
+     "Z_A_room2": 0,
+     "W_B_room2": 0
+    },
+    "emit_on_B_room2": {
+     "X_A_room1": 1,
+     "Y_B_room1": 1,
+     "Z_A_room2": 1,
+     "W_B_room2": 1
+    },
+    "cross_latency_ms": 2.72
+   },
+   "restart": {
+    "without_resubscribe": {
+     "reconnect_ms_after_kill": 2049,
+     "reconnect_ms_after_server_up": 508,
+     "msgs_before": 1,
+     "msgs_after_restart": 0
+    },
+    "with_resubscribe": {
+     "reconnect_ms_after_kill": 1492,
+     "reconnect_ms_after_server_up": 148,
+     "msgs_before": 1,
+     "msgs_after_restart": 1
+    }
+   },
+   "token_expiry": {
+    "connected_after_exp": true,
+    "received_after_exp": 1,
+    "static_auth_expired_token_after_restart": [
+     "connect",
+     "connect_error:websocket error",
+     "connect_error:websocket error",
+     "connect_error:unauthorized"
+    ],
+    "static_auth_connected_at_end": false
+   },
+   "cross_ready_ms": 378,
+   "load_before": [
+    6.54,
+    7.47,
+    10.13
+   ],
+   "load_after": [
+    5.13,
+    7.06,
+    9.91
+   ]
+  },
+  "ts-none": {
+   "S3_valid_ws": true,
+   "S3_valid_polling_upgrade": true,
+   "S3_bad_tokens_rejected": {
+    "no_token": true,
+    "garbage": true,
+    "expired": true,
+    "no_exp": true,
+    "wrong_aud": true,
+    "wrong_iss": true,
+    "wrong_typ": true,
+    "alg_none": true,
+    "expired_polling": true
+   },
+   "rooms_and_F4": {
+    "emit_on_A": {
+     "X_A_room1": 1,
+     "Y_B_room1": 0,
+     "Z_A_room2": 0,
+     "W_B_room2": 0
+    },
+    "emit_on_B_room2": {
+     "X_A_room1": 2,
+     "Y_B_room1": 0,
+     "Z_A_room2": 0,
+     "W_B_room2": 1
+    },
+    "cross_latency_ms": null
+   },
+   "restart": {
+    "without_resubscribe": {
+     "reconnect_ms_after_kill": 1743,
+     "reconnect_ms_after_server_up": 338,
+     "msgs_before": 1,
+     "msgs_after_restart": 0
+    },
+    "with_resubscribe": {
+     "reconnect_ms_after_kill": 3269,
+     "reconnect_ms_after_server_up": 1929,
+     "msgs_before": 1,
+     "msgs_after_restart": 1
+    }
+   },
+   "token_expiry": {
+    "connected_after_exp": true,
+    "received_after_exp": 1,
+    "static_auth_expired_token_after_restart": [
+     "connect",
+     "connect_error:websocket error",
+     "connect_error:websocket error",
+     "connect_error:unauthorized"
+    ],
+    "static_auth_connected_at_end": false
+   },
+   "cross_ready_ms": 794,
+   "load_before": [
+    3.83,
+    5.82,
+    9
+   ],
+   "load_after": [
+    4.95,
+    5.95,
+    8.92
+   ]
+  },
+  "ts-sharded": {
+   "S3_valid_ws": true,
+   "S3_valid_polling_upgrade": true,
+   "S3_bad_tokens_rejected": {
+    "no_token": true,
+    "garbage": true,
+    "expired": true,
+    "no_exp": true,
+    "wrong_aud": true,
+    "wrong_iss": true,
+    "wrong_typ": true,
+    "alg_none": true,
+    "expired_polling": true
+   },
+   "rooms_and_F4": {
+    "emit_on_A": {
+     "X_A_room1": 1,
+     "Y_B_room1": 1,
+     "Z_A_room2": 0,
+     "W_B_room2": 0
+    },
+    "emit_on_B_room2": {
+     "X_A_room1": 1,
+     "Y_B_room1": 1,
+     "Z_A_room2": 1,
+     "W_B_room2": 1
+    },
+    "cross_latency_ms": 2.98
+   },
+   "restart": {
+    "without_resubscribe": {
+     "reconnect_ms_after_kill": 3064,
+     "reconnect_ms_after_server_up": 1599,
+     "msgs_before": 1,
+     "msgs_after_restart": 0
+    },
+    "with_resubscribe": {
+     "reconnect_ms_after_kill": 2859,
+     "reconnect_ms_after_server_up": 1518,
+     "msgs_before": 1,
+     "msgs_after_restart": 1
+    }
+   },
+   "token_expiry": {
+    "connected_after_exp": true,
+    "received_after_exp": 1,
+    "static_auth_expired_token_after_restart": [
+     "connect",
+     "connect_error:websocket error",
+     "connect_error:websocket error",
+     "connect_error:unauthorized"
+    ],
+    "static_auth_connected_at_end": false
+   },
+   "cross_ready_ms": 365,
+   "load_before": [
+    5.13,
+    7.06,
+    9.91
+   ],
+   "load_after": [
+    4.27,
+    6.67,
+    9.67
+   ]
+  },
+  "ts-streams": {
+   "S3_valid_ws": true,
+   "S3_valid_polling_upgrade": true,
+   "S3_bad_tokens_rejected": {
+    "no_token": true,
+    "garbage": true,
+    "expired": true,
+    "no_exp": true,
+    "wrong_aud": true,
+    "wrong_iss": true,
+    "wrong_typ": true,
+    "alg_none": true,
+    "expired_polling": true
+   },
+   "rooms_and_F4": {
+    "emit_on_A": {
+     "X_A_room1": 1,
+     "Y_B_room1": 1,
+     "Z_A_room2": 0,
+     "W_B_room2": 0
+    },
+    "emit_on_B_room2": {
+     "X_A_room1": 1,
+     "Y_B_room1": 1,
+     "Z_A_room2": 1,
+     "W_B_room2": 1
+    },
+    "cross_latency_ms": 2.81
+   },
+   "restart": {
+    "without_resubscribe": {
+     "reconnect_ms_after_kill": 2407,
+     "reconnect_ms_after_server_up": 1047,
+     "msgs_before": 1,
+     "msgs_after_restart": 0
+    },
+    "with_resubscribe": {
+     "reconnect_ms_after_kill": 2244,
+     "reconnect_ms_after_server_up": 957,
+     "msgs_before": 1,
+     "msgs_after_restart": 1
+    }
+   },
+   "token_expiry": {
+    "connected_after_exp": true,
+    "received_after_exp": 1,
+    "static_auth_expired_token_after_restart": [
+     "connect",
+     "connect_error:websocket error",
+     "connect_error:websocket error",
+     "connect_error:unauthorized"
+    ],
+    "static_auth_connected_at_end": false
+   },
+   "cross_ready_ms": 358,
+   "load_before": [
+    4.27,
+    6.67,
+    9.67
+   ],
+   "load_after": [
+    3.78,
+    6.36,
+    9.47
+   ]
+  }
+ },
+ "connection_state_recovery": {
+  "go-classic-SIGKILL": {
+   "client_recovered_flag": false,
+   "events": [
+    "connect recovered=false",
+    "disconnect:transport close",
+    "connect recovered=false"
+   ],
+   "received": [
+    "before"
+   ]
+  },
+  "go-classic-SIGTERM": {
+   "client_recovered_flag": false,
+   "events": [
+    "connect recovered=false",
+    "disconnect:transport close",
+    "connect recovered=false"
+   ],
+   "received": [
+    "before"
+   ]
+  },
+  "go-streams-SIGKILL": {
+   "client_recovered_flag": false,
+   "events": [
+    "connect recovered=false",
+    "disconnect:transport close",
+    "connect recovered=false"
+   ],
+   "received": [
+    "before"
+   ]
+  },
+  "go-streams-SIGTERM": {
+   "client_recovered_flag": true,
+   "events": [
+    "connect recovered=false",
+    "disconnect:transport close",
+    "connect recovered=true"
+   ],
+   "received": [
+    "before",
+    "missed-while-A-down",
+    "after"
+   ]
+  },
+  "ts-classic-SIGKILL": {
+   "client_recovered_flag": false,
+   "events": [
+    "connect recovered=false",
+    "disconnect:transport close",
+    "connect recovered=false"
+   ],
+   "received": [
+    "before"
+   ]
+  },
+  "ts-classic-SIGTERM": {
+   "client_recovered_flag": false,
+   "events": [
+    "connect recovered=false",
+    "disconnect:transport close",
+    "connect recovered=false"
+   ],
+   "received": [
+    "before"
+   ]
+  },
+  "ts-streams-SIGKILL": {
+   "client_recovered_flag": false,
+   "events": [
+    "connect recovered=false",
+    "disconnect:transport close",
+    "connect recovered=false"
+   ],
+   "received": [
+    "before"
+   ]
+  },
+  "ts-streams-SIGTERM": {
+   "client_recovered_flag": true,
+   "events": [
+    "connect recovered=false",
+    "disconnect:transport close",
+    "connect recovered=true"
+   ],
+   "received": [
+    "before",
+    "missed-while-A-down",
+    "after"
+   ]
+  }
+ },
+ "googollee_go_socket_io_v1_7_0": {
+  "websocket": {
+   "connected": false,
+   "message": "It seems you are trying to reach a Socket.IO server in v2.x with a v3.x client, but they are not compatible (more information here: https://socket.io/docs/v3/migrating-from-2-x-to-3-0/)",
+   "description": ""
+  },
+  "polling": {
+   "connected": false,
+   "message": "server error",
+   "description": ""
+  },
+  "raw_EIO4": {
+   "status": 200,
+   "body": "\u0000\u0007\t\ufffd0{\"sid\":\"3\",\"upgrades\":[\"websocket\"],\"pingInterval\":20000,\"pingTimeout\":60000}\n"
+  },
+  "raw_EIO3": {
+   "status": 200,
+   "body": "\u0000\u0007\t\ufffd0{\"sid\":\"4\",\"upgrades\":[\"websocket\"],\"pingInterval\":20000,\"pingTimeout\":60000}\n"
+  },
+  "server_log": "2026/12/20 02:37:06 connected: 1\n2026/12/20 02:37:06 connected: 1\n"
+ },
+ "load_1000_clients_60s": {
+  "go-classic": {
+   "runs_ok": 3,
+   "runs_failed": 0,
+   "files": [
+    "load-go-classic-r1.json",
+    "load-go-classic-r2.json",
+    "load-go-classic-r3.json"
+   ],
+   "per_run": {
+    "connect_p50_ms": [
+     55,
+     34.4,
+     50.7
+    ],
+    "connect_p99_ms": [
+     236.3,
+     80.3,
+     275.4
+    ],
+    "lat_p50_ms": [
+     4.45,
+     3.58,
+     4.04
+    ],
+    "lat_p95_ms": [
+     71.31,
+     11.02,
+     14.82
+    ],
+    "lat_p99_ms": [
+     1359.74,
+     20.97,
+     36.09
+    ],
+    "lat_max_ms": [
+     1677.96,
+     63.25,
+     96.24
+    ],
+    "messages_expected": [
+     60000,
+     60000,
+     60000
+    ],
+    "lost": [
+     0,
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     4.3,
+     4.2,
+     4.3
+    ],
+    "server_cpu_pct_B": [
+     4.1,
+     4.2,
+     4.2
+    ],
+    "server_rss_max_MB_A": [
+     56.1,
+     56.3,
+     52.8
+    ],
+    "server_rss_max_MB_B": [
+     55.8,
+     56.2,
+     52.8
+    ],
+    "idle_rss_MB_A": [
+     17.6,
+     17.7,
+     17.6
+    ],
+    "generator_cpu_pct": [
+     6.1,
+     5.8,
+     6.2
+    ],
+    "generator_loop_p99_ms": [
+     20.38,
+     12.47,
+     16.21
+    ],
+    "generator_loop_max_ms": [
+     288.88,
+     59.67,
+     107.74
+    ],
+    "loadavg1_before": [
+     8.76,
+     5.64,
+     5.55
+    ],
+    "loadavg1_after": [
+     9.13,
+     4.85,
+     7.05
+    ],
+    "errors": [
+     0,
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     347,
+     347,
+     443
+    ]
+   },
+   "median_of_runs": {
+    "connect_p50_ms": 50.7,
+    "connect_p99_ms": 236.3,
+    "lat_p50_ms": 4.04,
+    "lat_p95_ms": 14.82,
+    "lat_p99_ms": 36.09,
+    "lat_max_ms": 96.24,
+    "messages_expected": 60000,
+    "lost": 0,
+    "duplicates": 0,
+    "server_cpu_pct_A": 4.3,
+    "server_cpu_pct_B": 4.2,
+    "server_rss_max_MB_A": 56.1,
+    "server_rss_max_MB_B": 55.8,
+    "idle_rss_MB_A": 17.6,
+    "generator_cpu_pct": 6.1,
+    "generator_loop_p99_ms": 16.21,
+    "generator_loop_max_ms": 107.74,
+    "loadavg1_before": 5.64,
+    "loadavg1_after": 7.05,
+    "errors": 0,
+    "connect_fail": 0,
+    "cross_ready_ms": 347
+   },
+   "min_max_of_runs": {
+    "connect_p50_ms": [
+     34.4,
+     55
+    ],
+    "connect_p99_ms": [
+     80.3,
+     275.4
+    ],
+    "lat_p50_ms": [
+     3.58,
+     4.45
+    ],
+    "lat_p95_ms": [
+     11.02,
+     71.31
+    ],
+    "lat_p99_ms": [
+     20.97,
+     1359.74
+    ],
+    "lat_max_ms": [
+     63.25,
+     1677.96
+    ],
+    "messages_expected": [
+     60000,
+     60000
+    ],
+    "lost": [
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     4.2,
+     4.3
+    ],
+    "server_cpu_pct_B": [
+     4.1,
+     4.2
+    ],
+    "server_rss_max_MB_A": [
+     52.8,
+     56.3
+    ],
+    "server_rss_max_MB_B": [
+     52.8,
+     56.2
+    ],
+    "idle_rss_MB_A": [
+     17.6,
+     17.7
+    ],
+    "generator_cpu_pct": [
+     5.8,
+     6.2
+    ],
+    "generator_loop_p99_ms": [
+     12.47,
+     20.38
+    ],
+    "generator_loop_max_ms": [
+     59.67,
+     288.88
+    ],
+    "loadavg1_before": [
+     5.55,
+     8.76
+    ],
+    "loadavg1_after": [
+     4.85,
+     9.13
+    ],
+    "errors": [
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     347,
+     443
+    ]
+   }
+  },
+  "go-sharded": {
+   "runs_ok": 3,
+   "runs_failed": 0,
+   "files": [
+    "load-go-sharded-r1.json",
+    "load-go-sharded-r2.json",
+    "load-go-sharded-r3.json"
+   ],
+   "per_run": {
+    "connect_p50_ms": [
+     68.7,
+     40.4,
+     30.6
+    ],
+    "connect_p99_ms": [
+     308.6,
+     97.3,
+     213.8
+    ],
+    "lat_p50_ms": [
+     3.99,
+     3.66,
+     3.82
+    ],
+    "lat_p95_ms": [
+     14.04,
+     10.73,
+     11.17
+    ],
+    "lat_p99_ms": [
+     34.25,
+     19.51,
+     20.38
+    ],
+    "lat_max_ms": [
+     281.21,
+     151.93,
+     76.59
+    ],
+    "messages_expected": [
+     60000,
+     60000,
+     60000
+    ],
+    "lost": [
+     0,
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     4.3,
+     4.3,
+     4.3
+    ],
+    "server_cpu_pct_B": [
+     4.2,
+     4.2,
+     4.3
+    ],
+    "server_rss_max_MB_A": [
+     59.8,
+     63.2,
+     61.8
+    ],
+    "server_rss_max_MB_B": [
+     59.4,
+     64,
+     61.3
+    ],
+    "idle_rss_MB_A": [
+     18.1,
+     17.7,
+     18.2
+    ],
+    "generator_cpu_pct": [
+     6,
+     5.7,
+     5.7
+    ],
+    "generator_loop_p99_ms": [
+     14.11,
+     12.46,
+     12.54
+    ],
+    "generator_loop_max_ms": [
+     100.73,
+     78.97,
+     80.67
+    ],
+    "loadavg1_before": [
+     5.04,
+     5.43,
+     6.61
+    ],
+    "loadavg1_after": [
+     6.98,
+     6.05,
+     5.7
+    ],
+    "errors": [
+     0,
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     469,
+     345,
+     378
+    ]
+   },
+   "median_of_runs": {
+    "connect_p50_ms": 40.4,
+    "connect_p99_ms": 213.8,
+    "lat_p50_ms": 3.82,
+    "lat_p95_ms": 11.17,
+    "lat_p99_ms": 20.38,
+    "lat_max_ms": 151.93,
+    "messages_expected": 60000,
+    "lost": 0,
+    "duplicates": 0,
+    "server_cpu_pct_A": 4.3,
+    "server_cpu_pct_B": 4.2,
+    "server_rss_max_MB_A": 61.8,
+    "server_rss_max_MB_B": 61.3,
+    "idle_rss_MB_A": 18.1,
+    "generator_cpu_pct": 5.7,
+    "generator_loop_p99_ms": 12.54,
+    "generator_loop_max_ms": 80.67,
+    "loadavg1_before": 5.43,
+    "loadavg1_after": 6.05,
+    "errors": 0,
+    "connect_fail": 0,
+    "cross_ready_ms": 378
+   },
+   "min_max_of_runs": {
+    "connect_p50_ms": [
+     30.6,
+     68.7
+    ],
+    "connect_p99_ms": [
+     97.3,
+     308.6
+    ],
+    "lat_p50_ms": [
+     3.66,
+     3.99
+    ],
+    "lat_p95_ms": [
+     10.73,
+     14.04
+    ],
+    "lat_p99_ms": [
+     19.51,
+     34.25
+    ],
+    "lat_max_ms": [
+     76.59,
+     281.21
+    ],
+    "messages_expected": [
+     60000,
+     60000
+    ],
+    "lost": [
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     4.3,
+     4.3
+    ],
+    "server_cpu_pct_B": [
+     4.2,
+     4.3
+    ],
+    "server_rss_max_MB_A": [
+     59.8,
+     63.2
+    ],
+    "server_rss_max_MB_B": [
+     59.4,
+     64
+    ],
+    "idle_rss_MB_A": [
+     17.7,
+     18.2
+    ],
+    "generator_cpu_pct": [
+     5.7,
+     6
+    ],
+    "generator_loop_p99_ms": [
+     12.46,
+     14.11
+    ],
+    "generator_loop_max_ms": [
+     78.97,
+     100.73
+    ],
+    "loadavg1_before": [
+     5.04,
+     6.61
+    ],
+    "loadavg1_after": [
+     5.7,
+     6.98
+    ],
+    "errors": [
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     345,
+     469
+    ]
+   }
+  },
+  "go-streams": {
+   "runs_ok": 3,
+   "runs_failed": 0,
+   "files": [
+    "load-go-streams-r1.json",
+    "load-go-streams-r2.json",
+    "load-go-streams-r3.json"
+   ],
+   "per_run": {
+    "connect_p50_ms": [
+     44.7,
+     41.8,
+     51.7
+    ],
+    "connect_p99_ms": [
+     106.6,
+     107.9,
+     192.9
+    ],
+    "lat_p50_ms": [
+     4.52,
+     7.18,
+     4.93
+    ],
+    "lat_p95_ms": [
+     16.48,
+     31.86,
+     17.9
+    ],
+    "lat_p99_ms": [
+     36.25,
+     98.2,
+     33.63
+    ],
+    "lat_max_ms": [
+     203.17,
+     311.77,
+     150.13
+    ],
+    "messages_expected": [
+     60000,
+     60000,
+     60000
+    ],
+    "lost": [
+     0,
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     4.9,
+     5.3,
+     5
+    ],
+    "server_cpu_pct_B": [
+     4.8,
+     5.3,
+     5
+    ],
+    "server_rss_max_MB_A": [
+     56.1,
+     52.3,
+     54
+    ],
+    "server_rss_max_MB_B": [
+     55.4,
+     52.2,
+     53.1
+    ],
+    "idle_rss_MB_A": [
+     17.8,
+     18.1,
+     18
+    ],
+    "generator_cpu_pct": [
+     6.3,
+     7.2,
+     6.6
+    ],
+    "generator_loop_p99_ms": [
+     14.88,
+     25.35,
+     16.61
+    ],
+    "generator_loop_max_ms": [
+     142.34,
+     342.88,
+     94.24
+    ],
+    "loadavg1_before": [
+     6.79,
+     5.07,
+     10.77
+    ],
+    "loadavg1_after": [
+     5.17,
+     12.15,
+     10.74
+    ],
+    "errors": [
+     0,
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     361,
+     370,
+     380
+    ]
+   },
+   "median_of_runs": {
+    "connect_p50_ms": 44.7,
+    "connect_p99_ms": 107.9,
+    "lat_p50_ms": 4.93,
+    "lat_p95_ms": 17.9,
+    "lat_p99_ms": 36.25,
+    "lat_max_ms": 203.17,
+    "messages_expected": 60000,
+    "lost": 0,
+    "duplicates": 0,
+    "server_cpu_pct_A": 5,
+    "server_cpu_pct_B": 5,
+    "server_rss_max_MB_A": 54,
+    "server_rss_max_MB_B": 53.1,
+    "idle_rss_MB_A": 18,
+    "generator_cpu_pct": 6.6,
+    "generator_loop_p99_ms": 16.61,
+    "generator_loop_max_ms": 142.34,
+    "loadavg1_before": 6.79,
+    "loadavg1_after": 10.74,
+    "errors": 0,
+    "connect_fail": 0,
+    "cross_ready_ms": 370
+   },
+   "min_max_of_runs": {
+    "connect_p50_ms": [
+     41.8,
+     51.7
+    ],
+    "connect_p99_ms": [
+     106.6,
+     192.9
+    ],
+    "lat_p50_ms": [
+     4.52,
+     7.18
+    ],
+    "lat_p95_ms": [
+     16.48,
+     31.86
+    ],
+    "lat_p99_ms": [
+     33.63,
+     98.2
+    ],
+    "lat_max_ms": [
+     150.13,
+     311.77
+    ],
+    "messages_expected": [
+     60000,
+     60000
+    ],
+    "lost": [
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     4.9,
+     5.3
+    ],
+    "server_cpu_pct_B": [
+     4.8,
+     5.3
+    ],
+    "server_rss_max_MB_A": [
+     52.3,
+     56.1
+    ],
+    "server_rss_max_MB_B": [
+     52.2,
+     55.4
+    ],
+    "idle_rss_MB_A": [
+     17.8,
+     18.1
+    ],
+    "generator_cpu_pct": [
+     6.3,
+     7.2
+    ],
+    "generator_loop_p99_ms": [
+     14.88,
+     25.35
+    ],
+    "generator_loop_max_ms": [
+     94.24,
+     342.88
+    ],
+    "loadavg1_before": [
+     5.07,
+     10.77
+    ],
+    "loadavg1_after": [
+     5.17,
+     12.15
+    ],
+    "errors": [
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     361,
+     380
+    ]
+   }
+  },
+  "ts-classic": {
+   "runs_ok": 3,
+   "runs_failed": 0,
+   "files": [
+    "load-ts-classic-r1.json",
+    "load-ts-classic-r2.json",
+    "load-ts-classic-r3.json"
+   ],
+   "per_run": {
+    "connect_p50_ms": [
+     73,
+     45.8,
+     52.3
+    ],
+    "connect_p99_ms": [
+     170.3,
+     139.7,
+     555.6
+    ],
+    "lat_p50_ms": [
+     3.43,
+     2.31,
+     2.28
+    ],
+    "lat_p95_ms": [
+     21.27,
+     10.73,
+     10.5
+    ],
+    "lat_p99_ms": [
+     59.77,
+     27.02,
+     24.66
+    ],
+    "lat_max_ms": [
+     176.05,
+     95.91,
+     207.95
+    ],
+    "messages_expected": [
+     60000,
+     60000,
+     60000
+    ],
+    "lost": [
+     0,
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     4,
+     3.5,
+     3.6
+    ],
+    "server_cpu_pct_B": [
+     4.1,
+     3.5,
+     3.6
+    ],
+    "server_rss_max_MB_A": [
+     108.2,
+     110.9,
+     110.9
+    ],
+    "server_rss_max_MB_B": [
+     106.6,
+     111.8,
+     112
+    ],
+    "idle_rss_MB_A": [
+     93.9,
+     94.2,
+     93.8
+    ],
+    "generator_cpu_pct": [
+     7.3,
+     6.5,
+     6.6
+    ],
+    "generator_loop_p99_ms": [
+     20.3,
+     12.41,
+     12.55
+    ],
+    "generator_loop_max_ms": [
+     181.93,
+     107.94,
+     117.77
+    ],
+    "loadavg1_before": [
+     7.63,
+     6.05,
+     5.7
+    ],
+    "loadavg1_after": [
+     8.76,
+     5.64,
+     5.55
+    ],
+    "errors": [
+     0,
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     388,
+     382,
+     399
+    ]
+   },
+   "median_of_runs": {
+    "connect_p50_ms": 52.3,
+    "connect_p99_ms": 170.3,
+    "lat_p50_ms": 2.31,
+    "lat_p95_ms": 10.73,
+    "lat_p99_ms": 27.02,
+    "lat_max_ms": 176.05,
+    "messages_expected": 60000,
+    "lost": 0,
+    "duplicates": 0,
+    "server_cpu_pct_A": 3.6,
+    "server_cpu_pct_B": 3.6,
+    "server_rss_max_MB_A": 110.9,
+    "server_rss_max_MB_B": 111.8,
+    "idle_rss_MB_A": 93.9,
+    "generator_cpu_pct": 6.6,
+    "generator_loop_p99_ms": 12.55,
+    "generator_loop_max_ms": 117.77,
+    "loadavg1_before": 6.05,
+    "loadavg1_after": 5.64,
+    "errors": 0,
+    "connect_fail": 0,
+    "cross_ready_ms": 388
+   },
+   "min_max_of_runs": {
+    "connect_p50_ms": [
+     45.8,
+     73
+    ],
+    "connect_p99_ms": [
+     139.7,
+     555.6
+    ],
+    "lat_p50_ms": [
+     2.28,
+     3.43
+    ],
+    "lat_p95_ms": [
+     10.5,
+     21.27
+    ],
+    "lat_p99_ms": [
+     24.66,
+     59.77
+    ],
+    "lat_max_ms": [
+     95.91,
+     207.95
+    ],
+    "messages_expected": [
+     60000,
+     60000
+    ],
+    "lost": [
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     3.5,
+     4
+    ],
+    "server_cpu_pct_B": [
+     3.5,
+     4.1
+    ],
+    "server_rss_max_MB_A": [
+     108.2,
+     110.9
+    ],
+    "server_rss_max_MB_B": [
+     106.6,
+     112
+    ],
+    "idle_rss_MB_A": [
+     93.8,
+     94.2
+    ],
+    "generator_cpu_pct": [
+     6.5,
+     7.3
+    ],
+    "generator_loop_p99_ms": [
+     12.41,
+     20.3
+    ],
+    "generator_loop_max_ms": [
+     107.94,
+     181.93
+    ],
+    "loadavg1_before": [
+     5.7,
+     7.63
+    ],
+    "loadavg1_after": [
+     5.55,
+     8.76
+    ],
+    "errors": [
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     382,
+     399
+    ]
+   }
+  },
+  "ts-sharded": {
+   "runs_ok": 3,
+   "runs_failed": 0,
+   "files": [
+    "load-ts-sharded-r1.json",
+    "load-ts-sharded-r2.json",
+    "load-ts-sharded-r3.json"
+   ],
+   "per_run": {
+    "connect_p50_ms": [
+     74,
+     65.1,
+     66.3
+    ],
+    "connect_p99_ms": [
+     138.4,
+     153.7,
+     214.7
+    ],
+    "lat_p50_ms": [
+     3.2,
+     3.28,
+     3.17
+    ],
+    "lat_p95_ms": [
+     10.9,
+     13.27,
+     10.53
+    ],
+    "lat_p99_ms": [
+     22.71,
+     30.47,
+     21.77
+    ],
+    "lat_max_ms": [
+     61.4,
+     111.96,
+     112.71
+    ],
+    "messages_expected": [
+     60000,
+     60000,
+     60000
+    ],
+    "lost": [
+     0,
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     3.3,
+     3.4,
+     3.3
+    ],
+    "server_cpu_pct_B": [
+     3.3,
+     3.4,
+     3.4
+    ],
+    "server_rss_max_MB_A": [
+     113.7,
+     111.1,
+     111.9
+    ],
+    "server_rss_max_MB_B": [
+     112.2,
+     111.7,
+     112.8
+    ],
+    "idle_rss_MB_A": [
+     93.7,
+     93.8,
+     94.1
+    ],
+    "generator_cpu_pct": [
+     5.9,
+     5.9,
+     5.7
+    ],
+    "generator_loop_p99_ms": [
+     12.17,
+     13.46,
+     12.35
+    ],
+    "generator_loop_max_ms": [
+     50.99,
+     137.23,
+     77.07
+    ],
+    "loadavg1_before": [
+     5.17,
+     12.15,
+     4.85
+    ],
+    "loadavg1_after": [
+     5.04,
+     5.43,
+     5.36
+    ],
+    "errors": [
+     0,
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     419,
+     409,
+     407
+    ]
+   },
+   "median_of_runs": {
+    "connect_p50_ms": 66.3,
+    "connect_p99_ms": 153.7,
+    "lat_p50_ms": 3.2,
+    "lat_p95_ms": 10.9,
+    "lat_p99_ms": 22.71,
+    "lat_max_ms": 111.96,
+    "messages_expected": 60000,
+    "lost": 0,
+    "duplicates": 0,
+    "server_cpu_pct_A": 3.3,
+    "server_cpu_pct_B": 3.4,
+    "server_rss_max_MB_A": 111.9,
+    "server_rss_max_MB_B": 112.2,
+    "idle_rss_MB_A": 93.8,
+    "generator_cpu_pct": 5.9,
+    "generator_loop_p99_ms": 12.35,
+    "generator_loop_max_ms": 77.07,
+    "loadavg1_before": 5.17,
+    "loadavg1_after": 5.36,
+    "errors": 0,
+    "connect_fail": 0,
+    "cross_ready_ms": 409
+   },
+   "min_max_of_runs": {
+    "connect_p50_ms": [
+     65.1,
+     74
+    ],
+    "connect_p99_ms": [
+     138.4,
+     214.7
+    ],
+    "lat_p50_ms": [
+     3.17,
+     3.28
+    ],
+    "lat_p95_ms": [
+     10.53,
+     13.27
+    ],
+    "lat_p99_ms": [
+     21.77,
+     30.47
+    ],
+    "lat_max_ms": [
+     61.4,
+     112.71
+    ],
+    "messages_expected": [
+     60000,
+     60000
+    ],
+    "lost": [
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     3.3,
+     3.4
+    ],
+    "server_cpu_pct_B": [
+     3.3,
+     3.4
+    ],
+    "server_rss_max_MB_A": [
+     111.1,
+     113.7
+    ],
+    "server_rss_max_MB_B": [
+     111.7,
+     112.8
+    ],
+    "idle_rss_MB_A": [
+     93.7,
+     94.1
+    ],
+    "generator_cpu_pct": [
+     5.7,
+     5.9
+    ],
+    "generator_loop_p99_ms": [
+     12.17,
+     13.46
+    ],
+    "generator_loop_max_ms": [
+     50.99,
+     137.23
+    ],
+    "loadavg1_before": [
+     4.85,
+     12.15
+    ],
+    "loadavg1_after": [
+     5.04,
+     5.43
+    ],
+    "errors": [
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     407,
+     419
+    ]
+   }
+  },
+  "ts-streams": {
+   "runs_ok": 3,
+   "runs_failed": 0,
+   "files": [
+    "load-ts-streams-r1.json",
+    "load-ts-streams-r2.json",
+    "load-ts-streams-r3.json"
+   ],
+   "per_run": {
+    "connect_p50_ms": [
+     68.6,
+     42.8,
+     50.3
+    ],
+    "connect_p99_ms": [
+     357.1,
+     98.2,
+     219.1
+    ],
+    "lat_p50_ms": [
+     3.74,
+     3.69,
+     5.2
+    ],
+    "lat_p95_ms": [
+     13.61,
+     13.69,
+     30.82
+    ],
+    "lat_p99_ms": [
+     24.2,
+     24.62,
+     127.17
+    ],
+    "lat_max_ms": [
+     114.97,
+     116.32,
+     518.88
+    ],
+    "messages_expected": [
+     60000,
+     60000,
+     60000
+    ],
+    "lost": [
+     0,
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     4.2,
+     4.1,
+     4.3
+    ],
+    "server_cpu_pct_B": [
+     4.2,
+     4.2,
+     4.4
+    ],
+    "server_rss_max_MB_A": [
+     112.3,
+     111.4,
+     111.7
+    ],
+    "server_rss_max_MB_B": [
+     111.5,
+     109.9,
+     111.4
+    ],
+    "idle_rss_MB_A": [
+     93.9,
+     94.2,
+     93.7
+    ],
+    "generator_cpu_pct": [
+     6.5,
+     6.1,
+     6.7
+    ],
+    "generator_loop_p99_ms": [
+     13.29,
+     13.47,
+     19.05
+    ],
+    "generator_loop_max_ms": [
+     124.39,
+     65.47,
+     107.48
+    ],
+    "loadavg1_before": [
+     9.13,
+     6.98,
+     17.45
+    ],
+    "loadavg1_after": [
+     6.79,
+     5.07,
+     10.77
+    ],
+    "errors": [
+     0,
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     424,
+     377,
+     429
+    ]
+   },
+   "median_of_runs": {
+    "connect_p50_ms": 50.3,
+    "connect_p99_ms": 219.1,
+    "lat_p50_ms": 3.74,
+    "lat_p95_ms": 13.69,
+    "lat_p99_ms": 24.62,
+    "lat_max_ms": 116.32,
+    "messages_expected": 60000,
+    "lost": 0,
+    "duplicates": 0,
+    "server_cpu_pct_A": 4.2,
+    "server_cpu_pct_B": 4.2,
+    "server_rss_max_MB_A": 111.7,
+    "server_rss_max_MB_B": 111.4,
+    "idle_rss_MB_A": 93.9,
+    "generator_cpu_pct": 6.5,
+    "generator_loop_p99_ms": 13.47,
+    "generator_loop_max_ms": 107.48,
+    "loadavg1_before": 9.13,
+    "loadavg1_after": 6.79,
+    "errors": 0,
+    "connect_fail": 0,
+    "cross_ready_ms": 424
+   },
+   "min_max_of_runs": {
+    "connect_p50_ms": [
+     42.8,
+     68.6
+    ],
+    "connect_p99_ms": [
+     98.2,
+     357.1
+    ],
+    "lat_p50_ms": [
+     3.69,
+     5.2
+    ],
+    "lat_p95_ms": [
+     13.61,
+     30.82
+    ],
+    "lat_p99_ms": [
+     24.2,
+     127.17
+    ],
+    "lat_max_ms": [
+     114.97,
+     518.88
+    ],
+    "messages_expected": [
+     60000,
+     60000
+    ],
+    "lost": [
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     4.1,
+     4.3
+    ],
+    "server_cpu_pct_B": [
+     4.2,
+     4.4
+    ],
+    "server_rss_max_MB_A": [
+     111.4,
+     112.3
+    ],
+    "server_rss_max_MB_B": [
+     109.9,
+     111.5
+    ],
+    "idle_rss_MB_A": [
+     93.7,
+     94.2
+    ],
+    "generator_cpu_pct": [
+     6.1,
+     6.7
+    ],
+    "generator_loop_p99_ms": [
+     13.29,
+     19.05
+    ],
+    "generator_loop_max_ms": [
+     65.47,
+     124.39
+    ],
+    "loadavg1_before": [
+     6.98,
+     17.45
+    ],
+    "loadavg1_after": [
+     5.07,
+     10.77
+    ],
+    "errors": [
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     377,
+     429
+    ]
+   }
+  }
+ },
+ "headroom_probe_10x_rate_30s": {
+  "go-classic": {
+   "runs_ok": 2,
+   "runs_failed": 0,
+   "files": [
+    "hr-go-classic-r1.json",
+    "hr-go-classic-r2.json"
+   ],
+   "per_run": {
+    "connect_p50_ms": [
+     53.4,
+     42.3
+    ],
+    "connect_p99_ms": [
+     110.7,
+     90.2
+    ],
+    "lat_p50_ms": [
+     243.1,
+     974.75
+    ],
+    "lat_p95_ms": [
+     1092.06,
+     4124.17
+    ],
+    "lat_p99_ms": [
+     1481.7,
+     5169.71
+    ],
+    "lat_max_ms": [
+     1995.59,
+     8658.25
+    ],
+    "messages_expected": [
+     300000,
+     300000
+    ],
+    "lost": [
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     18.5,
+     15.9
+    ],
+    "server_cpu_pct_B": [
+     18.5,
+     15.8
+    ],
+    "server_rss_max_MB_A": [
+     85,
+     81.6
+    ],
+    "server_rss_max_MB_B": [
+     86.4,
+     93.6
+    ],
+    "idle_rss_MB_A": [
+     17.6,
+     18.1
+    ],
+    "generator_cpu_pct": [
+     9,
+     8.1
+    ],
+    "generator_loop_p99_ms": [
+     319.03,
+     20.68
+    ],
+    "generator_loop_max_ms": [
+     1649.41,
+     5297.41
+    ],
+    "loadavg1_before": [
+     14.82,
+     15.22
+    ],
+    "loadavg1_after": [
+     19.4,
+     15.47
+    ],
+    "errors": [
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     353,
+     385
+    ]
+   },
+   "median_of_runs": {
+    "connect_p50_ms": 47.85,
+    "connect_p99_ms": 100.45,
+    "lat_p50_ms": 608.92,
+    "lat_p95_ms": 2608.11,
+    "lat_p99_ms": 3325.7,
+    "lat_max_ms": 5326.92,
+    "messages_expected": 300000.0,
+    "lost": 0.0,
+    "duplicates": 0.0,
+    "server_cpu_pct_A": 17.2,
+    "server_cpu_pct_B": 17.15,
+    "server_rss_max_MB_A": 83.3,
+    "server_rss_max_MB_B": 90.0,
+    "idle_rss_MB_A": 17.85,
+    "generator_cpu_pct": 8.55,
+    "generator_loop_p99_ms": 169.85,
+    "generator_loop_max_ms": 3473.41,
+    "loadavg1_before": 15.02,
+    "loadavg1_after": 17.43,
+    "errors": 0.0,
+    "connect_fail": 0.0,
+    "cross_ready_ms": 369.0
+   },
+   "min_max_of_runs": {
+    "connect_p50_ms": [
+     42.3,
+     53.4
+    ],
+    "connect_p99_ms": [
+     90.2,
+     110.7
+    ],
+    "lat_p50_ms": [
+     243.1,
+     974.75
+    ],
+    "lat_p95_ms": [
+     1092.06,
+     4124.17
+    ],
+    "lat_p99_ms": [
+     1481.7,
+     5169.71
+    ],
+    "lat_max_ms": [
+     1995.59,
+     8658.25
+    ],
+    "messages_expected": [
+     300000,
+     300000
+    ],
+    "lost": [
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     15.9,
+     18.5
+    ],
+    "server_cpu_pct_B": [
+     15.8,
+     18.5
+    ],
+    "server_rss_max_MB_A": [
+     81.6,
+     85
+    ],
+    "server_rss_max_MB_B": [
+     86.4,
+     93.6
+    ],
+    "idle_rss_MB_A": [
+     17.6,
+     18.1
+    ],
+    "generator_cpu_pct": [
+     8.1,
+     9
+    ],
+    "generator_loop_p99_ms": [
+     20.68,
+     319.03
+    ],
+    "generator_loop_max_ms": [
+     1649.41,
+     5297.41
+    ],
+    "loadavg1_before": [
+     14.82,
+     15.22
+    ],
+    "loadavg1_after": [
+     15.47,
+     19.4
+    ],
+    "errors": [
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     353,
+     385
+    ]
+   }
+  },
+  "go-sharded": {
+   "runs_ok": 2,
+   "runs_failed": 0,
+   "files": [
+    "hr-go-sharded-r1.json",
+    "hr-go-sharded-r2.json"
+   ],
+   "per_run": {
+    "connect_p50_ms": [
+     83.3,
+     64
+    ],
+    "connect_p99_ms": [
+     723.4,
+     362.9
+    ],
+    "lat_p50_ms": [
+     77.13,
+     585.82
+    ],
+    "lat_p95_ms": [
+     1620.39,
+     3651.92
+    ],
+    "lat_p99_ms": [
+     2473.43,
+     4785.85
+    ],
+    "lat_max_ms": [
+     4213.66,
+     9008.58
+    ],
+    "messages_expected": [
+     300000,
+     300000
+    ],
+    "lost": [
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     21.5,
+     17.1
+    ],
+    "server_cpu_pct_B": [
+     21.2,
+     17
+    ],
+    "server_rss_max_MB_A": [
+     87.8,
+     92.7
+    ],
+    "server_rss_max_MB_B": [
+     87.7,
+     97.3
+    ],
+    "idle_rss_MB_A": [
+     18,
+     18
+    ],
+    "generator_cpu_pct": [
+     13.6,
+     8.7
+    ],
+    "generator_loop_p99_ms": [
+     60.16,
+     59.9
+    ],
+    "generator_loop_max_ms": [
+     2231.37,
+     4513.07
+    ],
+    "loadavg1_before": [
+     22.24,
+     13.9
+    ],
+    "loadavg1_after": [
+     20.92,
+     18
+    ],
+    "errors": [
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     479,
+     417
+    ]
+   },
+   "median_of_runs": {
+    "connect_p50_ms": 73.65,
+    "connect_p99_ms": 543.15,
+    "lat_p50_ms": 331.48,
+    "lat_p95_ms": 2636.16,
+    "lat_p99_ms": 3629.64,
+    "lat_max_ms": 6611.12,
+    "messages_expected": 300000.0,
+    "lost": 0.0,
+    "duplicates": 0.0,
+    "server_cpu_pct_A": 19.3,
+    "server_cpu_pct_B": 19.1,
+    "server_rss_max_MB_A": 90.25,
+    "server_rss_max_MB_B": 92.5,
+    "idle_rss_MB_A": 18.0,
+    "generator_cpu_pct": 11.15,
+    "generator_loop_p99_ms": 60.03,
+    "generator_loop_max_ms": 3372.22,
+    "loadavg1_before": 18.07,
+    "loadavg1_after": 19.46,
+    "errors": 0.0,
+    "connect_fail": 0.0,
+    "cross_ready_ms": 448.0
+   },
+   "min_max_of_runs": {
+    "connect_p50_ms": [
+     64,
+     83.3
+    ],
+    "connect_p99_ms": [
+     362.9,
+     723.4
+    ],
+    "lat_p50_ms": [
+     77.13,
+     585.82
+    ],
+    "lat_p95_ms": [
+     1620.39,
+     3651.92
+    ],
+    "lat_p99_ms": [
+     2473.43,
+     4785.85
+    ],
+    "lat_max_ms": [
+     4213.66,
+     9008.58
+    ],
+    "messages_expected": [
+     300000,
+     300000
+    ],
+    "lost": [
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     17.1,
+     21.5
+    ],
+    "server_cpu_pct_B": [
+     17,
+     21.2
+    ],
+    "server_rss_max_MB_A": [
+     87.8,
+     92.7
+    ],
+    "server_rss_max_MB_B": [
+     87.7,
+     97.3
+    ],
+    "idle_rss_MB_A": [
+     18,
+     18
+    ],
+    "generator_cpu_pct": [
+     8.7,
+     13.6
+    ],
+    "generator_loop_p99_ms": [
+     59.9,
+     60.16
+    ],
+    "generator_loop_max_ms": [
+     2231.37,
+     4513.07
+    ],
+    "loadavg1_before": [
+     13.9,
+     22.24
+    ],
+    "loadavg1_after": [
+     18,
+     20.92
+    ],
+    "errors": [
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     417,
+     479
+    ]
+   }
+  },
+  "go-streams": {
+   "runs_ok": 2,
+   "runs_failed": 0,
+   "files": [
+    "hr-go-streams-r1.json",
+    "hr-go-streams-r2.json"
+   ],
+   "per_run": {
+    "connect_p50_ms": [
+     41,
+     43.2
+    ],
+    "connect_p99_ms": [
+     88.5,
+     87
+    ],
+    "lat_p50_ms": [
+     3.27,
+     346.01
+    ],
+    "lat_p95_ms": [
+     1079.87,
+     1816.43
+    ],
+    "lat_p99_ms": [
+     1715.58,
+     2471.69
+    ],
+    "lat_max_ms": [
+     2954.5,
+     3690.91
+    ],
+    "messages_expected": [
+     300000,
+     300000
+    ],
+    "lost": [
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     27.8,
+     19.1
+    ],
+    "server_cpu_pct_B": [
+     27.4,
+     19.1
+    ],
+    "server_rss_max_MB_A": [
+     73.7,
+     88.5
+    ],
+    "server_rss_max_MB_B": [
+     71.3,
+     89.6
+    ],
+    "idle_rss_MB_A": [
+     18,
+     18.1
+    ],
+    "generator_cpu_pct": [
+     23.6,
+     9.5
+    ],
+    "generator_loop_p99_ms": [
+     27.9,
+     167.9
+    ],
+    "generator_loop_max_ms": [
+     1469.05,
+     2036.33
+    ],
+    "loadavg1_before": [
+     15.26,
+     16.3
+    ],
+    "loadavg1_after": [
+     19.33,
+     16.6
+    ],
+    "errors": [
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     378,
+     377
+    ]
+   },
+   "median_of_runs": {
+    "connect_p50_ms": 42.1,
+    "connect_p99_ms": 87.75,
+    "lat_p50_ms": 174.64,
+    "lat_p95_ms": 1448.15,
+    "lat_p99_ms": 2093.64,
+    "lat_max_ms": 3322.7,
+    "messages_expected": 300000.0,
+    "lost": 0.0,
+    "duplicates": 0.0,
+    "server_cpu_pct_A": 23.45,
+    "server_cpu_pct_B": 23.25,
+    "server_rss_max_MB_A": 81.1,
+    "server_rss_max_MB_B": 80.45,
+    "idle_rss_MB_A": 18.05,
+    "generator_cpu_pct": 16.55,
+    "generator_loop_p99_ms": 97.9,
+    "generator_loop_max_ms": 1752.69,
+    "loadavg1_before": 15.78,
+    "loadavg1_after": 17.96,
+    "errors": 0.0,
+    "connect_fail": 0.0,
+    "cross_ready_ms": 377.5
+   },
+   "min_max_of_runs": {
+    "connect_p50_ms": [
+     41,
+     43.2
+    ],
+    "connect_p99_ms": [
+     87,
+     88.5
+    ],
+    "lat_p50_ms": [
+     3.27,
+     346.01
+    ],
+    "lat_p95_ms": [
+     1079.87,
+     1816.43
+    ],
+    "lat_p99_ms": [
+     1715.58,
+     2471.69
+    ],
+    "lat_max_ms": [
+     2954.5,
+     3690.91
+    ],
+    "messages_expected": [
+     300000,
+     300000
+    ],
+    "lost": [
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     19.1,
+     27.8
+    ],
+    "server_cpu_pct_B": [
+     19.1,
+     27.4
+    ],
+    "server_rss_max_MB_A": [
+     73.7,
+     88.5
+    ],
+    "server_rss_max_MB_B": [
+     71.3,
+     89.6
+    ],
+    "idle_rss_MB_A": [
+     18,
+     18.1
+    ],
+    "generator_cpu_pct": [
+     9.5,
+     23.6
+    ],
+    "generator_loop_p99_ms": [
+     27.9,
+     167.9
+    ],
+    "generator_loop_max_ms": [
+     1469.05,
+     2036.33
+    ],
+    "loadavg1_before": [
+     15.26,
+     16.3
+    ],
+    "loadavg1_after": [
+     16.6,
+     19.33
+    ],
+    "errors": [
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     377,
+     378
+    ]
+   }
+  },
+  "ts-classic": {
+   "runs_ok": 2,
+   "runs_failed": 0,
+   "files": [
+    "hr-ts-classic-r1.json",
+    "hr-ts-classic-r2.json"
+   ],
+   "per_run": {
+    "connect_p50_ms": [
+     62.1,
+     64.4
+    ],
+    "connect_p99_ms": [
+     344.6,
+     172.6
+    ],
+    "lat_p50_ms": [
+     11.49,
+     41.05
+    ],
+    "lat_p95_ms": [
+     248.14,
+     227.83
+    ],
+    "lat_p99_ms": [
+     470.86,
+     371.76
+    ],
+    "lat_max_ms": [
+     943.71,
+     675.25
+    ],
+    "messages_expected": [
+     300000,
+     300000
+    ],
+    "lost": [
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     14.3,
+     16.2
+    ],
+    "server_cpu_pct_B": [
+     14.2,
+     16
+    ],
+    "server_rss_max_MB_A": [
+     118,
+     125.9
+    ],
+    "server_rss_max_MB_B": [
+     144,
+     126.4
+    ],
+    "idle_rss_MB_A": [
+     93.9,
+     93.7
+    ],
+    "generator_cpu_pct": [
+     23.7,
+     21.6
+    ],
+    "generator_loop_p99_ms": [
+     124.26,
+     153.88
+    ],
+    "generator_loop_max_ms": [
+     602.93,
+     530.06
+    ],
+    "loadavg1_before": [
+     14.37,
+     18.16
+    ],
+    "loadavg1_after": [
+     14.82,
+     15.33
+    ],
+    "errors": [
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     459,
+     426
+    ]
+   },
+   "median_of_runs": {
+    "connect_p50_ms": 63.25,
+    "connect_p99_ms": 258.6,
+    "lat_p50_ms": 26.27,
+    "lat_p95_ms": 237.99,
+    "lat_p99_ms": 421.31,
+    "lat_max_ms": 809.48,
+    "messages_expected": 300000.0,
+    "lost": 0.0,
+    "duplicates": 0.0,
+    "server_cpu_pct_A": 15.25,
+    "server_cpu_pct_B": 15.1,
+    "server_rss_max_MB_A": 121.95,
+    "server_rss_max_MB_B": 135.2,
+    "idle_rss_MB_A": 93.8,
+    "generator_cpu_pct": 22.65,
+    "generator_loop_p99_ms": 139.07,
+    "generator_loop_max_ms": 566.49,
+    "loadavg1_before": 16.27,
+    "loadavg1_after": 15.07,
+    "errors": 0.0,
+    "connect_fail": 0.0,
+    "cross_ready_ms": 442.5
+   },
+   "min_max_of_runs": {
+    "connect_p50_ms": [
+     62.1,
+     64.4
+    ],
+    "connect_p99_ms": [
+     172.6,
+     344.6
+    ],
+    "lat_p50_ms": [
+     11.49,
+     41.05
+    ],
+    "lat_p95_ms": [
+     227.83,
+     248.14
+    ],
+    "lat_p99_ms": [
+     371.76,
+     470.86
+    ],
+    "lat_max_ms": [
+     675.25,
+     943.71
+    ],
+    "messages_expected": [
+     300000,
+     300000
+    ],
+    "lost": [
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     14.3,
+     16.2
+    ],
+    "server_cpu_pct_B": [
+     14.2,
+     16
+    ],
+    "server_rss_max_MB_A": [
+     118,
+     125.9
+    ],
+    "server_rss_max_MB_B": [
+     126.4,
+     144
+    ],
+    "idle_rss_MB_A": [
+     93.7,
+     93.9
+    ],
+    "generator_cpu_pct": [
+     21.6,
+     23.7
+    ],
+    "generator_loop_p99_ms": [
+     124.26,
+     153.88
+    ],
+    "generator_loop_max_ms": [
+     530.06,
+     602.93
+    ],
+    "loadavg1_before": [
+     14.37,
+     18.16
+    ],
+    "loadavg1_after": [
+     14.82,
+     15.33
+    ],
+    "errors": [
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     426,
+     459
+    ]
+   }
+  },
+  "ts-sharded": {
+   "runs_ok": 2,
+   "runs_failed": 0,
+   "files": [
+    "hr-ts-sharded-r1.json",
+    "hr-ts-sharded-r2.json"
+   ],
+   "per_run": {
+    "connect_p50_ms": [
+     23.4,
+     51.8
+    ],
+    "connect_p99_ms": [
+     44.4,
+     158.2
+    ],
+    "lat_p50_ms": [
+     35.37,
+     34.23
+    ],
+    "lat_p95_ms": [
+     227.25,
+     206.27
+    ],
+    "lat_p99_ms": [
+     402.59,
+     358.38
+    ],
+    "lat_max_ms": [
+     603.22,
+     1015.58
+    ],
+    "messages_expected": [
+     300000,
+     300000
+    ],
+    "lost": [
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     14.9,
+     14.9
+    ],
+    "server_cpu_pct_B": [
+     14.7,
+     14.9
+    ],
+    "server_rss_max_MB_A": [
+     145.1,
+     140.7
+    ],
+    "server_rss_max_MB_B": [
+     143,
+     141.6
+    ],
+    "idle_rss_MB_A": [
+     93.8,
+     93.7
+    ],
+    "generator_cpu_pct": [
+     21.8,
+     22.6
+    ],
+    "generator_loop_p99_ms": [
+     143.65,
+     139.07
+    ],
+    "generator_loop_max_ms": [
+     612.37,
+     558.89
+    ],
+    "loadavg1_before": [
+     19.33,
+     16.6
+    ],
+    "loadavg1_after": [
+     22.24,
+     13.9
+    ],
+    "errors": [
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     358,
+     378
+    ]
+   },
+   "median_of_runs": {
+    "connect_p50_ms": 37.6,
+    "connect_p99_ms": 101.3,
+    "lat_p50_ms": 34.8,
+    "lat_p95_ms": 216.76,
+    "lat_p99_ms": 380.49,
+    "lat_max_ms": 809.4,
+    "messages_expected": 300000.0,
+    "lost": 0.0,
+    "duplicates": 0.0,
+    "server_cpu_pct_A": 14.9,
+    "server_cpu_pct_B": 14.8,
+    "server_rss_max_MB_A": 142.9,
+    "server_rss_max_MB_B": 142.3,
+    "idle_rss_MB_A": 93.75,
+    "generator_cpu_pct": 22.2,
+    "generator_loop_p99_ms": 141.36,
+    "generator_loop_max_ms": 585.63,
+    "loadavg1_before": 17.96,
+    "loadavg1_after": 18.07,
+    "errors": 0.0,
+    "connect_fail": 0.0,
+    "cross_ready_ms": 368.0
+   },
+   "min_max_of_runs": {
+    "connect_p50_ms": [
+     23.4,
+     51.8
+    ],
+    "connect_p99_ms": [
+     44.4,
+     158.2
+    ],
+    "lat_p50_ms": [
+     34.23,
+     35.37
+    ],
+    "lat_p95_ms": [
+     206.27,
+     227.25
+    ],
+    "lat_p99_ms": [
+     358.38,
+     402.59
+    ],
+    "lat_max_ms": [
+     603.22,
+     1015.58
+    ],
+    "messages_expected": [
+     300000,
+     300000
+    ],
+    "lost": [
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     14.9,
+     14.9
+    ],
+    "server_cpu_pct_B": [
+     14.7,
+     14.9
+    ],
+    "server_rss_max_MB_A": [
+     140.7,
+     145.1
+    ],
+    "server_rss_max_MB_B": [
+     141.6,
+     143
+    ],
+    "idle_rss_MB_A": [
+     93.7,
+     93.8
+    ],
+    "generator_cpu_pct": [
+     21.8,
+     22.6
+    ],
+    "generator_loop_p99_ms": [
+     139.07,
+     143.65
+    ],
+    "generator_loop_max_ms": [
+     558.89,
+     612.37
+    ],
+    "loadavg1_before": [
+     16.6,
+     19.33
+    ],
+    "loadavg1_after": [
+     13.9,
+     22.24
+    ],
+    "errors": [
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     358,
+     378
+    ]
+   }
+  },
+  "ts-streams": {
+   "runs_ok": 2,
+   "runs_failed": 0,
+   "files": [
+    "hr-ts-streams-r1.json",
+    "hr-ts-streams-r2.json"
+   ],
+   "per_run": {
+    "connect_p50_ms": [
+     74.2,
+     54
+    ],
+    "connect_p99_ms": [
+     170.7,
+     142.8
+    ],
+    "lat_p50_ms": [
+     44.85,
+     51.63
+    ],
+    "lat_p95_ms": [
+     482.56,
+     264.88
+    ],
+    "lat_p99_ms": [
+     1556.96,
+     467.02
+    ],
+    "lat_max_ms": [
+     1972.62,
+     889.33
+    ],
+    "messages_expected": [
+     300000,
+     300000
+    ],
+    "lost": [
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     15.8,
+     15.6
+    ],
+    "server_cpu_pct_B": [
+     15.7,
+     15.8
+    ],
+    "server_rss_max_MB_A": [
+     148.4,
+     157.4
+    ],
+    "server_rss_max_MB_B": [
+     149.1,
+     148.7
+    ],
+    "idle_rss_MB_A": [
+     93.9,
+     94.1
+    ],
+    "generator_cpu_pct": [
+     20.6,
+     22.6
+    ],
+    "generator_loop_p99_ms": [
+     137.23,
+     169.08
+    ],
+    "generator_loop_max_ms": [
+     538.97,
+     549.98
+    ],
+    "loadavg1_before": [
+     19.4,
+     20.92
+    ],
+    "loadavg1_after": [
+     15.26,
+     16.3
+    ],
+    "errors": [
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     401,
+     389
+    ]
+   },
+   "median_of_runs": {
+    "connect_p50_ms": 64.1,
+    "connect_p99_ms": 156.75,
+    "lat_p50_ms": 48.24,
+    "lat_p95_ms": 373.72,
+    "lat_p99_ms": 1011.99,
+    "lat_max_ms": 1430.97,
+    "messages_expected": 300000.0,
+    "lost": 0.0,
+    "duplicates": 0.0,
+    "server_cpu_pct_A": 15.7,
+    "server_cpu_pct_B": 15.75,
+    "server_rss_max_MB_A": 152.9,
+    "server_rss_max_MB_B": 148.9,
+    "idle_rss_MB_A": 94.0,
+    "generator_cpu_pct": 21.6,
+    "generator_loop_p99_ms": 153.16,
+    "generator_loop_max_ms": 544.48,
+    "loadavg1_before": 20.16,
+    "loadavg1_after": 15.78,
+    "errors": 0.0,
+    "connect_fail": 0.0,
+    "cross_ready_ms": 395.0
+   },
+   "min_max_of_runs": {
+    "connect_p50_ms": [
+     54,
+     74.2
+    ],
+    "connect_p99_ms": [
+     142.8,
+     170.7
+    ],
+    "lat_p50_ms": [
+     44.85,
+     51.63
+    ],
+    "lat_p95_ms": [
+     264.88,
+     482.56
+    ],
+    "lat_p99_ms": [
+     467.02,
+     1556.96
+    ],
+    "lat_max_ms": [
+     889.33,
+     1972.62
+    ],
+    "messages_expected": [
+     300000,
+     300000
+    ],
+    "lost": [
+     0,
+     0
+    ],
+    "duplicates": [
+     0,
+     0
+    ],
+    "server_cpu_pct_A": [
+     15.6,
+     15.8
+    ],
+    "server_cpu_pct_B": [
+     15.7,
+     15.8
+    ],
+    "server_rss_max_MB_A": [
+     148.4,
+     157.4
+    ],
+    "server_rss_max_MB_B": [
+     148.7,
+     149.1
+    ],
+    "idle_rss_MB_A": [
+     93.9,
+     94.1
+    ],
+    "generator_cpu_pct": [
+     20.6,
+     22.6
+    ],
+    "generator_loop_p99_ms": [
+     137.23,
+     169.08
+    ],
+    "generator_loop_max_ms": [
+     538.97,
+     549.98
+    ],
+    "loadavg1_before": [
+     19.4,
+     20.92
+    ],
+    "loadavg1_after": [
+     15.26,
+     16.3
+    ],
+    "errors": [
+     0,
+     0
+    ],
+    "connect_fail": [
+     0,
+     0
+    ],
+    "cross_ready_ms": [
+     389,
+     401
+    ]
+   }
+  }
+ },
+ "load_design": {
+  "clients": 1000,
+  "instances": 2,
+  "rooms": 50,
+  "clients_per_room_per_instance": 10,
+  "msg_rate": "1 per second per room (rooms 0-24 emitted by A, 25-49 by B)",
+  "window_s": 60,
+  "warmup_s": "5 s of messages, ignored",
+  "transport": "websocket only",
+  "payload_bytes_json": "about 230",
+  "latency": "client receive time minus server timestamp in payload (same host, same wall clock, microsecond resolution)",
+  "runs_per_candidate": 3,
+  "order": "rotated by 2 candidates each run"
+ }
+}

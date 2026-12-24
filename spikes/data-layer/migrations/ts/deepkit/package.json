@@ -1,0 +1,5 @@
+{ "name": "mig-deepkit", "private": true,
+  "dependencies": { "@deepkit/app": "1.1.0", "@deepkit/bson": "1.1.0", "@deepkit/core": "1.1.0", "@deepkit/event": "1.1.0", "@deepkit/injector": "1.1.0",
+    "@deepkit/logger": "1.1.0", "@deepkit/mongo": "1.1.0", "@deepkit/orm": "1.1.0", "@deepkit/sql": "1.1.0", "@deepkit/sqlite": "1.1.0",
+    "@deepkit/stopwatch": "1.1.0", "@deepkit/type": "1.1.0", "@deepkit/type-compiler": "1.1.0", "ts-node": "10.9.2" },
+  "devDependencies": { "@types/node": "*", "typescript": "6.0.3" } }

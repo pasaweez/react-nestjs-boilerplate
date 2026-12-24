@@ -1,0 +1,42 @@
+{
+ "date": "2026-12-20T13:14:11.468Z",
+ "loadavg": [
+  4.34,
+  3.97,
+  3.6
+ ],
+ "mode": "aonly",
+ "n": 500,
+ "gapMs": 5,
+ "badTokenRejected": "unauthorized",
+ "received": 500,
+ "lost": 0,
+ "missingFirst": [],
+ "duplicates": 0,
+ "consumedBy": {
+  "A": 500,
+  "B": 0
+ },
+ "mongoAlertEvents": 500,
+ "totalMs": 4679,
+ "latencyMs_workerEnqueueToBrowser": {
+  "p50": 2,
+  "p99": 5,
+  "max": 10
+ },
+ "latencyMs_evaluateEnqueueToBrowser": {
+  "p50": 6,
+  "p99": 18
+ },
+ "loadBefore": [
+  3.67,
+  3.83,
+  3.55
+ ],
+ "loadAfter": [
+  4.34,
+  3.97,
+  3.6
+ ],
+ "errors": []
+}

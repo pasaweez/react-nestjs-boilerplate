@@ -1,0 +1,221 @@
+[
+  {
+    "id": "validator.quakes.update",
+    "label": "Update validator on quakes (added: depthKm)",
+    "operationClass": "widening",
+    "precheck": [
+      {
+        "description": "collection quakes exists",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "quakes"
+        },
+        "expect": "exists",
+        "object": "collection \"quakes\""
+      },
+      {
+        "description": "every document in quakes fits the new validator",
+        "source": {
+          "collection": "quakes",
+          "command": {
+            "kind": "rawAggregate",
+            "collection": "quakes",
+            "pipeline": [
+              {
+                "$match": {
+                  "$nor": [
+                    {
+                      "$jsonSchema": {
+                        "additionalProperties": false,
+                        "bsonType": "object",
+                        "properties": {
+                          "_id": {
+                            "bsonType": "string"
+                          },
+                          "depthKm": {
+                            "bsonType": [
+                              "null",
+                              "double"
+                            ]
+                          },
+                          "lat": {
+                            "bsonType": "double"
+                          },
+                          "lon": {
+                            "bsonType": "double"
+                          },
+                          "mag": {
+                            "bsonType": "double"
+                          },
+                          "place": {
+                            "bsonType": "string"
+                          },
+                          "time": {
+                            "bsonType": "date"
+                          }
+                        },
+                        "required": [
+                          "_id",
+                          "lat",
+                          "lon",
+                          "mag",
+                          "place",
+                          "time"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "$limit": 1
+              }
+            ]
+          },
+          "meta": {
+            "target": "mongo",
+            "storageHash": "",
+            "lane": "mongo-raw"
+          }
+        },
+        "filter": {
+          "kind": "exists",
+          "field": "_id",
+          "exists": true
+        },
+        "expect": "notExists"
+      }
+    ],
+    "execute": [
+      {
+        "description": "modify quakes",
+        "command": {
+          "kind": "collMod",
+          "collection": "quakes",
+          "validator": {
+            "$jsonSchema": {
+              "additionalProperties": false,
+              "bsonType": "object",
+              "properties": {
+                "_id": {
+                  "bsonType": "string"
+                },
+                "depthKm": {
+                  "bsonType": [
+                    "null",
+                    "double"
+                  ]
+                },
+                "lat": {
+                  "bsonType": "double"
+                },
+                "lon": {
+                  "bsonType": "double"
+                },
+                "mag": {
+                  "bsonType": "double"
+                },
+                "place": {
+                  "bsonType": "string"
+                },
+                "time": {
+                  "bsonType": "date"
+                }
+              },
+              "required": [
+                "_id",
+                "lat",
+                "lon",
+                "mag",
+                "place",
+                "time"
+              ]
+            }
+          },
+          "validationLevel": "strict",
+          "validationAction": "error"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "validator applied on quakes",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "quakes"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationLevel",
+              "op": "$eq",
+              "value": "strict"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationAction",
+              "op": "$eq",
+              "value": "error"
+            },
+            {
+              "kind": "field",
+              "field": "options.validator.$jsonSchema",
+              "op": "$eq",
+              "value": {
+                "additionalProperties": false,
+                "bsonType": "object",
+                "properties": {
+                  "_id": {
+                    "bsonType": "string"
+                  },
+                  "depthKm": {
+                    "bsonType": [
+                      "null",
+                      "double"
+                    ]
+                  },
+                  "lat": {
+                    "bsonType": "double"
+                  },
+                  "lon": {
+                    "bsonType": "double"
+                  },
+                  "mag": {
+                    "bsonType": "double"
+                  },
+                  "place": {
+                    "bsonType": "string"
+                  },
+                  "time": {
+                    "bsonType": "date"
+                  }
+                },
+                "required": [
+                  "_id",
+                  "lat",
+                  "lon",
+                  "mag",
+                  "place",
+                  "time"
+                ]
+              }
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "ignorePatterns": ["**/routeTree.gen.ts", "**/generated/**", "**/api/gen/**"],
+  "overrides": [
+    {
+      "files": ["**/*.ts", "**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": ["error", { "patterns": [
+          { "group": ["**/examples/**", "./examples/*", "../examples/*", "@repo/schemas/examples/*"], "message": "Core never imports examples. Register in src/examples.ts." },
+          { "group": ["**/generated/prisma/**"], "message": "Only src/db/*.ts and *.prisma-repository.ts import the Prisma client." }
+        ] }]
+      }
+    },
+    {
+      "files": ["**/src/examples.ts", "**/examples/**"],
+      "rules": { "no-restricted-imports": ["error", { "patterns": [
+        { "group": ["**/generated/prisma/**"], "message": "Only *.prisma-repository.ts imports the Prisma client." }
+      ] }] }
+    },
+    {
+      "files": ["**/*.prisma-repository.ts", "**/src/db/*.ts"],
+      "rules": { "no-restricted-imports": ["error", { "patterns": [
+        { "group": ["**/examples/**", "./examples/*", "../examples/*", "@repo/schemas/examples/*"], "message": "Core never imports examples." }
+      ] }] }
+    },
+    {
+      "files": ["**/examples/**/*.prisma-repository.ts"],
+      "rules": { "no-restricted-imports": "off" }
+    }
+  ]
+}

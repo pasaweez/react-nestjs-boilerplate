@@ -1,0 +1,15 @@
+import { chromium } from 'playwright';
+const base = process.env.BASE ?? 'http://127.0.0.1:3101';
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ colorScheme: 'light', viewport: { width: 1440, height: 900 } });
+const page = await ctx.newPage();
+const errors = [];
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+await page.goto(`${base}/docs`, { waitUntil: 'networkidle' });
+await page.waitForSelector('.opblock', { timeout: 15000 });
+await page.screenshot({ path: 'screens/swagger-ui.png', fullPage: true });
+await page.goto(`${base}/reference`, { waitUntil: 'networkidle' });
+await page.waitForTimeout(4000);
+await page.screenshot({ path: 'screens/scalar.png', fullPage: true });
+console.log('console errors:', errors.slice(0, 5));
+await browser.close();

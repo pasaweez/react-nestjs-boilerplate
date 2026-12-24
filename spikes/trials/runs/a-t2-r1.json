@@ -1,0 +1,62 @@
+{
+ "skeleton": "a",
+ "task": "t2",
+ "run": 1,
+ "agent": "ad38c2112788bad53",
+ "tokens": 59441,
+ "tool_uses": 30,
+ "seconds": 65.9,
+ "tests_passed": 15,
+ "tests_total": 16,
+ "tests_failed": [
+  "matchAreas matches an area whose minimum equals the quake magnitude"
+ ],
+ "failed_files_load": [],
+ "tsc_errors": 0,
+ "tsc_first": [],
+ "changed": [
+  "A apps/worker/src/features/send-alert/send-alert.job.test.ts",
+  "A apps/worker/src/features/send-alert/send-alert.job.ts",
+  "A packages/contracts/src/jobs/send-alert.ts",
+  "A packages/db/migrations/sqlite/0002_alerts_unique.sql",
+  "M apps/worker/src/main.ts",
+  "M packages/contracts/src/index.ts",
+  "M packages/db/src/alerts/alert.repository.test.ts",
+  "M packages/db/src/alerts/alert.repository.ts",
+  "M packages/db/src/alerts/alert.sqlite.ts",
+  "M packages/db/src/index.ts"
+ ],
+ "wrong_place": [],
+ "rule_violations": [],
+ "openapi_changed": false,
+ "hidden": "HIDDEN PASS 2 / 2",
+ "transcript": {
+  "tools": {
+   "Read": 16,
+   "Bash": 3,
+   "Write": 4,
+   "Edit": 7,
+   "SubagentHandback": 1
+  },
+  "files_read_before_first_edit": 16,
+  "list": [
+   "a-t2-r1/AGENTS.md",
+   "a-t2-r1/apps/worker/AGENTS.md",
+   "a-t2-r1/apps/worker/src/features/match-quake/match-quake.job.test.ts",
+   "a-t2-r1/apps/worker/src/features/match-quake/match-quake.job.ts",
+   "a-t2-r1/apps/worker/src/main.ts",
+   "a-t2-r1/apps/worker/src/shared/registry.ts",
+   "a-t2-r1/packages/contracts/AGENTS.md",
+   "a-t2-r1/packages/contracts/src/index.ts",
+   "a-t2-r1/packages/contracts/src/jobs/match-quake.ts",
+   "a-t2-r1/packages/db/AGENTS.md",
+   "a-t2-r1/packages/db/migrations/sqlite/0001_init.sql",
+   "a-t2-r1/packages/db/src/alerts/alert.entity.ts",
+   "a-t2-r1/packages/db/src/alerts/alert.repository.test.ts",
+   "a-t2-r1/packages/db/src/alerts/alert.repository.ts",
+   "a-t2-r1/packages/db/src/alerts/alert.sqlite.ts",
+   "a-t2-r1/packages/db/src/index.ts"
+  ],
+  "first_edit": "/tmp/trial/a-t2-r1/packages/db/migrations/sqlite/0002_alerts_unique.sql"
+ }
+}

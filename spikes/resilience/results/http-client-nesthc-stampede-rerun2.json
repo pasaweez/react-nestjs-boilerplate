@@ -1,0 +1,44 @@
+[
+ {
+  "variant": "ts-exc-nesthc-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=91 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-nesthc-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-nesthc-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-nesthc-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-nesthc-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-nesthc-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ }
+]

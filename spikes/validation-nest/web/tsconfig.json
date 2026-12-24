@@ -1,0 +1,20 @@
+{
+ "compilerOptions": {
+  "target": "ES2022",
+  "module": "node16",
+  "moduleResolution": "node16",
+  "jsx": "react-jsx",
+  "strict": true,
+  "noEmit": true,
+  "skipLibCheck": true,
+  "types": [
+   "node"
+  ],
+  "experimentalDecorators": true,
+  "emitDecoratorMetadata": true
+ },
+ "include": [
+  "WatchAreaForm.tsx",
+  "types.check.ts"
+ ]
+}

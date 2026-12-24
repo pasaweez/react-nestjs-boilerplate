@@ -1,0 +1,3 @@
+{"v":"mutex","immediate":true,"whileLocked":"P1008: Operation has timed out","blockedMs":5203,"timerTicksDuringWait":0,"afterUnlock1":"P2028: Transaction API error: Unable to start a transaction in the given time.","afterUnlock2":"P2028: Transaction API error: Unable to start a transaction in the given time."}
+{"v":"fix","immediate":true,"whileLocked":"P1008: Operation has timed out","blockedMs":5185,"timerTicksDuringWait":0,"afterUnlock1":"ok","afterUnlock2":"ok"}
+{"v":"mutex","lockFirst":true,"whileLocked":"P1008: Operation has timed out","blockedMs":5201,"timerTicksDuringWait":0,"afterUnlock1":"ok","afterUnlock2":"ok"}

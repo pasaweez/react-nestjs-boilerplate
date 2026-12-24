@@ -1,0 +1,65 @@
+[
+ {
+  "variant": "ts-exc-nesthc-ioredis",
+  "scenario": "latency-3s",
+  "name": "503 UPSTREAM_TIMEOUT, 4 attempts",
+  "pass": false,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":3060,\"attempts\":1}"
+ },
+ {
+  "variant": "ts-exc-nesthc-ioredis",
+  "scenario": "latency-3s",
+  "name": "bounded time (<12 s)",
+  "pass": true,
+  "detail": "3060 ms"
+ },
+ {
+  "variant": "ts-exc-nesthc-ioredis",
+  "scenario": "reset_peer",
+  "name": "502 UPSTREAM_ERROR, 4 attempts",
+  "pass": false,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"network\",\"cache\":null,\"ms\":507,\"attempts\":3}"
+ },
+ {
+  "variant": "ts-exc-nesthc-ioredis",
+  "scenario": "5xx",
+  "name": "502 UPSTREAM_ERROR, 4 upstream calls",
+  "pass": false,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":227,\"hits\":3}"
+ },
+ {
+  "variant": "ts-exc-nesthc-ioredis",
+  "scenario": "4xx",
+  "name": "502 UPSTREAM_ERROR, 1 upstream call (no retry)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 404\",\"cache\":null,\"ms\":58,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-nesthc-ioredis",
+  "scenario": "breaker",
+  "name": "opens after 5 failures (hits 4,5,5)",
+  "pass": false,
+  "detail": "{\"h1\":3,\"h2\":6,\"h3\":9,\"c2\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":505},\"c3\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":215}}"
+ },
+ {
+  "variant": "ts-exc-nesthc-ioredis",
+  "scenario": "breaker",
+  "name": "open circuit fails fast (<100 ms) as 502 UPSTREAM_ERROR",
+  "pass": false,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":215}"
+ },
+ {
+  "variant": "ts-exc-nesthc-ioredis",
+  "scenario": "breaker",
+  "name": "still open after 3 s with default 30 s window",
+  "pass": false,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":21}"
+ },
+ {
+  "variant": "ts-exc-nesthc-ioredis",
+  "scenario": "breaker",
+  "name": "half-open probe closes circuit after 2 s window",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":12}"
+ }
+]

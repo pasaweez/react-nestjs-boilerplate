@@ -1,0 +1,14 @@
+fileGroups:
+  sources: ['**/*', '!dist/**', '!node_modules/**', '!bin/**', '!test-results/**']
+tasks:
+  build:
+    command: 'pnpm run build'
+    toolchains: 'system'
+    deps: ['^:build']
+    inputs: ['@group(sources)', '/tsconfig.base.json']
+    outputs: ['dist/**/*', 'src/schema.t[s]', 'gen/types.gen.g[o]', 'bin/**/*']
+  test:
+    command: 'pnpm run test'
+    toolchains: 'system'
+    deps: ['~:build']
+    inputs: ['@group(sources)']

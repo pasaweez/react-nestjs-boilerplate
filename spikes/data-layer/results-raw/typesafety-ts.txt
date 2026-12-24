@@ -1,0 +1,7 @@
+typesafety/probes.ts(12,105): error TS2345: Argument of type '"emial"' is not assignable to parameter of type 'ReferenceExpression<Schema, "users">'.
+typesafety/probes.ts(13,52): error TS2551: Property 'emial' does not exist on type 'PgTableWithColumns<{ name: "users"; schema: undefined; columns: { id: PgColumn<{ name: "id"; tableName: "users"; dataType: "string"; columnType: "PgText"; data: string; driverParam: string; notNull: true; hasDefault: false; ... 6 more ...; generated: undefined; }, ..., ...>; email: ...; createdAt: ...; }; dialect: "...'. Did you mean 'email'?
+typesafety/probes.ts(14,78): error TS2353: Object literal may only specify known properties, and 'emial' does not exist in type 'FilterQuery<User>[] | RegExp | NonNullable<EntityProps<User> & OperatorMap<User>> | ObjectQuery<User>'.
+typesafety/probes.ts(15,87): error TS2353: Object literal may only specify known properties, and 'emial' does not exist in type 'FindOptionsWhere<UserRow>[] | FindOptionsWhere<UserRow>'.
+typesafety/probes.ts(16,88): error TS2561: Object literal may only specify known properties, but 'emial' does not exist in type 'UserWhereInput'. Did you mean to write 'email'?
+typesafety/probes.ts(18,79): error TS2345: Argument of type '"userz"' is not assignable to parameter of type 'TableExpressionOrList<Schema, never>'.
+typesafety/probes.ts(19,120): error TS2345: Argument of type '42' is not assignable to parameter of type 'OperandValueExpressionOrList<Schema, "users", "email">'.

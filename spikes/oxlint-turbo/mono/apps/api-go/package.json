@@ -1,0 +1,12 @@
+{
+  "name": "@rnb/api-go",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "go generate ./... && go build -o bin/api ./cmd/api",
+    "test": "TESTCONTAINERS_RYUK_DISABLED=true go test -count=1 ./..."
+  },
+  "devDependencies": {
+    "@rnb/contracts": "workspace:*"
+  }
+}

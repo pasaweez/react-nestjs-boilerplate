@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Rule {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String
+  district  String
+  pm25Above Float
+}
+
+model Endpoint {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String
+  url    String
+  secret String
+}
+
+model AlertEvent {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String
+  seq    Int
+  run    String
+  at     DateTime @default(now())
+}
+
+model Outbox {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  msgId       String   @unique
+  endpointId  String
+  payload     String
+  status      String   @default("pending")
+  lockedUntil Float    @default(0)
+  seq         Int
+  attempts    Int      @default(0)
+  @@index([status, lockedUntil])
+}

@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Biz {
+  id   String @id @default(auto()) @map("_id") @db.ObjectId
+  name String
+}
+
+model Outbox {
+  id          String  @id @default(auto()) @map("_id") @db.ObjectId
+  msgId       String  @unique
+  body        String
+  status      String  @default("pending")
+  lockedUntil Float   @default(0)
+  seq         Int     @default(0)
+  attempts    Int     @default(0)
+}
+
+model Processed {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  webhookId String @unique
+}
+
+model Effect {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  webhookId String
+  body      String
+}

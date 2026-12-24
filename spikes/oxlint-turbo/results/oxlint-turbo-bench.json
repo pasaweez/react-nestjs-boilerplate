@@ -1,0 +1,30 @@
+{
+ "cold-ox": {
+  "n": 5,
+  "wall_median_ms": 2525,
+  "wall_min_ms": 2448,
+  "wall_max_ms": 2833,
+  "cpu_median_s": 16.9
+ },
+ "cold-leg": {
+  "n": 5,
+  "wall_median_ms": 4525,
+  "wall_min_ms": 4271,
+  "wall_max_ms": 4754,
+  "cpu_median_s": 30.7
+ },
+ "cached-ox": {
+  "n": 5,
+  "wall_median_ms": 57,
+  "wall_min_ms": 54,
+  "wall_max_ms": 58,
+  "cpu_median_s": 0.1
+ },
+ "cached-leg": {
+  "n": 5,
+  "wall_median_ms": 56,
+  "wall_min_ms": 55,
+  "wall_max_ms": 58,
+  "cpu_median_s": 0.1
+ }
+}

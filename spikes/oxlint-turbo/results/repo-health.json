@@ -1,0 +1,201 @@
+{
+ "run_date": "2026-12-20",
+ "window_start": "2025-12-20",
+ "window_end": "2026-12-20",
+ "script_version": "e2f24b8-dirty",
+ "api": {
+  "graphql_requests_sent": 106,
+  "rest_requests": 0,
+  "scorecard_requests": 2,
+  "cache_hits": 0,
+  "rate_limit_before": {
+   "graphql_used": 14,
+   "graphql_remaining": 4986,
+   "graphql_limit": 5000,
+   "core_used": 13
+  },
+  "rate_limit_after": {
+   "graphql_used": 41,
+   "graphql_remaining": 4959,
+   "graphql_limit": 5000,
+   "core_used": 13
+  },
+  "graphql_points_used": 27,
+  "seconds": 105
+ },
+ "repos": [
+  {
+   "requested": "oxc-project/oxc",
+   "area": "tooling",
+   "status": "ok",
+   "resolved": "oxc-project/oxc",
+   "renamed": false,
+   "archived": false,
+   "default_branch": "main",
+   "open_issues": 738,
+   "open_prs": 600,
+   "issues_enabled": true,
+   "ttfr_issues": {
+    "n_sample": 100,
+    "n_responded": 11,
+    "n_no_response": 89,
+    "n_excluded_truncated": 0,
+    "sample_capped_at_100": true,
+    "hours": {
+     "median": 3.0,
+     "p90": 26.7
+    }
+   },
+   "ttfr_prs": {
+    "n_sample": 100,
+    "n_responded": 18,
+    "n_no_response": 82,
+    "n_excluded_truncated": 0,
+    "sample_capped_at_100": true,
+    "hours": {
+     "median": 11.5,
+     "p90": 24.5
+    }
+   },
+   "issue_resolution": {
+    "n": 2229,
+    "capped": false,
+    "days": {
+     "median": 2.19,
+     "p90": 120.23
+    },
+    "by_state_reason": {
+     "completed": {
+      "n": 1704,
+      "days": {
+       "median": 2.65,
+       "p90": 115.89
+      }
+     },
+     "duplicate": {
+      "n": 127,
+      "days": {
+       "median": 0.39,
+       "p90": 94.0
+      }
+     },
+     "not_planned": {
+      "n": 398,
+      "days": {
+       "median": 0.95,
+       "p90": 152.91
+      }
+     }
+    }
+   },
+   "pr_closure": {
+    "opened": 11478,
+    "closed_or_merged": 10784,
+    "ratio": 0.94
+   },
+   "releases": {
+    "source": "releases",
+    "count": 135,
+    "prereleases_in_count": 0,
+    "latest_release_date": "2026-12-14",
+    "latest_release_tag": "oxlint_v1.98.0",
+    "latest_stable_release_date": "2026-12-14",
+    "total_releases_ever": 318
+   },
+   "absence_factor": {
+    "commits": 6000,
+    "commits_total_reported": 9354,
+    "capped": true,
+    "authors": 170,
+    "factor": 3,
+    "top_author_share": 0.247
+   },
+   "scorecard": {
+    "status": "not scanned"
+   }
+  },
+  {
+   "requested": "oxc-project/tsgolint",
+   "area": "tooling",
+   "status": "ok",
+   "resolved": "oxc-project/tsgolint",
+   "renamed": false,
+   "archived": false,
+   "default_branch": "main",
+   "open_issues": 66,
+   "open_prs": 37,
+   "issues_enabled": true,
+   "ttfr_issues": {
+    "n_sample": 100,
+    "n_responded": 21,
+    "n_no_response": 79,
+    "n_excluded_truncated": 0,
+    "sample_capped_at_100": true,
+    "hours": {
+     "median": 98.0,
+     "p90": 533.4
+    }
+   },
+   "ttfr_prs": {
+    "n_sample": 100,
+    "n_responded": 10,
+    "n_no_response": 90,
+    "n_excluded_truncated": 0,
+    "sample_capped_at_100": true,
+    "hours": {
+     "median": 20.2,
+     "p90": 22.3
+    }
+   },
+   "issue_resolution": {
+    "n": 192,
+    "capped": false,
+    "days": {
+     "median": 2.83,
+     "p90": 157.95
+    },
+    "by_state_reason": {
+     "completed": {
+      "n": 157,
+      "days": {
+       "median": 2.94,
+       "p90": 157.96
+      }
+     },
+     "not_planned": {
+      "n": 35,
+      "days": {
+       "median": 2.24,
+       "p90": 134.02
+      }
+     }
+    }
+   },
+   "pr_closure": {
+    "opened": 823,
+    "closed_or_merged": 784,
+    "ratio": 0.953
+   },
+   "releases": {
+    "source": "releases",
+    "count": 43,
+    "prereleases_in_count": 0,
+    "latest_release_date": "2026-12-17",
+    "latest_release_tag": "v7.1.2000",
+    "latest_stable_release_date": "2026-12-17",
+    "total_releases_ever": 74
+   },
+   "absence_factor": {
+    "commits": 707,
+    "commits_total_reported": 707,
+    "capped": false,
+    "authors": 27,
+    "factor": 1,
+    "top_author_share": 0.519
+   },
+   "scorecard": {
+    "status": "not scanned"
+   }
+  }
+ ]
+}

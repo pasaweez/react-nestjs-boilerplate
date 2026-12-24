@@ -1,0 +1,974 @@
+{
+ "date": "2026-12-20",
+ "note": "Interleaved rounds in one process per DB. Machine shared with other work: see load. Compare ratios within a run, not absolute microseconds. Mongo candidates all ran on mongo:8 (8.3.18) here, so numbers are NOT comparable with the earlier mongo:7 spikes.",
+ "versions": {
+  "prisma8_cli": "prisma 8.0.0-rc.45 (npm dist-tag latest and next, 2026-12-17)",
+  "prisma8_orm_packages": "@prisma/orm-sqlite, @prisma/orm-mongo and the platform packages 8.0.0-rc.29 (the CLI's @prisma/orm-toolchain dependency is rc.29)",
+  "prisma8_sqlite_driver": "node:sqlite (SQLite 3.53.4 in Node 24.20.0)",
+  "prisma7": "7.10.1 + @prisma/adapter-better-sqlite3 7.10.1, better-sqlite3 13.2.0",
+  "prisma6": "6.19.3 (Rust engine)",
+  "mikro-orm": "7.2.16 (@mikro-orm/sqlite, @mikro-orm/mongodb)",
+  "node": "24.20.0",
+  "typescript": "7.1.2 (candidates), 5.9.3 (p8 folder)",
+  "mongo": "mongo:8 (8.3.18), single-node replica set rs0, 2 CPU 2 GB, wiredTigerCacheSizeGB 0.5",
+  "mongodb_driver": "7.10.1",
+  "temporal-polyfill": "1.0.9"
+ },
+ "contract_suite": {
+  "prisma8_sqlite": "9/9",
+  "prisma8_mongo_orm_only": "6/9 (3 transaction tests fail: no db.transaction on the Mongo package)",
+  "prisma8_mongo_with_raw_driver_session_for_tx": "9/9 (not Prisma ORM for the tx tests)",
+  "prisma7_sqlite": "9/9",
+  "prisma6_mongo": "9/9",
+  "mikroorm_sqlite": "9/9",
+  "mikroorm_mongo": "9/9"
+ },
+ "latency_us": {
+  "mongodb": {
+   "mikroorm": {
+    "getById": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 2453.3125000089058,
+     "run_median_min_us": 2124.2084999976214,
+     "run_median_max_us": 2647.9585000051884,
+     "p95_us": 8645.81075000897,
+     "p99_us": 23432.44908000229,
+     "ci95_low_us": 2347.7079999938724,
+     "ci95_high_us": 2403.666999991401
+    },
+    "listAreas20": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 3101.5414999928907,
+     "run_median_min_us": 2716.1249999953725,
+     "run_median_max_us": 3529.8334999897634,
+     "p95_us": 10832.763149989478,
+     "p99_us": 24017.305240002064,
+     "ci95_low_us": 3056.3340000007884,
+     "ci95_high_us": 3147.0420000114245
+    },
+    "insertQuake": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 4326.562499998545,
+     "run_median_min_us": 3819.4169999915175,
+     "run_median_max_us": 4801.145999997971,
+     "p95_us": 13420.762799998933,
+     "p99_us": 31270.762579998576,
+     "ci95_low_us": 4202.875000002678,
+     "ci95_high_us": 4322.250000004715
+    },
+    "upsertQuake": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 4157.8334999976505,
+     "run_median_min_us": 3903.8335000004736,
+     "run_median_max_us": 4785.603999996965,
+     "p95_us": 13358.07500000083,
+     "p99_us": 29501.098930003533,
+     "ci95_low_us": 4177.917000008165,
+     "ci95_high_us": 4310.249999980442
+    },
+    "listRecent200": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 8485.083499999746,
+     "run_median_min_us": 7532.89550000045,
+     "run_median_max_us": 9737.08349998924,
+     "p95_us": 26125.89614999162,
+     "p99_us": 61299.76541999584,
+     "ci95_low_us": 8466.166999998677,
+     "ci95_high_us": 8685.916999995243
+    },
+    "txUserArea": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 9643.291500004125,
+     "run_median_min_us": 8412.35400000005,
+     "run_median_max_us": 10810.374999997293,
+     "p95_us": 30804.03299997998,
+     "p99_us": 70758.9581599912,
+     "ci95_low_us": 9396.958000012091,
+     "ci95_high_us": 9690.875000000233
+    }
+   },
+   "prisma": {
+    "getById": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 2560.437499996624,
+     "run_median_min_us": 2278.0204999871785,
+     "run_median_max_us": 2916.2079999950947,
+     "p95_us": 12746.522599997117,
+     "p99_us": 36298.264339992194,
+     "ci95_low_us": 2512.9170000145677,
+     "ci95_high_us": 2580.7909999857657
+    },
+    "listAreas20": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 3290.3539999970235,
+     "run_median_min_us": 2937.624999998661,
+     "run_median_max_us": 3673.9165000108187,
+     "p95_us": 14731.604149991474,
+     "p99_us": 39114.839259975866,
+     "ci95_low_us": 3230.749999987893,
+     "ci95_high_us": 3324.957999997423
+    },
+    "insertQuake": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 7403.062500008673,
+     "run_median_min_us": 6531.520999997156,
+     "run_median_max_us": 8593.166999999085,
+     "p95_us": 28128.76075000605,
+     "p99_us": 70540.18476000993,
+     "ci95_low_us": 7301.915999996709,
+     "ci95_high_us": 7544.083000000683
+    },
+    "upsertQuake": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 9781.999999995605,
+     "run_median_min_us": 8300.18750000454,
+     "run_median_max_us": 11717.207999987295,
+     "p95_us": 36168.59550000739,
+     "p99_us": 86544.05767000857,
+     "ci95_low_us": 9612.166999999317,
+     "ci95_high_us": 9935.08299998939
+    },
+    "listRecent200": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 8242.87500000355,
+     "run_median_min_us": 7667.8125000034925,
+     "run_median_max_us": 9499.875000001339,
+     "p95_us": 30113.108650001966,
+     "p99_us": 72883.65958000418,
+     "ci95_low_us": 8263.125000004948,
+     "ci95_high_us": 8478.66699998849
+    },
+    "txUserArea": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 13165.500499999325,
+     "run_median_min_us": 11234.770999995817,
+     "run_median_max_us": 15262.249999992491,
+     "p95_us": 55230.42920000118,
+     "p99_us": 145087.50916999445,
+     "ci95_low_us": 12903.667000005953,
+     "ci95_high_us": 13375.166999998328
+    }
+   },
+   "prisma8": {
+    "getById": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 2393.2295000049635,
+     "run_median_min_us": 2097.3124999982247,
+     "run_median_max_us": 2662.957999997161,
+     "p95_us": 8430.687500018405,
+     "p99_us": 20728.1481600192,
+     "ci95_low_us": 2316.832999997132,
+     "ci95_high_us": 2387.8330000006827
+    },
+    "listAreas20": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 2876.7079999961425,
+     "run_median_min_us": 2541.31249999773,
+     "run_median_max_us": 3185.6874999903084,
+     "p95_us": 10105.719050005428,
+     "p99_us": 28357.006910006086,
+     "ci95_low_us": 2807.4590000032913,
+     "ci95_high_us": 2878.333999979077
+    },
+    "insertQuake": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 4249.687499992433,
+     "run_median_min_us": 3774.375000000873,
+     "run_median_max_us": 4775.520999999571,
+     "p95_us": 14000.25030000034,
+     "p99_us": 30567.110920001505,
+     "ci95_low_us": 4137.541000003694,
+     "ci95_high_us": 4286.665999999968
+    },
+    "upsertQuake": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 4613.500000021304,
+     "run_median_min_us": 4094.8334999993676,
+     "run_median_max_us": 5023.313000005146,
+     "p95_us": 14441.52915000086,
+     "p99_us": 30723.80259000904,
+     "ci95_low_us": 4483.2079999978305,
+     "ci95_high_us": 4625.916999997571
+    },
+    "listRecent200": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 9211.541500000749,
+     "run_median_min_us": 8221.229500006302,
+     "run_median_max_us": 10211.104499991052,
+     "p95_us": 29730.493750002664,
+     "p99_us": 66166.54000000877,
+     "ci95_low_us": 9081.16699999664,
+     "ci95_high_us": 9309.874999977183
+    },
+    "txUserArea": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 7921.3125000023865,
+     "run_median_min_us": 6750.271000004432,
+     "run_median_max_us": 9133.979499994894,
+     "p95_us": 25878.9496999998,
+     "p99_us": 67518.17908000086,
+     "ci95_low_us": 7653.584000014234,
+     "ci95_high_us": 7921.49999999674
+    }
+   }
+  },
+  "sqlite": {
+   "mikroorm": {
+    "getById": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 799.9379999964731,
+     "run_median_min_us": 568.458500001725,
+     "run_median_max_us": 893.3750000032887,
+     "p95_us": 2691.8434500043077,
+     "p99_us": 8271.138419999645,
+     "ci95_low_us": 734.7499999996217,
+     "ci95_high_us": 751.2500000011642
+    },
+    "listAreas20": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 1034.4374999995125,
+     "run_median_min_us": 687.9794999986188,
+     "run_median_max_us": 1202.9999999977008,
+     "p95_us": 3629.522899997028,
+     "p99_us": 9623.744170000475,
+     "ci95_low_us": 959.9999999991269,
+     "ci95_high_us": 992.0420000016748
+    },
+    "insertQuake": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 822.2915000023931,
+     "run_median_min_us": 540.5835000001389,
+     "run_median_max_us": 913.5210000022198,
+     "p95_us": 3317.6788500055422,
+     "p99_us": 13060.555180000232,
+     "ci95_low_us": 740.8750000031432,
+     "ci95_high_us": 765.8749999973224
+    },
+    "upsertQuake": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 832.041500001651,
+     "run_median_min_us": 525.3124999999272,
+     "run_median_max_us": 955.7914999968489,
+     "p95_us": 3400.9273999985476,
+     "p99_us": 12674.274910000278,
+     "ci95_low_us": 737.0839999930467,
+     "ci95_high_us": 764.2500000001746
+    },
+    "listRecent200": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 3649.812000003294,
+     "run_median_min_us": 2884.999500000049,
+     "run_median_max_us": 4868.521000003966,
+     "p95_us": 12598.593399999942,
+     "p99_us": 38450.97999999791,
+     "ci95_low_us": 3470.8339999997406,
+     "ci95_high_us": 3564.5000000004075
+    },
+    "txUserArea": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 1556.7085000002407,
+     "run_median_min_us": 1109.7085000001243,
+     "run_median_max_us": 2012.5835000071675,
+     "p95_us": 6852.35030000414,
+     "p99_us": 23153.490090001524,
+     "ci95_low_us": 1452.5419999990845,
+     "ci95_high_us": 1502.1670000023732
+    }
+   },
+   "prisma": {
+    "getById": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 514.6660000000338,
+     "run_median_min_us": 343.47900000284426,
+     "run_median_max_us": 575.4375000033178,
+     "p95_us": 1682.9566000011316,
+     "p99_us": 5123.606010000878,
+     "ci95_low_us": 473.0410000011034,
+     "ci95_high_us": 487.16699999931734
+    },
+    "listAreas20": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 563.6665000001813,
+     "run_median_min_us": 334.3960000001971,
+     "run_median_max_us": 622.3955000023125,
+     "p95_us": 1866.6187500000892,
+     "p99_us": 5403.05107999594,
+     "ci95_low_us": 510.415999997349,
+     "ci95_high_us": 527.3749999978463
+    },
+    "insertQuake": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 695.8960000010848,
+     "run_median_min_us": 422.39600000175415,
+     "run_median_max_us": 801.2500000004366,
+     "p95_us": 2908.720499998163,
+     "p99_us": 11812.555499988033,
+     "ci95_low_us": 630.5419999989681,
+     "ci95_high_us": 652.7089999981399
+    },
+    "upsertQuake": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 864.0624999989086,
+     "run_median_min_us": 557.2500000016589,
+     "run_median_max_us": 1006.062500000553,
+     "p95_us": 3643.047949998439,
+     "p99_us": 13685.287330003008,
+     "ci95_low_us": 779.9159999995027,
+     "ci95_high_us": 804.6249999970314
+    },
+    "listRecent200": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 1241.3335000019288,
+     "run_median_min_us": 1011.9790000007924,
+     "run_median_max_us": 1420.458000000508,
+     "p95_us": 4055.5524000023083,
+     "p99_us": 13788.770250005668,
+     "ci95_low_us": 1164.7920000032173,
+     "ci95_high_us": 1190.7920000012382
+    },
+    "txUserArea": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 1701.9584999998187,
+     "run_median_min_us": 1199.6460000000297,
+     "run_median_max_us": 2158.7504999988596,
+     "p95_us": 7172.752399993991,
+     "p99_us": 25874.888420001338,
+     "ci95_low_us": 1562.3749999995198,
+     "ci95_high_us": 1618.1660000002012
+    }
+   },
+   "prisma8": {
+    "getById": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 504.77049999790324,
+     "run_median_min_us": 318.83299999935844,
+     "run_median_max_us": 571.2084999977378,
+     "p95_us": 1669.183649999468,
+     "p99_us": 5382.388750001046,
+     "ci95_low_us": 461.7919999982405,
+     "ci95_high_us": 474.7080000015558
+    },
+    "listAreas20": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 732.4585000023944,
+     "run_median_min_us": 489.0835000005609,
+     "run_median_max_us": 880.1879999955418,
+     "p95_us": 3082.9562500024635,
+     "p99_us": 9370.91582999692,
+     "ci95_low_us": 687.5419999996666,
+     "ci95_high_us": 707.1670000004815
+    },
+    "insertQuake": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 880.1874999990105,
+     "run_median_min_us": 569.5005000015954,
+     "run_median_max_us": 1019.521000001987,
+     "p95_us": 3458.694400003337,
+     "p99_us": 14233.001750000196,
+     "ci95_low_us": 812.459000000672,
+     "ci95_high_us": 836.208999997325
+    },
+    "upsertQuake": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 1069.4375000002765,
+     "run_median_min_us": 671.2499999994179,
+     "run_median_max_us": 1291.1039999999048,
+     "p95_us": 4575.406850001506,
+     "p99_us": 18189.588250000426,
+     "ci95_low_us": 945.8750000012515,
+     "ci95_high_us": 980.5419999993319
+    },
+    "listRecent200": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 3395.74999999968,
+     "run_median_min_us": 2790.3545000008307,
+     "run_median_max_us": 4442.81200000114,
+     "p95_us": 13140.522600006083,
+     "p99_us": 50961.76774999765,
+     "ci95_low_us": 3263.1670000009763,
+     "ci95_high_us": 3349.917000006826
+    },
+    "txUserArea": {
+     "runs": 5,
+     "n": 5000,
+     "median_us": 3148.020999999062,
+     "run_median_min_us": 2226.7919999994774,
+     "run_median_max_us": 4356.124999998428,
+     "p95_us": 13941.275300004796,
+     "p99_us": 55224.56450000131,
+     "ci95_low_us": 2899.2080000025453,
+     "ci95_high_us": 2989.9160000059055
+    }
+   }
+  }
+ },
+ "latency_ratio_to_prisma8": {
+  "mongodb": {
+   "getById": {
+    "mikroorm": {
+     "median_ratio_to_prisma8": 1.0128240307533662,
+     "min": 0.9943673539004413,
+     "max": 1.0298706736312266
+    },
+    "prisma": {
+     "median_ratio_to_prisma8": 1.0941196822099177,
+     "min": 1.0567314154831078,
+     "max": 1.1132569838049238
+    },
+    "prisma8": {
+     "median_ratio_to_prisma8": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "listAreas20": {
+    "mikroorm": {
+     "median_ratio_to_prisma8": 1.0915599855080163,
+     "min": 1.0687882737749879,
+     "max": 1.1330817108795348
+    },
+    "prisma": {
+     "median_ratio_to_prisma8": 1.1559479599621398,
+     "min": 1.133318511075545,
+     "max": 1.175686093270514
+    },
+    "prisma8": {
+     "median_ratio_to_prisma8": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "insertQuake": {
+    "mikroorm": {
+     "median_ratio_to_prisma8": 1.011933631393445,
+     "min": 1.0051441648050508,
+     "max": 1.0284242703323625
+    },
+    "prisma": {
+     "median_ratio_to_prisma8": 1.7420251489131506,
+     "min": 1.704089487319866,
+     "max": 1.7994197910552285
+    },
+    "prisma8": {
+     "median_ratio_to_prisma8": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "upsertQuake": {
+    "mikroorm": {
+     "median_ratio_to_prisma8": 0.9508642028778044,
+     "min": 0.8864039901238625,
+     "max": 0.9533558568379097
+    },
+    "prisma": {
+     "median_ratio_to_prisma8": 2.1017160075038617,
+     "min": 2.026990230495531,
+     "max": 2.3325657787948493
+    },
+    "prisma8": {
+     "median_ratio_to_prisma8": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "listRecent200": {
+    "mikroorm": {
+     "median_ratio_to_prisma8": 0.945114640880052,
+     "min": 0.9162735938699528,
+     "max": 0.9826275124548944
+    },
+    "prisma": {
+     "median_ratio_to_prisma8": 0.9303474467438526,
+     "min": 0.879492210940353,
+     "max": 0.9457696218044008
+    },
+    "prisma8": {
+     "median_ratio_to_prisma8": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "txUserArea": {
+    "mikroorm": {
+     "median_ratio_to_prisma8": 1.2173855658391484,
+     "min": 1.1835339678617998,
+     "max": 1.276457003242225
+    },
+    "prisma": {
+     "median_ratio_to_prisma8": 1.6643436981994413,
+     "min": 1.5633366463879004,
+     "max": 1.7717234670606248
+    },
+    "prisma8": {
+     "median_ratio_to_prisma8": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   }
+  },
+  "sqlite": {
+   "getById": {
+    "mikroorm": {
+     "median_ratio_to_prisma8": 1.5847558444873382,
+     "min": 1.5555899257557704,
+     "max": 1.7829349534172088
+    },
+    "prisma": {
+     "median_ratio_to_prisma8": 1.0196039586350067,
+     "min": 1.0074036013217533,
+     "max": 1.0773006558403158
+    },
+    "prisma8": {
+     "median_ratio_to_prisma8": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "listAreas20": {
+    "mikroorm": {
+     "median_ratio_to_prisma8": 1.3952473317809984,
+     "min": 1.3667534663092364,
+     "max": 1.4122813783936303
+    },
+    "prisma": {
+     "median_ratio_to_prisma8": 0.7083566243329222,
+     "min": 0.683719651143033,
+     "max": 0.7695541795178001
+    },
+    "prisma8": {
+     "median_ratio_to_prisma8": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "insertQuake": {
+    "mikroorm": {
+     "median_ratio_to_prisma8": 0.9319880838181243,
+     "min": 0.8960296060605317,
+     "max": 0.949223925174121
+    },
+    "prisma": {
+     "median_ratio_to_prisma8": 0.7801111395645735,
+     "min": 0.7416955735781986,
+     "max": 0.7906224526045497
+    },
+    "prisma8": {
+     "median_ratio_to_prisma8": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "upsertQuake": {
+    "mikroorm": {
+     "median_ratio_to_prisma8": 0.7780178832343506,
+     "min": 0.7394421724552248,
+     "max": 0.7923395489271016
+    },
+    "prisma": {
+     "median_ratio_to_prisma8": 0.8172489451493178,
+     "min": 0.7792265379091283,
+     "max": 0.8460309003719663
+    },
+    "prisma8": {
+     "median_ratio_to_prisma8": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "listRecent200": {
+    "mikroorm": {
+     "median_ratio_to_prisma8": 1.0594144459208485,
+     "min": 1.0339186293351579,
+     "max": 1.0958197195836143
+    },
+    "prisma": {
+     "median_ratio_to_prisma8": 0.36226203687138636,
+     "min": 0.3197204833335607,
+     "max": 0.3655550320259282
+    },
+    "prisma8": {
+     "median_ratio_to_prisma8": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "txUserArea": {
+    "mikroorm": {
+     "median_ratio_to_prisma8": 0.49450384860860347,
+     "min": 0.462012338949845,
+     "max": 0.4983440303361898
+    },
+    "prisma": {
+     "median_ratio_to_prisma8": 0.5387328497678774,
+     "min": 0.49556670205736486,
+     "max": 0.5423253286009774
+    },
+    "prisma8": {
+     "median_ratio_to_prisma8": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   }
+  }
+ },
+ "secondary": {
+  "rss_mb_median_of_3": {
+   "sqlite/mikroorm": 188.6,
+   "sqlite/prisma": 214.1,
+   "sqlite/prisma8": 314.1,
+   "mongodb/mikroorm": 155.4,
+   "mongodb/prisma": 137.8,
+   "mongodb/prisma8": 361.8
+  },
+  "rss_all": {
+   "sqlite/mikroorm": [
+    185.984375,
+    188.609375,
+    192.015625
+   ],
+   "sqlite/prisma": [
+    213.703125,
+    214.078125,
+    215.484375
+   ],
+   "sqlite/prisma8": [
+    301.828125,
+    314.125,
+    326.28125
+   ],
+   "mongodb/mikroorm": [
+    154.40625,
+    155.4375,
+    159.984375
+   ],
+   "mongodb/prisma": [
+    137.828125,
+    137.90625,
+    130.703125
+   ],
+   "mongodb/prisma8": [
+    312.90625,
+    366.171875,
+    361.8125
+   ]
+  },
+  "cold_start": {
+   "mongodb-mikroorm": {
+    "median_ms": 893,
+    "mean_ms": 938,
+    "sd_ms": 123,
+    "n": 20
+   },
+   "mongodb-prisma": {
+    "median_ms": 634,
+    "mean_ms": 657,
+    "sd_ms": 135,
+    "n": 20
+   },
+   "mongodb-prisma8": {
+    "median_ms": 2140,
+    "mean_ms": 2129,
+    "sd_ms": 304,
+    "n": 20
+   },
+   "sqlite-mikroorm": {
+    "median_ms": 1134,
+    "mean_ms": 1145,
+    "sd_ms": 197,
+    "n": 20
+   },
+   "sqlite-prisma": {
+    "median_ms": 765,
+    "mean_ms": 763,
+    "sd_ms": 118,
+    "n": 20
+   },
+   "sqlite-prisma8": {
+    "median_ms": 3509,
+    "mean_ms": 4257,
+    "sd_ms": 2219,
+    "n": 20
+   }
+  },
+  "concurrency64": {
+   "sqlite/getById/mikroorm": {
+    "p50_us": 10043.249999999944,
+    "p95_us": 28963.750000000116,
+    "p99_us_median": 48805.665999999976,
+    "p99_us_min": 31823.707999999897,
+    "p99_us_max": 73980.33400000009,
+    "ops_per_s_median": 4596.441675095825,
+    "reps": 3
+   },
+   "sqlite/getById/prisma": {
+    "p50_us": 7585.1249999998345,
+    "p95_us": 22346.16600000004,
+    "p99_us_median": 26455.041999999936,
+    "p99_us_min": 23752.749999999993,
+    "p99_us_max": 74677.58400000003,
+    "ops_per_s_median": 6838.846652311275,
+    "reps": 3
+   },
+   "sqlite/getById/prisma8": {
+    "p50_us": 7938.874999999825,
+    "p95_us": 20701.66700000027,
+    "p99_us_median": 32789.24999999981,
+    "p99_us_min": 21801.4169999999,
+    "p99_us_max": 41978.25000000012,
+    "ops_per_s_median": 6221.683240107455,
+    "reps": 3
+   },
+   "sqlite/listRecent200/mikroorm": {
+    "p50_us": 130238.12499999985,
+    "p95_us": 274755.66700000037,
+    "p99_us_median": 299497.66700000054,
+    "p99_us_min": 200773.5419999999,
+    "p99_us_max": 718394.6670000005,
+    "ops_per_s_median": 425.08490748316683,
+    "reps": 3
+   },
+   "sqlite/listRecent200/prisma": {
+    "p50_us": 59532.917,
+    "p95_us": 154795.16700000022,
+    "p99_us_median": 234871.0000000001,
+    "p99_us_min": 199421.16699999996,
+    "p99_us_max": 256870.45800000033,
+    "ops_per_s_median": 813.2511321643107,
+    "reps": 3
+   },
+   "sqlite/listRecent200/prisma8": {
+    "p50_us": 279460.3749999987,
+    "p95_us": 413159.54200000124,
+    "p99_us_median": 576621.3749999988,
+    "p99_us_min": 307531.70800000045,
+    "p99_us_max": 1251541.0410000004,
+    "ops_per_s_median": 218.7652073152642,
+    "reps": 3
+   },
+   "mongodb/getById/mikroorm": {
+    "p50_us": 55562.45799999988,
+    "p95_us": 146683.08399999933,
+    "p99_us_median": 218513.16700000007,
+    "p99_us_min": 106332.37499999996,
+    "p99_us_max": 398599.08300000004,
+    "ops_per_s_median": 963.2657405749565,
+    "reps": 3
+   },
+   "mongodb/getById/prisma": {
+    "p50_us": 8978.124999999864,
+    "p95_us": 23020.667,
+    "p99_us_median": 27581.29199999985,
+    "p99_us_min": 16807.041000000027,
+    "p99_us_max": 97846.70800000004,
+    "ops_per_s_median": 6158.351224626632,
+    "reps": 3
+   },
+   "mongodb/getById/prisma8": {
+    "p50_us": 57374.041000000034,
+    "p95_us": 136093.5830000003,
+    "p99_us_median": 182889.25000000017,
+    "p99_us_min": 172261.91700000028,
+    "p99_us_max": 224394.8750000004,
+    "ops_per_s_median": 971.5811698177338,
+    "reps": 3
+   },
+   "mongodb/listRecent200/mikroorm": {
+    "p50_us": 388173.16700000083,
+    "p95_us": 751520.9590000013,
+    "p99_us_median": 1063458.917,
+    "p99_us_min": 1031538.8750000002,
+    "p99_us_max": 1133417.8329999996,
+    "ops_per_s_median": 147.32617058255852,
+    "reps": 3
+   },
+   "mongodb/listRecent200/prisma": {
+    "p50_us": 255426.1660000002,
+    "p95_us": 492287.875,
+    "p99_us_median": 724266.2500000006,
+    "p99_us_min": 630900.2089999994,
+    "p99_us_max": 961049.7920000016,
+    "ops_per_s_median": 240.27721422303412,
+    "reps": 3
+   },
+   "mongodb/listRecent200/prisma8": {
+    "p50_us": 464358.3330000001,
+    "p95_us": 820119.041,
+    "p99_us_median": 1444199.292000001,
+    "p99_us_min": 1321525.4160000004,
+    "p99_us_max": 4040247.125000002,
+    "ops_per_s_median": 126.12005645638209,
+    "reps": 3
+   }
+  }
+ },
+ "sqlite_default_pragmas_prisma8_vs_prisma7_median_us": {
+  "getById": {
+   "prisma": 503,
+   "prisma8": 613
+  },
+  "listAreas20": {
+   "prisma": 551,
+   "prisma8": 787
+  },
+  "insertQuake": {
+   "prisma": 727,
+   "prisma8": 2546
+  },
+  "upsertQuake": {
+   "prisma": 932,
+   "prisma8": 2892
+  },
+  "listRecent200": {
+   "prisma": 1318,
+   "prisma8": 3782
+  },
+  "txUserArea": {
+   "prisma": 1915,
+   "prisma8": 5500
+  }
+ },
+ "import_cost_note": "node --input-type=module -e import(@prisma/orm-sqlite/runtime): median wall 1411 ms, cpu 1208 ms; orm-mongo/runtime 1480 ms; bare node 82 ms (hyperfine 10 runs, load about 25-45)",
+ "load": {
+  "latency_runs_1min_load": [
+   10.37,
+   20.48,
+   74.73,
+   10
+  ],
+  "secondary": [
+   10.79,
+   13.34,
+   23.62,
+   6
+  ],
+  "conc": [
+   9.07,
+   18.380000000000003,
+   36.84,
+   36
+  ],
+  "defaultpragma": [
+   29.13,
+   37.86,
+   44.74,
+   3
+  ]
+ },
+ "load_log": [
+  "load sqlite run 1: 13.94 15.33 11.74",
+  "load mongodb run 1: 74.73 37.39 20.75",
+  "load sqlite run 2: 16.26 30.86 21.51",
+  "load mongodb run 2: 14.03 28.84 21.09",
+  "load sqlite run 3: 39.68 32.48 24.00",
+  "load mongodb run 3: 24.70 29.38 23.33",
+  "load sqlite run 4: 45.16 34.92 26.81",
+  "load mongodb run 4: 32.48 33.06 26.51",
+  "load sqlite run 5: 10.68 22.84 23.52",
+  "load mongodb run 5: 10.37 20.60 22.64",
+  "load end: 10.86 17.04 20.83",
+  "load sqlite mikroorm: 10.86 17.04 20.83",
+  "load sqlite prisma: 11.86 16.55 20.48",
+  "load sqlite prisma8: 10.79 15.97 20.15",
+  "load mongodb mikroorm: 23.62 18.60 20.60",
+  "load mongodb prisma: 16.30 17.60 20.12",
+  "load mongodb prisma8: 14.82 16.93 19.74",
+  "load sqlite getById mikroorm: 9.51 14.63 18.58",
+  "load sqlite getById prisma: 9.51 14.63 18.58",
+  "load sqlite getById prisma8: 9.51 14.63 18.58",
+  "load sqlite listRecent200 mikroorm: 9.07 14.45 18.50",
+  "load sqlite listRecent200 prisma: 9.44 14.35 18.42",
+  "load sqlite listRecent200 prisma8: 9.65 14.31 18.38",
+  "load mongodb getById mikroorm: 12.26 14.61 18.39",
+  "load mongodb getById prisma: 16.56 15.45 18.64",
+  "load mongodb getById prisma8: 15.88 15.33 18.58",
+  "load mongodb listRecent200 mikroorm: 15.09 15.17 18.51",
+  "load mongodb listRecent200 prisma: 21.91 16.64 18.93",
+  "load mongodb listRecent200 prisma8: 26.49 17.97 19.35",
+  "load sqlite getById mikroorm: 23.96 18.24 19.40",
+  "load sqlite getById prisma: 23.96 18.24 19.40",
+  "load sqlite getById prisma8: 23.96 18.24 19.40",
+  "load sqlite listRecent200 mikroorm: 22.68 18.07 19.34",
+  "load sqlite listRecent200 prisma: 22.69 18.22 19.37",
+  "load sqlite listRecent200 prisma8: 22.31 18.21 19.36",
+  "load mongodb getById mikroorm: 21.53 18.25 19.36",
+  "load mongodb getById prisma: 19.54 17.93 19.23",
+  "load mongodb getById prisma8: 19.54 17.93 19.23",
+  "load mongodb listRecent200 mikroorm: 18.78 17.79 19.18",
+  "load mongodb listRecent200 prisma: 17.98 17.64 19.08",
+  "load mongodb listRecent200 prisma8: 23.97 18.97 19.52",
+  "load sqlite getById mikroorm: 21.80 18.99 19.51",
+  "load sqlite getById prisma: 20.22 18.70 19.41",
+  "load sqlite getById prisma8: 20.22 18.70 19.41",
+  "load sqlite listRecent200 mikroorm: 19.08 18.49 19.33",
+  "load sqlite listRecent200 prisma: 17.71 18.22 19.23",
+  "load sqlite listRecent200 prisma8: 17.90 18.25 19.24",
+  "load mongodb getById mikroorm: 16.05 17.84 19.08",
+  "load mongodb getById prisma: 15.17 17.63 19.00",
+  "load mongodb getById prisma8: 15.17 17.63 19.00",
+  "load mongodb listRecent200 mikroorm: 14.67 17.49 18.94",
+  "load mongodb listRecent200 prisma: 15.00 17.31 18.83",
+  "load mongodb listRecent200 prisma8: 36.84 22.07 20.49",
+  "load defaultpragma run 1: 44.74 55.00 39.18",
+  "load defaultpragma run 2: 37.86 51.59 38.82",
+  "load defaultpragma run 3: 29.13 47.43 38.03"
+ ],
+ "prisma8_listRecent200_probe_us_sqlite": {
+  "raw node:sqlite prepared": 336,
+  "orm 200 rows": 3362,
+  "orm select(id) 200 rows": 2527,
+  "orm limit(1)": 183,
+  "orm getById first()": 106,
+  "note": "probe run at load average about 49; one run, not a distribution"
+ },
+ "breaking_changes_per_release_bullets_under_Breaking_changes": {
+  "rc.20": 7,
+  "rc.21": 11,
+  "rc.22": 7,
+  "rc.23": 7,
+  "rc.24": 11,
+  "rc.25": 31,
+  "rc.26": 27,
+  "rc.27": 1,
+  "rc.28": 0,
+  "rc.29": 15,
+  "sum_rc21_to_rc29": 110,
+  "mongo_mentioning_rc21_to_rc29": 31
+ },
+ "migration_runs": "see spikes/prisma8/migrations/out-sqlite.log and out-mongo.log"
+}

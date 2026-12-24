@@ -1,0 +1,27 @@
+--- step 1: baseline (expect OK)
+[huma] OK: generated spec matches specs/huma.openapi.yaml
+--- step 2: changed one response field in huma/main.go without updating the committed spec (expect DRIFT, exit 1)
+[huma] DRIFT: generated spec differs from specs/huma.openapi.yaml:
+--- specs/huma.openapi.yaml	2026-12-19 21:45:36
++++ /tmp/drift-huma-37936.out	2026-12-19 21:47:28
+@@ -159,7 +159,7 @@
+         mag:
+           format: double
+           type: number
+-        place:
++        placeName:
+           type: string
+         time:
+           format: int64
+@@ -167,7 +167,7 @@
+       required:
+         - id
+         - mag
+-        - place
++        - placeName
+         - time
+         - lat
+         - lon
+--- step 3: reverted (expect OK)
+[huma] OK: generated spec matches specs/huma.openapi.yaml
+RESULT huma baseline=0 mutated=1 reverted=0 (want 0,1,0)

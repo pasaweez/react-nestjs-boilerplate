@@ -1,0 +1,28 @@
+{
+  "name": "vp-nest-spike",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "test:plain": "vitest run --config vitest.plain.config.ts",
+    "test:plain-swc": "vitest run --config vitest.swc.config.ts",
+    "test:vp": "vp test run --config vite.config.ts"
+  },
+  "dependencies": {
+    "@nestjs/common": "12.7.3",
+    "@nestjs/core": "12.7.3",
+    "@nestjs/platform-fastify": "12.7.3",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "12.7.3",
+    "@swc/core": "1.16.31",
+    "eslint": "10.17.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0",
+    "unplugin-swc": "2.0.0",
+    "vite-plus": "1.11.1",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,11 @@
+{
+ "emClass": "MongoEntityManager",
+ "em.find / em.findOne (default path)": true,
+ "em.insert (native insert, no unit of work)": true,
+ "em.upsert": true,
+ "em.getKysely": false,
+ "em.createQueryBuilder / em.qb": false,
+ "em.getCollection (native mongodb Collection)": true,
+ "em.aggregate": true,
+ "em.execute (raw SQL)": false
+}

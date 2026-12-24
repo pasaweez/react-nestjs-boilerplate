@@ -1,0 +1,155 @@
+openapi: 3.1.0
+info:
+  title: Quake Watch API
+  version: 0.1.0
+  description: Tooling spike contract. Quakes (public), login, watch areas (bearer).
+  contact: { name: rnb-stack, url: https://example.com/contact }
+servers:
+  - url: http://127.0.0.1:56501
+    description: Local
+tags:
+  - name: quakes
+    description: Quake data
+  - name: areas
+    description: Watch areas
+  - name: auth
+    description: Login
+paths:
+  /quakes:
+    get:
+      operationId: listQuakes
+      tags: [quakes]
+      summary: List recent quakes
+      description: Up to 50 quakes, newest first, optionally above a magnitude.
+      parameters:
+        - name: minMag
+          in: query
+          required: false
+          description: Minimum magnitude.
+          schema: { type: number, format: double, minimum: 0, maximum: 10 }
+      responses:
+        "200":
+          description: Quakes
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Quake" } }
+        "400":
+          description: Bad query
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Log in
+      description: Exchanges email and password for a bearer token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginInput" }
+      responses:
+        "200":
+          description: Token
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Token" }
+        "400":
+          description: Bad body
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "401":
+          description: Wrong credentials
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /areas:
+    get:
+      operationId: listAreas
+      tags: [areas]
+      summary: List watch areas
+      description: Watch areas of the signed-in user.
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Areas
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Area" } }
+        "401":
+          description: Missing or bad token
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    post:
+      operationId: addArea
+      tags: [areas]
+      summary: Add a watch area
+      description: Creates a watch area.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AreaInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Area" }
+        "400":
+          description: Validation failed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "401":
+          description: Missing or bad token
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties: { error: { type: string, description: Message } }
+    Quake:
+      type: object
+      required: [id, place, mag, lat, lon, time]
+      properties:
+        id: { type: string }
+        place: { type: string }
+        mag: { type: number, format: double }
+        lat: { type: number, format: double }
+        lon: { type: number, format: double }
+        time: { type: integer, format: int64, description: Unix ms }
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string }
+        password: { type: string }
+    Token:
+      type: object
+      required: [token]
+      properties: { token: { type: string } }
+    AreaInput:
+      type: object
+      required: [name, lat, lon, radiusKm, minMagnitude]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        lat: { type: number, format: double, minimum: -90, maximum: 90 }
+        lon: { type: number, format: double, minimum: -180, maximum: 180 }
+        radiusKm: { type: number, format: double, minimum: 1, maximum: 500 }
+        minMagnitude: { type: number, format: double, minimum: 0, maximum: 10 }
+    Area:
+      allOf:
+        - $ref: "#/components/schemas/AreaInput"
+        - type: object
+          required: [id]
+          properties: { id: { type: string } }

@@ -1,0 +1,210 @@
+{
+ "mongodb": {
+  "getById": {
+   "mikroorm": {
+    "median_ratio_to_prisma8": 1.0128240307533662,
+    "min": 0.9943673539004413,
+    "max": 1.0298706736312266
+   },
+   "prisma": {
+    "median_ratio_to_prisma8": 1.0941196822099177,
+    "min": 1.0567314154831078,
+    "max": 1.1132569838049238
+   },
+   "prisma8": {
+    "median_ratio_to_prisma8": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   }
+  },
+  "listAreas20": {
+   "mikroorm": {
+    "median_ratio_to_prisma8": 1.0915599855080163,
+    "min": 1.0687882737749879,
+    "max": 1.1330817108795348
+   },
+   "prisma": {
+    "median_ratio_to_prisma8": 1.1559479599621398,
+    "min": 1.133318511075545,
+    "max": 1.175686093270514
+   },
+   "prisma8": {
+    "median_ratio_to_prisma8": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   }
+  },
+  "insertQuake": {
+   "mikroorm": {
+    "median_ratio_to_prisma8": 1.011933631393445,
+    "min": 1.0051441648050508,
+    "max": 1.0284242703323625
+   },
+   "prisma": {
+    "median_ratio_to_prisma8": 1.7420251489131506,
+    "min": 1.704089487319866,
+    "max": 1.7994197910552285
+   },
+   "prisma8": {
+    "median_ratio_to_prisma8": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   }
+  },
+  "upsertQuake": {
+   "mikroorm": {
+    "median_ratio_to_prisma8": 0.9508642028778044,
+    "min": 0.8864039901238625,
+    "max": 0.9533558568379097
+   },
+   "prisma": {
+    "median_ratio_to_prisma8": 2.1017160075038617,
+    "min": 2.026990230495531,
+    "max": 2.3325657787948493
+   },
+   "prisma8": {
+    "median_ratio_to_prisma8": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   }
+  },
+  "listRecent200": {
+   "mikroorm": {
+    "median_ratio_to_prisma8": 0.945114640880052,
+    "min": 0.9162735938699528,
+    "max": 0.9826275124548944
+   },
+   "prisma": {
+    "median_ratio_to_prisma8": 0.9303474467438526,
+    "min": 0.879492210940353,
+    "max": 0.9457696218044008
+   },
+   "prisma8": {
+    "median_ratio_to_prisma8": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   }
+  },
+  "txUserArea": {
+   "mikroorm": {
+    "median_ratio_to_prisma8": 1.2173855658391484,
+    "min": 1.1835339678617998,
+    "max": 1.276457003242225
+   },
+   "prisma": {
+    "median_ratio_to_prisma8": 1.6643436981994413,
+    "min": 1.5633366463879004,
+    "max": 1.7717234670606248
+   },
+   "prisma8": {
+    "median_ratio_to_prisma8": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   }
+  }
+ },
+ "sqlite": {
+  "getById": {
+   "mikroorm": {
+    "median_ratio_to_prisma8": 1.5847558444873382,
+    "min": 1.5555899257557704,
+    "max": 1.7829349534172088
+   },
+   "prisma": {
+    "median_ratio_to_prisma8": 1.0196039586350067,
+    "min": 1.0074036013217533,
+    "max": 1.0773006558403158
+   },
+   "prisma8": {
+    "median_ratio_to_prisma8": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   }
+  },
+  "listAreas20": {
+   "mikroorm": {
+    "median_ratio_to_prisma8": 1.3952473317809984,
+    "min": 1.3667534663092364,
+    "max": 1.4122813783936303
+   },
+   "prisma": {
+    "median_ratio_to_prisma8": 0.7083566243329222,
+    "min": 0.683719651143033,
+    "max": 0.7695541795178001
+   },
+   "prisma8": {
+    "median_ratio_to_prisma8": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   }
+  },
+  "insertQuake": {
+   "mikroorm": {
+    "median_ratio_to_prisma8": 0.9319880838181243,
+    "min": 0.8960296060605317,
+    "max": 0.949223925174121
+   },
+   "prisma": {
+    "median_ratio_to_prisma8": 0.7801111395645735,
+    "min": 0.7416955735781986,
+    "max": 0.7906224526045497
+   },
+   "prisma8": {
+    "median_ratio_to_prisma8": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   }
+  },
+  "upsertQuake": {
+   "mikroorm": {
+    "median_ratio_to_prisma8": 0.7780178832343506,
+    "min": 0.7394421724552248,
+    "max": 0.7923395489271016
+   },
+   "prisma": {
+    "median_ratio_to_prisma8": 0.8172489451493178,
+    "min": 0.7792265379091283,
+    "max": 0.8460309003719663
+   },
+   "prisma8": {
+    "median_ratio_to_prisma8": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   }
+  },
+  "listRecent200": {
+   "mikroorm": {
+    "median_ratio_to_prisma8": 1.0594144459208485,
+    "min": 1.0339186293351579,
+    "max": 1.0958197195836143
+   },
+   "prisma": {
+    "median_ratio_to_prisma8": 0.36226203687138636,
+    "min": 0.3197204833335607,
+    "max": 0.3655550320259282
+   },
+   "prisma8": {
+    "median_ratio_to_prisma8": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   }
+  },
+  "txUserArea": {
+   "mikroorm": {
+    "median_ratio_to_prisma8": 0.49450384860860347,
+    "min": 0.462012338949845,
+    "max": 0.4983440303361898
+   },
+   "prisma": {
+    "median_ratio_to_prisma8": 0.5387328497678774,
+    "min": 0.49556670205736486,
+    "max": 0.5423253286009774
+   },
+   "prisma8": {
+    "median_ratio_to_prisma8": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   }
+  }
+ }
+}

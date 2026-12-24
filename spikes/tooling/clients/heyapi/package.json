@@ -1,0 +1,3 @@
+{ "name": "client-heyapi", "private": true, "type": "module",
+  "scripts": { "generate": "openapi-ts -i ../../mono/packages/contracts/spec/openapi.yaml -o src/gen -c @hey-api/client-fetch", "build": "vite build" },
+  "devDependencies": { "@hey-api/openapi-ts": "0.99.0", "typescript": "5.9.3", "vite": "8.4.4" } }

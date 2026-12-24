@@ -1,0 +1,7 @@
+{
+  "name": "router-spike-shared",
+  "private": true,
+  "type": "module",
+  "scripts": { "gen": "orval", "mock": "node mock/server.mjs" },
+  "devDependencies": { "orval": "8.54.0", "typescript": "5.9.3" }
+}

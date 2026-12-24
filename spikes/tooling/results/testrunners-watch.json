@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-19T16:33:40.421Z",
+  "runs": 5,
+  "vitest": "5.1.2",
+  "jest": "30.5.2",
+  "ts-jest": "29.4.15",
+  "summary": {
+    "watch-start/vitest": {
+      "medianMs": 1409,
+      "minMs": 1297,
+      "maxMs": 3066,
+      "runs": [
+        3066,
+        2275,
+        1297,
+        1409,
+        1368
+      ]
+    },
+    "watch-start/jest": {
+      "medianMs": 3603,
+      "minMs": 2735,
+      "maxMs": 5147,
+      "runs": [
+        5147,
+        2735,
+        3096,
+        3603,
+        3615
+      ]
+    },
+    "configLines": {
+      "vitest": 13,
+      "jest": 18,
+      "vitestFiles": [
+        "vitest.config.ts",
+        "test/global-setup.ts"
+      ],
+      "jestFiles": [
+        "jest.config.cjs",
+        "test/jest-global-setup.mjs",
+        "test/jest-global-teardown.mjs"
+      ]
+    }
+  }
+}

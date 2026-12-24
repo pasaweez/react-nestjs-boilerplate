@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.db
+*.db-*
+**/generated/
+raw/
+*.log
+/go/bin/
+data/
+results-raw/*-latency-*.json
+results-raw/cold-*.json

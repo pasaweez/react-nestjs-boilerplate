@@ -1,0 +1,35 @@
+{
+ "skeleton": "c",
+ "task": "t3",
+ "run": 1,
+ "agent": "a2807cd360cbce3a5",
+ "tokens": 48268,
+ "tool_uses": 9,
+ "seconds": 26.6,
+ "tests_passed": 8,
+ "tests_total": 8,
+ "tests_failed": [],
+ "failed_files_load": [],
+ "tsc_errors": 0,
+ "tsc_first": [],
+ "changed": [
+  "M src/jobs/match-quake.job.ts"
+ ],
+ "wrong_place": [],
+ "rule_violations": [],
+ "openapi_changed": false,
+ "hidden": "HIDDEN PASS 2 / 2",
+ "transcript": {
+  "tools": {
+   "Read": 3,
+   "Bash": 4,
+   "Edit": 2,
+   "SubagentHandback": 1
+  },
+  "files_read_before_first_edit": 1,
+  "list": [
+   "c-t3-r1/AGENTS.md"
+  ],
+  "first_edit": "/tmp/trial/c-t3-r1/src/jobs/match-quake.job.ts"
+ }
+}

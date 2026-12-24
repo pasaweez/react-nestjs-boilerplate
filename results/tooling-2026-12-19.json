@@ -1,0 +1,1287 @@
+{
+ "area": "tooling",
+ "date": "2026-12-19",
+ "note": "Timings taken at load average 10-60 with other agents running; indicative only.",
+ "monorepo": {
+  "date": "2026-12-19T16:08:56.960Z",
+  "reps": 5,
+  "versions": {
+   "turbo": "2.11.17",
+   "nx": "24.1.1",
+   "moon": "2.6.10"
+  },
+  "summary": {
+   "turbo": {
+    "configLines": 25,
+    "cold": {
+     "medianMs": 22168,
+     "minMs": 18029,
+     "maxMs": 40462,
+     "executed": [
+      14,
+      14,
+      14,
+      14,
+      14
+     ],
+     "total": 14,
+     "failed": 0,
+     "loadAvgRange": [
+      14.7,
+      24.7
+     ]
+    },
+    "cached": {
+     "medianMs": 943,
+     "minMs": 748,
+     "maxMs": 1771,
+     "executed": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 14,
+     "failed": 0,
+     "loadAvgRange": [
+      14.7,
+      24.7
+     ]
+    },
+    "contracts": {
+     "medianMs": 21448,
+     "minMs": 17421,
+     "maxMs": 36802,
+     "executed": [
+      14,
+      14,
+      14,
+      14,
+      14
+     ],
+     "total": 14,
+     "failed": 0,
+     "loadAvgRange": [
+      13.9,
+      22.8
+     ]
+    },
+    "web": {
+     "medianMs": 6891,
+     "minMs": 5982,
+     "maxMs": 9094,
+     "executed": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ],
+     "total": 3,
+     "failed": 0,
+     "loadAvgRange": [
+      13.2,
+      20.6
+     ]
+    }
+   },
+   "nx": {
+    "configLines": 26,
+    "cold": {
+     "medianMs": 27788,
+     "minMs": 23656,
+     "maxMs": 41344,
+     "executed": [
+      14,
+      14,
+      14,
+      14,
+      14
+     ],
+     "total": 14,
+     "failed": 0,
+     "loadAvgRange": [
+      12.6,
+      22.5
+     ]
+    },
+    "cached": {
+     "medianMs": 2370,
+     "minMs": 1702,
+     "maxMs": 3265,
+     "executed": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 14,
+     "failed": 0,
+     "loadAvgRange": [
+      12.3,
+      21.7
+     ]
+    },
+    "contracts": {
+     "medianMs": 32315,
+     "minMs": 21553,
+     "maxMs": 52864,
+     "executed": [
+      14,
+      14,
+      14,
+      14,
+      14
+     ],
+     "total": 14,
+     "failed": 0,
+     "loadAvgRange": [
+      13.3,
+      24
+     ]
+    },
+    "web": {
+     "medianMs": 8122,
+     "minMs": 7839,
+     "maxMs": 17591,
+     "executed": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ],
+     "total": 3,
+     "failed": 0,
+     "loadAvgRange": [
+      12.6,
+      22.4
+     ]
+    }
+   },
+   "moon": {
+    "configLines": 44,
+    "cold": {
+     "medianMs": 23620,
+     "minMs": 19363,
+     "maxMs": 44726,
+     "executed": [
+      14,
+      14,
+      14,
+      14,
+      14
+     ],
+     "total": 14,
+     "failed": 0,
+     "loadAvgRange": [
+      12.4,
+      28
+     ]
+    },
+    "cached": {
+     "medianMs": 1476,
+     "minMs": 1217,
+     "maxMs": 2682,
+     "executed": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 14,
+     "failed": 0,
+     "loadAvgRange": [
+      12.4,
+      28
+     ]
+    },
+    "contracts": {
+     "medianMs": 23479,
+     "minMs": 18027,
+     "maxMs": 39293,
+     "executed": [
+      14,
+      14,
+      14,
+      14,
+      14
+     ],
+     "total": 14,
+     "failed": 0,
+     "loadAvgRange": [
+      14.2,
+      23.7
+     ]
+    },
+    "web": {
+     "medianMs": 11003,
+     "minMs": 6281,
+     "maxMs": 12367,
+     "executed": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ],
+     "total": 3,
+     "failed": 0,
+     "loadAvgRange": [
+      13.2,
+      21.2
+     ]
+    }
+   }
+  },
+  "results": {
+   "turbo": {
+    "cold": [
+     {
+      "ms": 22168,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 14.8
+     },
+     {
+      "ms": 18029,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 14.7
+     },
+     {
+      "ms": 18351,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 14.8
+     },
+     {
+      "ms": 33920,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 19
+     },
+     {
+      "ms": 40462,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 24.7
+     }
+    ],
+    "cached": [
+     {
+      "ms": 1004,
+      "status": 0,
+      "executed": 0,
+      "total": 14,
+      "load": 14.8
+     },
+     {
+      "ms": 943,
+      "status": 0,
+      "executed": 0,
+      "total": 14,
+      "load": 14.7
+     },
+     {
+      "ms": 748,
+      "status": 0,
+      "executed": 0,
+      "total": 14,
+      "load": 14.8
+     },
+     {
+      "ms": 933,
+      "status": 0,
+      "executed": 0,
+      "total": 14,
+      "load": 19
+     },
+     {
+      "ms": 1771,
+      "status": 0,
+      "executed": 0,
+      "total": 14,
+      "load": 24.7
+     }
+    ],
+    "contracts": [
+     {
+      "ms": 21448,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 17.7
+     },
+     {
+      "ms": 20404,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 14.4
+     },
+     {
+      "ms": 17421,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 13.9
+     },
+     {
+      "ms": 36802,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 21.2
+     },
+     {
+      "ms": 34913,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 22.8
+     }
+    ],
+    "web": [
+     {
+      "ms": 7693,
+      "status": 0,
+      "executed": 2,
+      "total": 3,
+      "load": 15.9
+     },
+     {
+      "ms": 6147,
+      "status": 0,
+      "executed": 2,
+      "total": 3,
+      "load": 14.8
+     },
+     {
+      "ms": 5982,
+      "status": 0,
+      "executed": 2,
+      "total": 3,
+      "load": 13.2
+     },
+     {
+      "ms": 6891,
+      "status": 0,
+      "executed": 2,
+      "total": 3,
+      "load": 19.9
+     },
+     {
+      "ms": 9094,
+      "status": 0,
+      "executed": 2,
+      "total": 3,
+      "load": 20.6
+     }
+    ]
+   },
+   "nx": {
+    "cold": [
+     {
+      "ms": 27788,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 14.8
+     },
+     {
+      "ms": 23656,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 12.6
+     },
+     {
+      "ms": 26269,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 12.7
+     },
+     {
+      "ms": 30812,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 20.4
+     },
+     {
+      "ms": 41344,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 22.5
+     }
+    ],
+    "cached": [
+     {
+      "ms": 2873,
+      "status": 0,
+      "executed": 0,
+      "total": 14,
+      "load": 15.3
+     },
+     {
+      "ms": 1702,
+      "status": 0,
+      "executed": 0,
+      "total": 14,
+      "load": 12.6
+     },
+     {
+      "ms": 2370,
+      "status": 0,
+      "executed": 0,
+      "total": 14,
+      "load": 12.3
+     },
+     {
+      "ms": 2220,
+      "status": 0,
+      "executed": 0,
+      "total": 14,
+      "load": 19.2
+     },
+     {
+      "ms": 3265,
+      "status": 0,
+      "executed": 0,
+      "total": 14,
+      "load": 21.7
+     }
+    ],
+    "contracts": [
+     {
+      "ms": 32315,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 15
+     },
+     {
+      "ms": 21553,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 14.1
+     },
+     {
+      "ms": 25397,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 13.3
+     },
+     {
+      "ms": 36254,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 15.9
+     },
+     {
+      "ms": 52864,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 24
+     }
+    ],
+    "web": [
+     {
+      "ms": 8088,
+      "status": 0,
+      "executed": 2,
+      "total": 3,
+      "load": 13.4
+     },
+     {
+      "ms": 7839,
+      "status": 0,
+      "executed": 2,
+      "total": 3,
+      "load": 13
+     },
+     {
+      "ms": 8122,
+      "status": 0,
+      "executed": 2,
+      "total": 3,
+      "load": 12.6
+     },
+     {
+      "ms": 10644,
+      "status": 0,
+      "executed": 2,
+      "total": 3,
+      "load": 14.2
+     },
+     {
+      "ms": 17591,
+      "status": 0,
+      "executed": 2,
+      "total": 3,
+      "load": 22.4
+     }
+    ]
+   },
+   "moon": {
+    "cold": [
+     {
+      "ms": 19363,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 12.4
+     },
+     {
+      "ms": 19705,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 12.7
+     },
+     {
+      "ms": 23620,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 14.4
+     },
+     {
+      "ms": 24527,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 17
+     },
+     {
+      "ms": 44726,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 28
+     }
+    ],
+    "cached": [
+     {
+      "ms": 1275,
+      "status": 0,
+      "executed": 0,
+      "total": 14,
+      "load": 12.4
+     },
+     {
+      "ms": 1217,
+      "status": 0,
+      "executed": 0,
+      "total": 14,
+      "load": 12.7
+     },
+     {
+      "ms": 1476,
+      "status": 0,
+      "executed": 0,
+      "total": 14,
+      "load": 14.4
+     },
+     {
+      "ms": 1579,
+      "status": 0,
+      "executed": 0,
+      "total": 14,
+      "load": 17
+     },
+     {
+      "ms": 2682,
+      "status": 0,
+      "executed": 0,
+      "total": 14,
+      "load": 28
+     }
+    ],
+    "contracts": [
+     {
+      "ms": 18027,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 14.5
+     },
+     {
+      "ms": 19523,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 14.2
+     },
+     {
+      "ms": 23479,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 16
+     },
+     {
+      "ms": 28152,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 21.8
+     },
+     {
+      "ms": 39293,
+      "status": 0,
+      "executed": 14,
+      "total": 14,
+      "load": 23.7
+     }
+    ],
+    "web": [
+     {
+      "ms": 6876,
+      "status": 0,
+      "executed": 2,
+      "total": 3,
+      "load": 14
+     },
+     {
+      "ms": 6281,
+      "status": 0,
+      "executed": 2,
+      "total": 3,
+      "load": 13.2
+     },
+     {
+      "ms": 11003,
+      "status": 0,
+      "executed": 2,
+      "total": 3,
+      "load": 14.7
+     },
+     {
+      "ms": 12367,
+      "status": 0,
+      "executed": 2,
+      "total": 3,
+      "load": 21.2
+     },
+     {
+      "ms": 12185,
+      "status": 0,
+      "executed": 2,
+      "total": 3,
+      "load": 21.2
+     }
+    ]
+   }
+  }
+ },
+ "frontend": {
+  "date": "2026-12-19T15:18:25.856Z",
+  "runs": 5,
+  "node": "v24.20.0",
+  "variants": {
+   "rr": {
+    "buildMs": [
+     1042,
+     951,
+     1151,
+     907,
+     1394
+    ],
+    "tscMs": [
+     3596,
+     4687,
+     3219,
+     3590,
+     4020
+    ],
+    "devReadyMs": [
+     674,
+     920,
+     521,
+     604,
+     663
+    ],
+    "devFirstTransformMs": [
+     54,
+     119,
+     107,
+     262,
+     219
+    ],
+    "loadAvg": [
+     "21.2",
+     "19.6",
+     "17.8",
+     "19.7",
+     "21.9"
+    ],
+    "sizes": {
+     "jsGzip": 123692,
+     "cssGzip": 4969,
+     "jsRaw": 391692,
+     "jsFiles": 1,
+     "largestJsGzip": 123692
+    },
+    "median": {
+     "buildMs": 1042,
+     "tscMs": 3596,
+     "devReadyMs": 663,
+     "devFirstTransformMs": 119
+    },
+    "min": {
+     "buildMs": 907,
+     "devReadyMs": 521
+    },
+    "max": {
+     "buildMs": 1394,
+     "devReadyMs": 920
+    }
+   },
+   "tsr": {
+    "buildMs": [
+     2464,
+     1731,
+     1836,
+     1712,
+     1672
+    ],
+    "tscMs": [
+     3623,
+     3643,
+     3966,
+     4125,
+     4708
+    ],
+    "devReadyMs": [
+     915,
+     1121,
+     1302,
+     1368,
+     1301
+    ],
+    "devFirstTransformMs": [
+     19,
+     24,
+     50,
+     64,
+     34
+    ],
+    "loadAvg": [
+     "20.4",
+     "18.9",
+     "19.7",
+     "20.0",
+     "21.9"
+    ],
+    "sizes": {
+     "jsGzip": 121886,
+     "cssGzip": 4969,
+     "jsRaw": 373675,
+     "jsFiles": 6,
+     "largestJsGzip": 101242
+    },
+    "median": {
+     "buildMs": 1731,
+     "tscMs": 3966,
+     "devReadyMs": 1301,
+     "devFirstTransformMs": 34
+    },
+    "min": {
+     "buildMs": 1672,
+     "devReadyMs": 915
+    },
+    "max": {
+     "buildMs": 2464,
+     "devReadyMs": 1368
+    }
+   }
+  }
+ },
+ "clients": {
+  "date": "2026-12-19T16:19:21.928Z",
+  "out": {
+   "fetch": {
+    "generateMs": [
+     5238,
+     3536,
+     4205,
+     5105,
+     3054
+    ],
+    "generateMedian": 4205,
+    "generatedLines": 270,
+    "buildStatus": 0,
+    "bundleGzipBytes": 3130,
+    "tscCleanStatus": 0,
+    "tscWrongFieldStatus": 2,
+    "tscWrongFieldMsg": [
+     "src/bad.ts(5,63): error TS2561: Object literal may only specify known properties, but 'emial' does not exist in type '{ email: string; password: string; } & {}'. Did you mean to write 'email'?"
+    ]
+   },
+   "orval": {
+    "generateMs": [
+     2537,
+     2012,
+     2672,
+     2399,
+     2301
+    ],
+    "generateMedian": 2399,
+    "generatedLines": 313,
+    "buildStatus": 0,
+    "bundleGzipBytes": 833,
+    "tscCleanStatus": 0,
+    "tscWrongFieldStatus": 2,
+    "tscWrongFieldMsg": [
+     "src/bad.ts(2,9): error TS2561: Object literal may only specify known properties, but 'emial' does not exist in type 'LoginInput'. Did you mean to write 'email'?"
+    ]
+   },
+   "heyapi": {
+    "generateMs": [
+     2335,
+     1769,
+     2199,
+     1841,
+     2516
+    ],
+    "generateMedian": 2199,
+    "generatedLines": 2186,
+    "buildStatus": 0,
+    "bundleGzipBytes": 4574,
+    "tscCleanStatus": 0,
+    "tscWrongFieldStatus": 2,
+    "tscWrongFieldMsg": [
+     "src/bad.ts(2,17): error TS2561: Object literal may only specify known properties, but 'emial' does not exist in type 'LoginInput'. Did you mean to write 'email'?"
+    ]
+   }
+  }
+ },
+ "testrunners": {
+  "date": "2026-12-19T16:30:34.410Z",
+  "runs": 5,
+  "vitest": "5.1.2",
+  "jest": "30.5.2",
+  "ts-jest": "29.4.15",
+  "summary": {
+   "vitest/sqlite": {
+    "medianMs": 2188,
+    "minMs": 1965,
+    "maxMs": 2392,
+    "runs": [
+     2392,
+     1965,
+     2188,
+     2325,
+     2143
+    ],
+    "testsPassed": [
+     20
+    ],
+    "failedRuns": 0,
+    "loadAvgRange": [
+     10.6,
+     15.9
+    ]
+   },
+   "jest/sqlite": {
+    "medianMs": 3210,
+    "minMs": 2583,
+    "maxMs": 3638,
+    "runs": [
+     3210,
+     2734,
+     3638,
+     3290,
+     2583
+    ],
+    "testsPassed": [
+     20
+    ],
+    "failedRuns": 0,
+    "loadAvgRange": [
+     10.3,
+     15.9
+    ]
+   },
+   "vitest/mongodb": {
+    "medianMs": 9561,
+    "minMs": 8304,
+    "maxMs": 9915,
+    "runs": [
+     9915,
+     9740,
+     9561,
+     9055,
+     8304
+    ],
+    "testsPassed": [
+     20
+    ],
+    "failedRuns": 0,
+    "loadAvgRange": [
+     9.8,
+     14.6
+    ]
+   },
+   "jest/mongodb": {
+    "medianMs": 10836,
+    "minMs": 10344,
+    "maxMs": 12522,
+    "runs": [
+     12065,
+     10596,
+     10836,
+     10344,
+     12522
+    ],
+    "testsPassed": [
+     20
+    ],
+    "failedRuns": 0,
+    "loadAvgRange": [
+     9.2,
+     14.2
+    ]
+   },
+   "watch-start/vitest": {
+    "medianMs": 4432,
+    "minMs": 1781,
+    "maxMs": 6816,
+    "runs": [
+     6816,
+     2269,
+     4432,
+     4937,
+     1781
+    ]
+   },
+   "watch-start/jest": {
+    "medianMs": null,
+    "minMs": 0,
+    "maxMs": 0,
+    "runs": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "configLines": {
+    "vitest": 13,
+    "jest": 18,
+    "vitestFiles": [
+     "vitest.config.ts",
+     "test/global-setup.ts"
+    ],
+    "jestFiles": [
+     "jest.config.cjs",
+     "test/jest-global-setup.mjs",
+     "test/jest-global-teardown.mjs"
+    ]
+   }
+  }
+ },
+ "testrunners_watch": {
+  "date": "2026-12-19T16:33:40.421Z",
+  "runs": 5,
+  "vitest": "5.1.2",
+  "jest": "30.5.2",
+  "ts-jest": "29.4.15",
+  "summary": {
+   "watch-start/vitest": {
+    "medianMs": 1409,
+    "minMs": 1297,
+    "maxMs": 3066,
+    "runs": [
+     3066,
+     2275,
+     1297,
+     1409,
+     1368
+    ]
+   },
+   "watch-start/jest": {
+    "medianMs": 3603,
+    "minMs": 2735,
+    "maxMs": 5147,
+    "runs": [
+     5147,
+     2735,
+     3096,
+     3603,
+     3615
+    ]
+   },
+   "configLines": {
+    "vitest": 13,
+    "jest": 18,
+    "vitestFiles": [
+     "vitest.config.ts",
+     "test/global-setup.ts"
+    ],
+    "jestFiles": [
+     "jest.config.cjs",
+     "test/jest-global-setup.mjs",
+     "test/jest-global-teardown.mjs"
+    ]
+   }
+  }
+ },
+ "dockerbuild": {
+  "rows": [
+   {
+    "part": "part1",
+    "rep": 1,
+    "tool": "turbo",
+    "cold": 69735,
+    "web": 6759,
+    "api": 36219,
+    "load": 12.8
+   },
+   {
+    "part": "part1",
+    "rep": 1,
+    "tool": "moon",
+    "cold": 129329,
+    "web": 18266,
+    "api": 63287,
+    "load": 11.9
+   },
+   {
+    "part": "part1",
+    "rep": 1,
+    "tool": "nx",
+    "cold": 79388,
+    "web": 62643,
+    "api": 75200,
+    "load": 11.4
+   },
+   {
+    "part": "part1",
+    "rep": 2,
+    "tool": "turbo",
+    "cold": 99091,
+    "web": 6937,
+    "api": 48649,
+    "load": 14.2
+   },
+   {
+    "part": "part1",
+    "rep": 2,
+    "tool": "moon",
+    "cold": 131721,
+    "web": 13661,
+    "api": 50946,
+    "load": 22.6
+   },
+   {
+    "part": "part1",
+    "rep": 2,
+    "tool": "nx",
+    "cold": 63274,
+    "web": 59717,
+    "api": 74255,
+    "load": 11.9
+   },
+   {
+    "part": "part1",
+    "rep": 3,
+    "tool": "turbo",
+    "cold": 96579,
+    "web": 6571,
+    "api": 51984,
+    "load": 15.0
+   },
+   {
+    "part": "part1",
+    "rep": 3,
+    "tool": "moon",
+    "cold": 110002,
+    "web": 14391,
+    "api": 76503,
+    "load": 11.6
+   },
+   {
+    "part": "part1",
+    "rep": 3,
+    "tool": "nx",
+    "cold": 110942,
+    "web": 101108,
+    "api": 76943,
+    "load": 17.1
+   },
+   {
+    "part": "part1",
+    "rep": 4,
+    "tool": "turbo",
+    "cold": 79520,
+    "web": 13493,
+    "api": 76513,
+    "load": 18.1
+   },
+   {
+    "part": "part2",
+    "rep": 1,
+    "tool": "moon",
+    "cold": 567832,
+    "web": 53437,
+    "api": 170870,
+    "load": 22.8
+   },
+   {
+    "part": "part2",
+    "rep": 1,
+    "tool": "nx",
+    "cold": 597388,
+    "web": 286709,
+    "api": 296250,
+    "load": 32.6
+   }
+  ],
+  "summary": {
+   "turbo": {
+    "n": 4,
+    "loadAvgAtColdStart": [
+     12.8,
+     14.2,
+     15.0,
+     18.1
+    ],
+    "cold": {
+     "medianS": 88.0,
+     "minS": 69.7,
+     "maxS": 99.1,
+     "runsS": [
+      69.7,
+      99.1,
+      96.6,
+      79.5
+     ]
+    },
+    "web": {
+     "medianS": 6.8,
+     "minS": 6.6,
+     "maxS": 13.5,
+     "runsS": [
+      6.8,
+      6.9,
+      6.6,
+      13.5
+     ]
+    },
+    "api": {
+     "medianS": 50.3,
+     "minS": 36.2,
+     "maxS": 76.5,
+     "runsS": [
+      36.2,
+      48.6,
+      52.0,
+      76.5
+     ]
+    }
+   },
+   "moon": {
+    "n": 3,
+    "loadAvgAtColdStart": [
+     11.9,
+     22.6,
+     11.6
+    ],
+    "cold": {
+     "medianS": 129.3,
+     "minS": 110.0,
+     "maxS": 131.7,
+     "runsS": [
+      129.3,
+      131.7,
+      110.0
+     ]
+    },
+    "web": {
+     "medianS": 14.4,
+     "minS": 13.7,
+     "maxS": 18.3,
+     "runsS": [
+      18.3,
+      13.7,
+      14.4
+     ]
+    },
+    "api": {
+     "medianS": 63.3,
+     "minS": 50.9,
+     "maxS": 76.5,
+     "runsS": [
+      63.3,
+      50.9,
+      76.5
+     ]
+    }
+   },
+   "nx": {
+    "n": 3,
+    "loadAvgAtColdStart": [
+     11.4,
+     11.9,
+     17.1
+    ],
+    "cold": {
+     "medianS": 79.4,
+     "minS": 63.3,
+     "maxS": 110.9,
+     "runsS": [
+      79.4,
+      63.3,
+      110.9
+     ]
+    },
+    "web": {
+     "medianS": 62.6,
+     "minS": 59.7,
+     "maxS": 101.1,
+     "runsS": [
+      62.6,
+      59.7,
+      101.1
+     ]
+    },
+    "api": {
+     "medianS": 75.2,
+     "minS": 74.3,
+     "maxS": 76.9,
+     "runsS": [
+      75.2,
+      74.3,
+      76.9
+     ]
+    }
+   }
+  }
+ },
+ "go_test_wall_seconds_under_load": [
+  "run 1 rc=0 wall=43.204704000 pkg=server\t29.629s",
+  "run 2 rc=0 wall=63.364759000 pkg=server\t55.224s",
+  "run 3 rc=0 wall=42.951315000 pkg=server\t34.946s",
+  "run 4 rc=0 wall=45.618499000 pkg=server\t38.941s",
+  "run 5 rc=0 wall=83.092843000 pkg=server\t77.108s",
+  "run 6 rc=0 wall=52.426986000 pkg=server\t45.264s"
+ ]
+}

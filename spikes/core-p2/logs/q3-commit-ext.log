@@ -1,0 +1,10 @@
+{"c":"commit-fail","guard":false,"failed":"DriverAdapterError: SocketTimeout","inTxAfter":true,"sqlSeen":["COMMIT"],"plain":"ok","next":"P2039: Database error. Code: `SQLITE_ERROR`. Message: `cannot start a transaction within a","inTxEnd":true,"visibleFromOtherProcess":[""]}
+{"c":"commit-fail","guard":true,"failed":"DriverAdapterError: SocketTimeout","inTxAfter":false,"sqlSeen":["COMMIT","ROLLBACK","COMMIT"],"plain":"ok","next":"ok","inTxEnd":false,"visibleFromOtherProcess":["plain-after","tx-after"]}
+== extension
+outside-first {"inside":"OUTER_CLIENT_IN_TX","outside":"allowed"}
+inside-first {"inside":"OUTER_CLIENT_IN_TX","outside":"allowed"}
+outer create OUTER_CLIENT_IN_TX
+outer $queryRaw OUTER_CLIENT_IN_TX
+outer batch OUTER_CLIENT_IN_TX
+outer nested OUTER_CLIENT_IN_TX
+tx.* only (incl. nested, raw): allowed

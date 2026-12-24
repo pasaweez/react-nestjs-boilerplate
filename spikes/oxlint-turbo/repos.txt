@@ -1,0 +1,2 @@
+oxc-project/oxc	tooling
+oxc-project/tsgolint	tooling

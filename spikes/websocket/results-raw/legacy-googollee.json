@@ -1,0 +1,21 @@
+{
+  "websocket": {
+    "connected": false,
+    "message": "It seems you are trying to reach a Socket.IO server in v2.x with a v3.x client, but they are not compatible (more information here: https://socket.io/docs/v3/migrating-from-2-x-to-3-0/)",
+    "description": ""
+  },
+  "polling": {
+    "connected": false,
+    "message": "server error",
+    "description": ""
+  },
+  "raw_EIO4": {
+    "status": 200,
+    "body": "\u0000\u0007\t�0{\"sid\":\"3\",\"upgrades\":[\"websocket\"],\"pingInterval\":20000,\"pingTimeout\":60000}\n"
+  },
+  "raw_EIO3": {
+    "status": 200,
+    "body": "\u0000\u0007\t�0{\"sid\":\"4\",\"upgrades\":[\"websocket\"],\"pingInterval\":20000,\"pingTimeout\":60000}\n"
+  },
+  "server_log": "2026/12/20 02:37:06 connected: 1\n2026/12/20 02:37:06 connected: 1\n"
+}

@@ -1,0 +1,5 @@
+mikroorm  per-DB files: entities.sql.ts 30, entities.mongo.ts 33; glue index.ts 11 lines; repos common.ts 68 shared (takes an idOf callback)
+prisma7+6 per-DB files: sqlite.prisma 60, mongodb.prisma 59, sqlite.config.ts 2, postbuild.sh 14; glue index.ts 13 lines; repos common.ts 44 shared (client cast to unknown)
+prisma6   per-DB files: sqlite6.prisma 61, mongodb.prisma 59; glue index6sqlite.ts 27 (one DB per file) + index.ts mongo branch
+deepkit   per-DB files: none; entities.ts 40 shared; glue index.ts 15 lines of 119; repos in the same file, shared
+upperdb   per-DB files: none; upperrepo.go 156 shared; glue open.go 167 lines of which DB-specific: 32 naming a DB, plus Mongo tx repos 28 lines and SQLite DDL 10 lines

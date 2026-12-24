@@ -1,0 +1,6 @@
+{"V":"mutex","SHAPE":"txLockFirst","run":1,"claims":200,"unique":200,"perProc":[79,121],"pending":0,"jobs":200,"updOk":500,"updFail":0,"persisted":500,"lost":0,"updDuringDrain":[141,170],"drainMs":[241,241],"totalMs":358,"adapterErrors":{},"crash":0}
+  errors: {} pragmas: {"journal":{"journal_mode":"wal"},"busy":{"timeout":5000}}
+{"V":"mutex","SHAPE":"txLockFirst","run":2,"claims":200,"unique":200,"perProc":[109,91],"pending":0,"jobs":200,"updOk":500,"updFail":0,"persisted":500,"lost":0,"updDuringDrain":[250,196],"drainMs":[312,263],"totalMs":322,"adapterErrors":{},"crash":0}
+{"V":"mutex","SHAPE":"txLockFirst","run":3,"claims":200,"unique":200,"perProc":[107,93],"pending":0,"jobs":200,"updOk":500,"updFail":0,"persisted":500,"lost":0,"updDuringDrain":[213,196],"drainMs":[236,235],"totalMs":288,"adapterErrors":{},"crash":0}
+{"V":"mutex","SHAPE":"txLockFirst","run":4,"claims":200,"unique":200,"perProc":[120,80],"pending":0,"jobs":200,"updOk":500,"updFail":0,"persisted":500,"lost":0,"updDuringDrain":[250,184],"drainMs":[240,239],"totalMs":293,"adapterErrors":{},"crash":0}
+{"V":"mutex","SHAPE":"txLockFirst","run":5,"claims":200,"unique":200,"perProc":[126,74],"pending":0,"jobs":200,"updOk":500,"updFail":0,"persisted":500,"lost":0,"updDuringDrain":[250,163],"drainMs":[247,247],"totalMs":319,"adapterErrors":{},"crash":0}

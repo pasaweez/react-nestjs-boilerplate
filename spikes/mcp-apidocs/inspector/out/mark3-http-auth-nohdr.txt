@@ -1,0 +1,15 @@
+### --method tools/list
+{"error":{"code":"auth_required","message":"Interactive OAuth requires a TTY on stdin or stderr (or MCP_AUTO_OPEN_ENABLED=true). For CI/non-interactive runs use --stored-auth-only."}}
+exit=3
+### --method tools/call --tool-name quakes_near --tool-arg lat=35.6 lon=139.7 radiusKm=100 minMag=4
+{"error":{"code":"auth_required","message":"Interactive OAuth requires a TTY on stdin or stderr (or MCP_AUTO_OPEN_ENABLED=true). For CI/non-interactive runs use --stored-auth-only."}}
+exit=3
+### --method tools/call --tool-name add_watch_area --tool-arg name=Tokyo lat=35.6 lon=139.7 radiusKm=100 minMagnitude=4
+{"error":{"code":"auth_required","message":"Interactive OAuth requires a TTY on stdin or stderr (or MCP_AUTO_OPEN_ENABLED=true). For CI/non-interactive runs use --stored-auth-only."}}
+exit=3
+### --method resources/templates/list
+{"error":{"code":"auth_required","message":"Interactive OAuth requires a TTY on stdin or stderr (or MCP_AUTO_OPEN_ENABLED=true). For CI/non-interactive runs use --stored-auth-only."}}
+exit=3
+### --method resources/read --uri quake://tokyo1
+{"error":{"code":"auth_required","message":"Interactive OAuth requires a TTY on stdin or stderr (or MCP_AUTO_OPEN_ENABLED=true). For CI/non-interactive runs use --stored-auth-only."}}
+exit=3

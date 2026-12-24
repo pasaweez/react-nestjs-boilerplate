@@ -1,0 +1,54 @@
+[
+  {
+    "id": "column.quakes.depth_km",
+    "label": "Add column depth_km on quakes",
+    "summary": "Adds column depth_km on quakes",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "depth_km",
+        "table": "quakes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"depth_km\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "quakes",
+          "depth_km"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"depth_km\" on \"quakes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"depth_km\"",
+        "sql": "ALTER TABLE \"quakes\" ADD COLUMN \"depth_km\" REAL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"depth_km\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "quakes",
+          "depth_km"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"depth_km\" on \"quakes\""
+        }
+      },
+      {
+        "description": "verify column \"depth_km\" on \"quakes\" has type REAL and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('quakes') WHERE name = 'depth_km' AND LOWER(type) = 'real' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

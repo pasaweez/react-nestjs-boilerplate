@@ -1,0 +1,3 @@
+test/negative/bad-missing-method.ts(2,14): error TS2420: Class 'Bad' incorrectly implements interface 'PlacesRepository'.
+  Property 'create' is missing in type 'Bad' but required in type 'PlacesRepository'.
+exit=2

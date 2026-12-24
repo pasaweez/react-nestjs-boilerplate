@@ -1,0 +1,88 @@
+{
+ "adapter": "express",
+ "date": "2026-12-20T04:05:49.925Z",
+ "rows": [
+  {
+   "name": "rate limit: 12 wrong-password sign-ins in a row (defaults, enabled)",
+   "pass": true,
+   "detail": {
+    "codes": [
+     401,
+     401,
+     401,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429
+    ],
+    "first429AtAttempt": 4,
+    "headers": {
+     "x-retry-after": "10"
+    },
+    "note": "docs: /sign-in/email = 3 per 10 s"
+   }
+  },
+  {
+   "name": "rate limit: correct password also blocked while window is hot; recovers after window",
+   "pass": true,
+   "detail": {
+    "duringWindow": 429,
+    "after11s": 200
+   }
+  },
+  {
+   "name": "rate limit: spoofed X-Forwarded-For does not reset counter (ipAddressHeaders=[x-client-ip] set by server)",
+   "pass": true,
+   "detail": [
+    401,
+    401,
+    429,
+    429,
+    429
+   ]
+  },
+  {
+   "name": "rate limit: a different account from the same IP is also throttled (limit is per IP+path, not per account)",
+   "pass": true,
+   "detail": {
+    "status": 429
+   }
+  },
+  {
+   "name": "log lines about IP address",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "cookie cache ON (maxAge 300 s): private route OK, then sign-out; replay saved cookies (token + session_data)",
+   "pass": true,
+   "detail": {
+    "cookiesHeld": [
+     "better-auth.session_token",
+     "better-auth.session_data"
+    ],
+    "replayAtT0": 200,
+    "replayAtT5s": 200,
+    "ms": 5064,
+    "reading": "200 after sign-out means the stateless cookie cache outlives the DB row (up to maxAge)"
+   }
+  },
+  {
+   "name": "useSecureCookies=true: Set-Cookie flags",
+   "pass": true,
+   "detail": [
+    "__Secure-better-auth.session_token=<redacted>; Max-Age=604800; Path=/; HttpOnly; Secure; SameSite=Lax"
+   ]
+  },
+  {
+   "name": "Secure cookie over plain http from Node client (jar replay works because test jar ignores Secure)",
+   "pass": true,
+   "detail": "n/a: browser behaviour measured in browser.mjs"
+  }
+ ]
+}

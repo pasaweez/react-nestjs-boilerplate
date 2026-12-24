@@ -1,0 +1,159 @@
+{
+  "openapi": "3.1.0",
+  "paths": {
+    "/webhooks/tracker": {
+      "post": {
+        "description": "Verified over the raw bytes.",
+        "operationId": "trackerInbound",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Accepted"
+          }
+        },
+        "summary": "Inbound tracker webhook",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
+    "/echo": {
+      "post": {
+        "description": "zod-validated body.",
+        "operationId": "echo",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "n": {
+                    "type": "number"
+                  },
+                  "s": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "n",
+                  "s"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Parsed body"
+          }
+        },
+        "summary": "Normal JSON route",
+        "tags": [
+          "demo"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "core-p3",
+    "description": "Webhooks prototype",
+    "version": "0.0.0",
+    "contact": {
+      "name": "maintainers",
+      "url": "https://example.com",
+      "email": "api@example.com"
+    }
+  },
+  "tags": [
+    {
+      "name": "webhooks",
+      "description": "Events this API sends"
+    },
+    {
+      "name": "demo",
+      "description": "Demo routes"
+    }
+  ],
+  "servers": [
+    {
+      "url": "http://localhost:57803"
+    }
+  ],
+  "components": {
+    "schemas": {}
+  },
+  "webhooks": {
+    "user.created": {
+      "post": {
+        "description": "Declared with @ApiWebhook.",
+        "operationId": "userCreatedHook",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "user.created"
+                    ]
+                  },
+                  "timestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string",
+                        "format": "email",
+                        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                      },
+                      "name": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "email",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "type",
+                  "timestamp",
+                  "data"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Delivery accepted"
+          }
+        },
+        "summary": "user.created event",
+        "tags": [
+          "webhooks"
+        ]
+      }
+    }
+  }
+}

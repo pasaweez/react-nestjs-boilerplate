@@ -1,0 +1,46 @@
+{
+  "wrong_alg": {
+    "alg=none": "ERR_JOSE_ALG_NOT_ALLOWED: \"alg\" (Algorithm) Header Parameter value not allowed",
+    "HS256 signed with RSA public key PEM": "ERR_JOSE_ALG_NOT_ALLOWED: \"alg\" (Algorithm) Header Parameter value not allowed",
+    "jose, no algorithms option, HS256 token + RSA key": "undefined: CryptoKey instances must be of type \"secret\" for the HS256 algorithm",
+    "jose, no algorithms option, alg=none": "ERR_JOSE_NOT_SUPPORTED: alg none is not supported either by JOSE or your javascript runtime",
+    "naive header-trusting verifier (control)": "ACCEPTED both attack tokens"
+  },
+  "claims": {
+    "jose DEFAULT (no requiredClaims), missing exp": "ACCEPTED",
+    "wrong aud": "ERR_JWT_CLAIM_VALIDATION_FAILED",
+    "wrong iss": "ERR_JWT_CLAIM_VALIDATION_FAILED",
+    "missing aud": "ERR_JWT_CLAIM_VALIDATION_FAILED",
+    "signed by another RSA key": "ERR_JWS_SIGNATURE_VERIFICATION_FAILED",
+    "typ=JWT (not at+jwt)": "ERR_JWT_CLAIM_VALIDATION_FAILED",
+    "payload tampered": "ERR_JWS_SIGNATURE_VERIFICATION_FAILED",
+    "missing exp": "ERR_JWT_CLAIM_VALIDATION_FAILED"
+  },
+  "reuse": {
+    "tokens_in_family": 3,
+    "revoked": 3,
+    "used": 2,
+    "access_token_of_revoked_family_still_valid_until_exp": true
+  },
+  "logout": {
+    "refresh_after_logout": "rejected",
+    "access_after_logout": "still valid until exp (<=15 min)"
+  },
+  "concurrent_refresh": {
+    "rounds": 20,
+    "threads_per_round": 8,
+    "rounds_with_exactly_one_winner": 20,
+    "rounds_with_live_token_left_in_revoked_family": 0
+  },
+  "old_order_race_demo": {
+    "live_tokens_left_in_revoked_family": 1
+  },
+  "entry_points": {
+    "http_missing": 401,
+    "http_alg_none": 401,
+    "http_valid": 200,
+    "socket_valid": "accepted",
+    "socket_missing": "rejected",
+    "socket_alg_none": "rejected"
+  }
+}

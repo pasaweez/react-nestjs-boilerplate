@@ -1,0 +1,21 @@
+# Same resource limits for both DB containers. Mongo is a single-node replica set (needed for transactions).
+services:
+  pg:
+    image: postgres:17
+    container_name: dl-pg
+    environment:
+      POSTGRES_PASSWORD: dl
+      POSTGRES_USER: dl
+      POSTGRES_DB: postgres
+    ports: ["55432:5432"]
+    cpus: 2
+    mem_limit: 2g
+    command: ["postgres", "-c", "fsync=on", "-c", "max_connections=300", "-c", "shared_buffers=256MB"]
+    tmpfs: []
+  mongo:
+    image: mongo:7
+    container_name: dl-mongo
+    ports: ["27017:27017"]
+    cpus: 2
+    mem_limit: 2g
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.5"]

@@ -1,0 +1,22 @@
+### apply removal to a db with rows
+{ user: 1, Task: 1, OutboxEvent: 1 }
+    └─ migration.sql
+
+All migrations have been successfully applied.
+{ user: 1, OutboxEvent: 1 }
+
+Database schema is up to date!
+### plain migrate dev (what examples:remove prints), non-TTY, Task has rows
+
+  • You are about to drop the `Task` table, which is not empty (1 rows).
+
+Error: Prisma Migrate has detected that the environment is non-interactive, which is not supported.
+
+`prisma migrate dev` is an interactive command designed to create new migrations and evolve the database in development.
+To apply existing migrations in deployments, use prisma migrate deploy.
+See https://pris.ly/d/migrate-deploy
+20261222062723_init
+migration_lock.toml
+20261222062723_init
+20261222062726_remove_examples
+migration_lock.toml

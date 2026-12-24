@@ -1,0 +1,59 @@
+// Prisma 6.19 schema (Prisma 7 has no MongoDB support yet). Needs the prisma6 CLI: node node_modules/prisma6/build/index.js
+generator client {
+  provider = "prisma-client"
+  output   = "../src/prisma/generated/mongodb"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String      @id @default(auto()) @map("_id") @db.ObjectId
+  email     String      @unique
+  createdAt DateTime
+  areas     WatchArea[]
+
+  @@map("users")
+}
+
+model WatchArea {
+  id           String @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String @db.ObjectId
+  user         User   @relation(fields: [userId], references: [id])
+  name         String
+  lat          Float
+  lon          Float
+  radiusKm     Float
+  minMagnitude Float
+
+  alerts       Alert[]
+
+  @@index([userId])
+  @@map("watch_areas")
+}
+
+model Quake {
+  id    String   @id @map("_id")
+  mag   Float
+  place String
+  time  DateTime
+  lat   Float
+  lon   Float
+
+  @@index([time])
+  @@index([mag])
+  @@map("quakes")
+}
+
+model Alert {
+  id      String   @id @default(auto()) @map("_id") @db.ObjectId
+  areaId  String   @db.ObjectId
+  area    WatchArea @relation(fields: [areaId], references: [id])
+  quakeId String
+  sentAt  DateTime
+
+  @@index([areaId])
+  @@map("alerts")
+}

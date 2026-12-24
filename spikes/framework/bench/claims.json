@@ -1,0 +1,669 @@
+{
+ "nestjs": {
+  "layout": [
+   {
+    "url": "https://github.com/nestjs/docs.nestjs.com/blob/HEAD/content/first-steps.md",
+    "quote": "The CLI creates a `project-name` directory, installs the dependencies, generates a few boilerplate files, and populates a `src/` directory with several core files.",
+    "note": ""
+   }
+  ],
+  "modules": [
+   {
+    "url": "https://github.com/nestjs/docs.nestjs.com/blob/HEAD/content/modules.md",
+    "quote": "A module is a class annotated with the `@Module()` decorator.",
+    "note": ""
+   },
+   {
+    "url": "https://github.com/nestjs/docs.nestjs.com/blob/HEAD/content/first-steps.md",
+    "quote": "The CLI asks which module system to use: ESM (the default), which uses Vitest as the test runner, or CommonJS, which uses Jest.",
+    "note": "JS module format, not Nest modules"
+   }
+  ],
+  "di": [
+   {
+    "url": "https://github.com/nestjs/docs.nestjs.com/blob/HEAD/content/fundamentals/dependency-injection.md",
+    "quote": "technique in which you delegate the instantiation of dependencies to the IoC container (in our case, the NestJS runtime system) instead of instantiating them imperatively in your own code.",
+    "note": ""
+   }
+  ],
+  "testing": [
+   {
+    "url": "https://github.com/nestjs/docs.nestjs.com/blob/HEAD/content/fundamentals/unit-testing.md",
+    "quote": "The `@nestjs/testing` package provides a set of utilities for a more robust testing process.",
+    "note": ""
+   }
+  ],
+  "openapi": [
+   {
+    "url": "https://github.com/nestjs/docs.nestjs.com/blob/HEAD/content/openapi/introduction.md",
+    "quote": "that generates such a specification from decorators in your code.",
+    "note": ""
+   }
+  ],
+  "websocket": [
+   {
+    "url": "https://github.com/nestjs/docs.nestjs.com/blob/HEAD/content/websockets/gateways.md",
+    "quote": "Nest supports two WebSocket platforms out of the box:",
+    "note": ""
+   }
+  ],
+  "socketio": [
+   {
+    "url": "https://github.com/nestjs/docs.nestjs.com/blob/HEAD/content/websockets/gateways.md",
+    "quote": "$ npm i --save @nestjs/websockets @nestjs/platform-socket.io",
+    "note": "install line for the socket.io platform"
+   }
+  ],
+  "ratelimit": [
+   {
+    "url": "https://github.com/nestjs/docs.nestjs.com/blob/HEAD/content/security/rate-limiting.md",
+    "quote": "`ttl`, the time to live in milliseconds, and `limit`, the maximum number of requests within the `ttl`.",
+    "note": ""
+   }
+  ],
+  "validation": [
+   {
+    "url": "https://github.com/nestjs/docs.nestjs.com/blob/HEAD/content/application/validation.md",
+    "quote": "`ValidationPipe` validates classes decorated with [class-validator](https://github.com/typestack/class-validator) rules.",
+    "note": ""
+   }
+  ]
+ },
+ "fastify": {
+  "layout": [
+   {
+    "url": "https://github.com/fastify/fastify/blob/HEAD/docs/Guides/Getting-Started.md",
+    "quote": "a separate tool for scaffolding and managing Fastify projects.",
+    "note": "NOT FOUND: no folder layout is defined in the core docs; closest is the separate fastify-cli scaffolder"
+   }
+  ],
+  "modules": [
+   {
+    "url": "https://github.com/fastify/fastify/blob/HEAD/docs/Guides/Getting-Started.md",
+    "quote": "As with JavaScript, where everything is an object, with Fastify everything is a plugin.",
+    "note": ""
+   },
+   {
+    "url": "https://github.com/fastify/fastify/blob/HEAD/docs/Reference/Encapsulation.md",
+    "quote": "A fundamental feature of Fastify is the \"encapsulation context.\"",
+    "note": ""
+   }
+  ],
+  "di": [
+   {
+    "url": "https://github.com/fastify/fastify/blob/HEAD/docs/Reference/Plugins.md",
+    "quote": "This feature enables plugin *encapsulation* and *inheritance*, creating a *directed acyclic graph* (DAG) and avoiding cross-dependency issues.",
+    "note": "NOT FOUND: no DI container in the core docs; closest is plugin encapsulation plus decorators"
+   }
+  ],
+  "testing": [
+   {
+    "url": "https://github.com/fastify/fastify/blob/HEAD/docs/Guides/Testing.md",
+    "quote": "Fastify comes with built-in support for fake HTTP injection thanks to",
+    "note": ""
+   }
+  ],
+  "openapi": [
+   {
+    "url": "https://github.com/fastify/fastify/blob/HEAD/docs/Guides/Ecosystem.md",
+    "quote": "Plugin for serving Swagger/OpenAPI documentation for Fastify, supporting dynamic generation.",
+    "note": "core plugin list, separate package @fastify/swagger"
+   }
+  ],
+  "websocket": [
+   {
+    "url": "https://github.com/fastify/fastify/blob/HEAD/docs/Guides/Ecosystem.md",
+    "quote": "WebSocket support for Fastify.",
+    "note": "core plugin list, separate package @fastify/websocket"
+   }
+  ],
+  "socketio": [
+   {
+    "url": "https://github.com/fastify/fastify/blob/HEAD/docs/Guides/Ecosystem.md",
+    "quote": null,
+    "note": "NOT FOUND: the word \"socket.io\" does not appear in docs/Guides/Ecosystem.md"
+   }
+  ],
+  "ratelimit": [
+   {
+    "url": "https://github.com/fastify/fastify/blob/HEAD/docs/Guides/Ecosystem.md",
+    "quote": "A low overhead rate limiter for your routes.",
+    "note": "core plugin list, separate package @fastify/rate-limit"
+   }
+  ],
+  "validation": [
+   {
+    "url": "https://github.com/fastify/fastify/blob/HEAD/docs/Reference/Validation-and-Serialization.md",
+    "quote": "to validate routes and serialize outputs.",
+    "note": ""
+   }
+  ]
+ },
+ "hono": {
+  "layout": [
+   {
+    "url": "https://github.com/honojs/website/blob/HEAD/docs/guides/best-practices.md",
+    "quote": "Use `app.route()` to build a larger application.",
+    "note": "no fixed folder layout found; app.route() composition"
+   }
+  ],
+  "modules": [
+   {
+    "url": "https://github.com/honojs/website/blob/HEAD/docs/guides/best-practices.md",
+    "quote": "Then, import them and mount on the paths `/authors` and `/books` with `app.route()`.",
+    "note": ""
+   }
+  ],
+  "di": [
+   {
+    "url": "https://github.com/honojs/website/blob/HEAD/docs/concepts/stacks.md",
+    "quote": null,
+    "note": "NOT FOUND: no DI container in the docs read (best-practices, stacks, testing)"
+   }
+  ],
+  "testing": [
+   {
+    "url": "https://github.com/honojs/website/blob/HEAD/docs/guides/testing.md",
+    "quote": "You can then use the useful `app.request` method.",
+    "note": ""
+   }
+  ],
+  "openapi": [
+   {
+    "url": "https://github.com/honojs/website/blob/HEAD/docs/middleware/third-party.md",
+    "quote": "### OpenAPI",
+    "note": "third-party list heading; first entry Zod OpenAPI (honojs/middleware)"
+   }
+  ],
+  "websocket": [
+   {
+    "url": "https://github.com/honojs/website/blob/HEAD/docs/helpers/websocket.md",
+    "quote": "WebSocket Helper is a helper for server-side WebSockets in Hono applications.",
+    "note": ""
+   }
+  ],
+  "socketio": [
+   {
+    "url": "https://github.com/honojs/website/blob/HEAD/docs/helpers/websocket.md",
+    "quote": null,
+    "note": "NOT FOUND: Socket.IO is not mentioned in docs/helpers/websocket.md"
+   }
+  ],
+  "ratelimit": [
+   {
+    "url": "https://github.com/honojs/website/blob/HEAD/docs/middleware/third-party.md",
+    "quote": "[Hono Rate Limiter](https://github.com/rhinobase/hono-rate-limiter)",
+    "note": "third-party only; not in docs/middleware/builtin (listing checked 2026-12-19)"
+   }
+  ],
+  "validation": [
+   {
+    "url": "https://github.com/honojs/website/blob/HEAD/docs/guides/validation.md",
+    "quote": "Hono provides only a very thin Validator.",
+    "note": ""
+   }
+  ]
+ },
+ "express": {
+  "layout": [
+   {
+    "url": "https://github.com/expressjs/expressjs.com/blob/HEAD/src/content/docs/en/5x/starter/generator.mdx",
+    "quote": "Use the application generator tool, `express-generator`, to quickly create an application skeleton.",
+    "note": ""
+   }
+  ],
+  "modules": [
+   {
+    "url": "https://github.com/expressjs/expressjs.com/blob/HEAD/src/content/docs/en/5x/guide/routing.mdx",
+    "quote": "Use the `express.Router` class to create modular, mountable route handlers.",
+    "note": ""
+   }
+  ],
+  "di": [
+   {
+    "url": "https://github.com/expressjs/expressjs.com/blob/HEAD/src/content/docs/en/5x/guide/using-middleware.mdx",
+    "quote": "Express is a routing and middleware web framework with minimal functionality of its own",
+    "note": "NOT FOUND: no DI in docs; quote shows the minimal scope"
+   }
+  ],
+  "testing": [
+   {
+    "url": "https://github.com/expressjs/expressjs.com/blob/HEAD/src/content/docs/en/5x/starter/faq.mdx",
+    "quote": null,
+    "note": "NOT FOUND: no testing helpers in the 5x docs tree (guide, starter, advanced listing)"
+   }
+  ],
+  "openapi": [
+   {
+    "url": "https://github.com/expressjs/expressjs.com/blob/HEAD/src/content/pages/en/resources/middleware/index.mdx",
+    "quote": null,
+    "note": "NOT FOUND: no OpenAPI or Swagger entry in the middleware list"
+   }
+  ],
+  "websocket": [
+   {
+    "url": "https://github.com/expressjs/expressjs.com/blob/HEAD/src/content/pages/en/resources/middleware/index.mdx",
+    "quote": null,
+    "note": "NOT FOUND: no WebSocket or Socket.IO entry in the middleware list"
+   }
+  ],
+  "ratelimit": [
+   {
+    "url": "https://github.com/expressjs/expressjs.com/blob/HEAD/src/content/pages/en/advanced/best-practice-security.mdx",
+    "quote": "package provides tools to make this technique easy and fast.",
+    "note": "third-party package rate-limiter-flexible recommended; no built-in limiter"
+   }
+  ],
+  "validation": [
+   {
+    "url": "https://github.com/expressjs/expressjs.com/blob/HEAD/src/content/pages/en/resources/middleware/index.mdx",
+    "quote": null,
+    "note": "NOT FOUND: no validator in the Express middleware list; validation is user-supplied"
+   }
+  ],
+  "socketio": [
+   {
+    "url": null,
+    "quote": null,
+    "note": "not checked"
+   }
+  ]
+ },
+ "adonisjs": {
+  "layout": [
+   {
+    "url": "https://github.com/adonisjs/v7-docs/blob/HEAD/content/start/folder_structure.md",
+    "quote": "When you create a new AdonisJS application, it comes with a thoughtful default folder structure designed to keep projects tidy, predictable, and easy to refactor.",
+    "note": ""
+   }
+  ],
+  "modules": [
+   {
+    "url": "https://github.com/adonisjs/v7-docs/blob/HEAD/content/guides/concepts/service_providers.md",
+    "quote": "description: Learn about service providers in AdonisJS and how to use lifecycle hooks to execute code during application startup and shutdown.",
+    "note": ""
+   }
+  ],
+  "di": [
+   {
+    "url": "https://github.com/adonisjs/v7-docs/blob/HEAD/content/guides/concepts/dependency_injection.md",
+    "quote": "description: Learn how dependency injection works in AdonisJS and how to use the IoC container to manage class dependencies automatically.",
+    "note": ""
+   }
+  ],
+  "testing": [
+   {
+    "url": "https://github.com/adonisjs/v7-docs/blob/HEAD/content/guides/testing/api_tests.md",
+    "quote": "description: Learn how to test JSON API endpoints in AdonisJS using Japa's API client.",
+    "note": ""
+   }
+  ],
+  "openapi": [
+   {
+    "url": "https://github.com/adonisjs/v7-docs/blob/HEAD/content/",
+    "quote": null,
+    "note": "NOT FOUND: no OpenAPI or Swagger page in the v7-docs file tree (grep of all paths, 2026-12-19)"
+   }
+  ],
+  "websocket": [
+   {
+    "url": "https://github.com/adonisjs/v7-docs/blob/HEAD/content/",
+    "quote": null,
+    "note": "NOT FOUND: no WebSocket or Socket.IO page in the v7-docs file tree (grep of all paths, 2026-12-19)"
+   }
+  ],
+  "ratelimit": [
+   {
+    "url": "https://github.com/adonisjs/v7-docs/blob/HEAD/content/guides/security/rate_limiting.md",
+    "quote": "description: Protect your web application or API server from abuse by implementing rate limits using the @adonisjs/limiter package.",
+    "note": ""
+   }
+  ],
+  "validation": [
+   {
+    "url": "https://github.com/adonisjs/v7-docs/blob/HEAD/content/guides/basics/validation.md",
+    "quote": "description: Learn how to validate user input in AdonisJS using VineJS validators at the controller level.",
+    "note": ""
+   }
+  ],
+  "socketio": [
+   {
+    "url": null,
+    "quote": null,
+    "note": "not checked"
+   }
+  ]
+ },
+ "net/http": {
+  "layout": [
+   {
+    "url": "https://go.dev/doc/modules/layout",
+    "quote": "Server projects typically won\u2019t have packages for export, since a server is usually a self-contained binary (or a group of binaries).",
+    "note": "Go module layout guide; not net/http specific"
+   }
+  ],
+  "modules": [
+   {
+    "url": "https://go.dev/blog/routing-enhancements",
+    "quote": "This pattern matches a GET request whose path begins \u201c/posts/\u201d and has two segments.",
+    "note": "routing patterns (Go 1.22)"
+   }
+  ],
+  "di": [
+   {
+    "url": "https://pkg.go.dev/net/http",
+    "quote": null,
+    "note": "NOT FOUND: no DI in package net/http docs"
+   }
+  ],
+  "testing": [
+   {
+    "url": "https://pkg.go.dev/net/http/httptest",
+    "quote": "Package httptest provides utilities for HTTP testing.",
+    "note": ""
+   }
+  ],
+  "openapi": [
+   {
+    "url": "https://pkg.go.dev/net/http",
+    "quote": null,
+    "note": "NOT FOUND: not part of net/http"
+   }
+  ],
+  "websocket": [
+   {
+    "url": "https://pkg.go.dev/golang.org/x/net/websocket",
+    "quote": "This package currently lacks some features found in an alternative and more actively maintained WebSocket packages:",
+    "note": "stdlib has none; x/net/websocket is a supplementary module that points to gorilla and coder/websocket"
+   }
+  ],
+  "ratelimit": [
+   {
+    "url": "https://pkg.go.dev/golang.org/x/time/rate",
+    "quote": "Package rate provides a rate limiter.",
+    "note": "supplementary x/ module, not net/http"
+   }
+  ],
+  "validation": [
+   {
+    "url": "https://pkg.go.dev/net/http",
+    "quote": null,
+    "note": "NOT FOUND: no request validation in net/http"
+   }
+  ],
+  "socketio": [
+   {
+    "url": null,
+    "quote": null,
+    "note": "not checked"
+   }
+  ]
+ },
+ "chi": {
+  "layout": [
+   {
+    "url": "https://github.com/go-chi/chi",
+    "quote": "middlewares, inline middlewares, route groups and sub-router mounting",
+    "note": "no folder layout defined; README describes modular routers"
+   }
+  ],
+  "modules": [
+   {
+    "url": "https://github.com/go-chi/chi",
+    "quote": "// Mount attaches another http.Handler along ./pattern/*",
+    "note": ""
+   }
+  ],
+  "di": [
+   {
+    "url": "https://github.com/go-chi/chi",
+    "quote": "`chi` is built on the new `context` package introduced in Go 1.7 to handle signaling, cancelation and request-scoped values across a handler chain.",
+    "note": "NOT FOUND: no DI; request-scoped values via context"
+   }
+  ],
+  "testing": [
+   {
+    "url": "https://github.com/go-chi/chi",
+    "quote": null,
+    "note": "NOT FOUND: no testing helpers in the README; net/http httptest applies (100% compatible with net/http)"
+   }
+  ],
+  "openapi": [
+   {
+    "url": "https://github.com/go-chi/chi",
+    "quote": "`docgen` auto-generates routing documentation from your source to JSON or Markdown",
+    "note": "route docs only, not OpenAPI"
+   }
+  ],
+  "websocket": [
+   {
+    "url": "https://github.com/go-chi/chi",
+    "quote": null,
+    "note": "NOT FOUND: no WebSocket or Socket.IO mention in README"
+   }
+  ],
+  "ratelimit": [
+   {
+    "url": "https://github.com/go-chi/httprate",
+    "quote": "request rate limiter based on the Sliding Window Counter pattern inspired by CloudFlare",
+    "note": "separate repo go-chi/httprate"
+   }
+  ],
+  "validation": [
+   {
+    "url": "https://github.com/go-chi/chi",
+    "quote": null,
+    "note": "NOT FOUND: no validation in chi; subpackage render exists (README lists middleware, render, docgen)"
+   }
+  ],
+  "socketio": [
+   {
+    "url": null,
+    "quote": null,
+    "note": "not checked"
+   }
+  ]
+ },
+ "echo": {
+  "layout": [
+   {
+    "url": "https://github.com/labstack/echox/blob/HEAD/site/src/content/docs/guide/quickstart.md",
+    "quote": "description: Build a production-ready Echo API in under five minutes.",
+    "note": "NOT FOUND: no folder layout defined in the guide pages read"
+   }
+  ],
+  "modules": [
+   {
+    "url": "https://github.com/labstack/echox/blob/HEAD/site/src/content/docs/guide/routing.md",
+    "quote": "Group routes that share a prefix and middleware with `e.Group()`:",
+    "note": ""
+   }
+  ],
+  "di": [
+   {
+    "url": "https://github.com/labstack/echox/blob/HEAD/site/src/content/docs/guide/customization.md",
+    "quote": "description: Customize Echo's logger, validator, binder, renderer, serializer, and error handling.",
+    "note": "NOT FOUND: no DI container; replaceable parts via customization"
+   }
+  ],
+  "testing": [
+   {
+    "url": "https://github.com/labstack/echox/blob/HEAD/site/src/content/docs/guide/testing.md",
+    "quote": "The `echotest` package provides helpers that cut down on boilerplate.",
+    "note": ""
+   }
+  ],
+  "openapi": [
+   {
+    "url": "https://github.com/labstack/echox/blob/HEAD/site/src/content/docs/guide/quickstart.md",
+    "quote": null,
+    "note": "NOT FOUND: no OpenAPI or Swagger page in the echox docs file tree (grep of paths, 2026-12-19)"
+   }
+  ],
+  "websocket": [
+   {
+    "url": "https://github.com/labstack/echox/blob/HEAD/site/src/content/docs/cookbook/websocket.md",
+    "quote": "description: Handle WebSocket connections in Echo using golang.org/x/net/websocket or gorilla/websocket.",
+    "note": ""
+   }
+  ],
+  "ratelimit": [
+   {
+    "url": "https://github.com/labstack/echox/blob/HEAD/site/src/content/docs/middleware/rate-limiter.mdx",
+    "quote": "`RateLimiter` provides a rate limiter middleware that limits the number of requests sent to the server from a particular IP or identifier within a time period.",
+    "note": ""
+   }
+  ],
+  "validation": [
+   {
+    "url": "https://github.com/labstack/echox/blob/HEAD/site/src/content/docs/guide/request.md",
+    "quote": "Echo has no built-in data validation.",
+    "note": ""
+   }
+  ],
+  "socketio": [
+   {
+    "url": null,
+    "quote": null,
+    "note": "not checked"
+   }
+  ]
+ },
+ "gin": {
+  "layout": [
+   {
+    "url": "https://github.com/gin-gonic/website/blob/HEAD/src/content/docs/en/docs/quickstart/index.md",
+    "quote": null,
+    "note": "NOT FOUND: no folder layout defined in the quickstart"
+   }
+  ],
+  "modules": [
+   {
+    "url": "https://github.com/gin-gonic/website/blob/HEAD/src/content/docs/en/docs/routing/grouping-routes.md",
+    "quote": null,
+    "note": "Route groups exist (routing/grouping-routes.md in docs tree); no module system"
+   }
+  ],
+  "di": [
+   {
+    "url": "https://github.com/gin-gonic/website/blob/HEAD/src/content/docs/en/docs/middleware/dependency-injection.md",
+    "quote": "As your Gin application grows, you need a clean way to share dependencies like database connections, configuration, and services across handlers.",
+    "note": "pattern guide, no container"
+   }
+  ],
+  "testing": [
+   {
+    "url": "https://github.com/gin-gonic/website/blob/HEAD/src/content/docs/en/docs/testing/index.md",
+    "quote": "The `net/http/httptest` package is the preferred way for HTTP testing.",
+    "note": ""
+   }
+  ],
+  "openapi": [
+   {
+    "url": "https://github.com/gin-gonic/website/blob/HEAD/src/content/docs/en/docs/quickstart/index.md",
+    "quote": null,
+    "note": "NOT FOUND: no swagger or OpenAPI path in the gin-gonic/website tree (grep of paths, 2026-12-19)"
+   }
+  ],
+  "websocket": [
+   {
+    "url": "https://github.com/gin-gonic/website/blob/HEAD/src/content/docs/en/docs/server-config/websocket.md",
+    "quote": "Gin does not include a built-in WebSocket implementation, but it integrates seamlessly with the",
+    "note": ""
+   }
+  ],
+  "ratelimit": [
+   {
+    "url": "https://github.com/gin-gonic/website/blob/HEAD/src/content/docs/en/docs/middleware/security-guide.md",
+    "quote": "You can use the standard library's `golang.org/x/time/rate` package to build a simple per-client rate limiter as middleware.",
+    "note": "no built-in limiter"
+   }
+  ],
+  "validation": [
+   {
+    "url": "https://github.com/gin-gonic/website/blob/HEAD/src/content/docs/en/docs/binding/binding-and-validation.md",
+    "quote": "Gin uses [**go-playground/validator/v10**](https://github.com/go-playground/validator) for validation.",
+    "note": ""
+   }
+  ],
+  "socketio": [
+   {
+    "url": null,
+    "quote": null,
+    "note": "not checked"
+   }
+  ]
+ },
+ "fiber": {
+  "layout": [
+   {
+    "url": "https://github.com/gofiber/fiber/blob/HEAD/docs/guide/routing.md",
+    "quote": null,
+    "note": "NOT FOUND: no folder layout defined in docs/guide/routing.md"
+   }
+  ],
+  "modules": [
+   {
+    "url": "https://github.com/gofiber/fiber/blob/HEAD/docs/guide/grouping.md",
+    "quote": null,
+    "note": "Route groups exist (docs/guide/grouping.md in tree); no module system"
+   }
+  ],
+  "di": [
+   {
+    "url": "https://github.com/gofiber/fiber/blob/HEAD/docs/guide/validation.md",
+    "quote": null,
+    "note": "NOT FOUND: no DI in docs read"
+   }
+  ],
+  "testing": [
+   {
+    "url": "https://github.com/gofiber/fiber/blob/HEAD/docs/api/app.md",
+    "quote": "Testing your application is done with the `Test` method.",
+    "note": ""
+   }
+  ],
+  "openapi": [
+   {
+    "url": "https://github.com/gofiber/fiber/blob/HEAD/docs/middleware/openapi.md",
+    "quote": "OpenAPI middleware for [Fiber](https://github.com/gofiber/fiber) that generates an OpenAPI specification from the routes registered in your application.",
+    "note": "marked [Beta] in the page title"
+   }
+  ],
+  "websocket": [
+   {
+    "url": "https://github.com/gofiber/contrib/blob/HEAD/v3/websocket/README.md",
+    "quote": null,
+    "note": "contrib package v3/websocket exists (README fetched); quote not verified here"
+   }
+  ],
+  "socketio": [
+   {
+    "url": "https://github.com/gofiber/contrib/blob/HEAD/v3/socketio/README.md",
+    "quote": "WebSocket wrapper for [Fiber](https://github.com/gofiber/fiber) that implements the [Engine.IO v4](https://github.com/socketio/engine.io-protocol) / [Socket.IO v5]",
+    "note": "contrib package; protocol versions as stated in the README"
+   }
+  ],
+  "ratelimit": [
+   {
+    "url": "https://github.com/gofiber/fiber/blob/HEAD/docs/middleware/limiter.md",
+    "quote": "throttles repeated requests to public APIs or endpoints such as password resets.",
+    "note": ""
+   }
+  ],
+  "validation": [
+   {
+    "url": "https://github.com/gofiber/fiber/blob/HEAD/docs/guide/validation.md",
+    "quote": "Fiber does not bundle a validation library.",
+    "note": ""
+   }
+  ],
+  "core": [
+   {
+    "url": "https://github.com/gofiber/fiber/blob/HEAD/README.md",
+    "quote": "built on top of <a href=\"https://github.com/valyala/fasthttp\">Fasthttp</a>",
+    "note": "README html; Fiber runs on fasthttp, not net/http"
+   }
+  ]
+ }
+}

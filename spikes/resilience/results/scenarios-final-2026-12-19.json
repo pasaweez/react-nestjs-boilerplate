@@ -1,0 +1,1626 @@
+[
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "happy",
+  "name": "miss then hit, 1 upstream call",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":1,\"ms\":36},\"b\":{\"status\":200,\"cache\":\"hit\",\"n\":1,\"ms\":10}}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "happy",
+  "name": "minMag filter",
+  "pass": true,
+  "detail": "got 1, expected 1"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "latency-3s",
+  "name": "503 UPSTREAM_TIMEOUT, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":503,\"code\":\"UPSTREAM_TIMEOUT\",\"msg\":\"upstream timeout: Get \\\"http://127.0.0.1:56211/feed\\\": net/http: request canceled (Client.Timeout exceeded while awaiting headers)\",\"cache\":null,\"ms\":8098,\"attempts\":4}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "latency-3s",
+  "name": "bounded time (<12 s)",
+  "pass": true,
+  "detail": "8098 ms"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "reset_peer",
+  "name": "502 UPSTREAM_ERROR, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream network error: Get \\\"http://127.0.0.1:56211/feed\\\": EOF\",\"cache\":null,\"ms\":227,\"attempts\":4}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "5xx",
+  "name": "502 UPSTREAM_ERROR, 4 upstream calls",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":615,\"hits\":4}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "4xx",
+  "name": "502 UPSTREAM_ERROR, 1 upstream call (no retry)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 404\",\"cache\":null,\"ms\":17,\"hits\":1}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "bad-data",
+  "name": "badjson: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"upstream bad data: unexpected end of JSON input\",\"cache\":null,\"ms\":50,\"hits\":1}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "bad-data",
+  "name": "badshape: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"upstream bad data: json: cannot unmarshal string into Go struct field feed.features.0.properties.mag of type float64\",\"cache\":null,\"ms\":15,\"hits\":1}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "stale",
+  "name": "5xx with stale cache -> 200 x-cache stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":370}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "stale",
+  "name": "timeout with stale cache -> 200 stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":2057}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "breaker",
+  "name": "opens after 5 failures (hits 4,5,5)",
+  "pass": true,
+  "detail": "{\"h1\":4,\"h2\":5,\"h3\":5,\"c2\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"Get \\\"http://127.0.0.1:56211/feed\\\": upstream circuit open\",\"cache\":null,\"ms\":45},\"c3\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"Get \\\"http://127.0.0.1:56211/feed\\\": upstream circuit open\",\"cache\":null,\"ms\":4}}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "breaker",
+  "name": "open circuit fails fast (<100 ms) as 502 UPSTREAM_ERROR",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"Get \\\"http://127.0.0.1:56211/feed\\\": upstream circuit open\",\"cache\":null,\"ms\":4}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "breaker",
+  "name": "still open after 3 s with default 30 s window",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"Get \\\"http://127.0.0.1:56211/feed\\\": upstream circuit open\",\"cache\":null,\"ms\":22}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "breaker",
+  "name": "half-open probe closes circuit after 2 s window",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":25}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "redis-down",
+  "name": "serves from upstream when Redis is stopped",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":1248},\"b\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":1249},\"hits\":3}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "redis-down",
+  "name": "Redis down + upstream down -> 502 (no stale source)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":1602}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "redis-restart",
+  "name": "cache works again with no process restart (R4)",
+  "pass": true,
+  "detail": "recovered 19 ms after docker start returned"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "redis-down-at-boot",
+  "name": "boots and serves with Redis down",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":1324}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "redis-down-at-boot",
+  "name": "connects once Redis appears",
+  "pass": true,
+  "detail": "200 ms"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=99 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=101 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=81 allOk=false statuses={\"200\":63,\"502 UPSTREAM_ERROR Get \\\"http://127.0.0.1:56211/feed\\\": upstream circuit open\":37}"
+ },
+ {
+  "variant": "go-rh-goredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "happy",
+  "name": "miss then hit, 1 upstream call",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":1,\"ms\":23},\"b\":{\"status\":200,\"cache\":\"hit\",\"n\":1,\"ms\":5}}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "happy",
+  "name": "minMag filter",
+  "pass": true,
+  "detail": "got 1, expected 1"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "latency-3s",
+  "name": "503 UPSTREAM_TIMEOUT, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":503,\"code\":\"UPSTREAM_TIMEOUT\",\"msg\":\"upstream timeout: Get \\\"http://127.0.0.1:56211/feed\\\": context deadline exceeded\",\"cache\":null,\"ms\":8399,\"attempts\":4}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "latency-3s",
+  "name": "bounded time (<12 s)",
+  "pass": true,
+  "detail": "8399 ms"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "reset_peer",
+  "name": "502 UPSTREAM_ERROR, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream network error: Get \\\"http://127.0.0.1:56211/feed\\\": EOF\",\"cache\":null,\"ms\":388,\"attempts\":4}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "5xx",
+  "name": "502 UPSTREAM_ERROR, 4 upstream calls",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":511,\"hits\":4}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "4xx",
+  "name": "502 UPSTREAM_ERROR, 1 upstream call (no retry)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 404\",\"cache\":null,\"ms\":59,\"hits\":1}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "bad-data",
+  "name": "badjson: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"upstream bad data: unexpected end of JSON input\",\"cache\":null,\"ms\":15,\"hits\":1}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "bad-data",
+  "name": "badshape: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"upstream bad data: json: cannot unmarshal string into Go struct field feed.features.0.properties.mag of type float64\",\"cache\":null,\"ms\":35,\"hits\":1}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "stale",
+  "name": "5xx with stale cache -> 200 x-cache stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":299}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "stale",
+  "name": "timeout with stale cache -> 200 stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":2115}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "breaker",
+  "name": "opens after 5 failures (hits 4,5,5)",
+  "pass": true,
+  "detail": "{\"h1\":4,\"h2\":5,\"h3\":5,\"c2\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"Get \\\"http://127.0.0.1:56211/feed\\\": upstream circuit open\",\"cache\":null,\"ms\":68},\"c3\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"Get \\\"http://127.0.0.1:56211/feed\\\": upstream circuit open\",\"cache\":null,\"ms\":19}}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "breaker",
+  "name": "open circuit fails fast (<100 ms) as 502 UPSTREAM_ERROR",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"Get \\\"http://127.0.0.1:56211/feed\\\": upstream circuit open\",\"cache\":null,\"ms\":19}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "breaker",
+  "name": "still open after 3 s with default 30 s window",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"Get \\\"http://127.0.0.1:56211/feed\\\": upstream circuit open\",\"cache\":null,\"ms\":4}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "breaker",
+  "name": "half-open probe closes circuit after 2 s window",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":47}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "redis-down",
+  "name": "serves from upstream when Redis is stopped",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":403},\"b\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":502},\"hits\":3}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "redis-down",
+  "name": "Redis down + upstream down -> 502 (no stale source)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":1118}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "redis-restart",
+  "name": "cache works again with no process restart (R4)",
+  "pass": true,
+  "detail": "recovered 141 ms after docker start returned"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "redis-down-at-boot",
+  "name": "process boots with Redis down",
+  "pass": false,
+  "detail": "exited: 2026/12/19 21:44:55 rueidis: dial tcp 127.0.0.1:56220: connect: connection refused"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-rh-rueidis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "happy",
+  "name": "miss then hit, 1 upstream call",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":1,\"ms\":104},\"b\":{\"status\":200,\"cache\":\"hit\",\"n\":1,\"ms\":3}}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "happy",
+  "name": "minMag filter",
+  "pass": true,
+  "detail": "got 1, expected 1"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "latency-3s",
+  "name": "503 UPSTREAM_TIMEOUT, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":503,\"code\":\"UPSTREAM_TIMEOUT\",\"msg\":\"upstream timeout: context deadline exceeded\",\"cache\":null,\"ms\":8635,\"attempts\":4}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "latency-3s",
+  "name": "bounded time (<12 s)",
+  "pass": true,
+  "detail": "8635 ms"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "reset_peer",
+  "name": "502 UPSTREAM_ERROR, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream network error: Get \\\"http://127.0.0.1:56211/feed\\\": EOF\",\"cache\":null,\"ms\":808,\"attempts\":4}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "5xx",
+  "name": "502 UPSTREAM_ERROR, 4 upstream calls",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":961,\"hits\":4}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "4xx",
+  "name": "502 UPSTREAM_ERROR, 1 upstream call (no retry)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 404\",\"cache\":null,\"ms\":25,\"hits\":1}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "bad-data",
+  "name": "badjson: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"upstream bad data: unexpected end of JSON input\",\"cache\":null,\"ms\":35,\"hits\":1}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "bad-data",
+  "name": "badshape: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"upstream bad data: json: cannot unmarshal string into Go struct field feed.features.0.properties.mag of type float64\",\"cache\":null,\"ms\":7,\"hits\":1}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "stale",
+  "name": "5xx with stale cache -> 200 x-cache stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":796}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "stale",
+  "name": "timeout with stale cache -> 200 stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":2096}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "breaker",
+  "name": "opens after 5 failures (hits 4,5,5)",
+  "pass": true,
+  "detail": "{\"h1\":4,\"h2\":5,\"h3\":5,\"c2\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream circuit open\",\"cache\":null,\"ms\":107},\"c3\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream circuit open\",\"cache\":null,\"ms\":21}}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "breaker",
+  "name": "open circuit fails fast (<100 ms) as 502 UPSTREAM_ERROR",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream circuit open\",\"cache\":null,\"ms\":21}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "breaker",
+  "name": "still open after 3 s with default 30 s window",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream circuit open\",\"cache\":null,\"ms\":13}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "breaker",
+  "name": "half-open probe closes circuit after 2 s window",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":17}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "redis-down",
+  "name": "serves from upstream when Redis is stopped",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":1321},\"b\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":1296},\"hits\":3}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "redis-down",
+  "name": "Redis down + upstream down -> 502 (no stale source)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":1551}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "redis-restart",
+  "name": "cache works again with no process restart (R4)",
+  "pass": true,
+  "detail": "recovered 155 ms after docker start returned"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "redis-down-at-boot",
+  "name": "boots and serves with Redis down",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":1263}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "redis-down-at-boot",
+  "name": "connects once Redis appears",
+  "pass": true,
+  "detail": "16 ms"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=37 allOk=false statuses={\"502 UPSTREAM_ERROR upstream circuit open\":100}"
+ },
+ {
+  "variant": "go-fs-goredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "happy",
+  "name": "miss then hit, 1 upstream call",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":1,\"ms\":34},\"b\":{\"status\":200,\"cache\":\"hit\",\"n\":1,\"ms\":4}}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "happy",
+  "name": "minMag filter",
+  "pass": true,
+  "detail": "got 1, expected 1"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "latency-3s",
+  "name": "503 UPSTREAM_TIMEOUT, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":503,\"code\":\"UPSTREAM_TIMEOUT\",\"msg\":\"upstream timeout: context deadline exceeded\",\"cache\":null,\"ms\":8945,\"attempts\":4}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "latency-3s",
+  "name": "bounded time (<12 s)",
+  "pass": true,
+  "detail": "8945 ms"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "reset_peer",
+  "name": "502 UPSTREAM_ERROR, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream network error: Get \\\"http://127.0.0.1:56211/feed\\\": EOF\",\"cache\":null,\"ms\":1025,\"attempts\":4}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "5xx",
+  "name": "502 UPSTREAM_ERROR, 4 upstream calls",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":810,\"hits\":4}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "4xx",
+  "name": "502 UPSTREAM_ERROR, 1 upstream call (no retry)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 404\",\"cache\":null,\"ms\":79,\"hits\":1}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "bad-data",
+  "name": "badjson: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"upstream bad data: unexpected end of JSON input\",\"cache\":null,\"ms\":37,\"hits\":1}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "bad-data",
+  "name": "badshape: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"upstream bad data: json: cannot unmarshal string into Go struct field feed.features.0.properties.mag of type float64\",\"cache\":null,\"ms\":15,\"hits\":1}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "stale",
+  "name": "5xx with stale cache -> 200 x-cache stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":799}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "stale",
+  "name": "timeout with stale cache -> 200 stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":2093}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "breaker",
+  "name": "opens after 5 failures (hits 4,5,5)",
+  "pass": true,
+  "detail": "{\"h1\":4,\"h2\":5,\"h3\":5,\"c2\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream circuit open\",\"cache\":null,\"ms\":112},\"c3\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream circuit open\",\"cache\":null,\"ms\":11}}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "breaker",
+  "name": "open circuit fails fast (<100 ms) as 502 UPSTREAM_ERROR",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream circuit open\",\"cache\":null,\"ms\":11}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "breaker",
+  "name": "still open after 3 s with default 30 s window",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream circuit open\",\"cache\":null,\"ms\":5}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "breaker",
+  "name": "half-open probe closes circuit after 2 s window",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":15}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "redis-down",
+  "name": "serves from upstream when Redis is stopped",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":501},\"b\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":491},\"hits\":3}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "redis-down",
+  "name": "Redis down + upstream down -> 502 (no stale source)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":1159}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "redis-restart",
+  "name": "cache works again with no process restart (R4)",
+  "pass": true,
+  "detail": "recovered 34 ms after docker start returned"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "redis-down-at-boot",
+  "name": "process boots with Redis down",
+  "pass": false,
+  "detail": "exited: 2026/12/19 21:46:34 rueidis: dial tcp 127.0.0.1:56220: connect: connection refused"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=72 allOk=false statuses={\"200\":52,\"502 UPSTREAM_ERROR upstream circuit open\":48}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "go-fs-rueidis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "happy",
+  "name": "miss then hit, 1 upstream call",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":1,\"ms\":75},\"b\":{\"status\":200,\"cache\":\"hit\",\"n\":1,\"ms\":6}}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "happy",
+  "name": "minMag filter",
+  "pass": true,
+  "detail": "got 1, expected 1"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "latency-3s",
+  "name": "503 UPSTREAM_TIMEOUT, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":503,\"code\":\"UPSTREAM_TIMEOUT\",\"msg\":\"\",\"cache\":null,\"ms\":8517,\"attempts\":4}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "latency-3s",
+  "name": "bounded time (<12 s)",
+  "pass": true,
+  "detail": "8517 ms"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "reset_peer",
+  "name": "502 UPSTREAM_ERROR, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"network\",\"cache\":null,\"ms\":996,\"attempts\":4}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "5xx",
+  "name": "502 UPSTREAM_ERROR, 4 upstream calls",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":598,\"hits\":4}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "4xx",
+  "name": "502 UPSTREAM_ERROR, 1 upstream call (no retry)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 404\",\"cache\":null,\"ms\":56,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "bad-data",
+  "name": "badjson: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"invalid JSON\",\"cache\":null,\"ms\":226,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "bad-data",
+  "name": "badshape: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"feature 1 incomplete\",\"cache\":null,\"ms\":69,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "stale",
+  "name": "5xx with stale cache -> 200 x-cache stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":628}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "stale",
+  "name": "timeout with stale cache -> 200 stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":2156}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "breaker",
+  "name": "opens after 5 failures (hits 4,5,5)",
+  "pass": true,
+  "detail": "{\"h1\":4,\"h2\":5,\"h3\":5,\"c2\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":135},\"c3\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":27}}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "breaker",
+  "name": "open circuit fails fast (<100 ms) as 502 UPSTREAM_ERROR",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":27}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "breaker",
+  "name": "still open after 3 s with default 30 s window",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":29}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "breaker",
+  "name": "half-open probe closes circuit after 2 s window",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":35}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "redis-down",
+  "name": "serves from upstream when Redis is stopped",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":43},\"b\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":16},\"hits\":3}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "redis-down",
+  "name": "Redis down + upstream down -> 502 (no stale source)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":520}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "redis-restart",
+  "name": "cache works again with no process restart (R4)",
+  "pass": true,
+  "detail": "recovered 313 ms after docker start returned"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "redis-down-at-boot",
+  "name": "boots and serves with Redis down",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":70}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "redis-down-at-boot",
+  "name": "connects once Redis appears",
+  "pass": true,
+  "detail": "44 ms"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=78 allOk=false statuses={\"200\":76,\"502 UPSTREAM_ERROR \":24}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=79 allOk=false statuses={\"200\":55,\"502 UPSTREAM_ERROR \":45}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-fetch-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "happy",
+  "name": "miss then hit, 1 upstream call",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":1,\"ms\":74},\"b\":{\"status\":200,\"cache\":\"hit\",\"n\":1,\"ms\":4}}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "happy",
+  "name": "minMag filter",
+  "pass": true,
+  "detail": "got 1, expected 1"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "latency-3s",
+  "name": "503 UPSTREAM_TIMEOUT, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":503,\"code\":\"UPSTREAM_TIMEOUT\",\"msg\":\"\",\"cache\":null,\"ms\":8397,\"attempts\":4}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "latency-3s",
+  "name": "bounded time (<12 s)",
+  "pass": true,
+  "detail": "8397 ms"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "reset_peer",
+  "name": "502 UPSTREAM_ERROR, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"network\",\"cache\":null,\"ms\":654,\"attempts\":4}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "5xx",
+  "name": "502 UPSTREAM_ERROR, 4 upstream calls",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":622,\"hits\":4}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "4xx",
+  "name": "502 UPSTREAM_ERROR, 1 upstream call (no retry)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 404\",\"cache\":null,\"ms\":138,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "bad-data",
+  "name": "badjson: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"invalid JSON\",\"cache\":null,\"ms\":362,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "bad-data",
+  "name": "badshape: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"feature 1 incomplete\",\"cache\":null,\"ms\":17,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "stale",
+  "name": "5xx with stale cache -> 200 x-cache stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":596}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "stale",
+  "name": "timeout with stale cache -> 200 stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":2125}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "breaker",
+  "name": "opens after 5 failures (hits 4,5,5)",
+  "pass": true,
+  "detail": "{\"h1\":4,\"h2\":5,\"h3\":5,\"c2\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":126},\"c3\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":53}}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "breaker",
+  "name": "open circuit fails fast (<100 ms) as 502 UPSTREAM_ERROR",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":53}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "breaker",
+  "name": "still open after 3 s with default 30 s window",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":27}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "breaker",
+  "name": "half-open probe closes circuit after 2 s window",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":32}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "redis-down",
+  "name": "serves from upstream when Redis is stopped",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":29},\"b\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":15},\"hits\":3}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "redis-down",
+  "name": "Redis down + upstream down -> 502 (no stale source)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":509}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "redis-restart",
+  "name": "cache works again with no process restart (R4)",
+  "pass": true,
+  "detail": "recovered 313 ms after docker start returned"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "redis-down-at-boot",
+  "name": "boots and serves with Redis down",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":86}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "redis-down-at-boot",
+  "name": "connects once Redis appears",
+  "pass": true,
+  "detail": "308 ms"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=97 allOk=false statuses={\"200\":85,\"502 UPSTREAM_ERROR \":15}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=47 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=57 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-ky-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "happy",
+  "name": "miss then hit, 1 upstream call",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":1,\"ms\":184},\"b\":{\"status\":200,\"cache\":\"hit\",\"n\":1,\"ms\":41}}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "happy",
+  "name": "minMag filter",
+  "pass": true,
+  "detail": "got 1, expected 1"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "latency-3s",
+  "name": "503 UPSTREAM_TIMEOUT, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":503,\"code\":\"UPSTREAM_TIMEOUT\",\"msg\":\"\",\"cache\":null,\"ms\":8445,\"attempts\":4}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "latency-3s",
+  "name": "bounded time (<12 s)",
+  "pass": true,
+  "detail": "8445 ms"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "reset_peer",
+  "name": "502 UPSTREAM_ERROR, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"network\",\"cache\":null,\"ms\":588,\"attempts\":4}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "5xx",
+  "name": "502 UPSTREAM_ERROR, 4 upstream calls",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":533,\"hits\":4}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "4xx",
+  "name": "502 UPSTREAM_ERROR, 1 upstream call (no retry)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 404\",\"cache\":null,\"ms\":81,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "bad-data",
+  "name": "badjson: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"invalid JSON\",\"cache\":null,\"ms\":498,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "bad-data",
+  "name": "badshape: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"feature 1 incomplete\",\"cache\":null,\"ms\":70,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "stale",
+  "name": "5xx with stale cache -> 200 x-cache stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":504}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "stale",
+  "name": "timeout with stale cache -> 200 stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":2109}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "breaker",
+  "name": "opens after 5 failures (hits 4,5,5)",
+  "pass": true,
+  "detail": "{\"h1\":4,\"h2\":5,\"h3\":5,\"c2\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":142},\"c3\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":7}}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "breaker",
+  "name": "open circuit fails fast (<100 ms) as 502 UPSTREAM_ERROR",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":7}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "breaker",
+  "name": "still open after 3 s with default 30 s window",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":11}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "breaker",
+  "name": "half-open probe closes circuit after 2 s window",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":78}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "redis-down",
+  "name": "serves from upstream when Redis is stopped",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":17},\"b\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":25},\"hits\":3}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "redis-down",
+  "name": "Redis down + upstream down -> 502 (no stale source)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":544}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "redis-restart",
+  "name": "cache works again with no process restart (R4)",
+  "pass": true,
+  "detail": "recovered 349 ms after docker start returned"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "redis-down-at-boot",
+  "name": "boots and serves with Redis down",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":102}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "redis-down-at-boot",
+  "name": "connects once Redis appears",
+  "pass": true,
+  "detail": "388 ms"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=38 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-fetch-noderedis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "happy",
+  "name": "miss then hit, 1 upstream call",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":1,\"ms\":68},\"b\":{\"status\":200,\"cache\":\"hit\",\"n\":1,\"ms\":4}}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "happy",
+  "name": "minMag filter",
+  "pass": true,
+  "detail": "got 1, expected 1"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "latency-3s",
+  "name": "503 UPSTREAM_TIMEOUT, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":503,\"code\":\"UPSTREAM_TIMEOUT\",\"cache\":null,\"ms\":8413,\"attempts\":4}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "latency-3s",
+  "name": "bounded time (<12 s)",
+  "pass": true,
+  "detail": "8413 ms"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "reset_peer",
+  "name": "502 UPSTREAM_ERROR, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"cache\":null,\"ms\":316,\"attempts\":4}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "5xx",
+  "name": "502 UPSTREAM_ERROR, 4 upstream calls",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"cache\":null,\"ms\":488,\"hits\":4}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "4xx",
+  "name": "502 UPSTREAM_ERROR, 1 upstream call (no retry)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"cache\":null,\"ms\":55,\"hits\":1}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "bad-data",
+  "name": "badjson: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"SyntaxError: Unexpected end of JSON input\",\"cache\":null,\"ms\":55,\"hits\":1}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "bad-data",
+  "name": "badshape: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"feature 1 incomplete\",\"cache\":null,\"ms\":21,\"hits\":1}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "stale",
+  "name": "5xx with stale cache -> 200 x-cache stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":428}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "stale",
+  "name": "timeout with stale cache -> 200 stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":2139}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "breaker",
+  "name": "opens after 5 failures (hits 4,5,5)",
+  "pass": true,
+  "detail": "{\"h1\":4,\"h2\":5,\"h3\":5,\"c2\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"cache\":null,\"ms\":39},\"c3\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"cache\":null,\"ms\":16}}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "breaker",
+  "name": "open circuit fails fast (<100 ms) as 502 UPSTREAM_ERROR",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"cache\":null,\"ms\":16}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "breaker",
+  "name": "still open after 3 s with default 30 s window",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"cache\":null,\"ms\":16}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "breaker",
+  "name": "half-open probe closes circuit after 2 s window",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":22}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "redis-down",
+  "name": "serves from upstream when Redis is stopped",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":107},\"b\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":37},\"hits\":3}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "redis-down",
+  "name": "Redis down + upstream down -> 502 (no stale source)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"cache\":null,\"ms\":632}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "redis-restart",
+  "name": "cache works again with no process restart (R4)",
+  "pass": true,
+  "detail": "recovered 7 ms after docker start returned"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "redis-down-at-boot",
+  "name": "boots and serves with Redis down",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":155}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "redis-down-at-boot",
+  "name": "connects once Redis appears",
+  "pass": true,
+  "detail": "156 ms"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=59 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-neverthrow",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "happy",
+  "name": "miss then hit, 1 upstream call",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":1,\"ms\":262},\"b\":{\"status\":200,\"cache\":\"hit\",\"n\":1,\"ms\":31}}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "happy",
+  "name": "minMag filter",
+  "pass": true,
+  "detail": "got 1, expected 1"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "latency-3s",
+  "name": "503 UPSTREAM_TIMEOUT, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":503,\"code\":\"UPSTREAM_TIMEOUT\",\"cache\":null,\"ms\":8730,\"attempts\":4}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "latency-3s",
+  "name": "bounded time (<12 s)",
+  "pass": true,
+  "detail": "8730 ms"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "reset_peer",
+  "name": "502 UPSTREAM_ERROR, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"cache\":null,\"ms\":863,\"attempts\":4}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "5xx",
+  "name": "502 UPSTREAM_ERROR, 4 upstream calls",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"cache\":null,\"ms\":868,\"hits\":4}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "4xx",
+  "name": "502 UPSTREAM_ERROR, 1 upstream call (no retry)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"cache\":null,\"ms\":115,\"hits\":1}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "bad-data",
+  "name": "badjson: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"SyntaxError: Unexpected end of JSON input\",\"cache\":null,\"ms\":92,\"hits\":1}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "bad-data",
+  "name": "badshape: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"feature 1 incomplete\",\"cache\":null,\"ms\":22,\"hits\":1}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "stale",
+  "name": "5xx with stale cache -> 200 x-cache stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":713}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "stale",
+  "name": "timeout with stale cache -> 200 stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":2145}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "breaker",
+  "name": "opens after 5 failures (hits 4,5,5)",
+  "pass": true,
+  "detail": "{\"h1\":4,\"h2\":5,\"h3\":5,\"c2\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"cache\":null,\"ms\":106},\"c3\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"cache\":null,\"ms\":14}}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "breaker",
+  "name": "open circuit fails fast (<100 ms) as 502 UPSTREAM_ERROR",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"cache\":null,\"ms\":14}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "breaker",
+  "name": "still open after 3 s with default 30 s window",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"cache\":null,\"ms\":12}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "breaker",
+  "name": "half-open probe closes circuit after 2 s window",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":29}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "redis-down",
+  "name": "serves from upstream when Redis is stopped",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":21},\"b\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":16},\"hits\":3}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "redis-down",
+  "name": "Redis down + upstream down -> 502 (no stale source)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"cache\":null,\"ms\":704}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "redis-restart",
+  "name": "cache works again with no process restart (R4)",
+  "pass": true,
+  "detail": "recovered 316 ms after docker start returned"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "redis-down-at-boot",
+  "name": "boots and serves with Redis down",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":34}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "redis-down-at-boot",
+  "name": "connects once Redis appears",
+  "pass": true,
+  "detail": "379 ms"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-effect",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ }
+]

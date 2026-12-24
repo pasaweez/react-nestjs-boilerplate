@@ -1,0 +1,24 @@
+{"variant":"mutex","c":"outer-read","result":"P2028: ion was 1000 ms, however 1004 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.","plainAfter":"ok","txAfter":"ok","rows":1,"ms":1028,"rollbacks":1,"commits":1}
+{"variant":"mutex","c":"detect-read","result":"Error: OUTER_CLIENT_IN_TX: outer Prisma client used inside an interactive transaction; use the tx argument","plainAfter":"ok","txAfter":"ok","rows":1,"ms":13,"rollbacks":1,"commits":1}
+{"variant":"mutex","c":"detect-write","result":"Error: OUTER_CLIENT_IN_TX: outer Prisma client used inside an interactive transaction; use the tx argument","plainAfter":"ok","txAfter":"ok","rows":1,"ms":12,"rollbacks":1,"commits":1}
+{"variant":"mutex","c":"detect-batch","result":"Error: OUTER_CLIENT_IN_TX: outer Prisma client used inside an interactive transaction; use the tx argument","plainAfter":"ok","txAfter":"ok","rows":1,"ms":11,"rollbacks":1,"commits":1}
+{"variant":"mutex","c":"detect-nested","result":"Error: OUTER_CLIENT_IN_TX: outer Prisma client used inside an interactive transaction; use the tx argument","plainAfter":"ok","txAfter":"ok","rows":1,"ms":19,"rollbacks":1,"commits":1}
+{"variant":"mutex","c":"detect-ok","result":"ok","others":[],"outsideRows":200,"plainAfter":"ok","txAfter":"ok","rows":201,"ms":106,"rollbacks":0,"commits":2}
+{"variant":"mutex","c":"locktimeout-read","result":"P2028: ion was 1000 ms, however 1003 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.","plainAfter":"ok","txAfter":"ok","rows":1,"ms":1028,"rollbacks":1,"commits":1}
+{"variant":"mutex","c":"tx-timeout","result":"P2028: tion was 500 ms, however 1503 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.","plainAfter":"ok","txAfter":"ok","rows":1,"ms":1528,"rollbacks":1,"commits":1}
+{"variant":"mutex","c":"maxwait","waiter":"P2028: Transaction API error: Unable to start a transaction in the given time.","holder":"ok","result":"see waiter","plainAfter":"ok","txAfter":"ok","rows":1,"ms":1514,"rollbacks":1,"commits":2}
+--- no keepalive
+Warning: Detected unsettled top-level await at file://.spikes/core-p2/app/q1-misuse.ts:21
+  out.result = await run(() => interactive(async () => { await prisma.outboxEvent.count(); }, opts));
+               ^
+
+
+
+{"variant":"mutex","c":"outer-read","ms":3,"rollbacks":0,"commits":0}
+exit=13
+{"variant":"base","c":"outer-read","result":"ok","plainAfter":"ok","txAfter":"ok","rows":1,"ms":16,"rollbacks":0,"commits":2}
+{"variant":"base","c":"tx-timeout","result":"P2028: tion was 500 ms, however 1503 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.","plainAfter":"ok","txAfter":"ok","rows":1,"ms":1528,"rollbacks":1,"commits":1}
+{"variant":"base","c":"maxwait","waiter":"P2028: Transaction API error: Unable to start a transaction in the given time.","holder":"ok","result":"see waiter","plainAfter":"ok","txAfter":"ok","rows":1,"ms":1528,"rollbacks":1,"commits":2}
+{"variant":"libsql","c":"outer-read","result":"P2028: ion was 1000 ms, however 1004 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.","plainAfter":"ok","txAfter":"ok","rows":1,"ms":1028,"rollbacks":1,"commits":1}
+{"variant":"libsql","c":"tx-timeout","result":"P2028: tion was 500 ms, however 1501 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.","plainAfter":"ok","txAfter":"ok","rows":1,"ms":1522,"rollbacks":1,"commits":1}
+{"variant":"libsql","c":"maxwait","waiter":"P2028: Transaction API error: Unable to start a transaction in the given time.","holder":"ok","result":"see waiter","plainAfter":"ok","txAfter":"ok","rows":1,"ms":1518,"rollbacks":1,"commits":2}

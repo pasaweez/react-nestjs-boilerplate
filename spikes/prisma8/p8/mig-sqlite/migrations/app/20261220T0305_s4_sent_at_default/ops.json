@@ -1,0 +1,101 @@
+[
+  {
+    "id": "recreateTable.alerts",
+    "label": "Recreate table alerts",
+    "summary": "Recreates table alerts to apply schema changes: database/alerts/column:sent_at/default",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "alerts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"alerts\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "alerts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"alerts\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_alerts\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_alerts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_alerts\""
+        }
+      },
+      {
+        "description": "ensure table \"alerts\" has exactly the columns the rebuild copies or leaves out (area_id, id, quake_id, sent_at)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('alerts')) = 4 AND (SELECT COUNT(*) FROM pragma_table_info('alerts') WHERE name IN ('area_id', 'id', 'quake_id', 'sent_at')) = 4"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_alerts\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_alerts\" (\n  \"area_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"quake_id\" TEXT NOT NULL,\n  \"sent_at\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"area_id\") REFERENCES \"watch_areas\" (\"id\")\n)"
+      },
+      {
+        "description": "copy data from \"alerts\" to \"_prisma_new_alerts\"",
+        "sql": "INSERT INTO \"_prisma_new_alerts\" (\"area_id\", \"id\", \"quake_id\", \"sent_at\") SELECT \"area_id\", \"id\", \"quake_id\", \"sent_at\" FROM \"alerts\""
+      },
+      {
+        "description": "drop old table \"alerts\"",
+        "sql": "DROP TABLE \"alerts\""
+      },
+      {
+        "description": "rename \"_prisma_new_alerts\" to \"alerts\"",
+        "sql": "ALTER TABLE \"_prisma_new_alerts\" RENAME TO \"alerts\""
+      },
+      {
+        "description": "recreate index \"alerts_area_id_idx_106c7330\" on \"alerts\"",
+        "sql": "CREATE INDEX \"alerts_area_id_idx_106c7330\" ON \"alerts\" (\"area_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"alerts\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "alerts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"alerts\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_alerts\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_alerts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_alerts\""
+        }
+      },
+      {
+        "description": "verify \"alerts\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'alerts') = 'CREATE TABLE \"alerts\" (\n  \"area_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"quake_id\" TEXT NOT NULL,\n  \"sent_at\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"area_id\") REFERENCES \"watch_areas\" (\"id\")\n)'"
+      },
+      {
+        "description": "verify \"sent_at\" default on \"alerts\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('alerts') WHERE name = 'sent_at' AND dflt_value = 'strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')'"
+      }
+    ]
+  }
+]

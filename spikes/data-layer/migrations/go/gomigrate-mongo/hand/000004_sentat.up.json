@@ -1,0 +1,20 @@
+[
+ {
+  "update": "alerts",
+  "updates": [
+   {
+    "q": {
+     "sentAt": {
+      "$exists": false
+     }
+    },
+    "u": {
+     "$currentDate": {
+      "sentAt": true
+     }
+    },
+    "multi": true
+   }
+  ]
+ }
+]

@@ -1,0 +1,219 @@
+{
+ "run_date": "2026-12-19",
+ "window_start": "2025-12-19",
+ "window_end": "2026-12-19",
+ "script_version": "54e9f37-dirty",
+ "api": {
+  "graphql_requests_sent": 23,
+  "rest_requests": 0,
+  "scorecard_requests": 2,
+  "cache_hits": 0,
+  "rate_limit_before": {
+   "graphql_used": 1,
+   "graphql_remaining": 4999,
+   "graphql_limit": 5000,
+   "core_used": 127
+  },
+  "rate_limit_after": {
+   "graphql_used": 8,
+   "graphql_remaining": 4992,
+   "graphql_limit": 5000,
+   "core_used": 127
+  },
+  "graphql_points_used": 7,
+  "seconds": 28
+ },
+ "repos": [
+  {
+   "requested": "axios/axios",
+   "area": "http-client",
+   "status": "ok",
+   "resolved": "axios/axios",
+   "renamed": false,
+   "archived": false,
+   "default_branch": "v1.x",
+   "open_issues": 66,
+   "open_prs": 100,
+   "issues_enabled": true,
+   "ttfr_issues": {
+    "n_sample": 100,
+    "n_responded": 42,
+    "n_no_response": 58,
+    "n_excluded_truncated": 0,
+    "sample_capped_at_100": true,
+    "hours": {
+     "median": 22.6,
+     "p90": 313.7
+    }
+   },
+   "ttfr_prs": {
+    "n_sample": 100,
+    "n_responded": 24,
+    "n_no_response": 76,
+    "n_excluded_truncated": 0,
+    "sample_capped_at_100": true,
+    "hours": {
+     "median": 71.1,
+     "p90": 238.6
+    }
+   },
+   "issue_resolution": {
+    "n": 319,
+    "capped": false,
+    "days": {
+     "median": 181.66,
+     "p90": 997.8
+    },
+    "by_state_reason": {
+     "completed": {
+      "n": 312,
+      "days": {
+       "median": 188.88,
+       "p90": 1013.03
+      }
+     },
+     "duplicate": {
+      "n": 1,
+      "days": {
+       "median": 15.76,
+       "p90": 15.76
+      }
+     },
+     "not_planned": {
+      "n": 6,
+      "days": {
+       "median": 2.01,
+       "p90": 3.62
+      }
+     }
+    }
+   },
+   "pr_closure": {
+    "opened": 993,
+    "closed_or_merged": 996,
+    "ratio": 1.003
+   },
+   "releases": {
+    "source": "releases",
+    "count": 26,
+    "prereleases_in_count": 0,
+    "latest_release_date": "2026-12-02",
+    "latest_release_tag": "v1.22.0",
+    "latest_stable_release_date": "2026-12-02",
+    "total_releases_ever": 130
+   },
+   "absence_factor": {
+    "commits": 526,
+    "commits_total_reported": 526,
+    "capped": false,
+    "authors": 170,
+    "factor": 2,
+    "top_author_share": 0.302
+   },
+   "scorecard": {
+    "status": "scanned",
+    "queried": "axios/axios",
+    "overall": 7.4,
+    "scan_date": "2026-11-30",
+    "checks": {
+     "Code-Review": 8,
+     "Security-Policy": 10,
+     "Maintained": 10
+    }
+   }
+  },
+  {
+   "requested": "softonic/axios-retry",
+   "area": "http-client",
+   "status": "ok",
+   "resolved": "softonic/axios-retry",
+   "renamed": false,
+   "archived": true,
+   "default_branch": "master",
+   "open_issues": 0,
+   "open_prs": 0,
+   "issues_enabled": true,
+   "ttfr_issues": {
+    "n_sample": 3,
+    "n_responded": 2,
+    "n_no_response": 1,
+    "n_excluded_truncated": 0,
+    "sample_capped_at_100": false,
+    "hours": {
+     "median": 7746.2,
+     "p90": 7746.3
+    }
+   },
+   "ttfr_prs": {
+    "n_sample": 1,
+    "n_responded": 0,
+    "n_no_response": 1,
+    "n_excluded_truncated": 0,
+    "sample_capped_at_100": false,
+    "hours": {
+     "median": null,
+     "p90": null
+    }
+   },
+   "issue_resolution": {
+    "n": 56,
+    "capped": false,
+    "days": {
+     "median": 1269.38,
+     "p90": 2673.25
+    },
+    "by_state_reason": {
+     "completed": {
+      "n": 1,
+      "days": {
+       "median": 0.97,
+       "p90": 0.97
+      }
+     },
+     "not_planned": {
+      "n": 55,
+      "days": {
+       "median": 1330.28,
+       "p90": 2677.25
+      }
+     }
+    }
+   },
+   "pr_closure": {
+    "opened": 1,
+    "closed_or_merged": 4,
+    "ratio": 4.0
+   },
+   "releases": {
+    "source": "tags (0 releases in window)",
+    "count": 0,
+    "prereleases_in_count": 0,
+    "latest_release_date": null,
+    "latest_release_tag": null,
+    "latest_stable_release_date": null,
+    "total_releases_ever": 0,
+    "tags_in_window": 0,
+    "latest_tag_commit_date": "2024-08-02"
+   },
+   "absence_factor": {
+    "commits": 1,
+    "commits_total_reported": 1,
+    "capped": false,
+    "authors": 1,
+    "factor": 1,
+    "top_author_share": 1.0
+   },
+   "scorecard": {
+    "status": "scanned",
+    "queried": "softonic/axios-retry",
+    "overall": 4,
+    "scan_date": "2026-11-23",
+    "checks": {
+     "Maintained": 0,
+     "Code-Review": 4,
+     "Security-Policy": 3
+    }
+   }
+  }
+ ]
+}

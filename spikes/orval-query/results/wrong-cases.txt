@@ -1,0 +1,8 @@
+== wrong-body-field: tsc exit 2
+web/Areas.tsx(8,3): error TS2353: Object literal may only specify known properties, and 'nmae' does not exist in type 'CreateAreaBody'.
+== wrong-path-param-type: tsc exit 2
+web/Areas.tsx(23,27): error TS2769: No overload matches this call.
+  Overload 1 of 3, '(id: number, options: { query: Partial<UseQueryOptions<getAreaResponse, void, getAreaResponse, readonly unknown[]>> & Pick<DefinedInitialDataOptions<getAreaResponse, void, getAreaResponse>, "initialData">; fetch?: RequestInit | undefined; }, queryClient?: QueryClient | undefined): DefinedUseQueryResult<...> & { ...; }', gave the following error.
+  Overload 2 of 3, '(id: number, options?: { query?: (Partial<UseQueryOptions<getAreaResponse, void, getAreaResponse, readonly unknown[]>> & Pick<UndefinedInitialDataOptions<getAreaResponse, void, getAreaResponse>, "initialData">) | undefined; fetch?: RequestInit | undefined; } | undefined, queryClient?: QueryClient | undefined): UseQueryResult<...> & { ...; }', gave the following error.
+== nonexistent-response-field: tsc exit 2
+web/Areas.tsx(29,57): error TS2339: Property 'title' does not exist on type 'GetArea200'.

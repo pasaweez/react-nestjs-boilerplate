@@ -1,0 +1,8 @@
+node_modules/
+dist/
+bin/
+quake-mcp
+data/quakes.db
+inspector/catalog.json
+*.orig
+apidocs/specfirst/client/node_modules

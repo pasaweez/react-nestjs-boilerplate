@@ -1,0 +1,1699 @@
+{
+ "date": "2026-12-19",
+ "versions": {
+  "node": "v24.20.0",
+  "mikroOrm": "7.2.16",
+  "kysely": "0.29.10",
+  "betterSqlite3": "13.2.0"
+ },
+ "method": {
+  "runs": 5,
+  "roundsPerRun": 1000,
+  "warmupRounds": 250,
+  "variantsInterleaved": [
+   "mo-default",
+   "mo-noidmap",
+   "mo-noidmap-nofork",
+   "mo-fields-native",
+   "mo-qb",
+   "mo-kysely",
+   "mo-kysely-percall",
+   "mo-kysely-plugin",
+   "kysely"
+  ],
+  "note": "All variants in one process per run; order of variants shuffled (seeded) for every op of every round (order=random); own SQLite file per variant (copy of the same seed); numbers are relative, machine was shared"
+ },
+ "machine": [
+  {
+   "run": 1,
+   "cpus": 8,
+   "loadBefore": [
+    13.06982421875,
+    20.423828125,
+    20.42138671875
+   ],
+   "loadAfter": [
+    11.5634765625,
+    19.1396484375,
+    19.951171875
+   ],
+   "seconds": 36.665145042,
+   "rssMB": 458.71875
+  },
+  {
+   "run": 2,
+   "cpus": 8,
+   "loadBefore": [
+    11.5634765625,
+    19.1396484375,
+    19.951171875
+   ],
+   "loadAfter": [
+    9.1845703125,
+    17.7021484375,
+    19.39306640625
+   ],
+   "seconds": 34.764974709,
+   "rssMB": 388.46875
+  },
+  {
+   "run": 3,
+   "cpus": 8,
+   "loadBefore": [
+    9.40966796875,
+    17.607421875,
+    19.349609375
+   ],
+   "loadAfter": [
+    14.62353515625,
+    17.35205078125,
+    19.11962890625
+   ],
+   "seconds": 62.361947417,
+   "rssMB": 324.5
+  },
+  {
+   "run": 4,
+   "cpus": 8,
+   "loadBefore": [
+    14.6533203125,
+    17.31298828125,
+    19.09521484375
+   ],
+   "loadAfter": [
+    13.29345703125,
+    16.77001953125,
+    18.79833984375
+   ],
+   "seconds": 55.591741416000005,
+   "rssMB": 507.296875
+  },
+  {
+   "run": 5,
+   "cpus": 8,
+   "loadBefore": [
+    12.548828125,
+    16.5576171875,
+    18.71142578125
+   ],
+   "loadAfter": [
+    9.2978515625,
+    15.30810546875,
+    18.16845703125
+   ],
+   "seconds": 36.338868792,
+   "rssMB": 493.625
+  }
+ ],
+ "pragmas": {
+  "mo-default": {
+   "journal_mode": "wal",
+   "synchronous": 1,
+   "foreign_keys": 1
+  },
+  "mo-noidmap": {
+   "journal_mode": "wal",
+   "synchronous": 1,
+   "foreign_keys": 1
+  },
+  "mo-noidmap-nofork": {
+   "journal_mode": "wal",
+   "synchronous": 1,
+   "foreign_keys": 1
+  },
+  "mo-fields-native": {
+   "journal_mode": "wal",
+   "synchronous": 1,
+   "foreign_keys": 1
+  },
+  "mo-qb": {
+   "journal_mode": "wal",
+   "synchronous": 1,
+   "foreign_keys": 1
+  },
+  "mo-kysely": {
+   "journal_mode": "wal",
+   "synchronous": 1,
+   "foreign_keys": 1
+  },
+  "mo-kysely-percall": {
+   "journal_mode": "wal",
+   "synchronous": 1,
+   "foreign_keys": 1
+  },
+  "mo-kysely-plugin": {
+   "journal_mode": "wal",
+   "synchronous": 1,
+   "foreign_keys": 1
+  },
+  "kysely": {
+   "journal_mode": "wal",
+   "synchronous": 1,
+   "foreign_keys": 1
+  }
+ },
+ "results": {
+  "mo-default": {
+   "getById": {
+    "median_us": 206.3750000015716,
+    "runMedians_us": [
+     206.3750000015716,
+     197.83400000051188,
+     278.66700000231504,
+     252.25000000136788,
+     201.4999999992142
+    ],
+    "spreadMin_us": 197.83400000051188,
+    "spreadMax_us": 278.66700000231504,
+    "p95_us": 838.8749999976426,
+    "p99_us": 2690.5420000039157,
+    "n": 5000
+   },
+   "listAreas20": {
+    "median_us": 337.6250000001164,
+    "runMedians_us": [
+     312.87499999962165,
+     305.0419999999576,
+     452.6660000010452,
+     397.8750000023865,
+     337.6250000001164
+    ],
+    "spreadMin_us": 305.0419999999576,
+    "spreadMax_us": 452.6660000010452,
+    "p95_us": 1158.1250000017462,
+    "p99_us": 3656.416999998328,
+    "n": 5000
+   },
+   "insertQuake": {
+    "median_us": 302.75000000074215,
+    "runMedians_us": [
+     295.41700000118,
+     289.7499999999127,
+     402.29200000612764,
+     360.5420000021695,
+     302.75000000074215
+    ],
+    "spreadMin_us": 289.7499999999127,
+    "spreadMax_us": 402.29200000612764,
+    "p95_us": 1174.2909999993572,
+    "p99_us": 6164.208000001963,
+    "n": 5000
+   },
+   "upsertQuake": {
+    "median_us": 261.7080000018177,
+    "runMedians_us": [
+     254.4579999994312,
+     254.58399999843095,
+     361.0419999968144,
+     317.37499999871943,
+     261.7080000018177
+    ],
+    "spreadMin_us": 254.4579999994312,
+    "spreadMax_us": 361.0419999968144,
+    "p95_us": 1095.3339999978198,
+    "p99_us": 6359.874999998283,
+    "n": 5000
+   },
+   "listRecent200": {
+    "median_us": 1668.1250000001455,
+    "runMedians_us": [
+     1643.2090000016615,
+     1568.4590000018943,
+     2049.6660000062548,
+     1883.0000000016298,
+     1668.1250000001455
+    ],
+    "spreadMin_us": 1568.4590000018943,
+    "spreadMax_us": 2049.6660000062548,
+    "p95_us": 4737.833999999566,
+    "p99_us": 12273.790999999619,
+    "n": 5000
+   },
+   "txUserArea": {
+    "median_us": 579.4580000001588,
+    "runMedians_us": [
+     579.4580000001588,
+     565.1250000009895,
+     730.4579999981797,
+     663.7919999993755,
+     552.8330000015558
+    ],
+    "spreadMin_us": 552.8330000015558,
+    "spreadMax_us": 730.4579999981797,
+    "p95_us": 2207.5000000004366,
+    "p99_us": 7902.458000000479,
+    "n": 5000
+   }
+  },
+  "mo-noidmap": {
+   "getById": {
+    "median_us": 197.6250000006985,
+    "runMedians_us": [
+     190.70799999462906,
+     190.54200000027777,
+     282.8330000011192,
+     261.2909999952535,
+     197.6250000006985
+    ],
+    "spreadMin_us": 190.54200000027777,
+    "spreadMax_us": 282.8330000011192,
+    "p95_us": 840.4579999987618,
+    "p99_us": 2529.332999998587,
+    "n": 5000
+   },
+   "listAreas20": {
+    "median_us": 337.41700000246055,
+    "runMedians_us": [
+     316.54100000014296,
+     310.6659999975818,
+     455.5000000000291,
+     410.79200000240235,
+     337.41700000246055
+    ],
+    "spreadMin_us": 310.6659999975818,
+    "spreadMax_us": 455.5000000000291,
+    "p95_us": 1157.666999999492,
+    "p99_us": 3082.875000000058,
+    "n": 5000
+   },
+   "insertQuake": {
+    "median_us": 300.8750000008149,
+    "runMedians_us": [
+     300.8750000008149,
+     297.5409999999101,
+     425.79200000182027,
+     364.7080000009737,
+     289.0000000006694
+    ],
+    "spreadMin_us": 289.0000000006694,
+    "spreadMax_us": 425.79200000182027,
+    "p95_us": 1180.2500000048894,
+    "p99_us": 4094.708000004175,
+    "n": 5000
+   },
+   "upsertQuake": {
+    "median_us": 258.6669999982405,
+    "runMedians_us": [
+     254.83299999905284,
+     256.5840000024764,
+     345.499999999447,
+     316.16700000085984,
+     258.6669999982405
+    ],
+    "spreadMin_us": 254.83299999905284,
+    "spreadMax_us": 345.499999999447,
+    "p95_us": 1037.4999999985448,
+    "p99_us": 7001.291000000492,
+    "n": 5000
+   },
+   "listRecent200": {
+    "median_us": 1681.3340000007884,
+    "runMedians_us": [
+     1658.7080000026617,
+     1558.1249999995634,
+     2084.5830000034766,
+     1868.2499999995343,
+     1681.3340000007884
+    ],
+    "spreadMin_us": 1558.1249999995634,
+    "spreadMax_us": 2084.5830000034766,
+    "p95_us": 4184.375000000728,
+    "p99_us": 10322.20899999811,
+    "n": 5000
+   },
+   "txUserArea": {
+    "median_us": 565.6659999986005,
+    "runMedians_us": [
+     548.9159999997355,
+     565.6659999986005,
+     733.5000000002765,
+     682.0000000006985,
+     544.7080000012647
+    ],
+    "spreadMin_us": 544.7080000012647,
+    "spreadMax_us": 733.5000000002765,
+    "p95_us": 2228.041000002122,
+    "p99_us": 9332.875000000058,
+    "n": 5000
+   }
+  },
+  "mo-noidmap-nofork": {
+   "getById": {
+    "median_us": 211.25000000029104,
+    "runMedians_us": [
+     211.25000000029104,
+     195.3749999993306,
+     291.91700000228593,
+     246.58300000010058,
+     191.20800000382587
+    ],
+    "spreadMin_us": 191.20800000382587,
+    "spreadMax_us": 291.91700000228593,
+    "p95_us": 860.4579999991984,
+    "p99_us": 2597.9579999984708,
+    "n": 5000
+   },
+   "listAreas20": {
+    "median_us": 332.20799999980954,
+    "runMedians_us": [
+     313.66699999489356,
+     318.66599999921164,
+     473.7920000043232,
+     393.83400000224356,
+     332.20799999980954
+    ],
+    "spreadMin_us": 313.66699999489356,
+    "spreadMax_us": 473.7920000043232,
+    "p95_us": 1225.750000001426,
+    "p99_us": 3823.2089999983145,
+    "n": 5000
+   },
+   "insertQuake": {
+    "median_us": 305.5830000012065,
+    "runMedians_us": [
+     302.6669999999285,
+     305.5830000012065,
+     402.9580000023998,
+     359.74999999962165,
+     287.7500000031432
+    ],
+    "spreadMin_us": 287.7500000031432,
+    "spreadMax_us": 402.9580000023998,
+    "p95_us": 1118.5409999998228,
+    "p99_us": 5013.124999997672,
+    "n": 5000
+   },
+   "upsertQuake": {
+    "median_us": 263.91700000021956,
+    "runMedians_us": [
+     263.91700000021956,
+     260.999999998603,
+     358.0419999998412,
+     326.12499999959255,
+     257.6249999983702
+    ],
+    "spreadMin_us": 257.6249999983702,
+    "spreadMax_us": 358.0419999998412,
+    "p95_us": 1027.9580000060378,
+    "p99_us": 4570.708999999624,
+    "n": 5000
+   },
+   "listRecent200": {
+    "median_us": 1686.2500000024738,
+    "runMedians_us": [
+     1635.5000000003201,
+     1555.9160000011616,
+     2056.7919999994047,
+     1892.8329999980633,
+     1686.2500000024738
+    ],
+    "spreadMin_us": 1555.9160000011616,
+    "spreadMax_us": 2056.7919999994047,
+    "p95_us": 4543.541999999434,
+    "p99_us": 13506.083000000217,
+    "n": 5000
+   },
+   "txUserArea": {
+    "median_us": 584.458999999697,
+    "runMedians_us": [
+     570.4580000001442,
+     584.458999999697,
+     744.4580000010319,
+     663.3339999971213,
+     555.7919999992009
+    ],
+    "spreadMin_us": 555.7919999992009,
+    "spreadMax_us": 744.4580000010319,
+    "p95_us": 2431.083999999828,
+    "p99_us": 9331.5419999999,
+    "n": 5000
+   }
+  },
+  "mo-fields-native": {
+   "getById": {
+    "median_us": 295.5000000001746,
+    "runMedians_us": [
+     295.5000000001746,
+     293.41699999713455,
+     401.7500000009022,
+     366.4169999974547,
+     293.8750000030268
+    ],
+    "spreadMin_us": 293.41699999713455,
+    "spreadMax_us": 401.7500000009022,
+    "p95_us": 1140.6669999996666,
+    "p99_us": 3254.417000000103,
+    "n": 5000
+   },
+   "listAreas20": {
+    "median_us": 494.8340000009921,
+    "runMedians_us": [
+     478.1249999978172,
+     476.29199999937555,
+     673.6660000005941,
+     575.5829999980051,
+     494.8340000009921
+    ],
+    "spreadMin_us": 476.29199999937555,
+    "spreadMax_us": 673.6660000005941,
+    "p95_us": 1604.708999999275,
+    "p99_us": 4776.0830000042915,
+    "n": 5000
+   },
+   "insertQuake": {
+    "median_us": 187.6670000019658,
+    "runMedians_us": [
+     187.6670000019658,
+     185.04200000097626,
+     249.49999999807915,
+     225.50000000046566,
+     185.74999999873398
+    ],
+    "spreadMin_us": 185.04200000097626,
+    "spreadMax_us": 249.49999999807915,
+    "p95_us": 673.7079999984417,
+    "p99_us": 4003.792000003159,
+    "n": 5000
+   },
+   "upsertQuake": {
+    "median_us": 256.91599999845494,
+    "runMedians_us": [
+     255.3330000009737,
+     250.7080000032147,
+     347.9589999988093,
+     327.41600000008475,
+     256.91599999845494
+    ],
+    "spreadMin_us": 250.7080000032147,
+    "spreadMax_us": 347.9589999988093,
+    "p95_us": 1045.6250000024738,
+    "p99_us": 4249.625000004016,
+    "n": 5000
+   },
+   "listRecent200": {
+    "median_us": 2172.8750000002037,
+    "runMedians_us": [
+     2154.9159999995027,
+     2069.3329999994603,
+     2633.0420000012964,
+     2422.5839999999152,
+     2172.8750000002037
+    ],
+    "spreadMin_us": 2069.3329999994603,
+    "spreadMax_us": 2633.0420000012964,
+    "p95_us": 5776.0420000013255,
+    "p99_us": 13310.583000002225,
+    "n": 5000
+   },
+   "txUserArea": {
+    "median_us": 457.6660000002448,
+    "runMedians_us": [
+     457.6660000002448,
+     454.83299999978044,
+     597.3749999975553,
+     546.4579999970738,
+     446.5410000011616
+    ],
+    "spreadMin_us": 446.5410000011616,
+    "spreadMax_us": 597.3749999975553,
+    "p95_us": 1750.4590000025928,
+    "p99_us": 8161.041000006662,
+    "n": 5000
+   }
+  },
+  "mo-qb": {
+   "getById": {
+    "median_us": 121.79200000173296,
+    "runMedians_us": [
+     121.66699999943376,
+     119.16699999710545,
+     159.9580000001879,
+     144.50000000215368,
+     121.79200000173296
+    ],
+    "spreadMin_us": 119.16699999710545,
+    "spreadMax_us": 159.9580000001879,
+    "p95_us": 488.70800000076997,
+    "p99_us": 1522.4589999997988,
+    "n": 5000
+   },
+   "listAreas20": {
+    "median_us": 140.29200000004494,
+    "runMedians_us": [
+     136.99999999880674,
+     133.41700000091805,
+     195.04100000631297,
+     168.95900000235997,
+     140.29200000004494
+    ],
+    "spreadMin_us": 133.41700000091805,
+    "spreadMax_us": 195.04100000631297,
+    "p95_us": 538.7080000000424,
+    "p99_us": 1915.791999999783,
+    "n": 5000
+   },
+   "insertQuake": {
+    "median_us": 166.91699999864795,
+    "runMedians_us": [
+     164.95799999938754,
+     166.91699999864795,
+     213.2080000010319,
+     200.5829999980051,
+     165.12499999953434
+    ],
+    "spreadMin_us": 164.95799999938754,
+    "spreadMax_us": 213.2080000010319,
+    "p95_us": 601.0839999980817,
+    "p99_us": 3108.70900000009,
+    "n": 5000
+   },
+   "upsertQuake": {
+    "median_us": 216.16699999867706,
+    "runMedians_us": [
+     209.00000000074215,
+     208.45899999767425,
+     275.2089999994496,
+     250.66700000024866,
+     216.16699999867706
+    ],
+    "spreadMin_us": 208.45899999767425,
+    "spreadMax_us": 275.2089999994496,
+    "p95_us": 767.334000000119,
+    "p99_us": 7262.209000000439,
+    "n": 5000
+   },
+   "listRecent200": {
+    "median_us": 572.916000004625,
+    "runMedians_us": [
+     572.2920000007434,
+     562.5419999996666,
+     730.87499999383,
+     676.541000000725,
+     572.916000004625
+    ],
+    "spreadMin_us": 562.5419999996666,
+    "spreadMax_us": 730.87499999383,
+    "p95_us": 1681.1670000024606,
+    "p99_us": 4585.124999997788,
+    "n": 5000
+   },
+   "txUserArea": {
+    "median_us": 434.87499999901047,
+    "runMedians_us": [
+     422.25000000325963,
+     434.87499999901047,
+     548.33299999882,
+     516.4579999982379,
+     419.54099999929895
+    ],
+    "spreadMin_us": 419.54099999929895,
+    "spreadMax_us": 548.33299999882,
+    "p95_us": 1681.165999994846,
+    "p99_us": 9203.707999999097,
+    "n": 5000
+   }
+  },
+  "mo-kysely": {
+   "getById": {
+    "median_us": 61.50000000343425,
+    "runMedians_us": [
+     61.50000000343425,
+     57.79100000108883,
+     77.3750000007567,
+     74.41700000345008,
+     61.332999997830484
+    ],
+    "spreadMin_us": 57.79100000108883,
+    "spreadMax_us": 77.3750000007567,
+    "p95_us": 224.12500000064028,
+    "p99_us": 625.7499999992433,
+    "n": 5000
+   },
+   "listAreas20": {
+    "median_us": 95.91699999873526,
+    "runMedians_us": [
+     92.79099999548635,
+     88.70799999931478,
+     123.83299999783048,
+     109.54200000560377,
+     95.91699999873526
+    ],
+    "spreadMin_us": 88.70799999931478,
+    "spreadMax_us": 123.83299999783048,
+    "p95_us": 325.6249999976717,
+    "p99_us": 1079.9999999944703,
+    "n": 5000
+   },
+   "insertQuake": {
+    "median_us": 127.91699999797856,
+    "runMedians_us": [
+     127.70799999998417,
+     122.79099999796017,
+     155.5409999928088,
+     149.04200000455603,
+     127.91699999797856
+    ],
+    "spreadMin_us": 122.79099999796017,
+    "spreadMax_us": 155.5409999928088,
+    "p95_us": 441.62499999947613,
+    "p99_us": 3057.082999999693,
+    "n": 5000
+   },
+   "upsertQuake": {
+    "median_us": 165.12499999953434,
+    "runMedians_us": [
+     165.12499999953434,
+     159.87500000119326,
+     204.25000000250293,
+     189.08299999748124,
+     163.87499999837019
+    ],
+    "spreadMin_us": 159.87500000119326,
+    "spreadMax_us": 204.25000000250293,
+    "p95_us": 617.0410000013362,
+    "p99_us": 4342.333000000508,
+    "n": 5000
+   },
+   "listRecent200": {
+    "median_us": 327.9590000020107,
+    "runMedians_us": [
+     327.9590000020107,
+     313.41600000087055,
+     397.000000004482,
+     366.6670000020531,
+     324.33300000047893
+    ],
+    "spreadMin_us": 313.41600000087055,
+    "spreadMax_us": 397.000000004482,
+    "p95_us": 830.5409999993572,
+    "p99_us": 2249.2500000007567,
+    "n": 5000
+   },
+   "txUserArea": {
+    "median_us": 328.16599999932805,
+    "runMedians_us": [
+     317.3750000023574,
+     323.58300000123563,
+     414.7919999959413,
+     393.2920000006561,
+     328.16599999932805
+    ],
+    "spreadMin_us": 317.3750000023574,
+    "spreadMax_us": 414.7919999959413,
+    "p95_us": 1322.374999999738,
+    "p99_us": 6142.08299999882,
+    "n": 5000
+   }
+  },
+  "mo-kysely-percall": {
+   "getById": {
+    "median_us": 63.667000002169516,
+    "runMedians_us": [
+     63.667000002169516,
+     60.62500000189175,
+     80.54200000333367,
+     75.0000000007276,
+     62.082999997073784
+    ],
+    "spreadMin_us": 60.62500000189175,
+    "spreadMax_us": 80.54200000333367,
+    "p95_us": 232.16700000193669,
+    "p99_us": 732.0000000036089,
+    "n": 5000
+   },
+   "listAreas20": {
+    "median_us": 96.16699999969569,
+    "runMedians_us": [
+     94.08300000177405,
+     90.50000000206637,
+     127.3750000000291,
+     109.74999999962165,
+     96.16699999969569
+    ],
+    "spreadMin_us": 90.50000000206637,
+    "spreadMax_us": 127.3750000000291,
+    "p95_us": 324.74999999976717,
+    "p99_us": 871.5840000004391,
+    "n": 5000
+   },
+   "insertQuake": {
+    "median_us": 129.66700000106357,
+    "runMedians_us": [
+     129.5829999999114,
+     125.29199999880802,
+     159.37500000291038,
+     152.2079999995185,
+     129.66700000106357
+    ],
+    "spreadMin_us": 125.29199999880802,
+    "spreadMax_us": 159.37500000291038,
+    "p95_us": 449.58300000143936,
+    "p99_us": 2740.166000003228,
+    "n": 5000
+   },
+   "upsertQuake": {
+    "median_us": 166.3750000006985,
+    "runMedians_us": [
+     166.3750000006985,
+     160.08400000100664,
+     211.6249999999127,
+     195.29099999635946,
+     164.08299999602605
+    ],
+    "spreadMin_us": 160.08400000100664,
+    "spreadMax_us": 211.6249999999127,
+    "p95_us": 579.8329999961425,
+    "p99_us": 3472.3750000011933,
+    "n": 5000
+   },
+   "listRecent200": {
+    "median_us": 332.2909999988042,
+    "runMedians_us": [
+     332.2909999988042,
+     318.0839999986347,
+     401.29200000228593,
+     380.08300000365125,
+     324.5840000017779
+    ],
+    "spreadMin_us": 318.0839999986347,
+    "spreadMax_us": 401.29200000228593,
+    "p95_us": 939.5000000004075,
+    "p99_us": 2659.250000000611,
+    "n": 5000
+   },
+   "txUserArea": {
+    "median_us": 330.5419999996957,
+    "runMedians_us": [
+     330.5419999996957,
+     323.12499999898137,
+     426.99999999967986,
+     381.5419999991718,
+     321.45800000216695
+    ],
+    "spreadMin_us": 321.45800000216695,
+    "spreadMax_us": 426.99999999967986,
+    "p95_us": 1245.1670000009472,
+    "p99_us": 7082.1670000004815,
+    "n": 5000
+   }
+  },
+  "mo-kysely-plugin": {
+   "getById": {
+    "median_us": 125.41700000110723,
+    "runMedians_us": [
+     125.41700000110723,
+     112.04200000065612,
+     145.66699999704724,
+     133.83299999986775,
+     113.62499999813735
+    ],
+    "spreadMin_us": 112.04200000065612,
+    "spreadMax_us": 145.66699999704724,
+    "p95_us": 365.99999999998545,
+    "p99_us": 1172.5409999999101,
+    "n": 5000
+   },
+   "listAreas20": {
+    "median_us": 239.79200000030687,
+    "runMedians_us": [
+     234.29100000066683,
+     226.4999999970314,
+     294.12500000034925,
+     271.16599999862956,
+     239.79200000030687
+    ],
+    "spreadMin_us": 226.4999999970314,
+    "spreadMax_us": 294.12500000034925,
+    "p95_us": 631.4579999998386,
+    "p99_us": 2220.832999999402,
+    "n": 5000
+   },
+   "insertQuake": {
+    "median_us": 170.16599999988102,
+    "runMedians_us": [
+     168.7500000007276,
+     164.7080000002461,
+     213.83400000195252,
+     196.5829999971902,
+     170.16599999988102
+    ],
+    "spreadMin_us": 164.7080000002461,
+    "spreadMax_us": 213.83400000195252,
+    "p95_us": 540.7909999994445,
+    "p99_us": 2499.2920000004233,
+    "n": 5000
+   },
+   "upsertQuake": {
+    "median_us": 226.41699999803677,
+    "runMedians_us": [
+     225.12499999720603,
+     210.8329999991838,
+     282.5419999935548,
+     263.3750000022701,
+     226.41699999803677
+    ],
+    "spreadMin_us": 210.8329999991838,
+    "spreadMax_us": 282.5419999935548,
+    "p95_us": 753.0830000032438,
+    "p99_us": 4396.7090000005555,
+    "n": 5000
+   },
+   "listRecent200": {
+    "median_us": 775.6669999980659,
+    "runMedians_us": [
+     764.8749999934807,
+     743.1660000002012,
+     888.6669999992591,
+     838.9160000006086,
+     775.6669999980659
+    ],
+    "spreadMin_us": 743.1660000002012,
+    "spreadMax_us": 888.6669999992591,
+    "p95_us": 1881.1249999998836,
+    "p99_us": 4998.791000001802,
+    "n": 5000
+   },
+   "txUserArea": {
+    "median_us": 425.5830000001879,
+    "runMedians_us": [
+     425.5830000001879,
+     415.0000000008731,
+     531.6249999959837,
+     487.75000000023283,
+     415.7500000001164
+    ],
+    "spreadMin_us": 415.0000000008731,
+    "spreadMax_us": 531.6249999959837,
+    "p95_us": 1593.5830000016722,
+    "p99_us": 7666.833000002953,
+    "n": 5000
+   }
+  },
+  "kysely": {
+   "getById": {
+    "median_us": 61.91699999908451,
+    "runMedians_us": [
+     61.91699999908451,
+     56.66700000074343,
+     79.16700000350829,
+     71.62500000049477,
+     59.33299999742303
+    ],
+    "spreadMin_us": 56.66700000074343,
+    "spreadMax_us": 79.16700000350829,
+    "p95_us": 224.45800000423333,
+    "p99_us": 779.0410000015981,
+    "n": 5000
+   },
+   "listAreas20": {
+    "median_us": 95.00000000116415,
+    "runMedians_us": [
+     93.87499999866122,
+     87.4999999996362,
+     128.12500000291038,
+     110.00000000058208,
+     95.00000000116415
+    ],
+    "spreadMin_us": 87.4999999996362,
+    "spreadMax_us": 128.12500000291038,
+    "p95_us": 342.4159999995027,
+    "p99_us": 968.0000000007567,
+    "n": 5000
+   },
+   "insertQuake": {
+    "median_us": 129.41700000010314,
+    "runMedians_us": [
+     129.41700000010314,
+     123.37500000285218,
+     158.04100000241306,
+     149.70899999752874,
+     128.00000000061118
+    ],
+    "spreadMin_us": 123.37500000285218,
+    "spreadMax_us": 158.04100000241306,
+    "p95_us": 417.04199999912817,
+    "p99_us": 3446.7919999951846,
+    "n": 5000
+   },
+   "upsertQuake": {
+    "median_us": 164.95799999938754,
+    "runMedians_us": [
+     161.04099999938626,
+     155.2080000001297,
+     206.75000000483124,
+     190.66700000257697,
+     164.95799999938754
+    ],
+    "spreadMin_us": 155.2080000001297,
+    "spreadMax_us": 206.75000000483124,
+    "p95_us": 539.042000003974,
+    "p99_us": 4504.291999999623,
+    "n": 5000
+   },
+   "listRecent200": {
+    "median_us": 328.33299999947485,
+    "runMedians_us": [
+     326.4999999992142,
+     306.1669999988226,
+     403.9999999986321,
+     368.37499999819556,
+     328.33299999947485
+    ],
+    "spreadMin_us": 306.1669999988226,
+    "spreadMax_us": 403.9999999986321,
+    "p95_us": 826.5829999982088,
+    "p99_us": 2378.082999995968,
+    "n": 5000
+   },
+   "txUserArea": {
+    "median_us": 288.74999999970896,
+    "runMedians_us": [
+     285.7079999994312,
+     273.70800000062445,
+     348.9580000023125,
+     327.9580000016722,
+     288.74999999970896
+    ],
+    "spreadMin_us": 273.70800000062445,
+    "spreadMax_us": 348.9580000023125,
+    "p95_us": 1043.8340000036987,
+    "p99_us": 5958.6249999993015,
+    "n": 5000
+   }
+  }
+ },
+ "ratios": {
+  "mo-default": {
+   "getById": {
+    "vsKysely": 3.333091073608589,
+    "vsMoDefault": 1
+   },
+   "listAreas20": {
+    "vsKysely": 3.553947368378727,
+    "vsMoDefault": 1
+   },
+   "insertQuake": {
+    "vsKysely": 2.3393371813633514,
+    "vsMoDefault": 1
+   },
+   "upsertQuake": {
+    "vsKysely": 1.5865129305810532,
+    "vsMoDefault": 1
+   },
+   "listRecent200": {
+    "vsKysely": 5.0805889143120355,
+    "vsMoDefault": 1
+   },
+   "txUserArea": {
+    "vsKysely": 2.006780952383525,
+    "vsMoDefault": 1
+   }
+  },
+  "mo-noidmap": {
+   "getById": {
+    "vsKysely": 3.191772857270548,
+    "vsMoDefault": 0.957601453660538
+   },
+   "listAreas20": {
+    "vsKysely": 3.5517578947192185,
+    "vsMoDefault": 0.9993839318840257
+   },
+   "insertQuake": {
+    "vsKysely": 2.3248491311077766,
+    "vsMoDefault": 0.9938067712636742
+   },
+   "upsertQuake": {
+    "vsKysely": 1.568077934984668,
+    "vsMoDefault": 0.988380179423036
+   },
+   "listRecent200": {
+    "vsKysely": 5.120819412009995,
+    "vsMoDefault": 1.0079184713379643
+   },
+   "txUserArea": {
+    "vsKysely": 1.9590164502135778,
+    "vsMoDefault": 0.9761984475120637
+   }
+  },
+  "mo-noidmap-nofork": {
+   "getById": {
+    "vsKysely": 3.4118255083969595,
+    "vsMoDefault": 1.0236220472377096
+   },
+   "listAreas20": {
+    "vsKysely": 3.496926315744617,
+    "vsMoDefault": 0.9839555720094632
+   },
+   "insertQuake": {
+    "vsKysely": 2.361227659433946,
+    "vsMoDefault": 1.0093575557405696
+   },
+   "upsertQuake": {
+    "vsKysely": 1.599904218050652,
+    "vsMoDefault": 1.0084407049015947
+   },
+   "listRecent200": {
+    "vsKysely": 5.135792016048253,
+    "vsMoDefault": 1.0108654926952876
+   },
+   "txUserArea": {
+    "vsKysely": 2.0241004329014234,
+    "vsMoDefault": 1.0086304788259663
+   }
+  },
+  "mo-fields-native": {
+   "getById": {
+    "vsKysely": 4.7725180484284415,
+    "vsMoDefault": 1.4318594790935157
+   },
+   "listAreas20": {
+    "vsKysely": 5.208778947315034,
+    "vsMoDefault": 1.465631988154969
+   },
+   "insertQuake": {
+    "vsKysely": 1.450095427971721,
+    "vsMoDefault": 0.6198744839025788
+   },
+   "upsertQuake": {
+    "vsKysely": 1.5574631118188194,
+    "vsMoDefault": 0.9816895165477193
+   },
+   "listRecent200": {
+    "vsKysely": 6.617900119706759,
+    "vsMoDefault": 1.3025852379168312
+   },
+   "txUserArea": {
+    "vsKysely": 1.5849904761929217,
+    "vsMoDefault": 0.7898173810701025
+   }
+  },
+  "mo-qb": {
+   "getById": {
+    "vsKysely": 1.967020366030876,
+    "vsMoDefault": 0.5901490006095965
+   },
+   "listAreas20": {
+    "vsKysely": 1.4767578947192186,
+    "vsMoDefault": 0.4155261014438995
+   },
+   "insertQuake": {
+    "vsKysely": 1.2897610051114994,
+    "vsMoDefault": 0.551336085873621
+   },
+   "upsertQuake": {
+    "vsKysely": 1.310436595978853,
+    "vsMoDefault": 0.8259854494213996
+   },
+   "listRecent200": {
+    "vsKysely": 1.744923598924084,
+    "vsMoDefault": 0.34344908205594604
+   },
+   "txUserArea": {
+    "vsKysely": 1.5060606060586972,
+    "vsMoDefault": 0.750485798796274
+   }
+  },
+  "mo-kysely": {
+   "getById": {
+    "vsKysely": 0.9932651776465846,
+    "vsMoDefault": 0.2980012114014096
+   },
+   "listAreas20": {
+    "vsKysely": 1.009652631553262,
+    "vsMoDefault": 0.2840932987743863
+   },
+   "insertQuake": {
+    "vsKysely": 0.9884095597786737,
+    "vsMoDefault": 0.422516928150834
+   },
+   "upsertQuake": {
+    "vsKysely": 1.0010123789094643,
+    "vsMoDefault": 0.630951289216942
+   },
+   "listRecent200": {
+    "vsKysely": 0.9988609125568715,
+    "vsMoDefault": 0.19660337205064496
+   },
+   "txUserArea": {
+    "vsKysely": 1.136505627704446,
+    "vsMoDefault": 0.5663326763962844
+   }
+  },
+  "mo-kysely-percall": {
+   "getById": {
+    "vsKysely": 1.0282636433146128,
+    "vsMoDefault": 0.3085015142419609
+   },
+   "listAreas20": {
+    "vsKysely": 1.0122842105107077,
+    "vsMoDefault": 0.2848337652711219
+   },
+   "insertQuake": {
+    "vsKysely": 1.0019317400415728,
+    "vsMoDefault": 0.428297274981819
+   },
+   "upsertQuake": {
+    "vsKysely": 1.008590065357947,
+    "vsMoDefault": 0.6357276048097228
+   },
+   "listRecent200": {
+    "vsKysely": 1.0120548345714127,
+    "vsMoDefault": 0.19920029973699524
+   },
+   "txUserArea": {
+    "vsKysely": 1.144734199134299,
+    "vsMoDefault": 0.5704330598587044
+   }
+  },
+  "mo-kysely-plugin": {
+   "getById": {
+    "vsKysely": 2.0255664842121166,
+    "vsMoDefault": 0.6077141126597317
+   },
+   "listAreas20": {
+    "vsKysely": 2.5241263157617726,
+    "vsMoDefault": 0.710231766013252
+   },
+   "insertQuake": {
+    "vsKysely": 1.3148658986048618,
+    "vsMoDefault": 0.5620677126324158
+   },
+   "upsertQuake": {
+    "vsKysely": 1.3725736247946594,
+    "vsMoDefault": 0.8651512372432795
+   },
+   "listRecent200": {
+    "vsKysely": 2.3624399618658694,
+    "vsMoDefault": 0.4649933308343189
+   },
+   "txUserArea": {
+    "vsKysely": 1.4738805194826559,
+    "vsMoDefault": 0.7344501240815923
+   }
+  },
+  "kysely": {
+   "getById": {
+    "vsKysely": 1,
+    "vsMoDefault": 0.30002180495996605
+   },
+   "listAreas20": {
+    "vsKysely": 1,
+    "vsMoDefault": 0.28137726768198856
+   },
+   "insertQuake": {
+    "vsKysely": 1,
+    "vsMoDefault": 0.4274715111471045
+   },
+   "upsertQuake": {
+    "vsKysely": 1,
+    "vsMoDefault": 0.6303131734537798
+   },
+   "listRecent200": {
+    "vsKysely": 1,
+    "vsMoDefault": 0.19682757587078079
+   },
+   "txUserArea": {
+    "vsKysely": 1,
+    "vsMoDefault": 0.4983104901470509
+   }
+  }
+ },
+ "profile": {
+  "tool": "node:inspector Profiler (same format as node --cpu-prof), 100 us sampling, measured loop only, 4000 calls of listRecent200 after 1000 warm-up (getById: 20000 calls)",
+  "loadAvg": [
+   "23:28  up 22 days, 13:19, 1 user, load averages: 12.48 14.92 17.76",
+   "23:29  up 22 days, 13:20, 1 user, load averages: 13.39 14.84 17.57"
+  ],
+  "timing": [
+   {
+    "variant": "mo-default",
+    "op": "listRecent200",
+    "iters": 4000,
+    "wallSeconds": 13.990102125000002,
+    "medianUs": 2648.8749999998618,
+    "meanUs": 3497.5255312500003
+   },
+   {
+    "variant": "kysely",
+    "op": "listRecent200",
+    "iters": 4000,
+    "wallSeconds": 2.6457142499999997,
+    "medianUs": 527.7500000001965,
+    "meanUs": 661.4285624999999
+   },
+   {
+    "variant": "mo-qb",
+    "op": "listRecent200",
+    "iters": 4000,
+    "wallSeconds": 6.038069167,
+    "medianUs": 1061.333999999988,
+    "meanUs": 1509.51729175
+   },
+   {
+    "variant": "mo-noidmap",
+    "op": "listRecent200",
+    "iters": 4000,
+    "wallSeconds": 5.845745792,
+    "medianUs": 1286.3749999996799,
+    "meanUs": 1461.436448
+   },
+   {
+    "variant": "floor",
+    "op": "listRecent200",
+    "iters": 4000,
+    "wallSeconds": 0.9643156669999999,
+    "medianUs": 210.70799999984047,
+    "meanUs": 241.07891675
+   },
+   {
+    "variant": "floor",
+    "op": "getById",
+    "iters": 20000,
+    "wallSeconds": 0.14935791600000003,
+    "medianUs": 5.3339999999479915,
+    "meanUs": 7.467895800000003
+   },
+   {
+    "variant": "mo-default",
+    "op": "getById",
+    "iters": 20000,
+    "wallSeconds": 2.489599958,
+    "medianUs": 83.0829999999878,
+    "meanUs": 124.47999789999999
+   },
+   {
+    "variant": "kysely",
+    "op": "getById",
+    "iters": 20000,
+    "wallSeconds": 0.958916167,
+    "medianUs": 34.87500000005639,
+    "meanUs": 47.94580835000001
+   },
+   {
+    "variant": "mo-default",
+    "op": "listRecent200",
+    "iters": 4000,
+    "wallSeconds": 8.239558791,
+    "medianUs": 1657.2499999983847,
+    "meanUs": 2059.88969775
+   },
+   {
+    "variant": "kysely",
+    "op": "listRecent200",
+    "iters": 4000,
+    "wallSeconds": 1.9760371249999997,
+    "medianUs": 374.1660000000593,
+    "meanUs": 494.00928124999996
+   },
+   {
+    "variant": "mo-default",
+    "op": "listRecent200",
+    "iters": 4000,
+    "wallSeconds": 10.64304175,
+    "medianUs": 1828.5829999999805,
+    "meanUs": 2660.7604375
+   },
+   {
+    "variant": "kysely",
+    "op": "listRecent200",
+    "iters": 4000,
+    "wallSeconds": 3.9520811250000003,
+    "medianUs": 559.3749999998181,
+    "meanUs": 988.02028125
+   }
+  ],
+  "profiles": {
+   "kysely-getById": {
+    "groupsPctOfCpuSamples": {
+     "DB DRIVER: native code called from better-sqlite3/kysely (stmt.all/prepare/step, SQLite itself)": 43.7,
+     "DB DRIVER: better-sqlite3 (prepare + wrappers)": 18,
+     "kysely: query compile / transforms / other": 17.7,
+     "node internals": 9,
+     "(program) native/VM": 3,
+     "GC": 3,
+     "bench harness": 2.5,
+     "DB DRIVER: kysely sqlite-driver executeQuery (native stmt.all: SQLite + row to object)": 2.4,
+     "native builtins called from: node internals": 0.7
+    },
+    "driverPct": 64.1
+   },
+   "kysely-listRecent200-r1": {
+    "groupsPctOfCpuSamples": {
+     "DB DRIVER: native code called from better-sqlite3/kysely (stmt.all/prepare/step, SQLite itself)": 71.5,
+     "kysely: query compile / transforms / other": 7.5,
+     "DB DRIVER: kysely sqlite-driver executeQuery (native stmt.all: SQLite + row to object)": 7.2,
+     "node internals": 4.1,
+     "bench harness": 4,
+     "DB DRIVER: better-sqlite3 (prepare + wrappers)": 3.7,
+     "(program) native/VM": 1.1,
+     "GC": 0.7,
+     "native builtins called from: node internals": 0.1,
+     "native builtins called from: unknown": 0
+    },
+    "driverPct": 82.4
+   },
+   "kysely-listRecent200-r2": {
+    "groupsPctOfCpuSamples": {
+     "DB DRIVER: native code called from better-sqlite3/kysely (stmt.all/prepare/step, SQLite itself)": 70.3,
+     "kysely: query compile / transforms / other": 8.6,
+     "bench harness": 6.1,
+     "DB DRIVER: better-sqlite3 (prepare + wrappers)": 4.3,
+     "DB DRIVER: kysely sqlite-driver executeQuery (native stmt.all: SQLite + row to object)": 4,
+     "node internals": 3.8,
+     "GC": 1.9,
+     "(program) native/VM": 0.8,
+     "native builtins called from: node internals": 0.1,
+     "native builtins called from: unknown": 0
+    },
+    "driverPct": 78.6
+   },
+   "kysely-listRecent200": {
+    "groupsPctOfCpuSamples": {
+     "DB DRIVER: native code called from better-sqlite3/kysely (stmt.all/prepare/step, SQLite itself)": 70,
+     "kysely: query compile / transforms / other": 8.6,
+     "DB DRIVER: kysely sqlite-driver executeQuery (native stmt.all: SQLite + row to object)": 6.5,
+     "bench harness": 4.9,
+     "DB DRIVER: better-sqlite3 (prepare + wrappers)": 4.6,
+     "node internals": 3,
+     "(program) native/VM": 1.4,
+     "GC": 1,
+     "native builtins called from: node internals": 0.1,
+     "native builtins called from: unknown": 0
+    },
+    "driverPct": 81.1
+   },
+   "mo-default-getById": {
+    "groupsPctOfCpuSamples": {
+     "DB DRIVER: native code called from better-sqlite3/kysely (stmt.all/prepare/step, SQLite itself)": 20.9,
+     "@mikro-orm/sql: query building (SQL text)": 17.7,
+     "DB DRIVER: better-sqlite3 (prepare + wrappers)": 9.6,
+     "@mikro-orm/core: EntityManager": 8.8,
+     "@mikro-orm/sql+sqlite: driver/connection/platform": 7,
+     "@mikro-orm/core: utils (QueryHelper/Utils/clone)": 6.6,
+     "node internals": 5,
+     "(program) native/VM": 3.8,
+     "@mikro-orm/core: hydration / entity factory": 3,
+     "kysely: query compile / transforms / other": 2.7,
+     "@mikro-orm/core: other (platforms)": 2.6,
+     "@mikro-orm/core: unit of work / change sets": 2.2,
+     "@mikro-orm/core: other (utils)": 2.1,
+     "GC": 1.7,
+     "@mikro-orm/core: other (connections)": 1.5,
+     "@mikro-orm/core: other (entity)": 1.3,
+     "DB DRIVER: kysely sqlite-driver executeQuery (native stmt.all: SQLite + row to object)": 1,
+     "bench harness": 0.8,
+     "@mikro-orm/core: metadata": 0.5,
+     "@mikro-orm/core: identity map": 0.4,
+     "native builtins called from: @mikro-orm/core: utils (QueryHelper/Utils/clone)": 0.2,
+     "native builtins called from: node internals": 0.2,
+     "@mikro-orm/core: drivers": 0.1,
+     "@mikro-orm/core: other (naming-strategy)": 0.1,
+     "native builtins called from: @mikro-orm/core: hydration / entity factory": 0.1,
+     "@mikro-orm/core: other (logging)": 0.1,
+     "@mikro-orm/core: other (events)": 0,
+     "@mikro-orm/core: other (typings.js)": 0,
+     "native builtins called from: @mikro-orm/core: other (utils)": 0
+    },
+    "driverPct": 31.5
+   },
+   "mo-default-listRecent200-r1": {
+    "groupsPctOfCpuSamples": {
+     "DB DRIVER: native code called from better-sqlite3/kysely (stmt.all/prepare/step, SQLite itself)": 23.7,
+     "@mikro-orm/core: hydration / entity factory": 16.1,
+     "@mikro-orm/core: unit of work / change sets": 11.3,
+     "@mikro-orm/core: utils (QueryHelper/Utils/clone)": 8.8,
+     "@mikro-orm/sql: query building (SQL text)": 7.9,
+     "@mikro-orm/core: EntityManager": 4.8,
+     "@mikro-orm/sql+sqlite: driver/connection/platform": 3.7,
+     "@mikro-orm/core: identity map": 3.4,
+     "native builtins called from: @mikro-orm/core: utils (QueryHelper/Utils/clone)": 3,
+     "DB DRIVER: better-sqlite3 (prepare + wrappers)": 2.6,
+     "bench harness": 2.4,
+     "@mikro-orm/core: other (utils)": 1.8,
+     "node internals": 1.7,
+     "DB DRIVER: kysely sqlite-driver executeQuery (native stmt.all: SQLite + row to object)": 1.6,
+     "(program) native/VM": 1.5,
+     "@mikro-orm/core: other (platforms)": 1.3,
+     "GC": 1.1,
+     "kysely: query compile / transforms / other": 1,
+     "@mikro-orm/core: other (entity)": 0.9,
+     "@mikro-orm/core: other (connections)": 0.6,
+     "@mikro-orm/core: other (events)": 0.3,
+     "@mikro-orm/core: metadata": 0.3,
+     "native builtins called from: node internals": 0.1,
+     "@mikro-orm/core: other (naming-strategy)": 0,
+     "native builtins called from: @mikro-orm/core: hydration / entity factory": 0,
+     "@mikro-orm/core: drivers": 0,
+     "@mikro-orm/core: other (logging)": 0,
+     "native builtins called from: @mikro-orm/sql: query building (SQL text)": 0,
+     "native builtins called from: unknown": 0,
+     "@mikro-orm/core: other (typings.js)": 0,
+     "@mikro-orm/core: other (types)": 0
+    },
+    "driverPct": 27.9
+   },
+   "mo-default-listRecent200-r2": {
+    "groupsPctOfCpuSamples": {
+     "DB DRIVER: native code called from better-sqlite3/kysely (stmt.all/prepare/step, SQLite itself)": 24.4,
+     "@mikro-orm/core: hydration / entity factory": 17.3,
+     "@mikro-orm/core: unit of work / change sets": 9.2,
+     "@mikro-orm/core: utils (QueryHelper/Utils/clone)": 8.9,
+     "@mikro-orm/sql: query building (SQL text)": 8.4,
+     "@mikro-orm/core: EntityManager": 6.6,
+     "@mikro-orm/sql+sqlite: driver/connection/platform": 3.5,
+     "native builtins called from: @mikro-orm/core: utils (QueryHelper/Utils/clone)": 3.1,
+     "@mikro-orm/core: identity map": 2.9,
+     "bench harness": 2.5,
+     "DB DRIVER: better-sqlite3 (prepare + wrappers)": 1.9,
+     "(program) native/VM": 1.6,
+     "node internals": 1.4,
+     "DB DRIVER: kysely sqlite-driver executeQuery (native stmt.all: SQLite + row to object)": 1.4,
+     "@mikro-orm/core: other (utils)": 1.2,
+     "kysely: query compile / transforms / other": 1.2,
+     "@mikro-orm/core: other (platforms)": 1,
+     "@mikro-orm/core: other (entity)": 1,
+     "GC": 0.8,
+     "@mikro-orm/core: other (connections)": 0.5,
+     "@mikro-orm/core: metadata": 0.4,
+     "@mikro-orm/core: other (events)": 0.3,
+     "@mikro-orm/core: drivers": 0.2,
+     "@mikro-orm/core: other (logging)": 0.1,
+     "@mikro-orm/core: other (naming-strategy)": 0,
+     "native builtins called from: unknown": 0,
+     "native builtins called from: node internals": 0,
+     "native builtins called from: @mikro-orm/sql: query building (SQL text)": 0,
+     "@mikro-orm/core: other (types)": 0,
+     "native builtins called from: @mikro-orm/core: hydration / entity factory": 0,
+     "@mikro-orm/core: other (typings.js)": 0
+    },
+    "driverPct": 27.7
+   },
+   "mo-default-listRecent200": {
+    "groupsPctOfCpuSamples": {
+     "DB DRIVER: native code called from better-sqlite3/kysely (stmt.all/prepare/step, SQLite itself)": 26.6,
+     "@mikro-orm/core: hydration / entity factory": 16.1,
+     "@mikro-orm/core: unit of work / change sets": 9.4,
+     "@mikro-orm/sql: query building (SQL text)": 8.3,
+     "@mikro-orm/core: utils (QueryHelper/Utils/clone)": 7.5,
+     "@mikro-orm/core: EntityManager": 5.7,
+     "@mikro-orm/sql+sqlite: driver/connection/platform": 3.5,
+     "bench harness": 3.3,
+     "@mikro-orm/core: identity map": 2.8,
+     "DB DRIVER: better-sqlite3 (prepare + wrappers)": 2.7,
+     "native builtins called from: @mikro-orm/core: utils (QueryHelper/Utils/clone)": 2.3,
+     "DB DRIVER: kysely sqlite-driver executeQuery (native stmt.all: SQLite + row to object)": 1.7,
+     "(program) native/VM": 1.4,
+     "node internals": 1.4,
+     "@mikro-orm/core: other (platforms)": 1.3,
+     "kysely: query compile / transforms / other": 1.2,
+     "GC": 1.1,
+     "@mikro-orm/core: other (utils)": 1.1,
+     "@mikro-orm/core: other (entity)": 1,
+     "@mikro-orm/core: other (connections)": 0.7,
+     "@mikro-orm/core: metadata": 0.5,
+     "@mikro-orm/core: other (events)": 0.2,
+     "native builtins called from: @mikro-orm/core: hydration / entity factory": 0.1,
+     "@mikro-orm/core: other (logging)": 0.1,
+     "@mikro-orm/core: drivers": 0.1,
+     "@mikro-orm/core: other (naming-strategy)": 0,
+     "native builtins called from: node internals": 0,
+     "native builtins called from: @mikro-orm/sql: query building (SQL text)": 0,
+     "native builtins called from: unknown": 0,
+     "@mikro-orm/core: other (typings.js)": 0,
+     "@mikro-orm/core: other (types)": 0
+    },
+    "driverPct": 31
+   },
+   "mo-noidmap-listRecent200": {
+    "groupsPctOfCpuSamples": {
+     "DB DRIVER: native code called from better-sqlite3/kysely (stmt.all/prepare/step, SQLite itself)": 23.4,
+     "@mikro-orm/core: hydration / entity factory": 18.3,
+     "@mikro-orm/core: unit of work / change sets": 12.2,
+     "@mikro-orm/sql: query building (SQL text)": 7.6,
+     "@mikro-orm/core: utils (QueryHelper/Utils/clone)": 7.2,
+     "@mikro-orm/core: EntityManager": 3.9,
+     "native builtins called from: @mikro-orm/core: utils (QueryHelper/Utils/clone)": 3.6,
+     "@mikro-orm/core: identity map": 3.3,
+     "bench harness": 2.7,
+     "@mikro-orm/sql+sqlite: driver/connection/platform": 2.5,
+     "DB DRIVER: kysely sqlite-driver executeQuery (native stmt.all: SQLite + row to object)": 2.3,
+     "node internals": 2,
+     "DB DRIVER: better-sqlite3 (prepare + wrappers)": 1.8,
+     "(program) native/VM": 1.7,
+     "@mikro-orm/core: other (platforms)": 1.4,
+     "GC": 1.3,
+     "@mikro-orm/core: other (utils)": 1.3,
+     "@mikro-orm/core: other (entity)": 1.2,
+     "kysely: query compile / transforms / other": 0.8,
+     "@mikro-orm/core: other (connections)": 0.5,
+     "@mikro-orm/core: other (events)": 0.3,
+     "@mikro-orm/core: metadata": 0.3,
+     "@mikro-orm/core: other (naming-strategy)": 0.1,
+     "native builtins called from: node internals": 0.1,
+     "native builtins called from: unknown": 0.1,
+     "native builtins called from: @mikro-orm/core: hydration / entity factory": 0,
+     "@mikro-orm/core: drivers": 0,
+     "@mikro-orm/core: other (logging)": 0,
+     "@mikro-orm/core: other (typings.js)": 0,
+     "@mikro-orm/core: other (types)": 0,
+     "native builtins called from: @mikro-orm/sql: query building (SQL text)": 0
+    },
+    "driverPct": 27.5
+   },
+   "mo-qb-listRecent200": {
+    "groupsPctOfCpuSamples": {
+     "DB DRIVER: native code called from better-sqlite3/kysely (stmt.all/prepare/step, SQLite itself)": 44,
+     "@mikro-orm/sql: query building (SQL text)": 16.3,
+     "@mikro-orm/core: utils (QueryHelper/Utils/clone)": 7.8,
+     "DB DRIVER: better-sqlite3 (prepare + wrappers)": 4.2,
+     "bench harness": 4,
+     "DB DRIVER: kysely sqlite-driver executeQuery (native stmt.all: SQLite + row to object)": 3.8,
+     "kysely: query compile / transforms / other": 3.1,
+     "@mikro-orm/core: other (platforms)": 2.8,
+     "@mikro-orm/core: other (utils)": 2.7,
+     "native builtins called from: @mikro-orm/core: utils (QueryHelper/Utils/clone)": 2.6,
+     "@mikro-orm/sql+sqlite: driver/connection/platform": 2.3,
+     "node internals": 1.9,
+     "@mikro-orm/core: other (connections)": 1.1,
+     "(program) native/VM": 1,
+     "GC": 0.9,
+     "@mikro-orm/core: EntityManager": 0.7,
+     "@mikro-orm/core: other (naming-strategy)": 0.3,
+     "@mikro-orm/core: metadata": 0.2,
+     "native builtins called from: node internals": 0.1,
+     "@mikro-orm/core: other (logging)": 0.1,
+     "native builtins called from: @mikro-orm/sql: query building (SQL text)": 0,
+     "@mikro-orm/core: hydration / entity factory": 0,
+     "@mikro-orm/core: other (typings.js)": 0,
+     "native builtins called from: unknown": 0,
+     "@mikro-orm/core: other (entity)": 0,
+     "@mikro-orm/core: other (types)": 0
+    },
+    "driverPct": 52
+   }
+  }
+ },
+ "verify": {
+  "mo-default": {
+   "errors": [],
+   "diffVsKysely": [],
+   "txRolledBack": true,
+   "pragmas": {
+    "journal_mode": "wal",
+    "synchronous": 1,
+    "foreign_keys": 1
+   }
+  },
+  "mo-noidmap": {
+   "errors": [],
+   "diffVsKysely": [],
+   "txRolledBack": true,
+   "pragmas": {
+    "journal_mode": "wal",
+    "synchronous": 1,
+    "foreign_keys": 1
+   }
+  },
+  "mo-noidmap-nofork": {
+   "errors": [],
+   "diffVsKysely": [],
+   "txRolledBack": true,
+   "pragmas": {
+    "journal_mode": "wal",
+    "synchronous": 1,
+    "foreign_keys": 1
+   }
+  },
+  "mo-fields-native": {
+   "errors": [],
+   "diffVsKysely": [],
+   "txRolledBack": true,
+   "pragmas": {
+    "journal_mode": "wal",
+    "synchronous": 1,
+    "foreign_keys": 1
+   }
+  },
+  "mo-qb": {
+   "errors": [],
+   "diffVsKysely": [],
+   "txRolledBack": true,
+   "pragmas": {
+    "journal_mode": "wal",
+    "synchronous": 1,
+    "foreign_keys": 1
+   }
+  },
+  "mo-kysely": {
+   "errors": [],
+   "diffVsKysely": [],
+   "txRolledBack": true,
+   "pragmas": {
+    "journal_mode": "wal",
+    "synchronous": 1,
+    "foreign_keys": 1
+   }
+  },
+  "mo-kysely-percall": {
+   "errors": [],
+   "diffVsKysely": [],
+   "txRolledBack": true,
+   "pragmas": {
+    "journal_mode": "wal",
+    "synchronous": 1,
+    "foreign_keys": 1
+   }
+  },
+  "mo-kysely-plugin": {
+   "errors": [],
+   "diffVsKysely": [],
+   "txRolledBack": true,
+   "pragmas": {
+    "journal_mode": "wal",
+    "synchronous": 1,
+    "foreign_keys": 1
+   }
+  },
+  "kysely": {
+   "errors": [],
+   "diffVsKysely": [],
+   "txRolledBack": true,
+   "pragmas": {
+    "journal_mode": "wal",
+    "synchronous": 1,
+    "foreign_keys": 1
+   }
+  }
+ },
+ "mongoApiCheck": {
+  "emClass": "MongoEntityManager",
+  "em.find / em.findOne (default path)": true,
+  "em.insert (native insert, no unit of work)": true,
+  "em.upsert": true,
+  "em.getKysely": false,
+  "em.createQueryBuilder / em.qb": false,
+  "em.getCollection (native mongodb Collection)": true,
+  "em.aggregate": true,
+  "em.execute (raw SQL)": false
+ }
+}

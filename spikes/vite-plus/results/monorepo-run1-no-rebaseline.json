@@ -1,0 +1,568 @@
+{
+  "date": "2026-12-20T10:28:25.742Z",
+  "reps": 5,
+  "summary": {
+    "turbo": {
+      "configLines": 27,
+      "cold": {
+        "medianMs": 37501,
+        "minMs": 22505,
+        "maxMs": 50186,
+        "executed": [
+          14,
+          14,
+          14,
+          14,
+          14
+        ],
+        "total": 14,
+        "failed": 0,
+        "loadAvgRange": [
+          17.5,
+          34.3
+        ]
+      },
+      "cached": {
+        "medianMs": 1188,
+        "minMs": 894,
+        "maxMs": 6660,
+        "executed": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "total": 14,
+        "failed": 0,
+        "loadAvgRange": [
+          17.5,
+          34.3
+        ]
+      },
+      "contracts": {
+        "medianMs": 27014,
+        "minMs": 22438,
+        "maxMs": 54235,
+        "executed": [
+          14,
+          14,
+          14,
+          14,
+          14
+        ],
+        "total": 14,
+        "failed": 0,
+        "loadAvgRange": [
+          18.4,
+          38.9
+        ]
+      },
+      "web": {
+        "medianMs": 8878,
+        "minMs": 7989,
+        "maxMs": 18821,
+        "executed": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "total": 14,
+        "failed": 0,
+        "loadAvgRange": [
+          16.4,
+          33.5
+        ]
+      },
+      "contractsAff": {
+        "medianMs": 30241,
+        "minMs": 24050,
+        "maxMs": 54066,
+        "executed": [
+          14,
+          14,
+          14,
+          14,
+          14
+        ],
+        "total": 14,
+        "failed": 0,
+        "loadAvgRange": [
+          19.4,
+          57.5
+        ]
+      },
+      "webAff": {
+        "medianMs": 10156,
+        "minMs": 7708,
+        "maxMs": 11699,
+        "executed": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "total": 14,
+        "failed": 0,
+        "loadAvgRange": [
+          18.5,
+          50.9
+        ]
+      }
+    },
+    "vp": {
+      "configLines": 16,
+      "cold": {
+        "medianMs": 24448,
+        "minMs": 23997,
+        "maxMs": 34856,
+        "executed": [
+          17,
+          17,
+          17,
+          17,
+          17
+        ],
+        "total": 17,
+        "failed": 0,
+        "loadAvgRange": [
+          20.4,
+          40.4
+        ]
+      },
+      "cached": {
+        "medianMs": 8205,
+        "minMs": 7658,
+        "maxMs": 11812,
+        "executed": [
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "total": 17,
+        "failed": 0,
+        "loadAvgRange": [
+          19.4,
+          34.7
+        ]
+      },
+      "contracts": {
+        "medianMs": 19884,
+        "minMs": 19303,
+        "maxMs": 23446,
+        "executed": [
+          11,
+          11,
+          11,
+          11,
+          11
+        ],
+        "total": 17,
+        "failed": 0,
+        "loadAvgRange": [
+          18.5,
+          29.8
+        ]
+      },
+      "web": {
+        "medianMs": 27411,
+        "minMs": 21085,
+        "maxMs": 48336,
+        "executed": [
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "total": 17,
+        "failed": 0,
+        "loadAvgRange": [
+          15.9,
+          26.6
+        ]
+      }
+    }
+  },
+  "results": {
+    "turbo": {
+      "cold": [
+        {
+          "ms": 37501,
+          "status": 0,
+          "executed": 14,
+          "total": 14,
+          "load": 33
+        },
+        {
+          "ms": 40216,
+          "status": 0,
+          "executed": 14,
+          "total": 14,
+          "load": 34.3
+        },
+        {
+          "ms": 29263,
+          "status": 0,
+          "executed": 14,
+          "total": 14,
+          "load": 20.3
+        },
+        {
+          "ms": 22505,
+          "status": 0,
+          "executed": 14,
+          "total": 14,
+          "load": 17.5
+        },
+        {
+          "ms": 50186,
+          "status": 0,
+          "executed": 14,
+          "total": 14,
+          "load": 30.5
+        }
+      ],
+      "cached": [
+        {
+          "ms": 6660,
+          "status": 0,
+          "executed": 0,
+          "total": 14,
+          "load": 33.3
+        },
+        {
+          "ms": 1184,
+          "status": 0,
+          "executed": 0,
+          "total": 14,
+          "load": 34.3
+        },
+        {
+          "ms": 1491,
+          "status": 0,
+          "executed": 0,
+          "total": 14,
+          "load": 20.3
+        },
+        {
+          "ms": 894,
+          "status": 0,
+          "executed": 0,
+          "total": 14,
+          "load": 17.5
+        },
+        {
+          "ms": 1188,
+          "status": 0,
+          "executed": 0,
+          "total": 14,
+          "load": 30.5
+        }
+      ],
+      "contracts": [
+        {
+          "ms": 54235,
+          "status": 0,
+          "executed": 14,
+          "total": 14,
+          "load": 38.9
+        },
+        {
+          "ms": 25451,
+          "status": 0,
+          "executed": 14,
+          "total": 14,
+          "load": 33.4
+        },
+        {
+          "ms": 27014,
+          "status": 0,
+          "executed": 14,
+          "total": 14,
+          "load": 18.4
+        },
+        {
+          "ms": 22438,
+          "status": 0,
+          "executed": 14,
+          "total": 14,
+          "load": 18.5
+        },
+        {
+          "ms": 31949,
+          "status": 0,
+          "executed": 14,
+          "total": 14,
+          "load": 26.6
+        }
+      ],
+      "web": [
+        {
+          "ms": 18821,
+          "status": 0,
+          "executed": 2,
+          "total": 14,
+          "load": 33.5
+        },
+        {
+          "ms": 8878,
+          "status": 0,
+          "executed": 2,
+          "total": 14,
+          "load": 29.7
+        },
+        {
+          "ms": 8846,
+          "status": 0,
+          "executed": 2,
+          "total": 14,
+          "load": 16.4
+        },
+        {
+          "ms": 12733,
+          "status": 0,
+          "executed": 2,
+          "total": 14,
+          "load": 22.2
+        },
+        {
+          "ms": 7989,
+          "status": 0,
+          "executed": 2,
+          "total": 14,
+          "load": 24.8
+        }
+      ],
+      "contractsAff": [
+        {
+          "ms": 54066,
+          "status": 0,
+          "executed": 14,
+          "total": 14,
+          "load": 32.1
+        },
+        {
+          "ms": 24962,
+          "status": 0,
+          "executed": 14,
+          "total": 14,
+          "load": 27.2
+        },
+        {
+          "ms": 24050,
+          "status": 0,
+          "executed": 14,
+          "total": 14,
+          "load": 19.4
+        },
+        {
+          "ms": 38287,
+          "status": 0,
+          "executed": 14,
+          "total": 14,
+          "load": 57.5
+        },
+        {
+          "ms": 30241,
+          "status": 0,
+          "executed": 14,
+          "total": 14,
+          "load": 45.5
+        }
+      ],
+      "webAff": [
+        {
+          "ms": 10156,
+          "status": 0,
+          "executed": 2,
+          "total": 14,
+          "load": 30.1
+        },
+        {
+          "ms": 11392,
+          "status": 0,
+          "executed": 2,
+          "total": 14,
+          "load": 24.2
+        },
+        {
+          "ms": 7708,
+          "status": 0,
+          "executed": 2,
+          "total": 14,
+          "load": 18.5
+        },
+        {
+          "ms": 11699,
+          "status": 0,
+          "executed": 2,
+          "total": 14,
+          "load": 50.9
+        },
+        {
+          "ms": 7917,
+          "status": 0,
+          "executed": 2,
+          "total": 14,
+          "load": 39.7
+        }
+      ]
+    },
+    "vp": {
+      "cold": [
+        {
+          "ms": 34856,
+          "status": 0,
+          "executed": 17,
+          "total": 17,
+          "load": 23.3
+        },
+        {
+          "ms": 23997,
+          "status": 0,
+          "executed": 17,
+          "total": 17,
+          "load": 22.3
+        },
+        {
+          "ms": 24233,
+          "status": 0,
+          "executed": 17,
+          "total": 17,
+          "load": 20.4
+        },
+        {
+          "ms": 27045,
+          "status": 0,
+          "executed": 17,
+          "total": 17,
+          "load": 40.4
+        },
+        {
+          "ms": 24448,
+          "status": 0,
+          "executed": 17,
+          "total": 17,
+          "load": 29.6
+        }
+      ],
+      "cached": [
+        {
+          "ms": 11812,
+          "status": 0,
+          "executed": 4,
+          "total": 17,
+          "load": 21.2
+        },
+        {
+          "ms": 7679,
+          "status": 0,
+          "executed": 4,
+          "total": 17,
+          "load": 20.4
+        },
+        {
+          "ms": 8205,
+          "status": 0,
+          "executed": 4,
+          "total": 17,
+          "load": 19.4
+        },
+        {
+          "ms": 8506,
+          "status": 0,
+          "executed": 4,
+          "total": 17,
+          "load": 34.7
+        },
+        {
+          "ms": 7658,
+          "status": 0,
+          "executed": 4,
+          "total": 17,
+          "load": 27.7
+        }
+      ],
+      "contracts": [
+        {
+          "ms": 23446,
+          "status": 0,
+          "executed": 11,
+          "total": 17,
+          "load": 19.4
+        },
+        {
+          "ms": 19303,
+          "status": 0,
+          "executed": 11,
+          "total": 17,
+          "load": 19
+        },
+        {
+          "ms": 19884,
+          "status": 0,
+          "executed": 11,
+          "total": 17,
+          "load": 18.5
+        },
+        {
+          "ms": 19555,
+          "status": 0,
+          "executed": 11,
+          "total": 17,
+          "load": 29.8
+        },
+        {
+          "ms": 21332,
+          "status": 0,
+          "executed": 11,
+          "total": 17,
+          "load": 24.2
+        }
+      ],
+      "web": [
+        {
+          "ms": 27411,
+          "status": 0,
+          "executed": 12,
+          "total": 17,
+          "load": 19.4
+        },
+        {
+          "ms": 23601,
+          "status": 0,
+          "executed": 12,
+          "total": 17,
+          "load": 19.5
+        },
+        {
+          "ms": 21085,
+          "status": 0,
+          "executed": 12,
+          "total": 17,
+          "load": 15.9
+        },
+        {
+          "ms": 48336,
+          "status": 0,
+          "executed": 12,
+          "total": 17,
+          "load": 26.6
+        },
+        {
+          "ms": 31830,
+          "status": 0,
+          "executed": 12,
+          "total": 17,
+          "load": 21.4
+        }
+      ]
+    }
+  }
+}

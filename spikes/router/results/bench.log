@@ -1,0 +1,154 @@
+warmup rr build=12049 tsc=14911 ready=8947 first=13535 hmr=128 load=29.3
+warmup tsr build=5420 tsc=8888 ready=2647 first=7633 hmr=310 load=29.0
+run 1 rr build=5947 tsc=8781 ready=3502 first=8685 hmr=249 load=27.9
+run 1 tsr build=5620 tsc=8719 ready=1955 first=4930 hmr=277 load=22.2
+run 2 rr build=5924 tsc=9319 ready=4882 first=8566 hmr=171 load=18.5
+run 2 tsr build=4927 tsc=8650 ready=2382 first=5444 hmr=261 load=16.9
+run 3 rr build=6649 tsc=10550 ready=4705 first=8584 hmr=109 load=20.0
+run 3 tsr build=5522 tsc=8681 ready=3408 first=6422 hmr=280 load=19.3
+run 4 rr build=6242 tsc=9360 ready=4423 first=8130 hmr=108 load=18.7
+run 4 tsr build=3231 tsc=6659 ready=5119 first=9078 hmr=188 load=18.4
+run 5 rr build=5480 tsc=9914 ready=4339 first=8126 hmr=223 load=17.3
+run 5 tsr build=3804 tsc=7688 ready=2152 first=5013 hmr=192 load=18.2
+{
+ "rr": {
+  "build": {
+   "median": 5948,
+   "min": 5480,
+   "max": 6650,
+   "runs": [
+    5948,
+    5925,
+    6650,
+    6242,
+    5480
+   ]
+  },
+  "typecheck": {
+   "median": 9360,
+   "min": 8782,
+   "max": 10550,
+   "runs": [
+    8782,
+    9319,
+    10550,
+    9360,
+    9914
+   ]
+  },
+  "devReady": {
+   "median": 4423,
+   "min": 3502,
+   "max": 4882,
+   "runs": [
+    3502,
+    4882,
+    4705,
+    4423,
+    4340
+   ]
+  },
+  "devFirstPage": {
+   "median": 8567,
+   "min": 8126,
+   "max": 8685,
+   "runs": [
+    8685,
+    8567,
+    8585,
+    8131,
+    8126
+   ]
+  },
+  "hmr": {
+   "median": 172,
+   "min": 109,
+   "max": 249,
+   "runs": [
+    249,
+    172,
+    109,
+    109,
+    223
+   ]
+  },
+  "bundle": {
+   "jsFiles": 28,
+   "jsGzipTotal": 162780,
+   "largestChunk": 67730,
+   "largestName": "entry.client-n6HvPbz3.js",
+   "cssGzip": 6110,
+   "rawJs": 496377
+  }
+ },
+ "tsr": {
+  "build": {
+   "median": 4928,
+   "min": 3231,
+   "max": 5620,
+   "runs": [
+    5620,
+    4928,
+    5523,
+    3231,
+    3805
+   ]
+  },
+  "typecheck": {
+   "median": 8651,
+   "min": 6659,
+   "max": 8720,
+   "runs": [
+    8720,
+    8651,
+    8681,
+    6659,
+    7688
+   ]
+  },
+  "devReady": {
+   "median": 2383,
+   "min": 1956,
+   "max": 5119,
+   "runs": [
+    1956,
+    2383,
+    3408,
+    5119,
+    2152
+   ]
+  },
+  "devFirstPage": {
+   "median": 5445,
+   "min": 4930,
+   "max": 9079,
+   "runs": [
+    4930,
+    5445,
+    6422,
+    9079,
+    5014
+   ]
+  },
+  "hmr": {
+   "median": 261,
+   "min": 188,
+   "max": 281,
+   "runs": [
+    277,
+    261,
+    281,
+    188,
+    193
+   ]
+  },
+  "bundle": {
+   "jsFiles": 11,
+   "jsGzipTotal": 140395,
+   "largestChunk": 122973,
+   "largestName": "index-Ml2nL4fe.js",
+   "cssGzip": 6110,
+   "rawJs": 437931
+  }
+ }
+}

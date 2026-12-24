@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "lib": ["es2023", "dom"],
+    "types": [],
+    "baseUrl": ".",
+    "paths": { "zod": ["../../../core-p3/app/node_modules/zod"] }
+  },
+  "include": ["../sketch/packages/schemas/src/**/*.ts", "./outbox-types.ts", "./append-events.ts"]
+}

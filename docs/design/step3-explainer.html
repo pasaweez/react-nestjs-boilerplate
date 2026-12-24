@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>react-nestjs-boilerplate Step 3: ข้อเสนอ 5 ข้อ</title>
+<style>
+  :root { --gap: 14px; }
+  body { margin: 0; font-family: var(--font-sans); color: var(--foreground); line-height: 1.6; }
+  section { margin: 0 0 36px; }
+  h2 { font-size: 19px; margin: 0 0 4px; }
+  .tag { display: inline-block; font-size: 12px; font-family: var(--font-mono); color: var(--muted-foreground); margin-bottom: 8px; }
+  p { margin: 6px 0; }
+  ul { margin: 6px 0 0; padding-left: 20px; }
+  li { margin: 2px 0; }
+  .box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin: 10px 0; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: var(--font-sans); fill: var(--foreground); }
+  .muted { fill: var(--muted-foreground); }
+  .ok { color: var(--success); font-weight: 600; }
+  .bad { color: var(--destructive); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .card h3 { font-size: 14px; margin: 0 0 6px; }
+  .row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+  .row span:first-child { color: var(--muted-foreground); }
+  code { font-family: var(--font-mono); font-size: 0.9em; background: var(--code-background); padding: 1px 4px; border-radius: 4px; }
+  .proof { font-size: 13px; color: var(--muted-foreground); margin-top: 8px; }
+</style>
+</head>
+<body>
+<p style="border:2px solid #b45309;padding:8px 12px;font-weight:600">Weather demo design, superseded 2026-12-20 (ADR-0040). The <code>alerts</code> service is now <code>events</code>, and tasks live in api (ADR-0041, ADR-0042). Current design: <code>docs/design/DESIGN.md</code>.</p>
+
+<!-- 1 -->
+<section>
+  <h2>1. แบ่งเป็น 2 service</h2>
+  <div class="tag">ADR-0025, ADR-0026</div>
+  <p>แต่ละ service มี DB ของตัวเอง และไม่มี service ไหนเปิด DB ของ service อื่น ถ้าต้องการข้อมูลของอีกฝั่ง ให้ส่งผ่าน API หรือ queue</p>
+  <div class="box">
+  <svg viewBox="0 0 700 380" role="img" aria-label="แผนภาพ service">
+    <defs>
+      <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--muted-foreground)"/></marker>
+    </defs>
+    <!-- web -->
+    <rect x="270" y="10" width="160" height="46" rx="8" fill="var(--secondary)" stroke="var(--border)"/>
+    <text x="350" y="38" text-anchor="middle" font-size="14">web (React)</text>
+    <!-- api -->
+    <rect x="40" y="110" width="250" height="110" rx="10" fill="none" stroke="var(--chart-1)" stroke-width="2"/>
+    <text x="165" y="135" text-anchor="middle" font-size="15" font-weight="600">api</text>
+    <text x="165" y="158" text-anchor="middle" font-size="12" class="muted">login, สถานที่, REST, Socket.IO</text>
+    <text x="165" y="176" text-anchor="middle" font-size="12" class="muted">รับ webhook เข้า</text>
+    <text x="165" y="200" text-anchor="middle" font-size="12" class="muted">Prisma 7</text>
+    <!-- alerts -->
+    <rect x="410" y="110" width="250" height="110" rx="10" fill="none" stroke="var(--chart-2)" stroke-width="2"/>
+    <text x="535" y="135" text-anchor="middle" font-size="15" font-weight="600">alerts + worker</text>
+    <text x="535" y="158" text-anchor="middle" font-size="12" class="muted">กฎแจ้งเตือน, event</text>
+    <text x="535" y="176" text-anchor="middle" font-size="12" class="muted">ที่อยู่ webhook ลูกค้า, outbox</text>
+    <text x="535" y="200" text-anchor="middle" font-size="12" class="muted">Prisma 6, image เดียวกัน 2 ทางเข้า</text>
+    <!-- dbs -->
+    <rect x="95" y="290" width="140" height="50" rx="25" fill="var(--chart-1)" opacity="0.18" stroke="var(--chart-1)"/>
+    <text x="165" y="320" text-anchor="middle" font-size="14">SQLite</text>
+    <rect x="465" y="290" width="140" height="50" rx="25" fill="var(--chart-2)" opacity="0.18" stroke="var(--chart-2)"/>
+    <text x="535" y="320" text-anchor="middle" font-size="14">MongoDB</text>
+    <!-- redis -->
+    <rect x="300" y="290" width="100" height="50" rx="8" fill="var(--secondary)" stroke="var(--border)"/>
+    <text x="350" y="320" text-anchor="middle" font-size="14">Redis</text>
+    <!-- arrows -->
+    <line x1="320" y1="56" x2="200" y2="108" stroke="var(--muted-foreground)" marker-end="url(#a1)"/>
+    <line x1="165" y1="220" x2="165" y2="288" stroke="var(--chart-1)" stroke-width="2" marker-end="url(#a1)"/>
+    <line x1="535" y1="220" x2="535" y2="288" stroke="var(--chart-2)" stroke-width="2" marker-end="url(#a1)"/>
+    <line x1="410" y1="150" x2="292" y2="150" stroke="var(--muted-foreground)" stroke-dasharray="5 4" marker-end="url(#a1)"/>
+    <text x="350" y="142" text-anchor="middle" font-size="11" class="muted">/internal</text>
+    <line x1="470" y1="222" x2="395" y2="288" stroke="var(--muted-foreground)" marker-end="url(#a1)"/>
+    <line x1="305" y1="288" x2="230" y2="222" stroke="var(--muted-foreground)" marker-end="url(#a1)"/>
+    <text x="350" y="275" text-anchor="middle" font-size="11" class="muted">queue live-push</text>
+    <!-- forbidden -->
+    <line x1="275" y1="225" x2="470" y2="300" stroke="var(--destructive)" stroke-width="2" stroke-dasharray="3 4"/>
+    <text x="330" y="250" font-size="18" fill="var(--destructive)">✕</text>
+    <text x="350" y="372" text-anchor="middle" font-size="12" class="muted">เส้นแดง: api ห้ามอ่าน MongoDB ของ alerts ตรง ๆ</text>
+  </svg>
+  </div>
+  <ul>
+    <li>boilerplate ต้องแสดงทั้ง SQLite และ MongoDB ตามที่เลือกไว้ จึงแบ่ง service ตาม DB</li>
+    <li>worker ใช้ image เดียวกับ alerts แต่เริ่มจากไฟล์ <code>src/worker.ts</code> จึงอ่าน DB ของ alerts ได้โดยไม่ข้าม service</li>
+    <li>กฎแจ้งเตือนเก็บพิกัดไว้ในตัวเอง worker จึงไม่ต้องถาม api ทุกครั้งที่เช็กค่าฝุ่น</li>
+  </ul>
+  <div class="proof">ผล spike: Prisma 7 กับ Prisma 6 อยู่คนละ package ได้ build, test, typecheck ผ่าน 16/16 task โดยไม่ต้องมีขั้น copy</div>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2>2. Repository pattern</h2>
+  <div class="tag">ADR-0027</div>
+  <p>Controller และ service คุยกับ interface ไม่ได้คุยกับ Prisma ตรง ๆ Prisma อยู่ในไฟล์เดียวต่อ module</p>
+  <div class="box">
+  <svg viewBox="0 0 700 330" role="img" aria-label="ชั้นของ repository">
+    <defs>
+      <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--muted-foreground)"/></marker>
+    </defs>
+    <rect x="200" y="10" width="300" height="42" rx="8" fill="var(--secondary)" stroke="var(--border)"/>
+    <text x="350" y="37" text-anchor="middle" font-size="14">PlacesController</text>
+    <rect x="200" y="80" width="300" height="42" rx="8" fill="var(--secondary)" stroke="var(--border)"/>
+    <text x="350" y="107" text-anchor="middle" font-size="14">PlacesService</text>
+    <rect x="200" y="150" width="300" height="42" rx="8" fill="none" stroke="var(--chart-3)" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="350" y="177" text-anchor="middle" font-size="14">PlacesRepository (interface)</text>
+    <rect x="60" y="235" width="270" height="60" rx="8" fill="var(--chart-1)" opacity="0.15" stroke="var(--chart-1)"/>
+    <text x="195" y="260" text-anchor="middle" font-size="14">PrismaPlacesRepository</text>
+    <text x="195" y="281" text-anchor="middle" font-size="12" class="muted">ไฟล์เดียวที่ import Prisma</text>
+    <rect x="370" y="235" width="270" height="60" rx="8" fill="var(--chart-4)" opacity="0.15" stroke="var(--chart-4)"/>
+    <text x="505" y="260" text-anchor="middle" font-size="14">FakePlacesRepository</text>
+    <text x="505" y="281" text-anchor="middle" font-size="12" class="muted">ใช้ใน test แทน DB</text>
+    <line x1="350" y1="52" x2="350" y2="78" stroke="var(--muted-foreground)" marker-end="url(#a2)"/>
+    <line x1="350" y1="122" x2="350" y2="148" stroke="var(--muted-foreground)" marker-end="url(#a2)"/>
+    <line x1="300" y1="192" x2="210" y2="233" stroke="var(--muted-foreground)" marker-end="url(#a2)"/>
+    <line x1="400" y1="192" x2="490" y2="233" stroke="var(--muted-foreground)" marker-end="url(#a2)"/>
+    <text x="350" y="322" text-anchor="middle" font-size="12" class="muted">เปลี่ยน DB = เขียนกล่องสีฟ้าใหม่ 1 ไฟล์ ส่วนชั้นบนไม่ต้องแก้</text>
+  </svg>
+  </div>
+  <ul>
+    <li>Nest ผูก interface กับ implementation ผ่าน Symbol token เช่น <code>@Inject(PLACES_REPO)</code></li>
+    <li>ไม่มี base class เพราะ interface แต่ละตัวมี implementation จริงแค่ตัวเดียว จึงไม่มี code ให้แชร์</li>
+    <li>repository ฝั่ง Mongo จะ retry เมื่อเจอ error P2034 (write conflict)</li>
+  </ul>
+  <div class="proof">ผล spike: test ใช้ <code>overrideProvider</code> สลับเป็น fake ได้ ถ้า class ลืม method ใด <code>tsc</code> แจ้ง TS2420 ทันที</div>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2>3. ทุก route เป็น private ก่อน</h2>
+  <div class="tag">ADR-0030</div>
+  <p>guard ตัวเดียวคุมทุก route ถ้าไม่ได้ใส่ <code>@Public()</code> จะต้อง login เสมอ ลืมใส่ guard แล้ว route หลุดเป็น public จึงเกิดไม่ได้</p>
+  <div class="box">
+  <svg viewBox="0 0 700 300" role="img" aria-label="ขั้นตอนของ guard">
+    <defs>
+      <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--muted-foreground)"/></marker>
+    </defs>
+    <rect x="20" y="120" width="110" height="44" rx="8" fill="var(--secondary)" stroke="var(--border)"/>
+    <text x="75" y="147" text-anchor="middle" font-size="14">request</text>
+    <polygon points="250,92 330,142 250,192 170,142" fill="none" stroke="var(--chart-3)" stroke-width="2"/>
+    <text x="250" y="138" text-anchor="middle" font-size="12">มี</text>
+    <text x="250" y="155" text-anchor="middle" font-size="12">@Public()?</text>
+    <polygon points="470,92 550,142 470,192 390,142" fill="none" stroke="var(--chart-3)" stroke-width="2"/>
+    <text x="470" y="138" text-anchor="middle" font-size="12">มี session</text>
+    <text x="470" y="155" text-anchor="middle" font-size="12">ที่ถูกต้อง?</text>
+    <rect x="590" y="20" width="100" height="44" rx="8" fill="var(--success)" opacity="0.2" stroke="var(--success)"/>
+    <text x="640" y="47" text-anchor="middle" font-size="14">handler</text>
+    <rect x="590" y="220" width="100" height="44" rx="8" fill="var(--destructive)" opacity="0.2" stroke="var(--destructive)"/>
+    <text x="640" y="247" text-anchor="middle" font-size="14">401</text>
+    <line x1="130" y1="142" x2="168" y2="142" stroke="var(--muted-foreground)" marker-end="url(#a3)"/>
+    <line x1="330" y1="142" x2="388" y2="142" stroke="var(--muted-foreground)" marker-end="url(#a3)"/>
+    <text x="358" y="134" text-anchor="middle" font-size="12" class="muted">ไม่มี</text>
+    <path d="M250,92 L250,42 L588,42" fill="none" stroke="var(--success)" marker-end="url(#a3)"/>
+    <text x="330" y="34" font-size="12" fill="var(--success)">มี: ข้ามการเช็ก session</text>
+    <path d="M550,142 L620,142 L620,66" fill="none" stroke="var(--success)" marker-end="url(#a3)"/>
+    <text x="566" y="134" font-size="12" fill="var(--success)">ใช่</text>
+    <path d="M470,192 L470,242 L588,242" fill="none" stroke="var(--destructive)" marker-end="url(#a3)"/>
+    <text x="480" y="232" font-size="12" fill="var(--destructive)">ไม่ใช่</text>
+  </svg>
+  </div>
+  <div class="grid">
+    <div class="card"><h3><code>/v1/public</code></h3>ใครก็เรียกได้ มี rate limit เช่น ข้อมูลอากาศรายเขต</div>
+    <div class="card"><h3><code>/v1</code></h3>ต้อง login เช่น สถานที่ของฉัน กฎแจ้งเตือนของฉัน</div>
+    <div class="card"><h3><code>/internal</code></h3>ให้ service คุยกันเท่านั้น ต้องมี token ภายใน</div>
+  </div>
+  <div class="proof">ผล spike: อ่าน route จาก server ที่รันอยู่ได้ 43 ตัว ไม่มีตัวไหนเป็น public โดยไม่ได้ตั้งใจ route private ทั้ง 8 ตัวตอบ 401 และ route public ไม่ไปถาม session เลย (0 ครั้ง)</div>
+</section>
+
+<!-- 4 -->
+<section>
+  <h2>4. api เป็นทางเข้าเดียว</h2>
+  <div class="tag">ADR-0031</div>
+  <p>Better Auth อยู่ใน api ที่เดียว ส่วน mcp และ alerts ไม่เช็ก login เอง ให้ถาม api แทน</p>
+  <div class="box">
+  <svg viewBox="0 0 700 330" role="img" aria-label="การยืนยันตัวตนผ่าน api">
+    <defs>
+      <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--muted-foreground)"/></marker>
+    </defs>
+    <!-- lifelines -->
+    <text x="90" y="24" text-anchor="middle" font-size="14" font-weight="600">MCP client</text>
+    <text x="350" y="24" text-anchor="middle" font-size="14" font-weight="600">mcp</text>
+    <text x="610" y="24" text-anchor="middle" font-size="14" font-weight="600">api (Better Auth)</text>
+    <line x1="90" y1="34" x2="90" y2="320" stroke="var(--border)" stroke-dasharray="4 4"/>
+    <line x1="350" y1="34" x2="350" y2="320" stroke="var(--border)" stroke-dasharray="4 4"/>
+    <line x1="610" y1="34" x2="610" y2="320" stroke="var(--border)" stroke-dasharray="4 4"/>
+    <!-- oauth -->
+    <text x="20" y="58" font-size="12" fill="var(--chart-1)" font-weight="600">แบบ OAuth</text>
+    <line x1="90" y1="72" x2="606" y2="72" stroke="var(--chart-1)" marker-end="url(#a4)"/>
+    <text x="350" y="66" text-anchor="middle" font-size="12">1. login และขอ token (PKCE)</text>
+    <line x1="90" y1="104" x2="346" y2="104" stroke="var(--chart-1)" marker-end="url(#a4)"/>
+    <text x="220" y="98" text-anchor="middle" font-size="12">2. เรียก tool พร้อม token</text>
+    <line x1="350" y1="136" x2="606" y2="136" stroke="var(--chart-1)" stroke-dasharray="5 3" marker-end="url(#a4)"/>
+    <text x="480" y="130" text-anchor="middle" font-size="12">3. ดึง JWKS (เก็บ cache ไว้)</text>
+    <text x="350" y="160" text-anchor="middle" font-size="12" class="muted">mcp เช็กลายเซ็น token เอง ไม่ต้องถาม api ทุกครั้ง</text>
+    <!-- api key -->
+    <text x="20" y="198" font-size="12" fill="var(--chart-2)" font-weight="600">แบบ API key</text>
+    <line x1="90" y1="212" x2="346" y2="212" stroke="var(--chart-2)" marker-end="url(#a4)"/>
+    <text x="220" y="206" text-anchor="middle" font-size="12">1. เรียก tool พร้อม x-api-key</text>
+    <line x1="350" y1="244" x2="606" y2="244" stroke="var(--chart-2)" marker-end="url(#a4)"/>
+    <text x="480" y="238" text-anchor="middle" font-size="12">2. /internal/api-keys/verify</text>
+    <line x1="606" y1="276" x2="354" y2="276" stroke="var(--chart-2)" marker-end="url(#a4)"/>
+    <text x="480" y="270" text-anchor="middle" font-size="12">3. user id หรือ 401</text>
+    <text x="480" y="300" text-anchor="middle" font-size="12" class="muted">ใช้เวลา p50 2.1 ms, p99 6.2 ms</text>
+  </svg>
+  </div>
+  <ul>
+    <li>ทำไมไม่ให้ mcp ขอ JWT จาก api เหมือน service ปกติ: plugin <code>mcp()</code> ของ Better Auth บังคับให้ปิด <code>/token</code></li>
+    <li>ทางเลือกอื่นคือรัน Better Auth ตัวที่สองสำหรับ MCP แต่จะมีที่เก็บ user 2 ที่</li>
+    <li>ต้องปิด rate limit ที่ติดมากับ api-key plugin เพราะมันบล็อก traffic ของ mcp</li>
+  </ul>
+  <div class="proof">ผล spike: client MCP ทางการผ่าน flow OAuth ครบแล้วเรียก tool ได้ ผ่าน 10/10 check การเรียก tool ทั้งรอบใช้ p50 7.5 ms</div>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2>5. ตั้งค่าความปลอดภัยให้เข้มขึ้น</h2>
+  <div class="tag">ADR-0039</div>
+  <p>ค่าเริ่มต้นของ Better Auth เน้นความเร็วและความสะดวก ข้อเสนอนี้ปิดช่องที่เจอใน spike ทีละข้อ แต่ละข้อแก้ config บรรทัดเดียว ยกเว้น TOTP</p>
+  <div class="grid">
+    <div class="card"><h3>Cookie cache</h3>
+      <div class="row"><span>ค่าเดิม (เปิด)</span><span class="bad">logout แล้ว cookie เก่ายังได้ 200</span></div>
+      <div class="row"><span>ปิด</span><span class="ok">401 ทันที</span></div>
+    </div>
+    <div class="card"><h3>ใช้ refresh token ซ้ำ</h3>
+      <div class="row"><span>ค่าเดิม (30 s)</span><span class="bad">200</span></div>
+      <div class="row"><span><code>reuseInterval: 0</code></span><span class="ok">400 invalid_grant</span></div>
+    </div>
+    <div class="card"><h3>อายุ MCP token</h3>
+      <div class="row"><span>ตั้ง 60 s, ใช้ที่ 30 s</span><span class="ok">200</span></div>
+      <div class="row"><span>ใช้ที่ 61 s</span><span class="ok">401</span></div>
+    </div>
+    <div class="card"><h3>สมัคร client เอง (<code>/register</code>)</h3>
+      <div class="row"><span>ปิด</span><span class="ok">403 ทุกกรณี</span></div>
+      <div class="row"><span>ผลเสีย</span><span>ต้องลงทะเบียน client ให้เอง</span></div>
+    </div>
+    <div class="card"><h3>ใช้รหัส TOTP ซ้ำ</h3>
+      <div class="row"><span>Better Auth เดิม</span><span class="bad">ยอมรับ 40/40 ครั้ง</span></div>
+      <div class="row"><span>hook ของเรา 14 บรรทัด</span><span class="ok">ปฏิเสธ 40/40 ครั้ง</span></div>
+    </div>
+  </div>
+  <ul>
+    <li>hook TOTP ใช้ API ภายในของ Better Auth จึงต้องมี test ที่รันทุกครั้งที่อัปเกรด</li>
+    <li>ปิด cookie cache ทำให้ทุก request ถาม session จาก DB ตอนวัดรอบก่อนใช้ประมาณ 42 ms ที่ 16 connection แต่วัดตอนเครื่องหนัก ตัวเลขนี้จึงยังไม่แม่น</li>
+  </ul>
+</section>
+
+</body>
+</html>

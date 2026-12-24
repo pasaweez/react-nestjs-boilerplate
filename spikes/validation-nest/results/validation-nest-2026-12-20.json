@@ -1,0 +1,153 @@
+{
+ "date": "2026-12-20",
+ "autocannon": {
+  "a-valid": {
+   "rps_median": 1284,
+   "rps_min": 1001,
+   "rps_max": 1377,
+   "p50_med": 6,
+   "p97_5_med": 78,
+   "p99_med": 102,
+   "p99_min": 88,
+   "p99_max": 201
+  },
+  "b-valid": {
+   "rps_median": 2304,
+   "rps_min": 1661,
+   "rps_max": 4656,
+   "p50_med": 3,
+   "p97_5_med": 35,
+   "p99_med": 68,
+   "p99_min": 21,
+   "p99_max": 106
+  },
+  "n-valid": {
+   "rps_median": 2350,
+   "rps_min": 2066,
+   "rps_max": 3871,
+   "p50_med": 3,
+   "p97_5_med": 33,
+   "p99_med": 44,
+   "p99_min": 27,
+   "p99_max": 74
+  },
+  "a-invalid": {
+   "rps_median": 1432,
+   "rps_min": 304,
+   "rps_max": 2531,
+   "p50_med": 6,
+   "p97_5_med": 45,
+   "p99_med": 71,
+   "p99_min": 29,
+   "p99_max": 329
+  },
+  "b-invalid": {
+   "rps_median": 2172,
+   "rps_min": 1083,
+   "rps_max": 3112,
+   "p50_med": 4,
+   "p97_5_med": 30,
+   "p99_med": 69,
+   "p99_min": 25,
+   "p99_max": 139
+  },
+  "n-invalid": {
+   "rps_median": 2792,
+   "rps_min": 2040,
+   "rps_max": 3587,
+   "p50_med": 2,
+   "p97_5_med": 26,
+   "p99_med": 48,
+   "p99_min": 23,
+   "p99_max": 70
+  }
+ },
+ "autocannon_loadavg_end": [
+  96.3212890625,
+  67.44873046875,
+  48.4716796875
+ ],
+ "tinybench_runs": [
+  {
+   "A ValidationPipe valid": 12817,
+   "A ValidationPipe invalid": 10069,
+   "B ZodValidationPipe valid": 139869,
+   "B ZodValidationPipe invalid": 23679,
+   "N StandardSchemaValidationPipe valid": 92233,
+   "N StandardSchemaValidationPipe invalid": 44446,
+   "B raw zod safeParse valid": 149440,
+   "B raw zod safeParse invalid": 126347
+  },
+  {
+   "A ValidationPipe valid": 13695,
+   "A ValidationPipe invalid": 10404,
+   "B ZodValidationPipe valid": 130233,
+   "B ZodValidationPipe invalid": 23531,
+   "N StandardSchemaValidationPipe valid": 94313,
+   "N StandardSchemaValidationPipe invalid": 41367,
+   "B raw zod safeParse valid": 151832,
+   "B raw zod safeParse invalid": 132315
+  },
+  {
+   "A ValidationPipe valid": 12456,
+   "A ValidationPipe invalid": 9756,
+   "B ZodValidationPipe valid": 131604,
+   "B ZodValidationPipe invalid": 23736,
+   "N StandardSchemaValidationPipe valid": 90709,
+   "N StandardSchemaValidationPipe invalid": 43545,
+   "B raw zod safeParse valid": 152247,
+   "B raw zod safeParse invalid": 132218
+  }
+ ],
+ "tinybench_loadavg_start": [
+  31.00390625,
+  27.654296875,
+  31.3779296875
+ ],
+ "correctness": {
+  "a": {
+   "validAccepted": "2/2",
+   "invalidRejected": "26/26",
+   "pathCorrect": "25/26",
+   "codeReturnedAtPath": "0/26",
+   "misses": [
+    "tags[1] \"\" (empty): want path \"tags[1]\", got [\"tags\"]"
+   ]
+  },
+  "a2": {
+   "validAccepted": "2/2",
+   "invalidRejected": "26/26",
+   "pathCorrect": "25/26",
+   "codeReturnedAtPath": "25/26",
+   "misses": [
+    "tags[1] \"\" (empty): want path \"tags[1]\", got [\"tags\"]"
+   ]
+  },
+  "b": {
+   "validAccepted": "2/2",
+   "invalidRejected": "26/26",
+   "pathCorrect": "26/26",
+   "codeReturnedAtPath": "26/26",
+   "misses": []
+  },
+  "n": {
+   "validAccepted": "2/2",
+   "invalidRejected": "26/26",
+   "pathCorrect": "26/26",
+   "codeReturnedAtPath": "0/26",
+   "misses": []
+  }
+ },
+ "openapi_missing": {
+  "a": [
+   "additionalProperties:false at root: got undefined",
+   "additionalProperties:false at prefs: got undefined"
+  ],
+  "b": [
+   "webhookUrl https-only rule not in schema: got {\"type\":\"string\",\"format\":\"uri\"}"
+  ],
+  "n": [
+   "webhookUrl https-only rule not in schema: got {\"type\":\"string\",\"format\":\"uri\"}"
+  ]
+ }
+}

@@ -1,0 +1,1 @@
+ALTER TABLE watch_areas ADD COLUMN min_magnitude REAL NOT NULL DEFAULT 4.5;

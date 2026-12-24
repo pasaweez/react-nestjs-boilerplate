@@ -1,0 +1,1 @@
+{ tx: 'rollback', outsider: 'resolved OK after 0ms', rowsAfter: [] }

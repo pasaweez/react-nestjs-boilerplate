@@ -1,0 +1,92 @@
+{
+ "mo-default": {
+  "errors": [],
+  "diffVsKysely": [],
+  "txRolledBack": true,
+  "pragmas": {
+   "journal_mode": "wal",
+   "synchronous": 1,
+   "foreign_keys": 1
+  }
+ },
+ "mo-noidmap": {
+  "errors": [],
+  "diffVsKysely": [],
+  "txRolledBack": true,
+  "pragmas": {
+   "journal_mode": "wal",
+   "synchronous": 1,
+   "foreign_keys": 1
+  }
+ },
+ "mo-noidmap-nofork": {
+  "errors": [],
+  "diffVsKysely": [],
+  "txRolledBack": true,
+  "pragmas": {
+   "journal_mode": "wal",
+   "synchronous": 1,
+   "foreign_keys": 1
+  }
+ },
+ "mo-fields-native": {
+  "errors": [],
+  "diffVsKysely": [],
+  "txRolledBack": true,
+  "pragmas": {
+   "journal_mode": "wal",
+   "synchronous": 1,
+   "foreign_keys": 1
+  }
+ },
+ "mo-qb": {
+  "errors": [],
+  "diffVsKysely": [],
+  "txRolledBack": true,
+  "pragmas": {
+   "journal_mode": "wal",
+   "synchronous": 1,
+   "foreign_keys": 1
+  }
+ },
+ "mo-kysely": {
+  "errors": [],
+  "diffVsKysely": [],
+  "txRolledBack": true,
+  "pragmas": {
+   "journal_mode": "wal",
+   "synchronous": 1,
+   "foreign_keys": 1
+  }
+ },
+ "mo-kysely-percall": {
+  "errors": [],
+  "diffVsKysely": [],
+  "txRolledBack": true,
+  "pragmas": {
+   "journal_mode": "wal",
+   "synchronous": 1,
+   "foreign_keys": 1
+  }
+ },
+ "mo-kysely-plugin": {
+  "errors": [],
+  "diffVsKysely": [],
+  "txRolledBack": true,
+  "pragmas": {
+   "journal_mode": "wal",
+   "synchronous": 1,
+   "foreign_keys": 1
+  }
+ },
+ "kysely": {
+  "errors": [],
+  "diffVsKysely": [],
+  "txRolledBack": true,
+  "pragmas": {
+   "journal_mode": "wal",
+   "synchronous": 1,
+   "foreign_keys": 1
+  }
+ }
+}

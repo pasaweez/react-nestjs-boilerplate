@@ -1,0 +1,13 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "tasks": {
+    "generate": {
+      "outputs": ["src/generated/**"],
+      "inputs": ["prisma/**", "prisma.config.ts"]
+    },
+    "build": { "dependsOn": ["^build", "generate"], "outputs": ["dist/**"] },
+    "test": { "dependsOn": ["^build", "generate"] },
+    "typecheck": { "dependsOn": ["^build", "generate"] },
+    "spec:check": { "dependsOn": ["build"] }
+  }
+}

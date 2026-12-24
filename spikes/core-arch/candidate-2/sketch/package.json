@@ -1,0 +1,15 @@
+{
+  "name": "react-nestjs-boilerplate",
+  "private": true,
+  "scripts": {
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "lint": "oxlint --disable-nested-config --no-error-on-unmatched-pattern && node scripts/check-migrations.ts",
+    "spec:generate": "turbo run spec:generate",
+    "spec:check": "turbo run spec:check",
+    "examples:remove": "node scripts/examples-remove.ts",
+    "secrets:scan": "docker run --rm -v \"$PWD:/repo\" zricethezav/gitleaks:v8.24.3 git /repo --no-banner --redact",
+    "ci": "pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm spec:check && pnpm secrets:scan"
+  }
+}

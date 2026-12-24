@@ -1,0 +1,115 @@
+{
+ "go-playground/validator": {
+  "misses": [
+   "unknown key at root: expected path \"isAdmin\", got []",
+   "unknown key nested: expected path \"user.prefs.role\", got []"
+  ],
+  "path_hit": 24,
+  "path_total": 26,
+  "raw": {
+   "cross: notifyWebhook without webhookUrl": [
+    {
+     "Path": "webhookUrl",
+     "Code": "required_with_notifyWebhook",
+     "Message": "Key: 'WatchArea.webhookUrl' Error:Field validation for 'webhookUrl' failed on the 'required_with_notifyWebhook' tag"
+    }
+   ],
+   "name wrong type": [
+    {
+     "Path": "name",
+     "Code": "json_type",
+     "Message": "json: cannot unmarshal number into Go struct field WatchArea.name of type string"
+    }
+   ],
+   "regions[1] \"jpn\"": [
+    {
+     "Path": "regions[1]",
+     "Code": "regexp_az2",
+     "Message": "Key: 'WatchArea.regions[1]' Error:Field validation for 'regions[1]' failed on the 'regexp_az2' tag"
+    }
+   ],
+   "two errors (name + radiusKm)": [
+    {
+     "Path": "name",
+     "Code": "required",
+     "Message": "Key: 'WatchArea.name' Error:Field validation for 'name' failed on the 'required' tag"
+    },
+    {
+     "Path": "radiusKm",
+     "Code": "lte",
+     "Message": "Key: 'WatchArea.radiusKm' Error:Field validation for 'radiusKm' failed on the 'lte' tag"
+    }
+   ],
+   "unknown key nested": [
+    {
+     "Path": "",
+     "Code": "json_decode",
+     "Message": "json: unknown field \"role\""
+    }
+   ]
+  },
+  "valid_ok": 2,
+  "valid_total": 2
+ },
+ "jsonschema_from_validate_tags": {
+  "bytes": 2322,
+  "contains_enum": false,
+  "contains_maxLength": false,
+  "contains_maximum": false,
+  "contains_pattern": false,
+  "emitter": "github.com/invopop/jsonschema v0.14.0"
+ },
+ "ozzo-validation": {
+  "misses": [
+   "radiusKm 0: expected path \"radiusKm\", got []",
+   "unknown key at root: expected path \"isAdmin\", got []",
+   "unknown key nested: expected path \"user.prefs.role\", got []"
+  ],
+  "path_hit": 23,
+  "path_total": 26,
+  "raw": {
+   "cross: notifyWebhook without webhookUrl": [
+    {
+     "Path": "webhookUrl",
+     "Code": "",
+     "Message": "required when notifyWebhook"
+    }
+   ],
+   "name wrong type": [
+    {
+     "Path": "name",
+     "Code": "json_type",
+     "Message": "json: cannot unmarshal number into Go struct field WatchArea.name of type string"
+    }
+   ],
+   "regions[1] \"jpn\"": [
+    {
+     "Path": "regions[1]",
+     "Code": "validation_match_invalid",
+     "Message": "must be in a valid format"
+    }
+   ],
+   "two errors (name + radiusKm)": [
+    {
+     "Path": "name",
+     "Code": "validation_required",
+     "Message": "cannot be blank"
+    },
+    {
+     "Path": "radiusKm",
+     "Code": "validation_max_less_equal_than_required",
+     "Message": "must be no greater than 2000"
+    }
+   ],
+   "unknown key nested": [
+    {
+     "Path": "",
+     "Code": "json_decode",
+     "Message": "json: unknown field \"role\""
+    }
+   ]
+  },
+  "valid_ok": 2,
+  "valid_total": 2
+ }
+}

@@ -1,0 +1,267 @@
+{
+ "adapter": "express",
+ "date": "2026-12-20T04:04:56.295Z",
+ "rows": [
+  {
+   "name": "browser",
+   "pass": true,
+   "detail": {
+    "version": "161.0.8219.4",
+    "headless": true
+   }
+  },
+  {
+   "name": "SPA at localhost:57020 -> API localhost:57002 [default Lax, same-site (localhost ports differ)]: sign-up, then /private/me with credentials:include",
+   "pass": true,
+   "detail": {
+    "signUp": {
+     "err": null,
+     "id": "gsffuECVNVDAuDpQETt0fMliWScpUbGH"
+    },
+    "privateMe": 200,
+    "cookiesInBrowser": [
+     {
+      "name": "better-auth.session_token",
+      "domain": "localhost",
+      "sameSite": "Lax",
+      "secure": false,
+      "httpOnly": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "  same SPA: preflight + untrusted origin check from the browser [default Lax, same-site (localhost ports differ)]",
+   "pass": true,
+   "detail": {
+    "publicRoute": 200
+   }
+  },
+  {
+   "name": "SPA at 127.0.0.1:57020 -> API localhost:57002 [default Lax, cross-site (127.0.0.1 -> localhost)]: sign-up, then /private/me with credentials:include",
+   "pass": true,
+   "detail": {
+    "signUp": {
+     "err": null,
+     "id": "BbWNfzFLtupoTFzTlDZiAuCayGd5uX1Q"
+    },
+    "privateMe": 401,
+    "cookiesInBrowser": []
+   }
+  },
+  {
+   "name": "  same SPA: preflight + untrusted origin check from the browser [default Lax, cross-site (127.0.0.1 -> localhost)]",
+   "pass": true,
+   "detail": {
+    "publicRoute": 200
+   }
+  },
+  {
+   "name": "SPA at 127.0.0.1:57020 -> API localhost:57002 [SameSite=None + Secure, cross-site]: sign-up, then /private/me with credentials:include",
+   "pass": true,
+   "detail": {
+    "signUp": {
+     "err": null,
+     "id": "mKktSZxssM0WHhhyviNe4x1fGxtZYV3V"
+    },
+    "privateMe": 200,
+    "cookiesInBrowser": [
+     {
+      "name": "__Secure-better-auth.session_token",
+      "domain": "localhost",
+      "sameSite": "None",
+      "secure": true,
+      "httpOnly": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "  same SPA: preflight + untrusted origin check from the browser [SameSite=None + Secure, cross-site]",
+   "pass": true,
+   "detail": {
+    "publicRoute": 200
+   }
+  },
+  {
+   "name": "SPA at 127.0.0.1:57020 -> API localhost:57002 [SameSite=None only (no Secure), cross-site]: sign-up, then /private/me with credentials:include",
+   "pass": true,
+   "detail": {
+    "signUp": {
+     "err": null,
+     "id": "0s7kCiUIBEFqLF42HJjdCC7gzdbOKpcy"
+    },
+    "privateMe": 200,
+    "cookiesInBrowser": [
+     {
+      "name": "better-auth.session_token",
+      "domain": "localhost",
+      "sameSite": "None",
+      "secure": true,
+      "httpOnly": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "  same SPA: preflight + untrusted origin check from the browser [SameSite=None only (no Secure), cross-site]",
+   "pass": true,
+   "detail": {
+    "publicRoute": 200
+   }
+  },
+  {
+   "name": "passkey: virtual authenticator (CDP WebAuthn.addVirtualAuthenticator) in headless Chromium",
+   "pass": true,
+   "detail": {
+    "authId": "<redacted>"
+   }
+  },
+  {
+   "name": "passkey: sign up with password (passkey registration needs a session)",
+   "pass": true
+  },
+  {
+   "name": "passkey: register (ba.passkey.addPasskey)",
+   "pass": true,
+   "detail": {
+    "credentialsOnAuthenticator": 1,
+    "rowFields": [
+     "id",
+     "name",
+     "publicKey",
+     "userId",
+     "credentialID",
+     "counter",
+     "deviceType",
+     "backedUp",
+     "transports",
+     "createdAt",
+     "aaguid"
+    ],
+    "deviceType": "singleDevice",
+    "counter": 1,
+    "transports": "internal"
+   }
+  },
+  {
+   "name": "passkey: sign out, then sign in with passkey (ba.signIn.passkey) -> session",
+   "pass": true,
+   "detail": {
+    "signIn": {
+     "err": null,
+     "user": "session"
+    },
+    "privateMe": 200,
+    "signCountOnAuthenticator": 2
+   }
+  },
+  {
+   "name": "passkey: authenticator with user verification FAILED is rejected",
+   "pass": true,
+   "detail": {
+    "result": {
+     "code": "ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY",
+     "message": "Auth cancelled"
+    },
+    "privateMe": 401
+   }
+  },
+  {
+   "name": "passkey: credential removed from authenticator -> sign-in fails",
+   "pass": true,
+   "detail": {
+    "result": {
+     "code": "ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY",
+     "message": "Auth cancelled"
+    },
+    "privateMe": 401
+   }
+  },
+  {
+   "name": "passkey: what is NOT covered headless",
+   "pass": true,
+   "detail": "conditional UI / autofill (mediation: conditional), real platform authenticators (Touch ID), cross-device (hybrid/QR) flows; only CTAP2 internal virtual device tested"
+  },
+  {
+   "name": "OIDC: full redirect flow, new user (authorize -> mock login -> callback -> SPA with session cookie)",
+   "pass": true,
+   "detail": {
+    "authorizeParams": {
+     "response_type": "code",
+     "scope": "openid email profile",
+     "code_challenge_method": "S256",
+     "hasState": true,
+     "hasNonce": true,
+     "redirect_uri": "http://localhost:57002/api/auth/callback/mock"
+    },
+    "landedOn": "http://localhost:57020/?done=1",
+    "privateMe": 200,
+    "accountRowFields": [
+     "id",
+     "accountId",
+     "providerId",
+     "userId",
+     "accessToken",
+     "refreshToken",
+     "idToken",
+     "accessTokenExpiresAt",
+     "refreshTokenExpiresAt",
+     "scope",
+     "password",
+     "createdAt",
+     "updatedAt"
+    ]
+   }
+  },
+  {
+   "name": "OIDC: existing email/password user whose email is NOT verified + provider email_verified=true -> not linked (account_not_linked)",
+   "pass": true,
+   "detail": {
+    "privateMe": 401,
+    "landedOn": "http://localhost:57020/?err=1&error=account_not_linked",
+    "note": "no silent takeover or merge; link needs the local email verified (or trustedProviders)"
+   }
+  },
+  {
+   "name": "OIDC: linking when the LOCAL email is also verified and provider email_verified=true -> same user id",
+   "pass": true,
+   "detail": {
+    "sameUserId": true,
+    "landedOn": "http://localhost:57020/?done=1"
+   }
+  },
+  {
+   "name": "OIDC: same email but provider email_verified=false -> must NOT link",
+   "pass": true,
+   "detail": {
+    "privateMe": 401,
+    "landedOn": "http://localhost:57020/?err=1&error=account_not_linked"
+   }
+  },
+  {
+   "name": "OIDC: state parameter tampered on callback -> rejected, no session (control: untampered state succeeds)",
+   "pass": true,
+   "detail": {
+    "control": {
+     "callbackStatus": 302,
+     "location": "http://localhost:57020/?done=1",
+     "privateMe": 200
+    },
+    "tampered": {
+     "callbackStatus": 302,
+     "location": "http://localhost:57002/api/auth/error?error=state_mismatch",
+     "privateMe": 401
+    }
+   }
+  },
+  {
+   "name": "OIDC: callback with missing state -> rejected",
+   "pass": true,
+   "detail": {
+    "status": 302,
+    "location": "http://localhost:57002/api/auth/error?error=state_not_found"
+   }
+  }
+ ]
+}

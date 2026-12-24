@@ -1,0 +1,158 @@
+### --method tools/list
+{
+  "tools": [
+    {
+      "name": "add_watch_area",
+      "description": "Save a watch area; alerts fire for quakes inside it",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "maximum": 90,
+            "minimum": -90,
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number"
+          },
+          "minMagnitude": {
+            "maximum": 10,
+            "minimum": 0,
+            "type": "number"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "radiusKm": {
+            "maximum": 500,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "lat",
+          "lon",
+          "radiusKm",
+          "minMagnitude"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "quakes_near",
+      "description": "List quakes within radiusKm of a point with magnitude >= minMag",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "maximum": 90,
+            "minimum": -90,
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number"
+          },
+          "minMag": {
+            "default": 0,
+            "maximum": 10,
+            "minimum": 0,
+            "type": "number"
+          },
+          "radiusKm": {
+            "maximum": 20000,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lon",
+          "radiusKm"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    }
+  ]
+}
+exit=0
+### --method tools/call --tool-name quakes_near --tool-arg lat=35.6 lon=139.7 radiusKm=100 minMag=4
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"quakes\":[{\"id\":\"tokyo1\",\"mag\":5.4,\"place\":\"10 km E of Tokyo\",\"time\":1766100000000,\"lat\":35.7,\"lon\":139.8,\"distanceKm\":14}]}"
+    }
+  ],
+  "structuredContent": {
+    "quakes": [
+      {
+        "id": "tokyo1",
+        "mag": 5.4,
+        "place": "10 km E of Tokyo",
+        "time": 1766100000000,
+        "lat": 35.7,
+        "lon": 139.8,
+        "distanceKm": 14
+      }
+    ]
+  }
+}
+exit=0
+### --method tools/call --tool-name add_watch_area --tool-arg name=Tokyo lat=35.6 lon=139.7 radiusKm=100 minMagnitude=4
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"id\":3,\"lat\":35.6,\"lon\":139.7,\"minMagnitude\":4,\"name\":\"Tokyo\",\"radiusKm\":100}"
+    }
+  ],
+  "structuredContent": {
+    "id": 3,
+    "lat": 35.6,
+    "lon": 139.7,
+    "minMagnitude": 4,
+    "name": "Tokyo",
+    "radiusKm": 100
+  }
+}
+exit=0
+### --method resources/templates/list
+{
+  "resourceTemplates": [
+    {
+      "name": "quake",
+      "uriTemplate": "quake://{id}",
+      "description": "One quake by id",
+      "mimeType": "application/json"
+    }
+  ]
+}
+exit=0
+### --method resources/read --uri quake://tokyo1
+{
+  "contents": [
+    {
+      "uri": "quake://tokyo1",
+      "mimeType": "application/json",
+      "text": "{\"id\":\"tokyo1\",\"mag\":5.4,\"place\":\"10 km E of Tokyo\",\"time\":1766100000000,\"lat\":35.7,\"lon\":139.8}"
+    }
+  ]
+}
+exit=0

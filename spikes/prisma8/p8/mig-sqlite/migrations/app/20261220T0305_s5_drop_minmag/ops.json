@@ -1,0 +1,50 @@
+[
+  {
+    "id": "dropColumn.watch_areas.min_magnitude",
+    "label": "Drop column \"min_magnitude\" from \"watch_areas\"",
+    "summary": "Drops column min_magnitude on watch_areas which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "min_magnitude",
+        "table": "watch_areas"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"min_magnitude\" exists on \"watch_areas\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "watch_areas",
+          "min_magnitude"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"min_magnitude\" on \"watch_areas\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"min_magnitude\" from \"watch_areas\"",
+        "sql": "ALTER TABLE \"watch_areas\" DROP COLUMN \"min_magnitude\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"min_magnitude\" is gone from \"watch_areas\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "watch_areas",
+          "min_magnitude"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"min_magnitude\" on \"watch_areas\""
+        }
+      }
+    ]
+  }
+]

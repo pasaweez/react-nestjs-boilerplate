@@ -1,0 +1,1651 @@
+[
+  {
+    "id": "collection.alerts.create",
+    "label": "Create collection alerts",
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "collection alerts does not exist",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "alerts"
+        },
+        "expect": "notExists",
+        "object": "collection \"alerts\""
+      }
+    ],
+    "execute": [
+      {
+        "description": "create collection alerts",
+        "command": {
+          "kind": "createCollection",
+          "collection": "alerts",
+          "validator": {
+            "$jsonSchema": {
+              "additionalProperties": false,
+              "bsonType": "object",
+              "properties": {
+                "_id": {
+                  "bsonType": "objectId"
+                },
+                "areaId": {
+                  "bsonType": "objectId"
+                },
+                "quakeId": {
+                  "bsonType": "string"
+                },
+                "sentAt": {
+                  "bsonType": "date"
+                }
+              },
+              "required": [
+                "_id",
+                "areaId",
+                "quakeId",
+                "sentAt"
+              ]
+            }
+          },
+          "validationLevel": "strict",
+          "validationAction": "error"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "collection alerts exists with the options it is created with",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "alerts"
+            },
+            {
+              "kind": "field",
+              "field": "type",
+              "op": "$eq",
+              "value": "collection"
+            },
+            {
+              "kind": "field",
+              "field": "options.validator",
+              "op": "$eq",
+              "value": {
+                "$jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "objectId"
+                    },
+                    "areaId": {
+                      "bsonType": "objectId"
+                    },
+                    "quakeId": {
+                      "bsonType": "string"
+                    },
+                    "sentAt": {
+                      "bsonType": "date"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "areaId",
+                    "quakeId",
+                    "sentAt"
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "field": "options.validationLevel",
+              "op": "$eq",
+              "value": "strict"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationAction",
+              "op": "$eq",
+              "value": "error"
+            },
+            {
+              "kind": "exists",
+              "field": "options.capped",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.size",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.max",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.timeseries",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.collation",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.changeStreamPreAndPostImages",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.clusteredIndex",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.viewOn",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.pipeline",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.expireAfterSeconds",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.storageEngine",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.indexOptionDefaults",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.encryptedFields",
+              "exists": false
+            }
+          ]
+        },
+        "expect": "exists",
+        "object": "collection \"alerts\""
+      }
+    ]
+  },
+  {
+    "id": "collection.quakes.create",
+    "label": "Create collection quakes",
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "collection quakes does not exist",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "quakes"
+        },
+        "expect": "notExists",
+        "object": "collection \"quakes\""
+      }
+    ],
+    "execute": [
+      {
+        "description": "create collection quakes",
+        "command": {
+          "kind": "createCollection",
+          "collection": "quakes",
+          "validator": {
+            "$jsonSchema": {
+              "additionalProperties": false,
+              "bsonType": "object",
+              "properties": {
+                "_id": {
+                  "bsonType": "string"
+                },
+                "lat": {
+                  "bsonType": "double"
+                },
+                "lon": {
+                  "bsonType": "double"
+                },
+                "mag": {
+                  "bsonType": "double"
+                },
+                "place": {
+                  "bsonType": "string"
+                },
+                "time": {
+                  "bsonType": "date"
+                }
+              },
+              "required": [
+                "_id",
+                "lat",
+                "lon",
+                "mag",
+                "place",
+                "time"
+              ]
+            }
+          },
+          "validationLevel": "strict",
+          "validationAction": "error"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "collection quakes exists with the options it is created with",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "quakes"
+            },
+            {
+              "kind": "field",
+              "field": "type",
+              "op": "$eq",
+              "value": "collection"
+            },
+            {
+              "kind": "field",
+              "field": "options.validator",
+              "op": "$eq",
+              "value": {
+                "$jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "string"
+                    },
+                    "lat": {
+                      "bsonType": "double"
+                    },
+                    "lon": {
+                      "bsonType": "double"
+                    },
+                    "mag": {
+                      "bsonType": "double"
+                    },
+                    "place": {
+                      "bsonType": "string"
+                    },
+                    "time": {
+                      "bsonType": "date"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "lat",
+                    "lon",
+                    "mag",
+                    "place",
+                    "time"
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "field": "options.validationLevel",
+              "op": "$eq",
+              "value": "strict"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationAction",
+              "op": "$eq",
+              "value": "error"
+            },
+            {
+              "kind": "exists",
+              "field": "options.capped",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.size",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.max",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.timeseries",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.collation",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.changeStreamPreAndPostImages",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.clusteredIndex",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.viewOn",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.pipeline",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.expireAfterSeconds",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.storageEngine",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.indexOptionDefaults",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.encryptedFields",
+              "exists": false
+            }
+          ]
+        },
+        "expect": "exists",
+        "object": "collection \"quakes\""
+      }
+    ]
+  },
+  {
+    "id": "collection.users.create",
+    "label": "Create collection users",
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "collection users does not exist",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "users"
+        },
+        "expect": "notExists",
+        "object": "collection \"users\""
+      }
+    ],
+    "execute": [
+      {
+        "description": "create collection users",
+        "command": {
+          "kind": "createCollection",
+          "collection": "users",
+          "validator": {
+            "$jsonSchema": {
+              "additionalProperties": false,
+              "bsonType": "object",
+              "properties": {
+                "_id": {
+                  "bsonType": "objectId"
+                },
+                "createdAt": {
+                  "bsonType": "date"
+                },
+                "email": {
+                  "bsonType": "string"
+                }
+              },
+              "required": [
+                "_id",
+                "createdAt",
+                "email"
+              ]
+            }
+          },
+          "validationLevel": "strict",
+          "validationAction": "error"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "collection users exists with the options it is created with",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "users"
+            },
+            {
+              "kind": "field",
+              "field": "type",
+              "op": "$eq",
+              "value": "collection"
+            },
+            {
+              "kind": "field",
+              "field": "options.validator",
+              "op": "$eq",
+              "value": {
+                "$jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "objectId"
+                    },
+                    "createdAt": {
+                      "bsonType": "date"
+                    },
+                    "email": {
+                      "bsonType": "string"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "createdAt",
+                    "email"
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "field": "options.validationLevel",
+              "op": "$eq",
+              "value": "strict"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationAction",
+              "op": "$eq",
+              "value": "error"
+            },
+            {
+              "kind": "exists",
+              "field": "options.capped",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.size",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.max",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.timeseries",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.collation",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.changeStreamPreAndPostImages",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.clusteredIndex",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.viewOn",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.pipeline",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.expireAfterSeconds",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.storageEngine",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.indexOptionDefaults",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.encryptedFields",
+              "exists": false
+            }
+          ]
+        },
+        "expect": "exists",
+        "object": "collection \"users\""
+      }
+    ]
+  },
+  {
+    "id": "collection.watch_areas.create",
+    "label": "Create collection watch_areas",
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "collection watch_areas does not exist",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "watch_areas"
+        },
+        "expect": "notExists",
+        "object": "collection \"watch_areas\""
+      }
+    ],
+    "execute": [
+      {
+        "description": "create collection watch_areas",
+        "command": {
+          "kind": "createCollection",
+          "collection": "watch_areas",
+          "validator": {
+            "$jsonSchema": {
+              "additionalProperties": false,
+              "bsonType": "object",
+              "properties": {
+                "_id": {
+                  "bsonType": "objectId"
+                },
+                "lat": {
+                  "bsonType": "double"
+                },
+                "lon": {
+                  "bsonType": "double"
+                },
+                "minMagnitude": {
+                  "bsonType": "double"
+                },
+                "name": {
+                  "bsonType": "string"
+                },
+                "radiusKm": {
+                  "bsonType": "double"
+                },
+                "userId": {
+                  "bsonType": "objectId"
+                }
+              },
+              "required": [
+                "_id",
+                "lat",
+                "lon",
+                "minMagnitude",
+                "name",
+                "radiusKm",
+                "userId"
+              ]
+            }
+          },
+          "validationLevel": "strict",
+          "validationAction": "error"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "collection watch_areas exists with the options it is created with",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "watch_areas"
+            },
+            {
+              "kind": "field",
+              "field": "type",
+              "op": "$eq",
+              "value": "collection"
+            },
+            {
+              "kind": "field",
+              "field": "options.validator",
+              "op": "$eq",
+              "value": {
+                "$jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "objectId"
+                    },
+                    "lat": {
+                      "bsonType": "double"
+                    },
+                    "lon": {
+                      "bsonType": "double"
+                    },
+                    "minMagnitude": {
+                      "bsonType": "double"
+                    },
+                    "name": {
+                      "bsonType": "string"
+                    },
+                    "radiusKm": {
+                      "bsonType": "double"
+                    },
+                    "userId": {
+                      "bsonType": "objectId"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "lat",
+                    "lon",
+                    "minMagnitude",
+                    "name",
+                    "radiusKm",
+                    "userId"
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "field": "options.validationLevel",
+              "op": "$eq",
+              "value": "strict"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationAction",
+              "op": "$eq",
+              "value": "error"
+            },
+            {
+              "kind": "exists",
+              "field": "options.capped",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.size",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.max",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.timeseries",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.collation",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.changeStreamPreAndPostImages",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.clusteredIndex",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.viewOn",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.pipeline",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.expireAfterSeconds",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.storageEngine",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.indexOptionDefaults",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.encryptedFields",
+              "exists": false
+            }
+          ]
+        },
+        "expect": "exists",
+        "object": "collection \"watch_areas\""
+      }
+    ]
+  },
+  {
+    "id": "index.alerts.create(areaId_1)",
+    "label": "Create index areaId_1 on alerts (areaId:1)",
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "no index named areaId_1 exists on alerts",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "alerts"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "areaId_1"
+        },
+        "expect": "notExists",
+        "object": "an index named \"areaId_1\" in \"alerts\""
+      },
+      {
+        "description": "no index with the same keys and options exists on alerts",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "alerts"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "key",
+              "op": "$eq",
+              "value": {
+                "areaId": 1
+              }
+            },
+            {
+              "kind": "not",
+              "expr": {
+                "kind": "field",
+                "field": "unique",
+                "op": "$eq",
+                "value": true
+              }
+            },
+            {
+              "kind": "not",
+              "expr": {
+                "kind": "field",
+                "field": "sparse",
+                "op": "$eq",
+                "value": true
+              }
+            },
+            {
+              "kind": "exists",
+              "field": "expireAfterSeconds",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "partialFilterExpression",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "wildcardProjection",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "collation",
+              "exists": false
+            }
+          ]
+        },
+        "expect": "notExists",
+        "object": "an index on { areaId: 1 } in \"alerts\""
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index areaId_1 on alerts",
+        "command": {
+          "kind": "createIndex",
+          "collection": "alerts",
+          "keys": [
+            {
+              "direction": 1,
+              "field": "areaId"
+            }
+          ],
+          "name": "areaId_1"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "index areaId_1 exists on alerts",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "alerts"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "areaId_1"
+            },
+            {
+              "kind": "and",
+              "exprs": [
+                {
+                  "kind": "field",
+                  "field": "key",
+                  "op": "$eq",
+                  "value": {
+                    "areaId": 1
+                  }
+                },
+                {
+                  "kind": "not",
+                  "expr": {
+                    "kind": "field",
+                    "field": "unique",
+                    "op": "$eq",
+                    "value": true
+                  }
+                },
+                {
+                  "kind": "not",
+                  "expr": {
+                    "kind": "field",
+                    "field": "sparse",
+                    "op": "$eq",
+                    "value": true
+                  }
+                },
+                {
+                  "kind": "exists",
+                  "field": "expireAfterSeconds",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "partialFilterExpression",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "wildcardProjection",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "collation",
+                  "exists": false
+                }
+              ]
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  },
+  {
+    "id": "index.quakes.create(mag_1)",
+    "label": "Create index mag_1 on quakes (mag:1)",
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "no index named mag_1 exists on quakes",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "quakes"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "mag_1"
+        },
+        "expect": "notExists",
+        "object": "an index named \"mag_1\" in \"quakes\""
+      },
+      {
+        "description": "no index with the same keys and options exists on quakes",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "quakes"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "key",
+              "op": "$eq",
+              "value": {
+                "mag": 1
+              }
+            },
+            {
+              "kind": "not",
+              "expr": {
+                "kind": "field",
+                "field": "unique",
+                "op": "$eq",
+                "value": true
+              }
+            },
+            {
+              "kind": "not",
+              "expr": {
+                "kind": "field",
+                "field": "sparse",
+                "op": "$eq",
+                "value": true
+              }
+            },
+            {
+              "kind": "exists",
+              "field": "expireAfterSeconds",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "partialFilterExpression",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "wildcardProjection",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "collation",
+              "exists": false
+            }
+          ]
+        },
+        "expect": "notExists",
+        "object": "an index on { mag: 1 } in \"quakes\""
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index mag_1 on quakes",
+        "command": {
+          "kind": "createIndex",
+          "collection": "quakes",
+          "keys": [
+            {
+              "direction": 1,
+              "field": "mag"
+            }
+          ],
+          "name": "mag_1"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "index mag_1 exists on quakes",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "quakes"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "mag_1"
+            },
+            {
+              "kind": "and",
+              "exprs": [
+                {
+                  "kind": "field",
+                  "field": "key",
+                  "op": "$eq",
+                  "value": {
+                    "mag": 1
+                  }
+                },
+                {
+                  "kind": "not",
+                  "expr": {
+                    "kind": "field",
+                    "field": "unique",
+                    "op": "$eq",
+                    "value": true
+                  }
+                },
+                {
+                  "kind": "not",
+                  "expr": {
+                    "kind": "field",
+                    "field": "sparse",
+                    "op": "$eq",
+                    "value": true
+                  }
+                },
+                {
+                  "kind": "exists",
+                  "field": "expireAfterSeconds",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "partialFilterExpression",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "wildcardProjection",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "collation",
+                  "exists": false
+                }
+              ]
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  },
+  {
+    "id": "index.quakes.create(time_1)",
+    "label": "Create index time_1 on quakes (time:1)",
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "no index named time_1 exists on quakes",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "quakes"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "time_1"
+        },
+        "expect": "notExists",
+        "object": "an index named \"time_1\" in \"quakes\""
+      },
+      {
+        "description": "no index with the same keys and options exists on quakes",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "quakes"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "key",
+              "op": "$eq",
+              "value": {
+                "time": 1
+              }
+            },
+            {
+              "kind": "not",
+              "expr": {
+                "kind": "field",
+                "field": "unique",
+                "op": "$eq",
+                "value": true
+              }
+            },
+            {
+              "kind": "not",
+              "expr": {
+                "kind": "field",
+                "field": "sparse",
+                "op": "$eq",
+                "value": true
+              }
+            },
+            {
+              "kind": "exists",
+              "field": "expireAfterSeconds",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "partialFilterExpression",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "wildcardProjection",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "collation",
+              "exists": false
+            }
+          ]
+        },
+        "expect": "notExists",
+        "object": "an index on { time: 1 } in \"quakes\""
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index time_1 on quakes",
+        "command": {
+          "kind": "createIndex",
+          "collection": "quakes",
+          "keys": [
+            {
+              "direction": 1,
+              "field": "time"
+            }
+          ],
+          "name": "time_1"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "index time_1 exists on quakes",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "quakes"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "time_1"
+            },
+            {
+              "kind": "and",
+              "exprs": [
+                {
+                  "kind": "field",
+                  "field": "key",
+                  "op": "$eq",
+                  "value": {
+                    "time": 1
+                  }
+                },
+                {
+                  "kind": "not",
+                  "expr": {
+                    "kind": "field",
+                    "field": "unique",
+                    "op": "$eq",
+                    "value": true
+                  }
+                },
+                {
+                  "kind": "not",
+                  "expr": {
+                    "kind": "field",
+                    "field": "sparse",
+                    "op": "$eq",
+                    "value": true
+                  }
+                },
+                {
+                  "kind": "exists",
+                  "field": "expireAfterSeconds",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "partialFilterExpression",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "wildcardProjection",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "collation",
+                  "exists": false
+                }
+              ]
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  },
+  {
+    "id": "index.users.create(email_1)",
+    "label": "Create index email_1 on users (email:1)",
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "no index named email_1 exists on users",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "users"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "email_1"
+        },
+        "expect": "notExists",
+        "object": "an index named \"email_1\" in \"users\""
+      },
+      {
+        "description": "no index with the same keys and options exists on users",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "users"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "key",
+              "op": "$eq",
+              "value": {
+                "email": 1
+              }
+            },
+            {
+              "kind": "field",
+              "field": "unique",
+              "op": "$eq",
+              "value": true
+            },
+            {
+              "kind": "not",
+              "expr": {
+                "kind": "field",
+                "field": "sparse",
+                "op": "$eq",
+                "value": true
+              }
+            },
+            {
+              "kind": "exists",
+              "field": "expireAfterSeconds",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "partialFilterExpression",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "wildcardProjection",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "collation",
+              "exists": false
+            }
+          ]
+        },
+        "expect": "notExists",
+        "object": "an index on { email: 1 } in \"users\""
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index email_1 on users",
+        "command": {
+          "kind": "createIndex",
+          "collection": "users",
+          "keys": [
+            {
+              "direction": 1,
+              "field": "email"
+            }
+          ],
+          "unique": true,
+          "name": "email_1"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "index email_1 exists on users",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "users"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "email_1"
+            },
+            {
+              "kind": "and",
+              "exprs": [
+                {
+                  "kind": "field",
+                  "field": "key",
+                  "op": "$eq",
+                  "value": {
+                    "email": 1
+                  }
+                },
+                {
+                  "kind": "field",
+                  "field": "unique",
+                  "op": "$eq",
+                  "value": true
+                },
+                {
+                  "kind": "not",
+                  "expr": {
+                    "kind": "field",
+                    "field": "sparse",
+                    "op": "$eq",
+                    "value": true
+                  }
+                },
+                {
+                  "kind": "exists",
+                  "field": "expireAfterSeconds",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "partialFilterExpression",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "wildcardProjection",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "collation",
+                  "exists": false
+                }
+              ]
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  },
+  {
+    "id": "index.watch_areas.create(userId_1)",
+    "label": "Create index userId_1 on watch_areas (userId:1)",
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "no index named userId_1 exists on watch_areas",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "watch_areas"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "userId_1"
+        },
+        "expect": "notExists",
+        "object": "an index named \"userId_1\" in \"watch_areas\""
+      },
+      {
+        "description": "no index with the same keys and options exists on watch_areas",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "watch_areas"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "key",
+              "op": "$eq",
+              "value": {
+                "userId": 1
+              }
+            },
+            {
+              "kind": "not",
+              "expr": {
+                "kind": "field",
+                "field": "unique",
+                "op": "$eq",
+                "value": true
+              }
+            },
+            {
+              "kind": "not",
+              "expr": {
+                "kind": "field",
+                "field": "sparse",
+                "op": "$eq",
+                "value": true
+              }
+            },
+            {
+              "kind": "exists",
+              "field": "expireAfterSeconds",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "partialFilterExpression",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "wildcardProjection",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "collation",
+              "exists": false
+            }
+          ]
+        },
+        "expect": "notExists",
+        "object": "an index on { userId: 1 } in \"watch_areas\""
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index userId_1 on watch_areas",
+        "command": {
+          "kind": "createIndex",
+          "collection": "watch_areas",
+          "keys": [
+            {
+              "direction": 1,
+              "field": "userId"
+            }
+          ],
+          "name": "userId_1"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "index userId_1 exists on watch_areas",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "watch_areas"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "userId_1"
+            },
+            {
+              "kind": "and",
+              "exprs": [
+                {
+                  "kind": "field",
+                  "field": "key",
+                  "op": "$eq",
+                  "value": {
+                    "userId": 1
+                  }
+                },
+                {
+                  "kind": "not",
+                  "expr": {
+                    "kind": "field",
+                    "field": "unique",
+                    "op": "$eq",
+                    "value": true
+                  }
+                },
+                {
+                  "kind": "not",
+                  "expr": {
+                    "kind": "field",
+                    "field": "sparse",
+                    "op": "$eq",
+                    "value": true
+                  }
+                },
+                {
+                  "kind": "exists",
+                  "field": "expireAfterSeconds",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "partialFilterExpression",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "wildcardProjection",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "collation",
+                  "exists": false
+                }
+              ]
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  }
+]

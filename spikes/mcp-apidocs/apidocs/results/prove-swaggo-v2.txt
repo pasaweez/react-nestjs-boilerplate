@@ -1,0 +1,18 @@
+--- step 1: baseline (expect OK)
+[swaggo-v2] OK: generated spec matches specs/swaggo-v2.openapi.yaml
+--- step 2: changed one response field in swaggo-v2/main.go without updating the committed spec (expect DRIFT, exit 1)
+[swaggo-v2] DRIFT: generated spec differs from specs/swaggo-v2.openapi.yaml:
+--- specs/swaggo-v2.openapi.yaml	2026-12-19 21:46:44
++++ /tmp/drift-swaggo-v2-38125.out	2026-12-19 21:47:31
+@@ -80,7 +80,7 @@
+           type: number
+         mag:
+           type: number
+-        place:
++        placeName:
+           type: string
+         time:
+           type: integer
+--- step 3: reverted (expect OK)
+[swaggo-v2] OK: generated spec matches specs/swaggo-v2.openapi.yaml
+RESULT swaggo-v2 baseline=0 mutated=1 reverted=0 (want 0,1,0)

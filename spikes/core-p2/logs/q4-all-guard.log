@@ -1,0 +1,9 @@
+== ALL=1 with commitGuard
+mutex {"journal":{"journal_mode":"wal"},"busy":{"timeout":5000}}
+interactive rollback {"tx":"rolled back","overlap":500,"reportedOk":500,"surviving":500,"lost":0,"txRowsLeft":0,"errs":{}}
+failing nested write {"tx":"rolled back","overlap":35,"reportedOk":500,"surviving":500,"lost":0,"txRowsLeft":0,"errs":{}}
+failing batch {"tx":"rolled back","overlap":500,"reportedOk":500,"surviving":500,"lost":0,"txRowsLeft":0,"errs":{}}
+2000 inserts sequential ms [184,184,188] rows 2000
+2000 inserts concurrent ms [233,194,201] rows 2000
+{"variant":"mutex","c":"maxwait","waiter":"P2028: Transaction API error: Unable to start a transaction in the given time.","holder":"ok","result":"see waiter","plainAfter":"ok","txAfter":"ok","rows":1,"ms":1528,"rollbacks":1,"commits":2}
+{"variant":"mutex","c":"tx-timeout","result":"P2028: tion was 500 ms, however 1504 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.","plainAfter":"ok","txAfter":"ok","rows":1,"ms":1533,"rollbacks":1,"commits":1}

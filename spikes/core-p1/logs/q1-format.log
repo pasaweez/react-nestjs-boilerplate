@@ -1,0 +1,34 @@
+[
+  {
+    eventType: 'user.created',
+    eventId: 'a5fd86b4-c966-44a9-ac2d-a9264d5f9151',
+    lockedUntil: '2026-12-22T06:26:47.931+00:00',
+    t: 'text',
+    createdAt: '2026-12-22T06:26:47.931+00:00',
+    payload: '{"id":"52dba5e7-0aec-4db7-b161-dadb4475dabc","email":"a@example.test"}'
+  },
+  {
+    eventType: 'by-prisma',
+    eventId: 'p',
+    lockedUntil: '2026-12-22T06:26:47.938+00:00',
+    t: 'text',
+    createdAt: '2026-12-22T06:26:47.938+00:00',
+    payload: '{}'
+  }
+]
+claimed: [
+  { eventType: 'user.created', lockedUntil: 2026-12-22T06:26:53.123Z },
+  { eventType: 'by-prisma', lockedUntil: 2026-12-22T06:26:53.126Z }
+]
+[
+  {
+    eventType: 'user.created',
+    lockedUntil: '2026-12-22T06:26:53.123+00:00',
+    t: 'text'
+  },
+  {
+    eventType: 'by-prisma',
+    lockedUntil: '2026-12-22T06:26:53.126+00:00',
+    t: 'text'
+  }
+]

@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-19T16:19:21.928Z",
+  "out": {
+    "fetch": {
+      "generateMs": [
+        5238,
+        3536,
+        4205,
+        5105,
+        3054
+      ],
+      "generateMedian": 4205,
+      "generatedLines": 270,
+      "buildStatus": 0,
+      "bundleGzipBytes": 3130,
+      "tscCleanStatus": 0,
+      "tscWrongFieldStatus": 2,
+      "tscWrongFieldMsg": [
+        "src/bad.ts(5,63): error TS2561: Object literal may only specify known properties, but 'emial' does not exist in type '{ email: string; password: string; } & {}'. Did you mean to write 'email'?"
+      ]
+    },
+    "orval": {
+      "generateMs": [
+        2537,
+        2012,
+        2672,
+        2399,
+        2301
+      ],
+      "generateMedian": 2399,
+      "generatedLines": 313,
+      "buildStatus": 0,
+      "bundleGzipBytes": 833,
+      "tscCleanStatus": 0,
+      "tscWrongFieldStatus": 2,
+      "tscWrongFieldMsg": [
+        "src/bad.ts(2,9): error TS2561: Object literal may only specify known properties, but 'emial' does not exist in type 'LoginInput'. Did you mean to write 'email'?"
+      ]
+    },
+    "heyapi": {
+      "generateMs": [
+        2335,
+        1769,
+        2199,
+        1841,
+        2516
+      ],
+      "generateMedian": 2199,
+      "generatedLines": 2186,
+      "buildStatus": 0,
+      "bundleGzipBytes": 4574,
+      "tscCleanStatus": 0,
+      "tscWrongFieldStatus": 2,
+      "tscWrongFieldMsg": [
+        "src/bad.ts(2,17): error TS2561: Object literal may only specify known properties, but 'emial' does not exist in type 'LoginInput'. Did you mean to write 'email'?"
+      ]
+    }
+  }
+}

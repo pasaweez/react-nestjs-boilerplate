@@ -1,0 +1,224 @@
+{
+  "type": "object",
+  "required": [
+    "name",
+    "center",
+    "radiusKm",
+    "minMagnitude",
+    "regions",
+    "tags",
+    "active",
+    "severity",
+    "cooldownMinutes",
+    "schedule",
+    "user"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "center": {
+      "type": "object",
+      "required": [
+        "lat",
+        "lon"
+      ],
+      "properties": {
+        "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "lon": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        }
+      },
+      "additionalProperties": false
+    },
+    "radiusKm": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 2000
+    },
+    "minMagnitude": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "maxMagnitude": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "depthMaxKm": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 700
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$"
+      },
+      "maxItems": 10
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 24
+      },
+      "maxItems": 5
+    },
+    "active": {
+      "type": "boolean"
+    },
+    "severity": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "minor"
+        },
+        {
+          "type": "string",
+          "const": "moderate"
+        },
+        {
+          "type": "string",
+          "const": "major"
+        }
+      ]
+    },
+    "cooldownMinutes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1440
+    },
+    "webhookUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "schedule": {
+      "type": "object",
+      "required": [
+        "quietHours"
+      ],
+      "properties": {
+        "quietHours": {
+          "type": "object",
+          "required": [
+            "start",
+            "end"
+          ],
+          "properties": {
+            "start": {
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+            },
+            "end": {
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "user": {
+      "type": "object",
+      "required": [
+        "email",
+        "displayName",
+        "locale",
+        "prefs"
+      ],
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "locale": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "en"
+            },
+            {
+              "type": "string",
+              "const": "th"
+            },
+            {
+              "type": "string",
+              "const": "ja"
+            }
+          ]
+        },
+        "prefs": {
+          "type": "object",
+          "required": [
+            "units",
+            "digest",
+            "notifyEmail",
+            "notifyWebhook"
+          ],
+          "properties": {
+            "units": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "km"
+                },
+                {
+                  "type": "string",
+                  "const": "mi"
+                }
+              ]
+            },
+            "digest": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "off"
+                },
+                {
+                  "type": "string",
+                  "const": "daily"
+                },
+                {
+                  "type": "string",
+                  "const": "weekly"
+                }
+              ]
+            },
+            "notifyEmail": {
+              "type": "boolean"
+            },
+            "notifyWebhook": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

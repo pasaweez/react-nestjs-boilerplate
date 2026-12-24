@@ -1,0 +1,14 @@
+[
+ {
+  "drop": "users"
+ },
+ {
+  "drop": "watch_areas"
+ },
+ {
+  "drop": "quakes"
+ },
+ {
+  "drop": "alerts"
+ }
+]

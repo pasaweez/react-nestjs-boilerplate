@@ -1,0 +1,535 @@
+{
+  "openapi": "3.1.0",
+  "paths": {
+    "/areas": {
+      "post": {
+        "description": "Alerts fire when readings inside the area pass a threshold.",
+        "operationId": "createArea",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchAreaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchAreaResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a watch area",
+        "tags": [
+          "areas"
+        ]
+      }
+    },
+    "/public/stations": {
+      "get": {
+        "description": "Filter by district and minimum PM2.5, 20 per page.",
+        "operationId": "listStations",
+        "parameters": [
+          {
+            "name": "district",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 60,
+              "type": "string"
+            }
+          },
+          {
+            "name": "minPm25",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000,
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationsPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed"
+          }
+        },
+        "summary": "List air-quality stations",
+        "tags": [
+          "stations"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Weather Watch API",
+    "description": "Watch areas and air-quality stations.",
+    "version": "0.1.0",
+    "contact": {
+      "name": "Maintainers",
+      "url": "https://example.com/contact",
+      "email": "maintainers@example.com"
+    }
+  },
+  "tags": [
+    {
+      "name": "areas",
+      "description": "Watch areas"
+    },
+    {
+      "name": "stations",
+      "description": "Public stations"
+    }
+  ],
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "WatchAreaDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "radiusKm": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "alerts": {
+            "type": "object",
+            "properties": {
+              "pm25": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "temperatureMax": {
+                "type": "number",
+                "minimum": -50,
+                "maximum": 60
+              },
+              "temperatureMin": {
+                "type": "number",
+                "minimum": -50,
+                "maximum": 60
+              },
+              "windGust": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 300
+              },
+              "rain": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 500
+              }
+            },
+            "required": [
+              "pm25",
+              "temperatureMax",
+              "windGust",
+              "rain"
+            ],
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24
+            }
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "severe"
+            ]
+          },
+          "cooldownMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "webhookUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "quietHours": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              "end": {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          },
+          "prefs": {
+            "type": "object",
+            "properties": {
+              "units": {
+                "type": "string",
+                "enum": [
+                  "metric",
+                  "imperial"
+                ]
+              },
+              "digest": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "daily",
+                  "weekly"
+                ]
+              },
+              "notifyEmail": {
+                "type": "boolean"
+              },
+              "notifyWebhook": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "units",
+              "digest",
+              "notifyEmail",
+              "notifyWebhook"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "lat",
+          "lon",
+          "radiusKm",
+          "alerts",
+          "tags",
+          "severity",
+          "cooldownMinutes",
+          "quietHours",
+          "prefs"
+        ],
+        "additionalProperties": false
+      },
+      "WatchAreaResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "radiusKm": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "alerts": {
+            "type": "object",
+            "properties": {
+              "pm25": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "temperatureMax": {
+                "type": "number",
+                "minimum": -50,
+                "maximum": 60
+              },
+              "temperatureMin": {
+                "type": "number",
+                "minimum": -50,
+                "maximum": 60
+              },
+              "windGust": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 300
+              },
+              "rain": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 500
+              }
+            },
+            "required": [
+              "pm25",
+              "temperatureMax",
+              "windGust",
+              "rain"
+            ],
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24
+            }
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "severe"
+            ]
+          },
+          "cooldownMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "webhookUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "quietHours": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              "end": {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          },
+          "prefs": {
+            "type": "object",
+            "properties": {
+              "units": {
+                "type": "string",
+                "enum": [
+                  "metric",
+                  "imperial"
+                ]
+              },
+              "digest": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "daily",
+                  "weekly"
+                ]
+              },
+              "notifyEmail": {
+                "type": "boolean"
+              },
+              "notifyWebhook": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "units",
+              "digest",
+              "notifyEmail",
+              "notifyWebhook"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "name",
+          "lat",
+          "lon",
+          "radiusKm",
+          "alerts",
+          "tags",
+          "severity",
+          "cooldownMinutes",
+          "quietHours",
+          "prefs"
+        ]
+      },
+      "StationsPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "district": {
+                  "type": "string"
+                },
+                "pm25": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "district",
+                "pm25"
+              ]
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "echo": {
+            "type": "object",
+            "properties": {
+              "district": {
+                "type": "string"
+              },
+              "minPm25": {
+                "type": "number"
+              },
+              "page": {
+                "type": "number"
+              },
+              "minPm25Type": {
+                "type": "string"
+              },
+              "pageType": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "page",
+              "minPm25Type",
+              "pageType"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "total",
+          "echo"
+        ]
+      }
+    }
+  }
+}

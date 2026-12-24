@@ -1,0 +1,72 @@
+{
+  "name": "@rnb/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:jest": "NODE_OPTIONS=--experimental-vm-modules jest",
+    "start": "node dist/main.js",
+    "lint": "oxlint -c ../../.oxlintrc.json --type-aware src",
+    "format:check": "oxfmt --check -c ../../.oxfmtrc.json src",
+    "lint:eslint": "eslint src",
+    "format:check:prettier": "prettier --check --ignore-path ../../.prettierignore src",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.13",
+    "@rnb/contracts": "workspace:*",
+    "@rnb/db": "workspace:*",
+    "hono": "5.0.3"
+  },
+  "devDependencies": {
+    "@testcontainers/mongodb": "12.2.3",
+    "@types/jest": "^30.0.0",
+    "jest": "30.5.2",
+    "ts-jest": "29.4.15",
+    "testcontainers": "12.2.3"
+  },
+  "files": [
+    "dist"
+  ],
+  "nx": {
+    "targets": {
+      "prune-lockfile": {
+        "dependsOn": [
+          "build"
+        ],
+        "cache": true,
+        "executor": "@nx/js:prune-lockfile",
+        "outputs": [
+          "{projectRoot}/dist/package.json",
+          "{projectRoot}/dist/pnpm-lock.yaml",
+          "{projectRoot}/dist/pnpm-workspace.yaml"
+        ],
+        "options": {
+          "buildTarget": "build"
+        }
+      },
+      "copy-workspace-modules": {
+        "dependsOn": [
+          "build"
+        ],
+        "cache": true,
+        "outputs": [
+          "{projectRoot}/dist/workspace_modules"
+        ],
+        "executor": "@nx/js:copy-workspace-modules",
+        "options": {
+          "buildTarget": "build"
+        }
+      },
+      "prune": {
+        "dependsOn": [
+          "prune-lockfile",
+          "copy-workspace-modules"
+        ],
+        "executor": "nx:noop"
+      }
+    }
+  }
+}

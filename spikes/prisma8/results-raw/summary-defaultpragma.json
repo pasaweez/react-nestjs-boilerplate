@@ -1,0 +1,1 @@
+{"getById": {"prisma": 503, "prisma8": 613}, "listAreas20": {"prisma": 551, "prisma8": 787}, "insertQuake": {"prisma": 727, "prisma8": 2546}, "upsertQuake": {"prisma": 932, "prisma8": 2892}, "listRecent200": {"prisma": 1318, "prisma8": 3782}, "txUserArea": {"prisma": 1915, "prisma8": 5500}}

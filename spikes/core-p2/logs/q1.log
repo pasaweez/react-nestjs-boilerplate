@@ -1,0 +1,18 @@
+base {"journal":{"journal_mode":"wal"},"busy":{"timeout":5000}}
+interactive rollback {"tx":"rolled back","overlap":500,"reportedOk":500,"surviving":0,"lost":500,"txRowsLeft":0,"errs":{}}
+failing nested write {"tx":"rolled back","overlap":33,"reportedOk":500,"surviving":471,"lost":29,"txRowsLeft":0,"errs":{}}
+failing batch {"tx":"rolled back","overlap":500,"reportedOk":500,"surviving":0,"lost":500,"txRowsLeft":0,"errs":{}}
+2000 inserts sequential ms [247,190,214] rows 2000
+2000 inserts concurrent ms [199,194,186] rows 2000
+mutex {"journal":{"journal_mode":"wal"},"busy":{"timeout":5000}}
+interactive rollback {"tx":"rolled back","overlap":500,"reportedOk":500,"surviving":500,"lost":0,"txRowsLeft":0,"errs":{}}
+failing nested write {"tx":"rolled back","overlap":33,"reportedOk":500,"surviving":500,"lost":0,"txRowsLeft":0,"errs":{}}
+failing batch {"tx":"rolled back","overlap":500,"reportedOk":500,"surviving":500,"lost":0,"txRowsLeft":0,"errs":{}}
+2000 inserts sequential ms [175,204,172] rows 2000
+2000 inserts concurrent ms [182,185,179] rows 2000
+libsql {"journal":{"journal_mode":"wal"},"busy":{"timeout":5000}}
+interactive rollback {"tx":"rolled back","overlap":500,"reportedOk":500,"surviving":500,"lost":0,"txRowsLeft":0,"errs":{}}
+failing nested write {"tx":"rolled back","overlap":36,"reportedOk":500,"surviving":500,"lost":0,"txRowsLeft":0,"errs":{}}
+failing batch {"tx":"rolled back","overlap":500,"reportedOk":500,"surviving":500,"lost":0,"txRowsLeft":0,"errs":{}}
+2000 inserts sequential ms [274,281,316] rows 2000
+2000 inserts concurrent ms [340,309,306] rows 2000

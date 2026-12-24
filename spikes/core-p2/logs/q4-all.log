@@ -1,0 +1,14 @@
+== ALL=1 q1
+mutex {"journal":{"journal_mode":"wal"},"busy":{"timeout":5000}}
+interactive rollback {"tx":"rolled back","overlap":500,"reportedOk":500,"surviving":500,"lost":0,"txRowsLeft":0,"errs":{}}
+failing nested write {"tx":"rolled back","overlap":33,"reportedOk":500,"surviving":500,"lost":0,"txRowsLeft":0,"errs":{}}
+failing batch {"tx":"rolled back","overlap":500,"reportedOk":500,"surviving":500,"lost":0,"txRowsLeft":0,"errs":{}}
+2000 inserts sequential ms [174,194,181] rows 2000
+2000 inserts concurrent ms [174,182,176] rows 2000
+{"variant":"mutex","c":"outer-read","result":"Error: OUTER_CLIENT_IN_TX: outer Prisma client used inside an interactive transaction; use the tx argument","plainAfter":"ok","txAfter":"ok","rows":1,"ms":12,"rollbacks":1,"commits":1}
+{"variant":"mutex","c":"detect-write","result":"Error: OUTER_CLIENT_IN_TX: outer Prisma client used inside an interactive transaction; use the tx argument","plainAfter":"ok","txAfter":"ok","rows":1,"ms":12,"rollbacks":1,"commits":1}
+{"variant":"mutex","c":"detect-ok","result":"ok","others":[],"outsideRows":200,"plainAfter":"ok","txAfter":"ok","rows":201,"ms":103,"rollbacks":0,"commits":2}
+{"variant":"mutex","c":"tx-timeout","result":"P2028: tion was 500 ms, however 1503 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.","plainAfter":"ok","txAfter":"ok","rows":1,"ms":1532,"rollbacks":1,"commits":1}
+{"variant":"mutex","c":"maxwait","waiter":"P2028: Transaction API error: Unable to start a transaction in the given time.","holder":"ok","result":"see waiter","plainAfter":"ok","txAfter":"ok","rows":1,"ms":1533,"rollbacks":1,"commits":2}
+== ALL=1 wedge-style recovery
+{"v":"mutex","lockFirst":true,"whileLocked":"P1008: Operation has timed out","blockedMs":5205,"timerTicksDuringWait":0,"afterUnlock1":"ok","afterUnlock2":"ok"}

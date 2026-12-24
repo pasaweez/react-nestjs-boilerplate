@@ -1,0 +1,98 @@
+=== RAW=1 ROUTE_LIMIT=16384
+auth sign-up (json)                200 
+auth sign-in (json)                200 
+auth get-session with cookie       200 true
+auth sign-in (urlencoded)          200 
+normal json route                  201 {"parsed":{"n":1,"s":"a"},"type":"number"}
+normal json route, invalid         400 {"message":["n: Invalid input: expected number, received string"],"error":"Bad Request","statusCode":400}
+webhook valid                      200 {"ok":true}
+webhook 1 byte changed             401 {"message":"bad signature","error":"Unauthorized","statusCode":401}
+webhook same JSON, compacted       401 {"message":"bad signature","error":"Unauthorized","statusCode":401}
+webhook same JSON, keys reordered  401 {"message":"bad signature","error":"Unauthorized","statusCode":401}
+webhook no signature headers       401 {"message":"bad signature","error":"Unauthorized","statusCode":401}
+webhook content-type text/plain    401 {"message":"no raw body","error":"Unauthorized","statusCode":401}
+webhook invalid JSON, signed       400 {"statusCode":400,"message":"Body is not valid JSON but content-type is set to 'application/json'"}
+webhook 16384 bytes                200 {"ok":true}
+webhook 16385 bytes                413 {"statusCode":413,"message":"Request body is too large"}
+webhook 65536 bytes                413 {"statusCode":413,"message":"Request body is too large"}
+webhook 65537 bytes                413 {"statusCode":413,"message":"Request body is too large"}
+auth 65537 bytes                   413 {"statusCode":413,"message":"Request body is too large"}
+echo 16385 bytes (other route)     400 {"message":["n: Invalid input: expected number, received undefined","s: Invalid input: expected string, received undefin
+webhook __proto__ key, signed      400 {"statusCode":400,"message":"Body is not valid JSON but content-type is set to 'application/json'"}
+--- server log
+ready 57803 RAW=1 BODYPARSER=- AUTH_BODY=- ROUTE_LIMIT=16384
+{"id":"msg_1","bytes":90,"verifyRawBytes":true,"verifyReserialized":false}
+{"id":"msg_2","bytes":90,"verifyRawBytes":false,"verifyReserialized":false}
+{"id":"msg_3","bytes":74,"verifyRawBytes":false,"verifyReserialized":false}
+=== RAW=1 ROUTE_LIMIT=16384 AUTH_BODY=reserialize
+auth sign-up (json)                200 
+auth sign-in (json)                200 
+auth get-session with cookie       200 true
+auth sign-in (urlencoded)          200 
+normal json route                  201 {"parsed":{"n":1,"s":"a"},"type":"number"}
+normal json route, invalid         400 {"message":["n: Invalid input: expected number, received string"],"error":"Bad Request","statusCode":400}
+webhook valid                      200 {"ok":true}
+webhook 1 byte changed             401 {"message":"bad signature","error":"Unauthorized","statusCode":401}
+webhook same JSON, compacted       401 {"message":"bad signature","error":"Unauthorized","statusCode":401}
+webhook same JSON, keys reordered  401 {"message":"bad signature","error":"Unauthorized","statusCode":401}
+webhook no signature headers       401 {"message":"bad signature","error":"Unauthorized","statusCode":401}
+webhook content-type text/plain    401 {"message":"no raw body","error":"Unauthorized","statusCode":401}
+webhook invalid JSON, signed       400 {"statusCode":400,"message":"Body is not valid JSON but content-type is set to 'application/json'"}
+webhook 16384 bytes                200 {"ok":true}
+webhook 16385 bytes                413 {"statusCode":413,"message":"Request body is too large"}
+webhook 65536 bytes                413 {"statusCode":413,"message":"Request body is too large"}
+webhook 65537 bytes                413 {"statusCode":413,"message":"Request body is too large"}
+auth 65537 bytes                   413 {"statusCode":413,"message":"Request body is too large"}
+echo 16385 bytes (other route)     400 {"message":["n: Invalid input: expected number, received undefined","s: Invalid input: expected string, received undefin
+webhook __proto__ key, signed      400 {"statusCode":400,"message":"Body is not valid JSON but content-type is set to 'application/json'"}
+--- server log
+ready 57803 RAW=1 BODYPARSER=- AUTH_BODY=reserialize ROUTE_LIMIT=16384
+{"id":"msg_1","bytes":90,"verifyRawBytes":true,"verifyReserialized":false}
+{"id":"msg_2","bytes":90,"verifyRawBytes":false,"verifyReserialized":false}
+{"id":"msg_3","bytes":74,"verifyRawBytes":false,"verifyReserialized":false}
+=== RAW=1 ROUTE_LIMIT=16384 BODYPARSER=0
+auth sign-up (json)                200 
+auth sign-in (json)                200 
+auth get-session with cookie       200 true
+auth sign-in (urlencoded)          415 {"statusCode":415,"message":"Unsupported Media Type"}
+normal json route                  201 {"parsed":{"n":1,"s":"a"},"type":"number"}
+normal json route, invalid         400 {"message":["n: Invalid input: expected number, received string"],"error":"Bad Request","statusCode":400}
+webhook valid                      401 {"message":"no raw body","error":"Unauthorized","statusCode":401}
+webhook 1 byte changed             401 {"message":"no raw body","error":"Unauthorized","statusCode":401}
+webhook same JSON, compacted       401 {"message":"no raw body","error":"Unauthorized","statusCode":401}
+webhook same JSON, keys reordered  401 {"message":"no raw body","error":"Unauthorized","statusCode":401}
+webhook no signature headers       401 {"message":"no raw body","error":"Unauthorized","statusCode":401}
+webhook content-type text/plain    401 {"message":"no raw body","error":"Unauthorized","statusCode":401}
+webhook invalid JSON, signed       400 {"statusCode":400,"message":"Body is not valid JSON but content-type is set to 'application/json'"}
+webhook 16384 bytes                401 {"message":"no raw body","error":"Unauthorized","statusCode":401}
+webhook 16385 bytes                413 {"statusCode":413,"message":"Request body is too large"}
+webhook 65536 bytes                413 {"statusCode":413,"message":"Request body is too large"}
+webhook 65537 bytes                413 {"statusCode":413,"message":"Request body is too large"}
+auth 65537 bytes                   413 {"statusCode":413,"message":"Request body is too large"}
+echo 16385 bytes (other route)     400 {"message":["n: Invalid input: expected number, received undefined","s: Invalid input: expected string, received undefin
+webhook __proto__ key, signed      400 {"statusCode":400,"message":"Body is not valid JSON but content-type is set to 'application/json'"}
+--- server log
+ready 57803 RAW=1 BODYPARSER=0 AUTH_BODY=- ROUTE_LIMIT=16384
+=== RAW=0 ROUTE_LIMIT=16384
+auth sign-up (json)                200 
+auth sign-in (json)                200 
+auth get-session with cookie       200 true
+auth sign-in (urlencoded)          200 
+normal json route                  201 {"parsed":{"n":1,"s":"a"},"type":"number"}
+normal json route, invalid         400 {"message":["n: Invalid input: expected number, received string"],"error":"Bad Request","statusCode":400}
+webhook valid                      401 {"message":"no raw body","error":"Unauthorized","statusCode":401}
+webhook 1 byte changed             401 {"message":"no raw body","error":"Unauthorized","statusCode":401}
+webhook same JSON, compacted       401 {"message":"no raw body","error":"Unauthorized","statusCode":401}
+webhook same JSON, keys reordered  401 {"message":"no raw body","error":"Unauthorized","statusCode":401}
+webhook no signature headers       401 {"message":"no raw body","error":"Unauthorized","statusCode":401}
+webhook content-type text/plain    401 {"message":"no raw body","error":"Unauthorized","statusCode":401}
+webhook invalid JSON, signed       400 {"statusCode":400,"message":"Body is not valid JSON but content-type is set to 'application/json'"}
+webhook 16384 bytes                401 {"message":"no raw body","error":"Unauthorized","statusCode":401}
+webhook 16385 bytes                413 {"statusCode":413,"message":"Request body is too large"}
+webhook 65536 bytes                413 {"statusCode":413,"message":"Request body is too large"}
+webhook 65537 bytes                413 {"statusCode":413,"message":"Request body is too large"}
+auth 65537 bytes                   413 {"statusCode":413,"message":"Request body is too large"}
+echo 16385 bytes (other route)     400 {"message":["n: Invalid input: expected number, received undefined","s: Invalid input: expected string, received undefin
+webhook __proto__ key, signed      400 {"statusCode":400,"message":"Body is not valid JSON but content-type is set to 'application/json'"}
+--- server log
+ready 57803 RAW=0 BODYPARSER=- AUTH_BODY=- ROUTE_LIMIT=16384

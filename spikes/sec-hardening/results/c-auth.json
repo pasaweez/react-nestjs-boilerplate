@@ -1,0 +1,152 @@
+{
+ "cache": {
+  "cookieCache off (ADR-0039 setting)": {
+   "cookies": [
+    "better-auth"
+   ],
+   "meBeforeSignOut": 200,
+   "signOutStatus": 200,
+   "replaySignedOutCookie_0s": 401,
+   "replaySignedOutCookie_5s": 401
+  },
+  "cookieCache on (control, maxAge 300)": {
+   "cookies": [
+    "better-auth",
+    "better-auth"
+   ],
+   "meBeforeSignOut": 200,
+   "signOutStatus": 200,
+   "replaySignedOutCookie_0s": 200,
+   "replaySignedOutCookie_5s": 200
+  }
+ },
+ "reuse": {
+  "mcp() default (no option)": {
+   "hadRefreshToken": true,
+   "first": 200,
+   "secondImmediateReuse": 200,
+   "secondBody": {
+    "sameRefreshToken": true
+   },
+   "newTokenFromFirstAfterReuseAttempt": 200,
+   "newTokenBody": "ok",
+   "browserSessionMeAfterReplayAttempt": 200
+  },
+  "refreshTokenReuseInterval: 0": {
+   "hadRefreshToken": true,
+   "first": 200,
+   "secondImmediateReuse": 400,
+   "secondBody": {
+    "error_description": "invalid refresh token",
+    "error": "invalid_grant"
+   },
+   "newTokenFromFirstAfterReuseAttempt": 400,
+   "newTokenBody": {
+    "error_description": "session not found",
+    "error": "invalid_grant"
+   },
+   "browserSessionMeAfterReplayAttempt": 200
+  }
+ },
+ "dcr": {
+  "DCR off (allowDynamicClientRegistration: false)": {
+   "registration_endpoint_in_metadata": null,
+   "anonymous": {
+    "status": 403,
+    "body": "{\"error\":\"access_denied\",\"error_description\":\"Client registration is disabled\"}"
+   },
+   "withSession": {
+    "status": 403,
+    "body": "{\"error\":\"access_denied\",\"error_description\":\"Client registration is disabled\"}"
+   }
+  },
+  "DCR on, session required": {
+   "registration_endpoint_in_metadata": "http://localhost:57590/api/auth/oauth2/register",
+   "anonymous": {
+    "status": 401,
+    "body": "{\"error_description\":\"Authentication required for client registration\"}"
+   },
+   "withSession": {
+    "status": 201,
+    "body": "{\"client_id\":\"ERFlkWtuXcerjLgYJJHfrgybEQMFwrko\",\"scope\":\"openid profile email offline_access\",\"user_id\":\"7ZaWdkkNjdV7l8ANz36e3AIjJQYq3o9x\",\"client_id_issued_at\""
+   }
+  },
+  "DCR on, unauthenticated allowed": {
+   "registration_endpoint_in_metadata": "http://localhost:57590/api/auth/oauth2/register",
+   "anonymous": {
+    "status": 201,
+    "body": "{\"client_id\":\"WPSSlHHHljJQgGoBuXYgeHZsGgTtzepr\",\"scope\":\"openid profile email offline_access\",\"client_id_issued_at\":1797771928,\"client_name\":\"x\",\"redirect_uris\""
+   },
+   "withSession": {
+    "status": 201,
+    "body": "{\"client_id\":\"AIAQYwLFLzWdAAWowQfywfTMIDIjKPCD\",\"scope\":\"openid profile email offline_access\",\"user_id\":\"Gw4lUk1sX9pI8C1AeF8njK8RGWmdRGU6\",\"client_id_issued_at\""
+   }
+  }
+ },
+ "ttl": {
+  "default": {
+   "expires_in": 3600,
+   "jwt_exp_minus_iat": 3600,
+   "aud": [
+    "http://localhost:57590/mcp",
+    "http://localhost:57590/api/auth/oauth2/userinfo"
+   ],
+   "mcp_at_0s": 200
+  },
+  "accessTokenExpiresIn: 60": {
+   "expires_in": 60,
+   "jwt_exp_minus_iat": 60,
+   "aud": [
+    "http://localhost:57590/mcp",
+    "http://localhost:57590/api/auth/oauth2/userinfo"
+   ],
+   "mcp_at_0s": 200,
+   "mcp_at_30s": 200,
+   "mcp_after_exp_plus_1_5s": 401,
+   "seconds_since_issue": 61,
+   "refresh_after_expiry": 200,
+   "new_access_token_works": 200
+  }
+ },
+ "totp": {
+  "library default": {
+   "enrolment_then_same_code_sign_in": {
+    "activation": 200,
+    "signInWithSameCode": 200
+   },
+   "sequential_signin_reuse_after_enrolment_code": {
+    "first": 200,
+    "second": 200
+   }
+  },
+  "with totp-replay-guard hook": {
+   "enrolment_then_same_code_sign_in": {
+    "activation": 200,
+    "signInWithSameCode": 401
+   },
+   "sequential_signin_reuse_after_enrolment_code": {
+    "first": 401,
+    "second": 401,
+    "secondBody": "{\"message\":\"TOTP code already used\",\"code\":\"TOTP_CODE_ALREADY_USED\"}"
+   }
+  },
+  "trials: library default": {
+   "users": 20,
+   "sequential_first_second": {
+    "200/200": 20
+   },
+   "parallel_pair_statuses": {
+    "200/200": 20
+   }
+  },
+  "trials: with totp-replay-guard hook": {
+   "users": 20,
+   "sequential_first_second": {
+    "200/401": 20
+   },
+   "parallel_pair_statuses": {
+    "200/401": 20
+   }
+  }
+ }
+}

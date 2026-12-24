@@ -1,0 +1,3 @@
+    --- PASS: TestContract/upperdb/sqlite (0.02s)
+    --- PASS: TestContract/upperdb/mongodb (0.25s)
+ok  	dlgo	0.745s

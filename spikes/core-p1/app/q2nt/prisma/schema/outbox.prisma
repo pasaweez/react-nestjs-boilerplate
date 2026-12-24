@@ -1,0 +1,4 @@
+model OutboxEvent {
+  id       String @id
+  eventKey String @unique
+}

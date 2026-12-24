@@ -1,0 +1,304 @@
+{
+ "date": "2026-12-20",
+ "node": "v24.20.0",
+ "A_ssrf": {
+  "pass": true,
+  "attack_cases": 16,
+  "blocked_at_registration": 16,
+  "blocked_at_send": 16,
+  "blocked_by_dispatcher_alone": 13,
+  "dispatcher_alone_applicable": 13,
+  "canary_hits_total": 0,
+  "rebinding": {
+   "naive_pre_resolve_only_canary_hits": 1,
+   "connect_time_canary_hits": 0,
+   "dispatcher_only_after_registration_canary_hits": 0,
+   "production_send_public_public_private": {
+    "calls": [
+     {
+      "n": 1,
+      "addr": "93.184.216.34"
+     },
+     {
+      "n": 2,
+      "addr": "93.184.216.34"
+     },
+     {
+      "n": 3,
+      "addr": "127.0.0.1"
+     }
+    ],
+    "result": {
+     "blocked": true,
+     "by": "connect:blocked_ip",
+     "ms": 1
+    },
+    "canary_hits": 0
+   }
+  },
+  "redirect": {
+   "production_canary_hits": 0,
+   "follow_plus_dispatcher_canary_hits": 0,
+   "unprotected_control_canary_hits": 1
+  },
+  "positive": {
+   "case": "allowed targets still work",
+   "local_receiver": {
+    "status": 200,
+    "body": {
+     "ok": true,
+     "got": "{\"a\":1}"
+    }
+   },
+   "public_https_example_com": {
+    "status": 405,
+    "note": "production config, no overrides; POST to example.com, any non-network status proves connect+TLS passed the checks"
+   },
+   "https_localhost_prod": {
+    "blocked": true,
+    "by": "blocked_ip",
+    "ms": 0
+   },
+   "https_example_prod_register": {
+    "blocked": false,
+    "result": "HTTP undefined",
+    "ms": 1
+   },
+   "timeout_1s_hang": {
+    "blocked": true,
+    "by": "HttpTimeoutError:23",
+    "ms": 1005
+   }
+  }
+ },
+ "B_throttler": {
+  "pass": true,
+  "redis": {
+   "200": 10,
+   "429": 20,
+   "retryAfter": [
+    "10"
+   ]
+  },
+  "memory": {
+   "200": 20,
+   "429": 10
+  },
+  "trust_proxy": [
+   {
+    "200": 10,
+    "429": 20,
+    "label": "trustProxy=false + spoofed XFF (different per request), redis",
+    "ips_seen": [
+     "127.0.0.1"
+    ]
+   },
+   {
+    "200": 30,
+    "429": 0,
+    "label": "trustProxy=true (trust all) + spoofed XFF, redis",
+    "ips_seen": [
+     "203.0.113.1",
+     "203.0.113.2",
+     "203.0.113.3"
+    ]
+   },
+   {
+    "200": 10,
+    "429": 20,
+    "label": "trustProxy='127.0.0.1' + client-spoofed XFF with proxy-appended real client 198.51.100.7, redis",
+    "ips_seen": [
+     "198.51.100.7"
+    ]
+   },
+   {
+    "200": 30,
+    "429": 0,
+    "label": "trustProxy='127.0.0.1' + XFF spoofed with NO proxy append (direct hit from a trusted peer), redis",
+    "ips_seen": [
+     "203.0.113.1",
+     "203.0.113.2",
+     "203.0.113.3"
+    ]
+   },
+   {
+    "200": 10,
+    "429": 20,
+    "label": "trustProxy='10.0.0.1' (peer 127.0.0.1 NOT trusted) + spoofed XFF, redis",
+    "ips_seen": [
+     "127.0.0.1"
+    ]
+   },
+   {
+    "200": 10,
+    "429": 20,
+    "label": "trustProxy=1 (hop count) + XFF with proxy-appended real client 198.51.100.7, redis",
+    "ips_seen": [
+     "127.0.0.1"
+    ]
+   }
+  ]
+ },
+ "C_better_auth": {
+  "cookie_cache_off": {
+   "pass": true,
+   "off": {
+    "cookies": [
+     "better-auth"
+    ],
+    "meBeforeSignOut": 200,
+    "signOutStatus": 200,
+    "replaySignedOutCookie_0s": 401,
+    "replaySignedOutCookie_5s": 401
+   },
+   "on_control": {
+    "cookies": [
+     "better-auth",
+     "better-auth"
+    ],
+    "meBeforeSignOut": 200,
+    "signOutStatus": 200,
+    "replaySignedOutCookie_0s": 200,
+    "replaySignedOutCookie_5s": 200
+   }
+  },
+  "refresh_reuse_0": {
+   "pass": true,
+   "default": {
+    "hadRefreshToken": true,
+    "first": 200,
+    "secondImmediateReuse": 200,
+    "secondBody": {
+     "sameRefreshToken": true
+    },
+    "newTokenFromFirstAfterReuseAttempt": 200,
+    "newTokenBody": "ok",
+    "browserSessionMeAfterReplayAttempt": 200
+   },
+   "zero": {
+    "hadRefreshToken": true,
+    "first": 200,
+    "secondImmediateReuse": 400,
+    "secondBody": {
+     "error_description": "invalid refresh token",
+     "error": "invalid_grant"
+    },
+    "newTokenFromFirstAfterReuseAttempt": 400,
+    "newTokenBody": {
+     "error_description": "session not found",
+     "error": "invalid_grant"
+    },
+    "browserSessionMeAfterReplayAttempt": 200
+   }
+  },
+  "access_token_60s": {
+   "pass": true,
+   "result": {
+    "expires_in": 60,
+    "jwt_exp_minus_iat": 60,
+    "aud": [
+     "http://localhost:57590/mcp",
+     "http://localhost:57590/api/auth/oauth2/userinfo"
+    ],
+    "mcp_at_0s": 200,
+    "mcp_at_30s": 200,
+    "mcp_after_exp_plus_1_5s": 401,
+    "seconds_since_issue": 61,
+    "refresh_after_expiry": 200,
+    "new_access_token_works": 200
+   },
+   "default": {
+    "expires_in": 3600,
+    "jwt_exp_minus_iat": 3600,
+    "aud": [
+     "http://localhost:57590/mcp",
+     "http://localhost:57590/api/auth/oauth2/userinfo"
+    ],
+    "mcp_at_0s": 200
+   }
+  },
+  "dcr_off": {
+   "pass": true,
+   "result": {
+    "DCR off (allowDynamicClientRegistration: false)": {
+     "registration_endpoint_in_metadata": null,
+     "anonymous": {
+      "status": 403,
+      "body": "{\"error\":\"access_denied\",\"error_description\":\"Client registration is disabled\"}"
+     },
+     "withSession": {
+      "status": 403,
+      "body": "{\"error\":\"access_denied\",\"error_description\":\"Client registration is disabled\"}"
+     }
+    },
+    "DCR on, session required": {
+     "registration_endpoint_in_metadata": "http://localhost:57590/api/auth/oauth2/register",
+     "anonymous": {
+      "status": 401,
+      "body": "{\"error_description\":\"Authentication required for client registration\"}"
+     },
+     "withSession": {
+      "status": 201,
+      "body": "{\"client_id\":\"ERFlkWtuXcerjLgYJJHfrgybEQMFwrko\",\"scope\":\"openid profile email offline_access\",\"user_id\":\"7ZaWdkkNjdV7l8ANz36e3AIjJQYq3o9x\",\"client_id_issued_at\""
+     }
+    },
+    "DCR on, unauthenticated allowed": {
+     "registration_endpoint_in_metadata": "http://localhost:57590/api/auth/oauth2/register",
+     "anonymous": {
+      "status": 201,
+      "body": "{\"client_id\":\"WPSSlHHHljJQgGoBuXYgeHZsGgTtzepr\",\"scope\":\"openid profile email offline_access\",\"client_id_issued_at\":1797771928,\"client_name\":\"x\",\"redirect_uris\""
+     },
+     "withSession": {
+      "status": 201,
+      "body": "{\"client_id\":\"AIAQYwLFLzWdAAWowQfywfTMIDIjKPCD\",\"scope\":\"openid profile email offline_access\",\"user_id\":\"Gw4lUk1sX9pI8C1AeF8njK8RGWmdRGU6\",\"client_id_issued_at\""
+     }
+    }
+   }
+  },
+  "totp_replay": {
+   "library_accepts_replay": true,
+   "fix_pass": true,
+   "result": {
+    "library default": {
+     "enrolment_then_same_code_sign_in": {
+      "activation": 200,
+      "signInWithSameCode": 200
+     },
+     "sequential_signin_reuse_after_enrolment_code": {
+      "first": 200,
+      "second": 200
+     }
+    },
+    "with totp-replay-guard hook": {
+     "enrolment_then_same_code_sign_in": {
+      "activation": 200,
+      "signInWithSameCode": 401
+     },
+     "sequential_signin_reuse_after_enrolment_code": {
+      "first": 401,
+      "second": 401,
+      "secondBody": "{\"message\":\"TOTP code already used\",\"code\":\"TOTP_CODE_ALREADY_USED\"}"
+     }
+    },
+    "trials: library default": {
+     "users": 20,
+     "sequential_first_second": {
+      "200/200": 20
+     },
+     "parallel_pair_statuses": {
+      "200/200": 20
+     }
+    },
+    "trials: with totp-replay-guard hook": {
+     "users": 20,
+     "sequential_first_second": {
+      "200/401": 20
+     },
+     "parallel_pair_statuses": {
+      "200/401": 20
+     }
+    }
+   }
+  }
+ }
+}

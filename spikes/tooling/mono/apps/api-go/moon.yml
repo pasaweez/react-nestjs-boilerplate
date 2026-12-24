@@ -1,0 +1,16 @@
+language: go
+dependsOn: [contracts]
+workspace:
+  inheritedTasks:
+    exclude: [build, test]
+tasks:
+  build:
+    script: 'go generate ./... && go build -o bin/api ./cmd/api'
+    deps: ['^:build']
+    inputs: ['**/*.go', 'go.mod', 'go.sum', 'oapi.yaml', '/go.work']
+    outputs: ['bin/api', 'gen/types.gen.go']
+  test:
+    command: go
+    args: ['test', '-count=1', './...']
+    deps: ['~:build']
+    inputs: ['**/*.go', 'go.mod', 'go.sum']

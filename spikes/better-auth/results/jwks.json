@@ -1,0 +1,50 @@
+{
+ "date": "2026-12-20T04:21:10.717Z",
+ "rows": [
+  {
+   "name": "verifier process: valid JWT accepted (first call fetches JWKS)",
+   "pass": true,
+   "detail": {
+    "id": 1,
+    "ok": true,
+    "sub": "U2uxPDiXajzV5AaFUDBcCqmVMAAz87Ur"
+   }
+  },
+  {
+   "name": "verifier process: tampered payload rejected",
+   "pass": true,
+   "detail": {
+    "id": 2,
+    "ok": false,
+    "code": "ERR_JWS_SIGNATURE_VERIFICATION_FAILED"
+   }
+  },
+  {
+   "name": "verifier process: expired (clock +16 min) rejected",
+   "pass": true,
+   "detail": {
+    "id": 3,
+    "ok": false,
+    "code": "ERR_JWT_EXPIRED"
+   }
+  },
+  {
+   "name": "auth server STOPPED: cached JWKS still verifies a valid JWT (no DB, no auth server call)",
+   "pass": true,
+   "detail": {
+    "id": 4,
+    "ok": true,
+    "sub": "U2uxPDiXajzV5AaFUDBcCqmVMAAz87Ur"
+   }
+  },
+  {
+   "name": "auth server STOPPED: tampered still rejected",
+   "pass": true,
+   "detail": {
+    "id": 5,
+    "ok": false,
+    "code": "ERR_JWS_SIGNATURE_VERIFICATION_FAILED"
+   }
+  }
+ ]
+}

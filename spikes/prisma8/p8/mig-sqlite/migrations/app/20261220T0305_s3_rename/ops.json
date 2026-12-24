@@ -1,0 +1,74 @@
+[
+  {
+    "id": "renameColumn.watch_areas.name",
+    "label": "Rename column name on watch_areas to label",
+    "summary": "Renames column name on watch_areas to label, keeping its values",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "label",
+        "table": "watch_areas"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"name\" exists on \"watch_areas\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "watch_areas",
+          "name"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"name\" on \"watch_areas\""
+        }
+      },
+      {
+        "description": "ensure column \"label\" does not exist on \"watch_areas\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE (\"name\" COLLATE NOCASE) = ?2",
+        "params": [
+          "watch_areas",
+          "label"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "a column named \"label\" on \"watch_areas\" in any case"
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"name\" on \"watch_areas\" to \"label\"",
+        "sql": "ALTER TABLE \"watch_areas\" RENAME COLUMN \"name\" TO \"label\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"label\" exists on \"watch_areas\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "watch_areas",
+          "label"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"label\" on \"watch_areas\""
+        }
+      },
+      {
+        "description": "verify column \"name\" no longer exists on \"watch_areas\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "watch_areas",
+          "name"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"name\" on \"watch_areas\""
+        }
+      }
+    ]
+  }
+]

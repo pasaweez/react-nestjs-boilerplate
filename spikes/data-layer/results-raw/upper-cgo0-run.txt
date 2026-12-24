@@ -1,0 +1,9 @@
+build exit 0
+(a) default mattn driver, open: Binary was compiled with 'CGO_ENABLED=0', go-sqlite3 requires cgo to work. This is a stub
+(b) modernc sql.Open: <nil>
+(b) upper sqlite.New(modernc *sql.DB): <nil>
+(b) exec: <nil>
+(b) insert: <nil>
+(b) find: <nil> true
+(eval):40: no matches found: /tmp/upper-nocgo.db*
+linux/amd64 CGO_ENABLED=0 build exit 0

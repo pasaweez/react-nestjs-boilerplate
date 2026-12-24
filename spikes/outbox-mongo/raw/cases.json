@@ -1,0 +1,530 @@
+{
+ "results": {
+  "case1a": [
+   {
+    "run": 1,
+    "exit": "SIGKILL",
+    "right_after_kill": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    },
+    "after_1500ms": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    }
+   },
+   {
+    "run": 2,
+    "exit": "SIGKILL",
+    "right_after_kill": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    },
+    "after_1500ms": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    }
+   },
+   {
+    "run": 3,
+    "exit": "SIGKILL",
+    "right_after_kill": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    },
+    "after_1500ms": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    }
+   },
+   {
+    "run": 4,
+    "exit": "SIGKILL",
+    "right_after_kill": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    },
+    "after_1500ms": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    }
+   },
+   {
+    "run": 5,
+    "exit": "SIGKILL",
+    "right_after_kill": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    },
+    "after_1500ms": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    }
+   }
+  ],
+  "case1b": [
+   {
+    "run": 1,
+    "exit": "SIGKILL",
+    "right_after_kill": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    },
+    "after_1500ms": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    }
+   },
+   {
+    "run": 2,
+    "exit": "SIGKILL",
+    "right_after_kill": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    },
+    "after_1500ms": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    }
+   },
+   {
+    "run": 3,
+    "exit": "SIGKILL",
+    "right_after_kill": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    },
+    "after_1500ms": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    }
+   },
+   {
+    "run": 4,
+    "exit": "SIGKILL",
+    "right_after_kill": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    },
+    "after_1500ms": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    }
+   },
+   {
+    "run": 5,
+    "exit": "SIGKILL",
+    "right_after_kill": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    },
+    "after_1500ms": {
+     "biz": 0,
+     "outbox": 0,
+     "effects": 0
+    }
+   }
+  ],
+  "case2": [
+   {
+    "run": 1,
+    "enqueuer_exit": "SIGKILL",
+    "after_kill": {
+     "biz": 1,
+     "outbox": 1,
+     "effects": 0
+    },
+    "worker_exit": 0,
+    "hits": 1,
+    "after_worker": {
+     "biz": 1,
+     "outbox": 1,
+     "effects": 1
+    },
+    "status": "delivered"
+   },
+   {
+    "run": 2,
+    "enqueuer_exit": "SIGKILL",
+    "after_kill": {
+     "biz": 1,
+     "outbox": 1,
+     "effects": 0
+    },
+    "worker_exit": 0,
+    "hits": 1,
+    "after_worker": {
+     "biz": 1,
+     "outbox": 1,
+     "effects": 1
+    },
+    "status": "delivered"
+   },
+   {
+    "run": 3,
+    "enqueuer_exit": "SIGKILL",
+    "after_kill": {
+     "biz": 1,
+     "outbox": 1,
+     "effects": 0
+    },
+    "worker_exit": 0,
+    "hits": 1,
+    "after_worker": {
+     "biz": 1,
+     "outbox": 1,
+     "effects": 1
+    },
+    "status": "delivered"
+   },
+   {
+    "run": 4,
+    "enqueuer_exit": "SIGKILL",
+    "after_kill": {
+     "biz": 1,
+     "outbox": 1,
+     "effects": 0
+    },
+    "worker_exit": 0,
+    "hits": 1,
+    "after_worker": {
+     "biz": 1,
+     "outbox": 1,
+     "effects": 1
+    },
+    "status": "delivered"
+   },
+   {
+    "run": 5,
+    "enqueuer_exit": "SIGKILL",
+    "after_kill": {
+     "biz": 1,
+     "outbox": 1,
+     "effects": 0
+    },
+    "worker_exit": 0,
+    "hits": 1,
+    "after_worker": {
+     "biz": 1,
+     "outbox": 1,
+     "effects": 1
+    },
+    "status": "delivered"
+   }
+  ],
+  "case3": [
+   {
+    "run": 1,
+    "worker1_signal": "SIGKILL",
+    "after_crash": {
+     "hits": 1,
+     "effects": 1,
+     "status": "pending"
+    },
+    "resend_after_ms": 1508,
+    "hits": 2,
+    "effects": 1,
+    "receiver_duplicates_answered_2xx": 1,
+    "status": "delivered"
+   },
+   {
+    "run": 2,
+    "worker1_signal": "SIGKILL",
+    "after_crash": {
+     "hits": 1,
+     "effects": 1,
+     "status": "pending"
+    },
+    "resend_after_ms": 1467,
+    "hits": 2,
+    "effects": 1,
+    "receiver_duplicates_answered_2xx": 1,
+    "status": "delivered"
+   },
+   {
+    "run": 3,
+    "worker1_signal": "SIGKILL",
+    "after_crash": {
+     "hits": 1,
+     "effects": 1,
+     "status": "pending"
+    },
+    "resend_after_ms": 1448,
+    "hits": 2,
+    "effects": 1,
+    "receiver_duplicates_answered_2xx": 1,
+    "status": "delivered"
+   },
+   {
+    "run": 4,
+    "worker1_signal": "SIGKILL",
+    "after_crash": {
+     "hits": 1,
+     "effects": 1,
+     "status": "pending"
+    },
+    "resend_after_ms": 1495,
+    "hits": 2,
+    "effects": 1,
+    "receiver_duplicates_answered_2xx": 1,
+    "status": "delivered"
+   },
+   {
+    "run": 5,
+    "worker1_signal": "SIGKILL",
+    "after_crash": {
+     "hits": 1,
+     "effects": 1,
+     "status": "pending"
+    },
+    "resend_after_ms": 1462,
+    "hits": 2,
+    "effects": 1,
+    "receiver_duplicates_answered_2xx": 1,
+    "status": "delivered"
+   }
+  ],
+  "case3b": [
+   {
+    "run": 1,
+    "codes": [
+     200
+    ],
+    "effects": 1,
+    "processed_rows": 1,
+    "duplicates": 9,
+    "write_conflict_retries": 8,
+    "errors": []
+   },
+   {
+    "run": 2,
+    "codes": [
+     200
+    ],
+    "effects": 1,
+    "processed_rows": 1,
+    "duplicates": 9,
+    "write_conflict_retries": 16,
+    "errors": []
+   },
+   {
+    "run": 3,
+    "codes": [
+     200
+    ],
+    "effects": 1,
+    "processed_rows": 1,
+    "duplicates": 9,
+    "write_conflict_retries": 12,
+    "errors": []
+   },
+   {
+    "run": 4,
+    "codes": [
+     200
+    ],
+    "effects": 1,
+    "processed_rows": 1,
+    "duplicates": 9,
+    "write_conflict_retries": 13,
+    "errors": []
+   },
+   {
+    "run": 5,
+    "codes": [
+     200
+    ],
+    "effects": 1,
+    "processed_rows": 1,
+    "duplicates": 9,
+    "write_conflict_retries": 19,
+    "errors": []
+   }
+  ]
+ },
+ "standalone": [
+  {
+   "run": 1,
+   "single_create": {
+    "ok": false,
+    "name": "PrismaClientKnownRequestError",
+    "code": "P2031",
+    "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+    "meta": {
+     "modelName": "Biz"
+    }
+   },
+   "interactive_tx": {
+    "ok": false,
+    "name": "PrismaClientKnownRequestError",
+    "code": "P2031",
+    "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+    "meta": {
+     "modelName": "Biz"
+    }
+   },
+   "batch_tx": {
+    "ok": false,
+    "name": "PrismaClientKnownRequestError",
+    "code": "P2031",
+    "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+    "meta": {
+     "modelName": "Biz"
+    }
+   }
+  },
+  {
+   "run": 2,
+   "single_create": {
+    "ok": false,
+    "name": "PrismaClientKnownRequestError",
+    "code": "P2031",
+    "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+    "meta": {
+     "modelName": "Biz"
+    }
+   },
+   "interactive_tx": {
+    "ok": false,
+    "name": "PrismaClientKnownRequestError",
+    "code": "P2031",
+    "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+    "meta": {
+     "modelName": "Biz"
+    }
+   },
+   "batch_tx": {
+    "ok": false,
+    "name": "PrismaClientKnownRequestError",
+    "code": "P2031",
+    "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+    "meta": {
+     "modelName": "Biz"
+    }
+   }
+  },
+  {
+   "run": 3,
+   "single_create": {
+    "ok": false,
+    "name": "PrismaClientKnownRequestError",
+    "code": "P2031",
+    "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+    "meta": {
+     "modelName": "Biz"
+    }
+   },
+   "interactive_tx": {
+    "ok": false,
+    "name": "PrismaClientKnownRequestError",
+    "code": "P2031",
+    "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+    "meta": {
+     "modelName": "Biz"
+    }
+   },
+   "batch_tx": {
+    "ok": false,
+    "name": "PrismaClientKnownRequestError",
+    "code": "P2031",
+    "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+    "meta": {
+     "modelName": "Biz"
+    }
+   }
+  },
+  {
+   "run": 4,
+   "single_create": {
+    "ok": false,
+    "name": "PrismaClientKnownRequestError",
+    "code": "P2031",
+    "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+    "meta": {
+     "modelName": "Biz"
+    }
+   },
+   "interactive_tx": {
+    "ok": false,
+    "name": "PrismaClientKnownRequestError",
+    "code": "P2031",
+    "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+    "meta": {
+     "modelName": "Biz"
+    }
+   },
+   "batch_tx": {
+    "ok": false,
+    "name": "PrismaClientKnownRequestError",
+    "code": "P2031",
+    "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+    "meta": {
+     "modelName": "Biz"
+    }
+   }
+  },
+  {
+   "run": 5,
+   "single_create": {
+    "ok": false,
+    "name": "PrismaClientKnownRequestError",
+    "code": "P2031",
+    "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+    "meta": {
+     "modelName": "Biz"
+    }
+   },
+   "interactive_tx": {
+    "ok": false,
+    "name": "PrismaClientKnownRequestError",
+    "code": "P2031",
+    "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+    "meta": {
+     "modelName": "Biz"
+    }
+   },
+   "batch_tx": {
+    "ok": false,
+    "name": "PrismaClientKnownRequestError",
+    "code": "P2031",
+    "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+    "meta": {
+     "modelName": "Biz"
+    }
+   }
+  }
+ ],
+ "standalone_docs_left": {
+  "biz": 0,
+  "outbox": 0
+ },
+ "standalone_raw_tx_command": {
+  "ok": false,
+  "name": "PrismaClientKnownRequestError",
+  "code": "P2010",
+  "message": "\nInvalid `prisma.$runCommandRaw()` invocation:\n\n\nRaw query failed. Code: `unknown`. Message: `Kind: Command failed: Error code 14 (TypeMismatch): BSON field 'insert.txnNumber' is the wrong type 'int', expected type 'long', labels: {}, source: None`",
+  "meta": {
+   "code": "unknown",
+   "message": "Kind: Command failed: Error code 14 (TypeMismatch): BSON field 'insert.txnNumber' is the wrong type 'int', expected type 'long', labels: {}, source: None"
+  }
+ }
+}

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TS data layer: speed, memory and start time on SQLite and MongoDB</title>
+<style>
+  :root { --surface: var(--background, #ffffff); --text-1: var(--foreground, #191919); --text-2: var(--muted-foreground, #666666); --grid: var(--border, #e6e6e6); --bar: var(--chart-1, #257de0); }
+  :root { --bar-out: color-mix(in srgb, var(--bar) 40%, var(--surface)); }
+  body { margin: 0; font: 14px/1.4 var(--font-sans, -apple-system, system-ui, sans-serif); }
+  h1 { font-size: 17px; margin: 0 0 4px; }
+  .sub { color: var(--text-2); font-size: 12.5px; margin: 0 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px 22px; }
+  .panel h2 { font-size: 13.5px; margin: 0 0 6px; font-weight: 600; }
+  .panel h2 span { color: var(--text-2); font-weight: 400; }
+  .row { display: grid; grid-template-columns: 92px 1fr 56px; align-items: center; height: 24px; position: relative; }
+  .name { color: var(--text-1); font-size: 12.5px; }
+  .name.out { color: var(--text-2); }
+  .track { height: 12px; position: relative; }
+  .bar { height: 12px; border-radius: 0 4px 4px 0; background: var(--bar); }
+  .bar.out { background: var(--bar-out); }
+  .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-2); font-size: 12px; }
+  .row:hover .bar { filter: brightness(1.12); }
+  .tip { position: fixed; pointer-events: none; background: var(--text-1); color: var(--surface); padding: 6px 8px; border-radius: 6px; font-size: 12px; display: none; z-index: 9; max-width: 240px; }
+  .notes { color: var(--text-2); font-size: 12px; margin-top: 16px; }
+  .notes li { margin: 2px 0; }
+  details { margin-top: 12px; font-size: 12.5px; }
+  table { border-collapse: collapse; margin-top: 8px; }
+  th, td { border-bottom: 1px solid var(--grid); padding: 3px 8px; text-align: right; font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<h1>TS data layer on SQLite and MongoDB: speed, memory and start time</h1>
+<p class="sub">Shorter bar is better. Median of 5 runs, measured 2026-12-19 on an Apple M3 Mac. Order = our ranking. TypeORM is pale because it failed Mongo correctness tests.</p>
+<div class="grid" id="grid"></div>
+<ul class="notes">
+  <li>Kysely and Drizzle use the same MongoDB code (the raw driver), so their MongoDB gap (about 12%) is noise.</li>
+  <li>Prisma on MongoDB is version 6.19; on SQLite it is version 7.</li>
+  <li>Memory and start time include the drivers for all 3 databases in each candidate.</li>
+  <li>Source: docs/research/data-layer.md and results/data-layer-2026-12-19.json.</li>
+</ul>
+<details><summary>Show the numbers as a table</summary><div id="table"></div></details>
+<div class="tip" id="tip"></div>
+<script>
+const names = ['MikroORM', 'Kysely', 'Prisma', 'Drizzle', 'TypeORM'];
+const out = new Set(['TypeORM']);
+const panels = [
+  { title: 'SQLite: read 1 row', unit: 'µs', v: [321, 88, 204, 112, 115] },
+  { title: 'SQLite: list 200 rows', unit: 'µs', v: [1489, 338, 816, 523, 635] },
+  { title: 'SQLite: transaction (user + area)', unit: 'µs', v: [679, 334, 874, 318, 320] },
+  { title: 'MongoDB: read 1 document', unit: 'µs', v: [1776, 1379, 2278, 1231, 1467] },
+  { title: 'MongoDB: list 200 documents', unit: 'µs', v: [6052, 4498, 7937, 4183, 4668] },
+  { title: 'MongoDB: transaction (user + area)', unit: 'µs', v: [7683, 6064, 10740, 5781, 6147] },
+  { title: 'Memory after warm-up, SQLite', unit: 'MB', v: [192, 130, 216, 292, 128] },
+  { title: 'Memory after warm-up, MongoDB', unit: 'MB', v: [160, 117, 140, 283, 234] },
+  { title: 'Start to first query, SQLite', unit: 'ms', v: [759, 586, 612, 1267, 582] },
+];
+const fmt = (n) => n.toLocaleString('en-US');
+const grid = document.getElementById('grid'), tip = document.getElementById('tip');
+for (const p of panels) {
+  const max = Math.max(...p.v);
+  const el = document.createElement('div'); el.className = 'panel';
+  el.innerHTML = `<h2>${p.title} <span>(${p.unit})</span></h2>`;
+  names.forEach((n, i) => {
+    const best = p.v[i] === Math.min(...p.v);
+    const row = document.createElement('div'); row.className = 'row';
+    const o = out.has(n) ? ' out' : '';
+    row.innerHTML = `<div class="name${o}">${n}</div><div class="track"><div class="bar${o}" style="width:${(p.v[i] / max * 100).toFixed(1)}%"></div></div><div class="val">${fmt(p.v[i])}</div>`;
+    const ratio = (p.v[i] / Math.min(...p.v)).toFixed(1);
+    row.addEventListener('mousemove', (e) => {
+      tip.style.display = 'block'; tip.style.left = e.clientX + 12 + 'px'; tip.style.top = e.clientY + 12 + 'px';
+      tip.textContent = `${n}: ${fmt(p.v[i])} ${p.unit}${best ? ' (lowest)' : `, ${ratio}x the lowest`}`;
+    });
+    row.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+    el.appendChild(row);
+  });
+  grid.appendChild(el);
+}
+let t = '<table><tr><th>Measure</th>' + names.map((n) => `<th>${n}</th>`).join('') + '</tr>';
+for (const p of panels) t += `<tr><td>${p.title} (${p.unit})</td>` + p.v.map((x) => `<td>${fmt(x)}</td>`).join('') + '</tr>';
+document.getElementById('table').innerHTML = t + '</table>';
+</script>
+</body>
+</html>

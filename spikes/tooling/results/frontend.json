@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-19T15:18:25.856Z",
+  "runs": 5,
+  "node": "v24.20.0",
+  "variants": {
+    "rr": {
+      "buildMs": [
+        1042,
+        951,
+        1151,
+        907,
+        1394
+      ],
+      "tscMs": [
+        3596,
+        4687,
+        3219,
+        3590,
+        4020
+      ],
+      "devReadyMs": [
+        674,
+        920,
+        521,
+        604,
+        663
+      ],
+      "devFirstTransformMs": [
+        54,
+        119,
+        107,
+        262,
+        219
+      ],
+      "loadAvg": [
+        "21.2",
+        "19.6",
+        "17.8",
+        "19.7",
+        "21.9"
+      ],
+      "sizes": {
+        "jsGzip": 123692,
+        "cssGzip": 4969,
+        "jsRaw": 391692,
+        "jsFiles": 1,
+        "largestJsGzip": 123692
+      },
+      "median": {
+        "buildMs": 1042,
+        "tscMs": 3596,
+        "devReadyMs": 663,
+        "devFirstTransformMs": 119
+      },
+      "min": {
+        "buildMs": 907,
+        "devReadyMs": 521
+      },
+      "max": {
+        "buildMs": 1394,
+        "devReadyMs": 920
+      }
+    },
+    "tsr": {
+      "buildMs": [
+        2464,
+        1731,
+        1836,
+        1712,
+        1672
+      ],
+      "tscMs": [
+        3623,
+        3643,
+        3966,
+        4125,
+        4708
+      ],
+      "devReadyMs": [
+        915,
+        1121,
+        1302,
+        1368,
+        1301
+      ],
+      "devFirstTransformMs": [
+        19,
+        24,
+        50,
+        64,
+        34
+      ],
+      "loadAvg": [
+        "20.4",
+        "18.9",
+        "19.7",
+        "20.0",
+        "21.9"
+      ],
+      "sizes": {
+        "jsGzip": 121886,
+        "cssGzip": 4969,
+        "jsRaw": 373675,
+        "jsFiles": 6,
+        "largestJsGzip": 101242
+      },
+      "median": {
+        "buildMs": 1731,
+        "tscMs": 3966,
+        "devReadyMs": 1301,
+        "devFirstTransformMs": 34
+      },
+      "min": {
+        "buildMs": 1672,
+        "devReadyMs": 915
+      },
+      "max": {
+        "buildMs": 2464,
+        "devReadyMs": 1368
+      }
+    }
+  }
+}

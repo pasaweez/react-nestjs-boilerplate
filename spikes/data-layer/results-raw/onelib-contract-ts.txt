@@ -1,0 +1,10 @@
+✔ mikroorm on sqlite (649.66ms)
+✔ mikroorm on mongodb (487.353458ms)
+✔ prisma on sqlite (2590.130292ms)
+✔ prisma on mongodb (1857.345542ms)
+✔ prisma6sqlite on sqlite (1773.786834ms)
+✔ deepkit on sqlite (128.004834ms)
+✔ deepkit on mongodb (487.66125ms)
+ℹ tests 63
+ℹ pass 63
+ℹ fail 0

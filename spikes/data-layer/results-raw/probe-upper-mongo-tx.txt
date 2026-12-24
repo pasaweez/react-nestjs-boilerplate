@@ -1,0 +1,1 @@
+Tx() on mongo -> upper: not supported by adapter (is ErrNotSupportedByAdapter: true)

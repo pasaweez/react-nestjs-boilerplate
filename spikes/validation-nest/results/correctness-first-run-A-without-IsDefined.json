@@ -1,0 +1,270 @@
+{
+  "a": {
+    "validAccepted": "2/2",
+    "invalidRejected": "24/26",
+    "pathCorrect": "23/26",
+    "codeReturnedAtPath": "0/26",
+    "misses": [
+      "tags[1] \"\" (empty): want path \"tags[1]\", got [\"tags\"]",
+      "missing alerts: status 201",
+      "missing prefs: status 201"
+    ],
+    "exampleTwoErrors": {
+      "message": [
+        "name must be longer than or equal to 1 characters",
+        "radiusKm must not be greater than 200"
+      ],
+      "error": "Bad Request",
+      "statusCode": 400
+    },
+    "query": {
+      "minPm25=50&page=2": {
+        "s": 200,
+        "echo": {
+          "minPm25": 50,
+          "page": 2,
+          "minPm25Type": "number",
+          "pageType": "number"
+        }
+      },
+      "none": {
+        "s": 200,
+        "echo": {
+          "page": 1,
+          "minPm25Type": "undefined",
+          "pageType": "number"
+        }
+      },
+      "minPm25= (empty)": {
+        "s": 200,
+        "echo": {
+          "minPm25": 0,
+          "page": 1,
+          "minPm25Type": "number",
+          "pageType": "number"
+        }
+      },
+      "page=1.5": {
+        "s": 400,
+        "body": {
+          "message": [
+            "page must be an integer number"
+          ],
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "foo=1 (unknown param)": {
+        "s": 400
+      },
+      "minPm25=abc": {
+        "s": 400,
+        "body": {
+          "message": [
+            "minPm25 must not be greater than 1000",
+            "minPm25 must not be less than 0",
+            "minPm25 must be a number conforming to the specified constraints"
+          ],
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      }
+    }
+  },
+  "a2": {
+    "validAccepted": "2/2",
+    "invalidRejected": "24/26",
+    "pathCorrect": "23/26",
+    "codeReturnedAtPath": "23/26",
+    "misses": [
+      "tags[1] \"\" (empty): want path \"tags[1]\", got [\"tags\"]",
+      "missing alerts: status 201",
+      "missing prefs: status 201"
+    ],
+    "exampleTwoErrors": {
+      "statusCode": 400,
+      "message": "Validation failed",
+      "errors": [
+        {
+          "path": "name",
+          "code": "minLength",
+          "message": "name must be longer than or equal to 1 characters"
+        },
+        {
+          "path": "radiusKm",
+          "code": "max",
+          "message": "radiusKm must not be greater than 200"
+        }
+      ]
+    },
+    "query": {
+      "minPm25=50&page=2": {
+        "s": 200,
+        "echo": {
+          "minPm25": 50,
+          "page": 2,
+          "minPm25Type": "number",
+          "pageType": "number"
+        }
+      },
+      "none": {
+        "s": 200,
+        "echo": {
+          "page": 1,
+          "minPm25Type": "undefined",
+          "pageType": "number"
+        }
+      },
+      "minPm25= (empty)": {
+        "s": 200,
+        "echo": {
+          "minPm25": 0,
+          "page": 1,
+          "minPm25Type": "number",
+          "pageType": "number"
+        }
+      },
+      "page=1.5": {
+        "s": 400,
+        "body": {
+          "statusCode": 400,
+          "message": "Validation failed",
+          "errors": [
+            {
+              "path": "page",
+              "code": "isInt",
+              "message": "page must be an integer number"
+            }
+          ]
+        }
+      },
+      "foo=1 (unknown param)": {
+        "s": 400
+      },
+      "minPm25=abc": {
+        "s": 400,
+        "body": {
+          "statusCode": 400,
+          "message": "Validation failed",
+          "errors": [
+            {
+              "path": "minPm25",
+              "code": "max",
+              "message": "minPm25 must not be greater than 1000"
+            },
+            {
+              "path": "minPm25",
+              "code": "min",
+              "message": "minPm25 must not be less than 0"
+            },
+            {
+              "path": "minPm25",
+              "code": "isNumber",
+              "message": "minPm25 must be a number conforming to the specified constraints"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "b": {
+    "validAccepted": "2/2",
+    "invalidRejected": "26/26",
+    "pathCorrect": "26/26",
+    "codeReturnedAtPath": "26/26",
+    "misses": [],
+    "exampleTwoErrors": {
+      "statusCode": 400,
+      "message": "Validation failed",
+      "errors": [
+        {
+          "origin": "string",
+          "code": "too_small",
+          "minimum": 1,
+          "inclusive": true,
+          "path": [
+            "name"
+          ],
+          "message": "Too small: expected string to have >=1 characters"
+        },
+        {
+          "origin": "number",
+          "code": "too_big",
+          "maximum": 200,
+          "inclusive": true,
+          "path": [
+            "radiusKm"
+          ],
+          "message": "Too big: expected number to be <=200"
+        }
+      ]
+    },
+    "query": {
+      "minPm25=50&page=2": {
+        "s": 200,
+        "echo": {
+          "minPm25": 50,
+          "page": 2,
+          "minPm25Type": "number",
+          "pageType": "number"
+        }
+      },
+      "none": {
+        "s": 200,
+        "echo": {
+          "page": 1,
+          "minPm25Type": "undefined",
+          "pageType": "number"
+        }
+      },
+      "minPm25= (empty)": {
+        "s": 200,
+        "echo": {
+          "minPm25": 0,
+          "page": 1,
+          "minPm25Type": "number",
+          "pageType": "number"
+        }
+      },
+      "page=1.5": {
+        "s": 400,
+        "body": {
+          "statusCode": 400,
+          "message": "Validation failed",
+          "errors": [
+            {
+              "expected": "int",
+              "format": "safeint",
+              "code": "invalid_type",
+              "path": [
+                "page"
+              ],
+              "message": "Invalid input: expected int, received number"
+            }
+          ]
+        }
+      },
+      "foo=1 (unknown param)": {
+        "s": 200
+      },
+      "minPm25=abc": {
+        "s": 400,
+        "body": {
+          "statusCode": 400,
+          "message": "Validation failed",
+          "errors": [
+            {
+              "expected": "number",
+              "code": "invalid_type",
+              "received": "NaN",
+              "path": [
+                "minPm25"
+              ],
+              "message": "Invalid input: expected number, received NaN"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

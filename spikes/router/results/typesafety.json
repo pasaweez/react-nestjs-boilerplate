@@ -1,0 +1,110 @@
+[
+  {
+    "app": "rr",
+    "id": "param-wrong-name (route module params.stationID)",
+    "exit": 2,
+    "result": "app/routes/_app.stations.$stationId.tsx(12,41): error TS2551: Property 'stationID' does not exist on type '{ stationId: string; }'. Did you mean 'stationId'?"
+  },
+  {
+    "app": "rr",
+    "id": "param-wrong-name (Link to=\"/stations/1\" is just a string; no params prop exists)",
+    "exit": 2,
+    "result": "app/routes/_app.tsx(15,193): error TS2322: Type '{ children: string; to: string; params: { stationID: string; }; }' is not assignable to type 'IntrinsicAttributes & LinkProps & RefAttributes<HTMLAnchorElement>'."
+  },
+  {
+    "app": "rr",
+    "id": "search-wrong-value (setParams({unit: 123}))",
+    "exit": 2,
+    "result": "app/routes/_app.settings.tsx(10,67): error TS2345: Argument of type '{ unit: number; }' is not assignable to parameter of type 'URLSearchParamsInit | ((prev: URLSearchParams) => URLSearchParamsInit) | undefined'."
+  },
+  {
+    "app": "rr",
+    "id": "search-wrong-name (setParams({unti: u}))",
+    "exit": 0,
+    "result": "no error"
+  },
+  {
+    "app": "rr",
+    "id": "search-wrong-value (setParams({unit: \"bogus\"}))",
+    "exit": 0,
+    "result": "no error"
+  },
+  {
+    "app": "rr",
+    "id": "search-wrong-name+value (Link to=\"/settings?unit=bogus\")",
+    "exit": 0,
+    "result": "no error"
+  },
+  {
+    "app": "rr",
+    "id": "link-missing-route (Link to=\"/nope\")",
+    "exit": 0,
+    "result": "no error"
+  },
+  {
+    "app": "rr",
+    "id": "href-missing-route (href(\"/nope\"))",
+    "exit": 2,
+    "result": "app/routes/_app.tsx(2,18): error TS2345: Argument of type '\"/nope\"' is not assignable to parameter of type 'keyof Pages'."
+  },
+  {
+    "app": "rr",
+    "id": "href-wrong-param (href(\"/stations/:stationId\", {stationID: \"1\"}))",
+    "exit": 2,
+    "result": "app/routes/_app.tsx(2,44): error TS2561: Object literal may only specify known properties, but 'stationID' does not exist in type '{ stationId: string; }'. Did you mean to write 'stationId'?"
+  },
+  {
+    "app": "rr",
+    "id": "href-ok-control (href(\"/stations/:stationId\", {stationId: \"1\"}))",
+    "exit": 0,
+    "result": "no error"
+  },
+  {
+    "app": "tsr",
+    "id": "param-wrong-name (Route.useParams().stationID)",
+    "exit": 2,
+    "result": "src/routes/_app/stations.$stationId.tsx(14,11): error TS2339: Property 'stationID' does not exist on type '{ stationId: string; }'."
+  },
+  {
+    "app": "tsr",
+    "id": "param-wrong-name (Link params={{stationID}})",
+    "exit": 2,
+    "result": "src/routes/_app.tsx(12,51): error TS2353: Object literal may only specify known properties, and 'stationID' does not exist in type '{ stationId: string; } | ParamsReducerFn<RouterCore<Route<Register, any, \"/\", \"/\", string, \"__root__\", undefined, {}, { queryClient: QueryClient; }, AnyContext, AnyContext, ... 6 more ..., undefined>, \"never\", false, RouterHistory, Record<...>>, \"PATH\", string, \"/stations/$stationId\">'."
+  },
+  {
+    "app": "tsr",
+    "id": "search-wrong-value (Link search={{unit:\"bogus\"}})",
+    "exit": 2,
+    "result": "src/routes/_app.tsx(13,40): error TS2322: Type '\"bogus\"' is not assignable to type '\"metric\" | \"imperial\" | undefined'."
+  },
+  {
+    "app": "tsr",
+    "id": "search-wrong-name (Link search={{unti:\"metric\"}})",
+    "exit": 2,
+    "result": "src/routes/_app.tsx(13,40): error TS2353: Object literal may only specify known properties, and 'unti' does not exist in type '{ unit?: \"metric\" | \"imperial\" | undefined; } | ParamsReducerFn<RouterCore<Route<Register, any, \"/\", \"/\", string, \"__root__\", undefined, {}, { queryClient: QueryClient; }, AnyContext, ... 7 more ..., undefined>, \"never\", false, RouterHistory, Record<...>>, \"SEARCH\", string, \"/settings\">'."
+  },
+  {
+    "app": "tsr",
+    "id": "search-wrong-name (navigate search={{unti}})",
+    "exit": 2,
+    "result": "src/routes/_app/settings.tsx(13,78): error TS2353: Object literal may only specify known properties, and 'unti' does not exist in type '{ unit?: \"metric\" | \"imperial\" | undefined; } | ParamsReducerFn<RouterCore<Route<Register, any, \"/\", \"/\", string, \"__root__\", undefined, {}, { queryClient: QueryClient; }, AnyContext, ... 7 more ..., undefined>, \"never\", false, RouterHistory, Record<...>>, \"SEARCH\", \"/settings\", stri"
+  },
+  {
+    "app": "tsr",
+    "id": "link-missing-route (Link to=\"/nope\")",
+    "exit": 2,
+    "result": "src/routes/_app.tsx(13,15): error TS2322: Type '\"/nope\"' is not assignable to type '\"/\" | \"/login\" | \".\" | \"/dashboard\" | \"..\" | \"/settings\" | \"/stations/$stationId\"'."
+  },
+  {
+    "app": "tsr",
+    "id": "navigate-missing-route (navigate({to:\"/nope\"}))",
+    "exit": 2,
+    "result": "src/routes/login.tsx(8,48): error TS2322: Type '\"/nope\"' is not assignable to type '\"/\" | \"/login\" | \".\" | \"/dashboard\" | \"..\" | \"/settings\" | \"/stations/$stationId\"'."
+  },
+  {
+    "app": "tsr",
+    "id": "ok-control (Link search unit imperial)",
+    "exit": 0,
+    "result": "no error"
+  }
+]

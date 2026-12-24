@@ -1,0 +1,53 @@
+{
+  "ts-official-down-up": {
+    "attempts": 4,
+    "delivered_ms": 2840,
+    "effects": 1
+  },
+  "ts-hand-down-up": {
+    "attempts": 4,
+    "delivered_ms": 2858,
+    "effects": 1
+  },
+  "crash-injection": {
+    "outbox: crash inside tx": {
+      "business_rows": 0,
+      "outbox_rows": 0
+    },
+    "outbox: crash after commit, before send": {
+      "effects_for_B1": 1
+    },
+    "dual-write: crash between commit and enqueue": {
+      "business_rows": 1,
+      "effects_for_C1": 0,
+      "note": "event lost, no record anywhere that it was owed"
+    },
+    "outbox: crash after send, before mark delivered": {
+      "sends": 2,
+      "effects_for_D1": 1
+    }
+  },
+  "cross-verify": {
+    "pairs": 16,
+    "ok": 16,
+    "identical_signatures_across_4_signers": true,
+    "matrix": {
+      "ts-official -> ts-official": "ok",
+      "ts-official -> ts-hand": "ok",
+      "ts-official -> go-official": "ok",
+      "ts-official -> go-hand": "ok",
+      "ts-hand -> ts-official": "ok",
+      "ts-hand -> ts-hand": "ok",
+      "ts-hand -> go-official": "ok",
+      "ts-hand -> go-hand": "ok",
+      "go-official -> ts-official": "ok",
+      "go-official -> ts-hand": "ok",
+      "go-official -> go-official": "ok",
+      "go-official -> go-hand": "ok",
+      "go-hand -> ts-official": "ok",
+      "go-hand -> ts-hand": "ok",
+      "go-hand -> go-official": "ok",
+      "go-hand -> go-hand": "ok"
+    }
+  }
+}

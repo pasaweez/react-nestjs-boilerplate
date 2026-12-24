@@ -1,0 +1,14 @@
+import mongo from "@prisma/orm-mongo/runtime";
+import { contractFromJson } from "@prisma/orm-mongo/static";
+import contractJson from "./prisma/contract.json" with { type: "json" };
+const db = mongo({ contract: contractFromJson(contractJson), url: process.env.DATABASE_URL });
+const u = await db.orm.users.where({ email: "u5@example.com" }).first();
+console.log("user", u && { id: String(u.id), email: u.email, createdAt: u.createdAt });
+const areas = await db.orm.watch_areas.where({ userId: u.id }).all();
+console.log("areas", areas.length, areas[0]);
+const al = await db.orm.alerts.where({ areaId: areas[0].id }).all();
+console.log("alerts", al.length);
+const inc = await db.orm.watch_areas.where({ userId: u.id }).include("user").first();
+console.log("include user", inc.user?.email);
+console.log("count", (await db.orm.users.all()).length);
+await db.close();

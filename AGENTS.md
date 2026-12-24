@@ -1,0 +1,37 @@
+# react-nestjs-boilerplate
+
+Domain-agnostic NestJS + React boilerplate. Feature examples live in `examples/` folders (`docs/spec/SPEC.md`). Design: `docs/design/DESIGN.md`. Decisions: `docs/adr/`. Spec: `docs/spec/SPEC.md`. Why each library: `docs/WHY.md`.
+
+## Commands
+
+- Node 24 (`.nvmrc`), pnpm 11 (`packageManager`).
+- Install: `pnpm install`
+- Build, test, typecheck all: `pnpm build`, `pnpm test`, `pnpm typecheck`
+- One app: `pnpm --filter <app> test`
+- Lint and format: `pnpm lint`, `pnpm format:check`
+- Remove all examples: `pnpm examples:remove`, then run the printed migration step.
+
+## Where new code goes
+
+Follow `docs/design/DESIGN.md` section 7 ("Folder tree" and "Where new code goes"). Short form:
+
+- Nest code: `apps/<app>/src/<feature>/` with module, controller, service, repository, prisma-repository, tests.
+- Shared zod schemas: `packages/schemas/src/` (no Nest imports).
+- Pages: `apps/web/src/routes/`; feature parts in `apps/web/src/features/<feature>/`.
+- Core queue jobs: `apps/events/src/jobs/<job>/` (jobs that read api data run in api, ADR-0041); example code: `apps/<app>/src/examples/<example>/`.
+
+## Rules
+
+- Only `<feature>.prisma-repository.ts` imports Prisma.
+- Only `src/config.ts` reads `process.env`.
+- Every route is private unless marked `@Public()`.
+- No container opens another container's database.
+- Core code never imports from `examples/`; only `src/examples.ts` does.
+- Never edit generated files (`src/generated/`, `apps/web/src/api/gen/`).
+
+## Gotchas
+
+- MongoDB must run as a replica set; standalone fails with Prisma P2031.
+- `apps/api` uses Prisma 7 and `apps/events` Prisma 6: one Prisma major per package.
+- `pnpm deploy` needs `--legacy`, then a reinstall in the output folder.
+- Oxlint `typescript/consistent-type-imports` is off: Nest DI needs value imports.

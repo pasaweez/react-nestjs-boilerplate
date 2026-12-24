@@ -1,0 +1,86 @@
+{
+  "impl": "ts",
+  "adapter": "sharded",
+  "clients": 1000,
+  "rooms": 50,
+  "seconds": 60,
+  "load_before": [
+    5.17,
+    7.53,
+    8.74
+  ],
+  "versions": {},
+  "cross_ready_ms": 419,
+  "idle_rss_MB": [
+    93.7,
+    93.9
+  ],
+  "connect_total_s": 2.31,
+  "connected": 1000,
+  "connect_fail": 0,
+  "connect_ms": {
+    "p50": 74,
+    "p95": 122.1,
+    "p99": 138.4,
+    "max": 138.7
+  },
+  "health_sockets": [
+    500,
+    500
+  ],
+  "rss_after_connect_MB": [
+    111.6,
+    110.5
+  ],
+  "messages": {
+    "expected": 60000,
+    "received": 60000,
+    "lost": 0,
+    "duplicates": 0,
+    "clients_with_loss": 0
+  },
+  "latency_ms": {
+    "n": 60000,
+    "p50": 3.2,
+    "p95": 10.9,
+    "p99": 22.71,
+    "max": 61.4
+  },
+  "server": [
+    {
+      "inst": "A",
+      "cpu_pct_of_one_core": 3.3,
+      "rss_max_MB": 113.7,
+      "rss_end_MB": 93.3
+    },
+    {
+      "inst": "B",
+      "cpu_pct_of_one_core": 3.3,
+      "rss_max_MB": 112.2,
+      "rss_end_MB": 93.7
+    }
+  ],
+  "generator": {
+    "cpu_pct_of_one_core": 5.9,
+    "loop_delay_ms": {
+      "p50": 6.3,
+      "p99": 12.17,
+      "max": 50.99
+    },
+    "rss_MB": 155
+  },
+  "redis_docker_stats_midrun": "1.20% 15.72MiB / 7.653GiB",
+  "errors": [],
+  "error_count": 0,
+  "window_s": 64.2,
+  "load_at_measure_start": [
+    5.45,
+    7.51,
+    8.72
+  ],
+  "load_after": [
+    5.04,
+    7.08,
+    8.46
+  ]
+}

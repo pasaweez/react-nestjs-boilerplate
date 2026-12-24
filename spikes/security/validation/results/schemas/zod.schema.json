@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "center": {
+      "type": "object",
+      "properties": {
+        "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "lon": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        }
+      },
+      "required": [
+        "lat",
+        "lon"
+      ],
+      "additionalProperties": false
+    },
+    "radiusKm": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 2000
+    },
+    "minMagnitude": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "maxMagnitude": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "depthMaxKm": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 700
+    },
+    "regions": {
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$"
+      }
+    },
+    "tags": {
+      "maxItems": 5,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 24
+      }
+    },
+    "active": {
+      "type": "boolean"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "minor",
+        "moderate",
+        "major"
+      ]
+    },
+    "cooldownMinutes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1440
+    },
+    "webhookUrl": {
+      "type": "string",
+      "format": "uri"
+    },
+    "schedule": {
+      "type": "object",
+      "properties": {
+        "quietHours": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+            },
+            "end": {
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "quietHours"
+      ],
+      "additionalProperties": false
+    },
+    "user": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "locale": {
+          "type": "string",
+          "enum": [
+            "en",
+            "th",
+            "ja"
+          ]
+        },
+        "prefs": {
+          "type": "object",
+          "properties": {
+            "units": {
+              "type": "string",
+              "enum": [
+                "km",
+                "mi"
+              ]
+            },
+            "digest": {
+              "type": "string",
+              "enum": [
+                "off",
+                "daily",
+                "weekly"
+              ]
+            },
+            "notifyEmail": {
+              "type": "boolean"
+            },
+            "notifyWebhook": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "units",
+            "digest",
+            "notifyEmail",
+            "notifyWebhook"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "email",
+        "displayName",
+        "locale",
+        "prefs"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "name",
+    "center",
+    "radiusKm",
+    "minMagnitude",
+    "regions",
+    "tags",
+    "active",
+    "severity",
+    "cooldownMinutes",
+    "schedule",
+    "user"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,63 @@
+{
+ "skeleton": "b",
+ "task": "t2",
+ "run": 2,
+ "agent": "a49fd64c493ec4098",
+ "tokens": 56028,
+ "tool_uses": 5,
+ "seconds": 43.8,
+ "tests_passed": 14,
+ "tests_total": 15,
+ "tests_failed": [
+  "matchAreas matches an area whose minimum equals the quake magnitude"
+ ],
+ "failed_files_load": [],
+ "tsc_errors": 0,
+ "tsc_first": [],
+ "changed": [
+  "A apps/worker/src/handlers/send-alert.job.test.ts",
+  "A apps/worker/src/handlers/send-alert.job.ts",
+  "A packages/contracts/src/jobs/send-alert.ts",
+  "A packages/db/migrations/sqlite/0002_alerts_unique.sql",
+  "M apps/worker/src/main.ts",
+  "M packages/contracts/src/index.ts",
+  "M packages/db/src/adapters/sqlite/alert.sqlite.ts",
+  "M packages/db/src/index.ts",
+  "M packages/db/src/repositories/alert.repository.ts",
+  "M packages/db/src/tests/alert.repository.test.ts"
+ ],
+ "wrong_place": [],
+ "rule_violations": [],
+ "openapi_changed": false,
+ "hidden": "HIDDEN PASS 2 / 2",
+ "transcript": {
+  "tools": {
+   "Read": 1,
+   "Bash": 4,
+   "SubagentHandback": 1
+  },
+  "files_read_before_first_edit": 19,
+  "list": [
+   "b-t2-r2/AGENTS.md",
+   "b-t2-r2/CLAUDE.md",
+   "b-t2-r2/apps/worker/AGENTS.md",
+   "b-t2-r2/apps/worker/src/config.ts",
+   "b-t2-r2/apps/worker/src/handlers/match-quake.job.test.ts",
+   "b-t2-r2/apps/worker/src/handlers/match-quake.job.ts",
+   "b-t2-r2/apps/worker/src/main.ts",
+   "b-t2-r2/apps/worker/src/queue/registry.ts",
+   "b-t2-r2/packages/contracts/AGENTS.md",
+   "b-t2-r2/packages/contracts/src/index.ts",
+   "b-t2-r2/packages/contracts/src/jobs/match-quake.ts",
+   "b-t2-r2/packages/db/AGENTS.md",
+   "b-t2-r2/packages/db/migrations/sqlite/0001_init.sql",
+   "b-t2-r2/packages/db/src/adapters/sqlite/alert.sqlite.ts",
+   "b-t2-r2/packages/db/src/database.ts",
+   "b-t2-r2/packages/db/src/entities/alert.entity.ts",
+   "b-t2-r2/packages/db/src/index.ts",
+   "b-t2-r2/packages/db/src/repositories/alert.repository.ts",
+   "b-t2-r2/packages/db/src/tests/alert.repository.test.ts"
+  ],
+  "first_edit": "bash:cd /tmp/trial/b-t2-r2 && cat > packages/db/migrations/sqlite/0002_alerts_unique."
+ }
+}

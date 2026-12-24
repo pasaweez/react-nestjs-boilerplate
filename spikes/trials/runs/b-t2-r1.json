@@ -1,0 +1,62 @@
+{
+ "skeleton": "b",
+ "task": "t2",
+ "run": 1,
+ "agent": "a18757237d723f4f9",
+ "tokens": 58338,
+ "tool_uses": 29,
+ "seconds": 53.3,
+ "tests_passed": 15,
+ "tests_total": 16,
+ "tests_failed": [
+  "matchAreas matches an area whose minimum equals the quake magnitude"
+ ],
+ "failed_files_load": [],
+ "tsc_errors": 0,
+ "tsc_first": [],
+ "changed": [
+  "A apps/worker/src/handlers/send-alert.job.test.ts",
+  "A apps/worker/src/handlers/send-alert.job.ts",
+  "A packages/contracts/src/jobs/send-alert.ts",
+  "A packages/db/migrations/sqlite/0002_alerts_unique.sql",
+  "M apps/worker/src/main.ts",
+  "M packages/contracts/src/index.ts",
+  "M packages/db/src/adapters/sqlite/alert.sqlite.ts",
+  "M packages/db/src/index.ts",
+  "M packages/db/src/repositories/alert.repository.ts",
+  "M packages/db/src/tests/alert.repository.test.ts"
+ ],
+ "wrong_place": [],
+ "rule_violations": [],
+ "openapi_changed": false,
+ "hidden": "HIDDEN PASS 2 / 2",
+ "transcript": {
+  "tools": {
+   "Read": 16,
+   "Bash": 2,
+   "Write": 5,
+   "Edit": 6,
+   "SubagentHandback": 1
+  },
+  "files_read_before_first_edit": 16,
+  "list": [
+   "b-t2-r1/AGENTS.md",
+   "b-t2-r1/apps/worker/AGENTS.md",
+   "b-t2-r1/apps/worker/src/handlers/match-quake.job.test.ts",
+   "b-t2-r1/apps/worker/src/handlers/match-quake.job.ts",
+   "b-t2-r1/apps/worker/src/main.ts",
+   "b-t2-r1/apps/worker/src/queue/registry.ts",
+   "b-t2-r1/packages/contracts/AGENTS.md",
+   "b-t2-r1/packages/contracts/src/index.ts",
+   "b-t2-r1/packages/contracts/src/jobs/match-quake.ts",
+   "b-t2-r1/packages/db/AGENTS.md",
+   "b-t2-r1/packages/db/migrations/sqlite/0001_init.sql",
+   "b-t2-r1/packages/db/src/adapters/sqlite/alert.sqlite.ts",
+   "b-t2-r1/packages/db/src/entities/alert.entity.ts",
+   "b-t2-r1/packages/db/src/index.ts",
+   "b-t2-r1/packages/db/src/repositories/alert.repository.ts",
+   "b-t2-r1/packages/db/src/tests/alert.repository.test.ts"
+  ],
+  "first_edit": "/tmp/trial/b-t2-r1/packages/db/migrations/sqlite/0002_alerts_unique.sql"
+ }
+}

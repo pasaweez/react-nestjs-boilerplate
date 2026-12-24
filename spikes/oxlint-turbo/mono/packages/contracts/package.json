@@ -1,0 +1,30 @@
+{
+  "name": "@rnb/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "generate": "openapi-typescript spec/openapi.yaml -o src/schema.ts",
+    "build": "pnpm generate && tsc -p tsconfig.json",
+    "test": "node --test test/*.test.mjs",
+    "lint": "oxlint -c ../../.oxlintrc.json --type-aware src",
+    "format:check": "oxfmt --check -c ../../.oxfmtrc.json src",
+    "lint:eslint": "eslint src",
+    "format:check:prettier": "prettier --check --ignore-path ../../.prettierignore src",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0"
+  },
+  "files": [
+    "dist"
+  ]
+}

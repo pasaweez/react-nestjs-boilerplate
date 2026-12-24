@@ -1,0 +1,548 @@
+[
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "happy",
+  "name": "miss then hit, 1 upstream call",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":1,\"ms\":42},\"b\":{\"status\":200,\"cache\":\"hit\",\"n\":1,\"ms\":5}}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "happy",
+  "name": "minMag filter",
+  "pass": true,
+  "detail": "got 1, expected 1"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "latency-3s",
+  "name": "503 UPSTREAM_TIMEOUT, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":503,\"code\":\"UPSTREAM_TIMEOUT\",\"msg\":\"\",\"cache\":null,\"ms\":9701,\"attempts\":4}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "latency-3s",
+  "name": "bounded time (<12 s)",
+  "pass": true,
+  "detail": "9701 ms"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "reset_peer",
+  "name": "502 UPSTREAM_ERROR, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"network\",\"cache\":null,\"ms\":1818,\"attempts\":4}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "5xx",
+  "name": "502 UPSTREAM_ERROR, 4 upstream calls",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":1602,\"hits\":4}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "4xx",
+  "name": "502 UPSTREAM_ERROR, 1 upstream call (no retry)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 404\",\"cache\":null,\"ms\":48,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "bad-data",
+  "name": "badjson: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"invalid JSON\",\"cache\":null,\"ms\":120,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "bad-data",
+  "name": "badshape: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"feature 1 incomplete\",\"cache\":null,\"ms\":13,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "stale",
+  "name": "5xx with stale cache -> 200 x-cache stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":1684}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "stale",
+  "name": "timeout with stale cache -> 200 stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":2267}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "breaker",
+  "name": "opens after 5 failures (hits 4,5,5)",
+  "pass": true,
+  "detail": "{\"h1\":4,\"h2\":5,\"h3\":5,\"c2\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":248},\"c3\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":10}}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "breaker",
+  "name": "open circuit fails fast (<100 ms) as 502 UPSTREAM_ERROR",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":10}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "breaker",
+  "name": "still open after 3 s with default 30 s window",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":7}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "breaker",
+  "name": "half-open probe closes circuit after 2 s window",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":43}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "redis-down",
+  "name": "serves from upstream when Redis is stopped",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":91},\"b\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":68},\"hits\":3}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "redis-down",
+  "name": "Redis down + upstream down -> 502 (no stale source)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":1666}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "redis-restart",
+  "name": "cache works again with no process restart (R4)",
+  "pass": true,
+  "detail": "recovered 1002 ms after docker start returned"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "redis-down-at-boot",
+  "name": "boots and serves with Redis down",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":36}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "redis-down-at-boot",
+  "name": "connects once Redis appears",
+  "pass": true,
+  "detail": "111 ms"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=99 allOk=false statuses={\"200\":47,\"502 UPSTREAM_ERROR \":53}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=53 allOk=false statuses={\"200\":48,\"502 UPSTREAM_ERROR \":52}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-axios-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "happy",
+  "name": "miss then hit, 1 upstream call",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":1,\"ms\":115},\"b\":{\"status\":200,\"cache\":\"hit\",\"n\":1,\"ms\":9}}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "happy",
+  "name": "minMag filter",
+  "pass": true,
+  "detail": "got 1, expected 1"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "latency-3s",
+  "name": "503 UPSTREAM_TIMEOUT, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":503,\"code\":\"UPSTREAM_TIMEOUT\",\"msg\":\"\",\"cache\":null,\"ms\":9629,\"attempts\":4}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "latency-3s",
+  "name": "bounded time (<12 s)",
+  "pass": true,
+  "detail": "9629 ms"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "reset_peer",
+  "name": "502 UPSTREAM_ERROR, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"network\",\"cache\":null,\"ms\":1649,\"attempts\":4}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "5xx",
+  "name": "502 UPSTREAM_ERROR, 4 upstream calls",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":1726,\"hits\":4}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "4xx",
+  "name": "502 UPSTREAM_ERROR, 1 upstream call (no retry)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 404\",\"cache\":null,\"ms\":43,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "bad-data",
+  "name": "badjson: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"invalid JSON\",\"cache\":null,\"ms\":61,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "bad-data",
+  "name": "badshape: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"feature 1 incomplete\",\"cache\":null,\"ms\":25,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "stale",
+  "name": "5xx with stale cache -> 200 x-cache stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":1718}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "stale",
+  "name": "timeout with stale cache -> 200 stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":2271}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "breaker",
+  "name": "opens after 5 failures (hits 4,5,5)",
+  "pass": true,
+  "detail": "{\"h1\":4,\"h2\":5,\"h3\":5,\"c2\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":243},\"c3\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":7}}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "breaker",
+  "name": "open circuit fails fast (<100 ms) as 502 UPSTREAM_ERROR",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":7}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "breaker",
+  "name": "still open after 3 s with default 30 s window",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":14}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "breaker",
+  "name": "half-open probe closes circuit after 2 s window",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":30}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "redis-down",
+  "name": "serves from upstream when Redis is stopped",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":47},\"b\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":18},\"hits\":3}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "redis-down",
+  "name": "Redis down + upstream down -> 502 (no stale source)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":1551}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "redis-restart",
+  "name": "cache works again with no process restart (R4)",
+  "pass": true,
+  "detail": "recovered 1107 ms after docker start returned"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "redis-down-at-boot",
+  "name": "boots and serves with Redis down",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":71}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "redis-down-at-boot",
+  "name": "connects once Redis appears",
+  "pass": true,
+  "detail": "48 ms"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=88 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=87 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=70 allOk=false statuses={\"200\":90,\"502 UPSTREAM_ERROR \":10}"
+ },
+ {
+  "variant": "ts-exc-axiosfetch-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "happy",
+  "name": "miss then hit, 1 upstream call",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":1,\"ms\":119},\"b\":{\"status\":200,\"cache\":\"hit\",\"n\":1,\"ms\":9}}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "happy",
+  "name": "minMag filter",
+  "pass": true,
+  "detail": "got 1, expected 1"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "latency-3s",
+  "name": "503 UPSTREAM_TIMEOUT, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":503,\"code\":\"UPSTREAM_TIMEOUT\",\"msg\":\"\",\"cache\":null,\"ms\":8664,\"attempts\":4}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "latency-3s",
+  "name": "bounded time (<12 s)",
+  "pass": true,
+  "detail": "8664 ms"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "reset_peer",
+  "name": "502 UPSTREAM_ERROR, 4 attempts",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"network\",\"cache\":null,\"ms\":501,\"attempts\":4}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "5xx",
+  "name": "502 UPSTREAM_ERROR, 4 upstream calls",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":973,\"hits\":4}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "4xx",
+  "name": "502 UPSTREAM_ERROR, 1 upstream call (no retry)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 404\",\"cache\":null,\"ms\":68,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "bad-data",
+  "name": "badjson: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"invalid JSON\",\"cache\":null,\"ms\":59,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "bad-data",
+  "name": "badshape: 502 UPSTREAM_BAD_DATA, 1 call",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_BAD_DATA\",\"msg\":\"feature 1 incomplete\",\"cache\":null,\"ms\":17,\"hits\":1}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "stale",
+  "name": "5xx with stale cache -> 200 x-cache stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":982}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "stale",
+  "name": "timeout with stale cache -> 200 stale",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"stale\",\"n\":3,\"ms\":2208}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "breaker",
+  "name": "opens after 5 failures (hits 4,5,5)",
+  "pass": true,
+  "detail": "{\"h1\":4,\"h2\":5,\"h3\":5,\"c2\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":156},\"c3\":{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":5}}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "breaker",
+  "name": "open circuit fails fast (<100 ms) as 502 UPSTREAM_ERROR",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":5}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "breaker",
+  "name": "still open after 3 s with default 30 s window",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"\",\"cache\":null,\"ms\":5}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "breaker",
+  "name": "half-open probe closes circuit after 2 s window",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":69}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "redis-down",
+  "name": "serves from upstream when Redis is stopped",
+  "pass": true,
+  "detail": "{\"a\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":37},\"b\":{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":10},\"hits\":3}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "redis-down",
+  "name": "Redis down + upstream down -> 502 (no stale source)",
+  "pass": true,
+  "detail": "{\"status\":502,\"code\":\"UPSTREAM_ERROR\",\"msg\":\"upstream status 503\",\"cache\":null,\"ms\":718}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "redis-restart",
+  "name": "cache works again with no process restart (R4)",
+  "pass": true,
+  "detail": "recovered 305 ms after docker start returned"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "redis-down-at-boot",
+  "name": "boots and serves with Redis down",
+  "pass": true,
+  "detail": "{\"status\":200,\"cache\":\"miss\",\"n\":3,\"ms\":27}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "redis-down-at-boot",
+  "name": "connects once Redis appears",
+  "pass": true,
+  "detail": "303 ms"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=0: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=100 allOk=true statuses={\"200\":100}"
+ },
+ {
+  "variant": "ts-exc-nestaxios-ioredis",
+  "scenario": "stampede",
+  "name": "SINGLEFLIGHT=1: 100 concurrent cold misses -> upstream calls",
+  "pass": true,
+  "detail": "upstream=1 allOk=true statuses={\"200\":100}"
+ }
+]

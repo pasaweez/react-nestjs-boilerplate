@@ -1,0 +1,102 @@
+[
+ {
+  "dir": "ts/express",
+  "codeFiles": 1,
+  "codeLines": 61,
+  "configFiles": 2,
+  "configLines": 2,
+  "depsAllLines": 210,
+  "depsAllUnique": 113,
+  "depsProdUnique": 97
+ },
+ {
+  "dir": "ts/fastify",
+  "codeFiles": 1,
+  "codeLines": 62,
+  "configFiles": 2,
+  "configLines": 2,
+  "depsAllLines": 302,
+  "depsAllUnique": 173,
+  "depsProdUnique": 157
+ },
+ {
+  "dir": "ts/hono",
+  "codeFiles": 1,
+  "codeLines": 65,
+  "configFiles": 2,
+  "configLines": 2,
+  "depsAllLines": 219,
+  "depsAllUnique": 117,
+  "depsProdUnique": 101
+ },
+ {
+  "dir": "ts/nest-express",
+  "codeFiles": 8,
+  "codeLines": 118,
+  "configFiles": 2,
+  "configLines": 2,
+  "depsAllLines": 403,
+  "depsAllUnique": 147,
+  "depsProdUnique": 147
+ },
+ {
+  "dir": "ts/nest-fastify",
+  "codeFiles": 8,
+  "codeLines": 117,
+  "configFiles": 2,
+  "configLines": 2,
+  "depsAllLines": 202,
+  "depsAllUnique": 117,
+  "depsProdUnique": 114
+ },
+ {
+  "dir": "ts/adonis",
+  "codeFiles": 20,
+  "codeLines": 662,
+  "configFiles": 8,
+  "configLines": 181,
+  "depsAllLines": 839,
+  "depsAllUnique": 523,
+  "depsProdUnique": 369
+ },
+ {
+  "dir": "go/nethttp",
+  "codeFiles": 1,
+  "codeLines": 226,
+  "configFiles": 1,
+  "configLines": 20,
+  "goModulesAll": 27
+ },
+ {
+  "dir": "go/chi",
+  "codeFiles": 1,
+  "codeLines": 201,
+  "configFiles": 1,
+  "configLines": 24,
+  "goModulesAll": 32
+ },
+ {
+  "dir": "go/echo",
+  "codeFiles": 1,
+  "codeLines": 198,
+  "configFiles": 1,
+  "configLines": 22,
+  "goModulesAll": 29
+ },
+ {
+  "dir": "go/gin",
+  "codeFiles": 1,
+  "codeLines": 207,
+  "configFiles": 1,
+  "configLines": 42,
+  "goModulesAll": 61
+ },
+ {
+  "dir": "go/fiber",
+  "codeFiles": 1,
+  "codeLines": 183,
+  "configFiles": 1,
+  "configLines": 33,
+  "goModulesAll": 43
+ }
+]

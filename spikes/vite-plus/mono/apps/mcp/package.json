@@ -1,0 +1,20 @@
+{
+  "name": "@rnb/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "@rnb/contracts": "workspace:*",
+    "@rnb/db": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "files": [
+    "dist"
+  ]
+}

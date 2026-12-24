@@ -1,0 +1,2 @@
+base {"before":{"timeout":5000},"afterOneTx":{"timeout":5000}}
+libsql {"before":{"timeout":5000},"afterOneTx":{"timeout":0}}

@@ -1,0 +1,7 @@
+batch: { batch: 'rolled back', outsidersReportedOK: 20, rowsSurviving: 20 }
+second client: {
+  second: ' Invalid `prisma.outboxEvent.create()` invocation: Operation has timed out',
+  blockedMs: 5201,
+  tx: 'rollback',
+  rows: []
+}

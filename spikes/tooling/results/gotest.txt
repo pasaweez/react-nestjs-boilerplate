@@ -1,0 +1,6 @@
+run 1 rc=0 wall=43.204704000 pkg=server	29.629s
+run 2 rc=0 wall=63.364759000 pkg=server	55.224s
+run 3 rc=0 wall=42.951315000 pkg=server	34.946s
+run 4 rc=0 wall=45.618499000 pkg=server	38.941s
+run 5 rc=0 wall=83.092843000 pkg=server	77.108s
+run 6 rc=0 wall=52.426986000 pkg=server	45.264s

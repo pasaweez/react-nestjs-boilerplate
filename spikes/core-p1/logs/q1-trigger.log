@@ -1,0 +1,8 @@
+{"variant":"trigger-notx","mode":"ok","result":"ok","ms":118,"user":1,"account":1,"session":1,"outbox":1}
+{"variant":"trigger-notx","mode":"dupKey","result":"ERR Failed to create user","ms":69,"user":0,"account":0,"session":0,"outbox":0}
+{"variant":"trigger-notx","mode":"accountFail","result":"ERR forced account failure","ms":107,"user":1,"account":0,"session":0,"outbox":1}
+{"variant":"trigger-tx","mode":"ok","result":"ok","ms":117,"user":1,"account":1,"session":1,"outbox":1}
+{"variant":"trigger-tx","mode":"dupKey","result":"ERR Failed to create user","ms":69,"user":0,"account":0,"session":0,"outbox":0}
+{"variant":"trigger-tx","mode":"accountFail","result":"ERR forced account failure","ms":111,"user":0,"account":0,"session":0,"outbox":0}
+{"variant":"trigger-notx","n":50,"failEvery":0,"txOpts":false,"ms":730,"ok":50,"okButUserMissing":0,"user":50,"account":50,"outbox":50,"errs":{}}
+{"variant":"trigger-notx","n":200,"failEvery":0,"txOpts":false,"ms":2775,"ok":200,"okButUserMissing":0,"user":200,"account":200,"outbox":200,"errs":{}}

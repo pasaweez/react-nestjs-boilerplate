@@ -1,0 +1,208 @@
+{
+ "run_date": "2026-12-20",
+ "window_start": "2025-12-20",
+ "window_end": "2026-12-20",
+ "script_version": "28486cc-dirty",
+ "api": {
+  "graphql_requests_sent": 50,
+  "rest_requests": 0,
+  "scorecard_requests": 2,
+  "cache_hits": 0,
+  "rate_limit_before": {
+   "graphql_used": 15,
+   "graphql_remaining": 4985,
+   "graphql_limit": 5000,
+   "core_used": 8
+  },
+  "rate_limit_after": {
+   "graphql_used": 29,
+   "graphql_remaining": 4971,
+   "graphql_limit": 5000,
+   "core_used": 10
+  },
+  "graphql_points_used": 14,
+  "seconds": 53
+ },
+ "repos": [
+  {
+   "requested": "voidzero-dev/vite-plus",
+   "area": "tooling",
+   "status": "ok",
+   "resolved": "voidzero-dev/vite-plus",
+   "renamed": false,
+   "archived": false,
+   "default_branch": "main",
+   "open_issues": 109,
+   "open_prs": 39,
+   "issues_enabled": true,
+   "ttfr_issues": {
+    "n_sample": 100,
+    "n_responded": 27,
+    "n_no_response": 73,
+    "n_excluded_truncated": 0,
+    "sample_capped_at_100": true,
+    "hours": {
+     "median": 2.9,
+     "p90": 93.7
+    }
+   },
+   "ttfr_prs": {
+    "n_sample": 100,
+    "n_responded": 91,
+    "n_no_response": 9,
+    "n_excluded_truncated": 0,
+    "sample_capped_at_100": true,
+    "hours": {
+     "median": 2.0,
+     "p90": 11.9
+    }
+   },
+   "issue_resolution": {
+    "n": 801,
+    "capped": false,
+    "days": {
+     "median": 3.03,
+     "p90": 78.53
+    },
+    "by_state_reason": {
+     "completed": {
+      "n": 690,
+      "days": {
+       "median": 3.05,
+       "p90": 70.94
+      }
+     },
+     "duplicate": {
+      "n": 29,
+      "days": {
+       "median": 0.32,
+       "p90": 61.05
+      }
+     },
+     "not_planned": {
+      "n": 82,
+      "days": {
+       "median": 9.43,
+       "p90": 161.69
+      }
+     }
+    }
+   },
+   "pr_closure": {
+    "opened": 2624,
+    "closed_or_merged": 2567,
+    "ratio": 0.978
+   },
+   "releases": {
+    "source": "releases",
+    "count": 152,
+    "prereleases_in_count": 76,
+    "latest_release_date": "2026-12-18",
+    "latest_release_tag": "v1.11.1",
+    "latest_stable_release_date": "2026-12-18",
+    "total_releases_ever": 152
+   },
+   "absence_factor": {
+    "commits": 2034,
+    "commits_total_reported": 2034,
+    "capped": false,
+    "authors": 137,
+    "factor": 3,
+    "top_author_share": 0.309
+   },
+   "scorecard": {
+    "status": "not scanned"
+   }
+  },
+  {
+   "requested": "voidzero-dev/vite-task",
+   "area": "tooling",
+   "status": "ok",
+   "resolved": "voidzero-dev/vite-task",
+   "renamed": false,
+   "archived": false,
+   "default_branch": "main",
+   "open_issues": 70,
+   "open_prs": 65,
+   "issues_enabled": true,
+   "ttfr_issues": {
+    "n_sample": 100,
+    "n_responded": 28,
+    "n_no_response": 72,
+    "n_excluded_truncated": 0,
+    "sample_capped_at_100": true,
+    "hours": {
+     "median": 349.8,
+     "p90": 2345.4
+    }
+   },
+   "ttfr_prs": {
+    "n_sample": 100,
+    "n_responded": 7,
+    "n_no_response": 93,
+    "n_excluded_truncated": 0,
+    "sample_capped_at_100": true,
+    "hours": {
+     "median": 37.0,
+     "p90": 134.2
+    }
+   },
+   "issue_resolution": {
+    "n": 161,
+    "capped": false,
+    "days": {
+     "median": 15.81,
+     "p90": 108.05
+    },
+    "by_state_reason": {
+     "completed": {
+      "n": 105,
+      "days": {
+       "median": 14.86,
+       "p90": 74.6
+      }
+     },
+     "duplicate": {
+      "n": 3,
+      "days": {
+       "median": 94.71,
+       "p90": 208.01
+      }
+     },
+     "not_planned": {
+      "n": 53,
+      "days": {
+       "median": 23.8,
+       "p90": 117.68
+      }
+     }
+    }
+   },
+   "pr_closure": {
+    "opened": 818,
+    "closed_or_merged": 733,
+    "ratio": 0.896
+   },
+   "releases": {
+    "source": "releases",
+    "count": 3,
+    "prereleases_in_count": 3,
+    "latest_release_date": "2026-12-16",
+    "latest_release_tag": "prebuilt-1411dfa45bea832a8b90e1677d76b5d3f90f7aa5",
+    "latest_stable_release_date": null,
+    "total_releases_ever": 3
+   },
+   "absence_factor": {
+    "commits": 628,
+    "commits_total_reported": 628,
+    "capped": false,
+    "authors": 26,
+    "factor": 1,
+    "top_author_share": 0.682
+   },
+   "scorecard": {
+    "status": "not scanned"
+   }
+  }
+ ]
+}

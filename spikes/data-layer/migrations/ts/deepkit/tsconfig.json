@@ -1,0 +1,2 @@
+{ "compilerOptions": { "target": "es2022", "module": "commonjs", "moduleResolution": "node10", "strict": true, "skipLibCheck": true,
+  "experimentalDecorators": true, "esModuleInterop": true, "ignoreDeprecations": "6.0", "types": ["node"] }, "reflection": true }

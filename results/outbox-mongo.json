@@ -1,0 +1,792 @@
+{
+ "date": "2026-12-20",
+ "versions": {
+  "node": "v24.20.0",
+  "prisma": "6.19.3",
+  "@prisma/client": "6.19.3",
+  "standardwebhooks": "1.4.2",
+  "mongo_image": "mongo:8 (mongod v8.3.18)",
+  "sqlite": "node:sqlite (SQLite 3.x bundled in Node 24.20.0)"
+ },
+ "crash_cases_mongo": {
+  "case1a_kill_after_biz_write_before_outbox_write": [
+   {
+    "run": 1,
+    "killed": "SIGKILL",
+    "biz": 0,
+    "outbox": 0
+   },
+   {
+    "run": 2,
+    "killed": "SIGKILL",
+    "biz": 0,
+    "outbox": 0
+   },
+   {
+    "run": 3,
+    "killed": "SIGKILL",
+    "biz": 0,
+    "outbox": 0
+   },
+   {
+    "run": 4,
+    "killed": "SIGKILL",
+    "biz": 0,
+    "outbox": 0
+   },
+   {
+    "run": 5,
+    "killed": "SIGKILL",
+    "biz": 0,
+    "outbox": 0
+   }
+  ],
+  "case1b_kill_after_both_writes_before_commit": [
+   {
+    "run": 1,
+    "killed": "SIGKILL",
+    "biz": 0,
+    "outbox": 0
+   },
+   {
+    "run": 2,
+    "killed": "SIGKILL",
+    "biz": 0,
+    "outbox": 0
+   },
+   {
+    "run": 3,
+    "killed": "SIGKILL",
+    "biz": 0,
+    "outbox": 0
+   },
+   {
+    "run": 4,
+    "killed": "SIGKILL",
+    "biz": 0,
+    "outbox": 0
+   },
+   {
+    "run": 5,
+    "killed": "SIGKILL",
+    "biz": 0,
+    "outbox": 0
+   }
+  ],
+  "case2_kill_after_commit_fresh_worker": [
+   {
+    "run": 1,
+    "after_kill": {
+     "biz": 1,
+     "outbox": 1,
+     "effects": 0
+    },
+    "sends": 1,
+    "side_effects": 1,
+    "status": "delivered"
+   },
+   {
+    "run": 2,
+    "after_kill": {
+     "biz": 1,
+     "outbox": 1,
+     "effects": 0
+    },
+    "sends": 1,
+    "side_effects": 1,
+    "status": "delivered"
+   },
+   {
+    "run": 3,
+    "after_kill": {
+     "biz": 1,
+     "outbox": 1,
+     "effects": 0
+    },
+    "sends": 1,
+    "side_effects": 1,
+    "status": "delivered"
+   },
+   {
+    "run": 4,
+    "after_kill": {
+     "biz": 1,
+     "outbox": 1,
+     "effects": 0
+    },
+    "sends": 1,
+    "side_effects": 1,
+    "status": "delivered"
+   },
+   {
+    "run": 5,
+    "after_kill": {
+     "biz": 1,
+     "outbox": 1,
+     "effects": 0
+    },
+    "sends": 1,
+    "side_effects": 1,
+    "status": "delivered"
+   }
+  ],
+  "case3_kill9_after_send_before_mark": [
+   {
+    "run": 1,
+    "after_crash": {
+     "hits": 1,
+     "effects": 1,
+     "status": "pending"
+    },
+    "resend_after_ms": 1508,
+    "sends_total": 2,
+    "side_effects": 1,
+    "status": "delivered"
+   },
+   {
+    "run": 2,
+    "after_crash": {
+     "hits": 1,
+     "effects": 1,
+     "status": "pending"
+    },
+    "resend_after_ms": 1467,
+    "sends_total": 2,
+    "side_effects": 1,
+    "status": "delivered"
+   },
+   {
+    "run": 3,
+    "after_crash": {
+     "hits": 1,
+     "effects": 1,
+     "status": "pending"
+    },
+    "resend_after_ms": 1448,
+    "sends_total": 2,
+    "side_effects": 1,
+    "status": "delivered"
+   },
+   {
+    "run": 4,
+    "after_crash": {
+     "hits": 1,
+     "effects": 1,
+     "status": "pending"
+    },
+    "resend_after_ms": 1495,
+    "sends_total": 2,
+    "side_effects": 1,
+    "status": "delivered"
+   },
+   {
+    "run": 5,
+    "after_crash": {
+     "hits": 1,
+     "effects": 1,
+     "status": "pending"
+    },
+    "resend_after_ms": 1462,
+    "sends_total": 2,
+    "side_effects": 1,
+    "status": "delivered"
+   }
+  ],
+  "case3b_10_concurrent_same_webhook_id": [
+   {
+    "run": 1,
+    "http_codes": [
+     200
+    ],
+    "side_effects": 1,
+    "processed_rows": 1,
+    "duplicates_answered": 9,
+    "write_conflict_retries": 8,
+    "errors": []
+   },
+   {
+    "run": 2,
+    "http_codes": [
+     200
+    ],
+    "side_effects": 1,
+    "processed_rows": 1,
+    "duplicates_answered": 9,
+    "write_conflict_retries": 16,
+    "errors": []
+   },
+   {
+    "run": 3,
+    "http_codes": [
+     200
+    ],
+    "side_effects": 1,
+    "processed_rows": 1,
+    "duplicates_answered": 9,
+    "write_conflict_retries": 12,
+    "errors": []
+   },
+   {
+    "run": 4,
+    "http_codes": [
+     200
+    ],
+    "side_effects": 1,
+    "processed_rows": 1,
+    "duplicates_answered": 9,
+    "write_conflict_retries": 13,
+    "errors": []
+   },
+   {
+    "run": 5,
+    "http_codes": [
+     200
+    ],
+    "side_effects": 1,
+    "processed_rows": 1,
+    "duplicates_answered": 9,
+    "write_conflict_retries": 19,
+    "errors": []
+   }
+  ]
+ },
+ "standalone_vs_replica_set": {
+  "prisma_standalone_runs": [
+   {
+    "run": 1,
+    "single_create": {
+     "ok": false,
+     "name": "PrismaClientKnownRequestError",
+     "code": "P2031",
+     "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+     "meta": {
+      "modelName": "Biz"
+     }
+    },
+    "interactive_tx": {
+     "ok": false,
+     "name": "PrismaClientKnownRequestError",
+     "code": "P2031",
+     "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+     "meta": {
+      "modelName": "Biz"
+     }
+    },
+    "batch_tx": {
+     "ok": false,
+     "name": "PrismaClientKnownRequestError",
+     "code": "P2031",
+     "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+     "meta": {
+      "modelName": "Biz"
+     }
+    }
+   },
+   {
+    "run": 2,
+    "single_create": {
+     "ok": false,
+     "name": "PrismaClientKnownRequestError",
+     "code": "P2031",
+     "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+     "meta": {
+      "modelName": "Biz"
+     }
+    },
+    "interactive_tx": {
+     "ok": false,
+     "name": "PrismaClientKnownRequestError",
+     "code": "P2031",
+     "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+     "meta": {
+      "modelName": "Biz"
+     }
+    },
+    "batch_tx": {
+     "ok": false,
+     "name": "PrismaClientKnownRequestError",
+     "code": "P2031",
+     "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+     "meta": {
+      "modelName": "Biz"
+     }
+    }
+   },
+   {
+    "run": 3,
+    "single_create": {
+     "ok": false,
+     "name": "PrismaClientKnownRequestError",
+     "code": "P2031",
+     "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+     "meta": {
+      "modelName": "Biz"
+     }
+    },
+    "interactive_tx": {
+     "ok": false,
+     "name": "PrismaClientKnownRequestError",
+     "code": "P2031",
+     "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+     "meta": {
+      "modelName": "Biz"
+     }
+    },
+    "batch_tx": {
+     "ok": false,
+     "name": "PrismaClientKnownRequestError",
+     "code": "P2031",
+     "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+     "meta": {
+      "modelName": "Biz"
+     }
+    }
+   },
+   {
+    "run": 4,
+    "single_create": {
+     "ok": false,
+     "name": "PrismaClientKnownRequestError",
+     "code": "P2031",
+     "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+     "meta": {
+      "modelName": "Biz"
+     }
+    },
+    "interactive_tx": {
+     "ok": false,
+     "name": "PrismaClientKnownRequestError",
+     "code": "P2031",
+     "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+     "meta": {
+      "modelName": "Biz"
+     }
+    },
+    "batch_tx": {
+     "ok": false,
+     "name": "PrismaClientKnownRequestError",
+     "code": "P2031",
+     "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+     "meta": {
+      "modelName": "Biz"
+     }
+    }
+   },
+   {
+    "run": 5,
+    "single_create": {
+     "ok": false,
+     "name": "PrismaClientKnownRequestError",
+     "code": "P2031",
+     "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+     "meta": {
+      "modelName": "Biz"
+     }
+    },
+    "interactive_tx": {
+     "ok": false,
+     "name": "PrismaClientKnownRequestError",
+     "code": "P2031",
+     "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+     "meta": {
+      "modelName": "Biz"
+     }
+    },
+    "batch_tx": {
+     "ok": false,
+     "name": "PrismaClientKnownRequestError",
+     "code": "P2031",
+     "message": "\nInvalid `prisma.biz.create()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set",
+     "meta": {
+      "modelName": "Biz"
+     }
+    }
+   }
+  ],
+  "docs_left_on_standalone": {
+   "biz": 0,
+   "outbox": 0
+  },
+  "native_runCommandRaw_tx": {
+   "standalone": [
+    {
+     "ok": false,
+     "message": "\nInvalid `prisma.$runCommandRaw()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set"
+    },
+    {
+     "ok": false,
+     "message": "\nInvalid `prisma.$runCommandRaw()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set"
+    },
+    {
+     "ok": false,
+     "message": "\nInvalid `prisma.$runCommandRaw()` invocation:\n\n\nPrisma needs to perform transactions, which requires your MongoDB server to be run as a replica set. https://pris.ly/d/mongodb-replica-set"
+    }
+   ],
+   "replica_set": [
+    {
+     "ok": 1
+    },
+    {
+     "ok": false,
+     "message": "Kind: Command failed: Error code 117 (ConflictingOperationInProgress): Only servers in a sharded cluster can start a new transaction at the active transaction number, labels: {}, source: None"
+    },
+    {
+     "ok": false,
+     "message": "Kind: Command failed: Error code 117 (ConflictingOperationInProgress): Only servers in a sharded cluster can start a new transaction at the active transaction number, labels: {}, source: None"
+    }
+   ]
+  }
+ },
+ "race_two_workers_200_events": [
+  {
+   "receiver_delay_ms": 0,
+   "db": "mongo",
+   "variant": "naive find+update, batch 10",
+   "events": 200,
+   "runs": 5,
+   "duplicate_sends_per_run": [
+    184,
+    185,
+    185,
+    188,
+    187
+   ],
+   "ids_sent_more_than_once_per_run": [
+    184,
+    185,
+    185,
+    188,
+    187
+   ],
+   "all_delivered": true,
+   "median_run_ms": 5175,
+   "worker_errors": [],
+   "nonzero_exit": false
+  },
+  {
+   "receiver_delay_ms": 0,
+   "db": "mongo",
+   "variant": "naive find+update, batch 1",
+   "events": 200,
+   "runs": 5,
+   "duplicate_sends_per_run": [
+    167,
+    158,
+    162,
+    143,
+    154
+   ],
+   "ids_sent_more_than_once_per_run": [
+    167,
+    158,
+    162,
+    143,
+    154
+   ],
+   "all_delivered": true,
+   "median_run_ms": 8414,
+   "worker_errors": [],
+   "nonzero_exit": false
+  },
+  {
+   "receiver_delay_ms": 0,
+   "db": "mongo",
+   "variant": "claim: Prisma updateMany with status+lease filter",
+   "events": 200,
+   "runs": 5,
+   "duplicate_sends_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ids_sent_more_than_once_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "all_delivered": true,
+   "median_run_ms": 4593,
+   "worker_errors": [],
+   "nonzero_exit": false
+  },
+  {
+   "receiver_delay_ms": 0,
+   "db": "mongo",
+   "variant": "claim: $runCommandRaw findAndModify",
+   "events": 200,
+   "runs": 5,
+   "duplicate_sends_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ids_sent_more_than_once_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "all_delivered": true,
+   "median_run_ms": 4934,
+   "worker_errors": [],
+   "nonzero_exit": false
+  },
+  {
+   "receiver_delay_ms": 0,
+   "db": "sqlite",
+   "variant": "naive select+update, batch 10",
+   "events": 200,
+   "runs": 5,
+   "duplicate_sends_per_run": [
+    189,
+    199,
+    194,
+    196,
+    195
+   ],
+   "ids_sent_more_than_once_per_run": [
+    189,
+    199,
+    194,
+    196,
+    195
+   ],
+   "all_delivered": true,
+   "median_run_ms": 1426,
+   "worker_errors": [],
+   "nonzero_exit": false
+  },
+  {
+   "receiver_delay_ms": 0,
+   "db": "sqlite",
+   "variant": "naive select+update, batch 1",
+   "events": 200,
+   "runs": 5,
+   "duplicate_sends_per_run": [
+    192,
+    176,
+    191,
+    186,
+    195
+   ],
+   "ids_sent_more_than_once_per_run": [
+    192,
+    176,
+    191,
+    186,
+    195
+   ],
+   "all_delivered": true,
+   "median_run_ms": 1512,
+   "worker_errors": [],
+   "nonzero_exit": false
+  },
+  {
+   "receiver_delay_ms": 0,
+   "db": "sqlite",
+   "variant": "claim: UPDATE ... WHERE id=(SELECT ...) RETURNING",
+   "events": 200,
+   "runs": 5,
+   "duplicate_sends_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ids_sent_more_than_once_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "all_delivered": true,
+   "median_run_ms": 1177,
+   "worker_errors": [],
+   "nonzero_exit": false
+  },
+  {
+   "receiver_delay_ms": 5,
+   "db": "mongo",
+   "variant": "naive find+update, batch 10",
+   "events": 200,
+   "runs": 5,
+   "duplicate_sends_per_run": [
+    189,
+    190,
+    190,
+    190,
+    188
+   ],
+   "ids_sent_more_than_once_per_run": [
+    189,
+    190,
+    190,
+    190,
+    188
+   ],
+   "all_delivered": true,
+   "median_run_ms": 6240,
+   "worker_errors": [],
+   "nonzero_exit": false
+  },
+  {
+   "receiver_delay_ms": 5,
+   "db": "mongo",
+   "variant": "naive find+update, batch 1",
+   "events": 200,
+   "runs": 5,
+   "duplicate_sends_per_run": [
+    180,
+    182,
+    184,
+    176,
+    186
+   ],
+   "ids_sent_more_than_once_per_run": [
+    180,
+    182,
+    184,
+    176,
+    186
+   ],
+   "all_delivered": true,
+   "median_run_ms": 7179,
+   "worker_errors": [],
+   "nonzero_exit": false
+  },
+  {
+   "receiver_delay_ms": 5,
+   "db": "mongo",
+   "variant": "claim: Prisma updateMany with status+lease filter",
+   "events": 200,
+   "runs": 5,
+   "duplicate_sends_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ids_sent_more_than_once_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "all_delivered": true,
+   "median_run_ms": 5639,
+   "worker_errors": [],
+   "nonzero_exit": false
+  },
+  {
+   "receiver_delay_ms": 5,
+   "db": "mongo",
+   "variant": "claim: $runCommandRaw findAndModify",
+   "events": 200,
+   "runs": 5,
+   "duplicate_sends_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ids_sent_more_than_once_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "all_delivered": true,
+   "median_run_ms": 3881,
+   "worker_errors": [],
+   "nonzero_exit": false
+  },
+  {
+   "receiver_delay_ms": 5,
+   "db": "sqlite",
+   "variant": "naive select+update, batch 10",
+   "events": 200,
+   "runs": 5,
+   "duplicate_sends_per_run": [
+    200,
+    199,
+    197,
+    196,
+    200
+   ],
+   "ids_sent_more_than_once_per_run": [
+    200,
+    199,
+    197,
+    196,
+    200
+   ],
+   "all_delivered": true,
+   "median_run_ms": 2278,
+   "worker_errors": [],
+   "nonzero_exit": false
+  },
+  {
+   "receiver_delay_ms": 5,
+   "db": "sqlite",
+   "variant": "naive select+update, batch 1",
+   "events": 200,
+   "runs": 5,
+   "duplicate_sends_per_run": [
+    197,
+    198,
+    197,
+    198,
+    197
+   ],
+   "ids_sent_more_than_once_per_run": [
+    197,
+    198,
+    197,
+    198,
+    197
+   ],
+   "all_delivered": true,
+   "median_run_ms": 2415,
+   "worker_errors": [],
+   "nonzero_exit": false
+  },
+  {
+   "receiver_delay_ms": 5,
+   "db": "sqlite",
+   "variant": "claim: UPDATE ... WHERE id=(SELECT ...) RETURNING",
+   "events": 200,
+   "runs": 5,
+   "duplicate_sends_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ids_sent_more_than_once_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "all_delivered": true,
+   "median_run_ms": 1424,
+   "worker_errors": [],
+   "nonzero_exit": false
+  }
+ ]
+}

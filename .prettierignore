@@ -1,0 +1,6 @@
+scratch/
+docs/
+pnpm-lock.yaml
+results/
+packages/schemas/data/
+spikes/

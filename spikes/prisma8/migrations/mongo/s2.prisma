@@ -1,0 +1,51 @@
+// use prisma-8
+
+model User {
+  id        ObjectId    @id @map("_id")
+  email     String      @unique
+  createdAt DateTime
+  areas     WatchArea[]
+
+  @@map("users")
+}
+
+model WatchArea {
+  id           ObjectId @id @map("_id")
+  userId       ObjectId
+  user         User     @relation(fields: [userId], references: [id])
+  name         String
+  lat          Float
+  lon          Float
+  radiusKm     Float
+  minMagnitude Float
+
+  alerts       Alert[]
+
+  @@index([userId])
+  @@map("watch_areas")
+}
+
+model Quake {
+  id    String   @id @map("_id")
+  mag   Float
+  place String
+  time  DateTime
+  lat   Float
+  lon   Float
+  depthKm Float?
+
+  @@index([time])
+  @@index([mag])
+  @@map("quakes")
+}
+
+model Alert {
+  id      ObjectId  @id @map("_id")
+  areaId  ObjectId
+  area    WatchArea @relation(fields: [areaId], references: [id])
+  quakeId String
+  sentAt  DateTime
+
+  @@index([areaId])
+  @@map("alerts")
+}

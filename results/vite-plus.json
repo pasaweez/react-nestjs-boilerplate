@@ -1,0 +1,638 @@
+{
+ "date": "2026-12-20",
+ "report": "docs/research/vite-plus.md",
+ "versions": {
+  "vite-plus": "1.11.1",
+  "vite-plus-core": "8.4.4001",
+  "vitest": "5.1.2",
+  "oxlint": "1.98.0",
+  "oxfmt": "0.83.0",
+  "tsrs": "7.1.0-rc.5",
+  "turbo": "2.11.17",
+  "pnpm": "11.25.0",
+  "node": "24.20.0",
+  "nest": "12.7.3",
+  "eslint": "10.17.0",
+  "typescript-eslint": "8.76.0",
+  "prettier": "3.10.3",
+  "unplugin-swc": "2.0.0",
+  "@swc/core": "1.16.31"
+ },
+ "monorepo": {
+  "reps": 5,
+  "config_lines": {
+   "turbo.json": 15,
+   "vite.config.ts": 4,
+   "root ci script": 1,
+   "api-go shim (both)": 12
+  },
+  "turbo": {
+   "cold": {
+    "median_ms": 8879,
+    "min_ms": 7285,
+    "max_ms": 27432,
+    "runs_ms": [
+     27432,
+     9268,
+     8879,
+     7391,
+     7285
+    ],
+    "tasks_executed": [
+     14
+    ],
+    "tasks_total": 14,
+    "load_range": [
+     8.8,
+     19.3
+    ]
+   },
+   "cached": {
+    "median_ms": 277,
+    "min_ms": 267,
+    "max_ms": 358,
+    "runs_ms": [
+     358,
+     283,
+     272,
+     277,
+     267
+    ],
+    "tasks_executed": [
+     0
+    ],
+    "tasks_total": 14,
+    "load_range": [
+     8.8,
+     19.3
+    ]
+   },
+   "cached2": {
+    "median_ms": 263,
+    "min_ms": 259,
+    "max_ms": 356,
+    "runs_ms": [
+     356,
+     269,
+     263,
+     262,
+     259
+    ],
+    "tasks_executed": [
+     0
+    ],
+    "tasks_total": 14,
+    "load_range": [
+     8.8,
+     19.3
+    ]
+   },
+   "contracts": {
+    "median_ms": 7404,
+    "min_ms": 6499,
+    "max_ms": 8142,
+    "runs_ms": [
+     8142,
+     7737,
+     7404,
+     6499,
+     6935
+    ],
+    "tasks_executed": [
+     14
+    ],
+    "tasks_total": 14,
+    "load_range": [
+     9,
+     17.3
+    ]
+   },
+   "web": {
+    "median_ms": 2103,
+    "min_ms": 1887,
+    "max_ms": 2560,
+    "runs_ms": [
+     2103,
+     2258,
+     1887,
+     1893,
+     2560
+    ],
+    "tasks_executed": [
+     2
+    ],
+    "tasks_total": 14,
+    "load_range": [
+     9,
+     17.3
+    ]
+   },
+   "contractsAff": {
+    "median_ms": 7113,
+    "min_ms": 6803,
+    "max_ms": 8114,
+    "runs_ms": [
+     7113,
+     8114,
+     6805,
+     6803,
+     7798
+    ],
+    "tasks_executed": [
+     14
+    ],
+    "tasks_total": 14,
+    "load_range": [
+     8.4,
+     16.4
+    ]
+   },
+   "webAff": {
+    "median_ms": 1895,
+    "min_ms": 1888,
+    "max_ms": 2012,
+    "runs_ms": [
+     1892,
+     1910,
+     1888,
+     1895,
+     2012
+    ],
+    "tasks_executed": [
+     2
+    ],
+    "tasks_total": 14,
+    "load_range": [
+     8.4,
+     16.4
+    ]
+   }
+  },
+  "vp": {
+   "cold": {
+    "median_ms": 7114,
+    "min_ms": 6123,
+    "max_ms": 8543,
+    "runs_ms": [
+     6639,
+     7890,
+     7114,
+     6123,
+     8543
+    ],
+    "tasks_executed": [
+     17
+    ],
+    "tasks_total": 17,
+    "load_range": [
+     7.9,
+     17.9
+    ]
+   },
+   "cached": {
+    "median_ms": 1881,
+    "min_ms": 1847,
+    "max_ms": 1969,
+    "runs_ms": [
+     1881,
+     1969,
+     1854,
+     1847,
+     1940
+    ],
+    "tasks_executed": [
+     3,
+     4
+    ],
+    "tasks_total": 17,
+    "load_range": [
+     7.9,
+     16.8
+    ]
+   },
+   "cached2": {
+    "median_ms": 588,
+    "min_ms": 583,
+    "max_ms": 617,
+    "runs_ms": [
+     587,
+     617,
+     583,
+     588,
+     594
+    ],
+    "tasks_executed": [
+     0
+    ],
+    "tasks_total": 17,
+    "load_range": [
+     7.9,
+     16.8
+    ]
+   },
+   "contracts": {
+    "median_ms": 6066,
+    "min_ms": 5811,
+    "max_ms": 6964,
+    "runs_ms": [
+     6066,
+     6249,
+     5811,
+     6050,
+     6964
+    ],
+    "tasks_executed": [
+     11
+    ],
+    "tasks_total": 17,
+    "load_range": [
+     7.3,
+     15.6
+    ]
+   },
+   "web": {
+    "median_ms": 1710,
+    "min_ms": 1660,
+    "max_ms": 2152,
+    "runs_ms": [
+     1869,
+     1710,
+     1667,
+     1660,
+     2152
+    ],
+    "tasks_executed": [
+     3
+    ],
+    "tasks_total": 17,
+    "load_range": [
+     9.5,
+     14.1
+    ]
+   }
+  },
+  "note": "vp has no --affected; vp contracts/web rows are plain reruns decided by cache; turbo plain rows in contracts/web"
+ },
+ "nest_decorator_metadata": {
+  "plain_vitest_5_default_oxc": "pass 2/2, no plugin",
+  "plain_vitest_5_unplugin_swc": "pass 2/2",
+  "vp_test": "pass 2/2, no plugin",
+  "negative_control": {
+   "oxc.decorator.emitDecoratorMetadata=false": [
+    "AssertionError: expected undefined to deeply equal [ [Function GreeterService] ]",
+    "TypeError: Cannot read properties of undefined (reading 'greet')"
+   ],
+   "tsconfig emitDecoratorMetadata=false / experimentalDecorators=false / no tsconfig": "still pass (tsconfig flags not read by the transform)"
+  },
+  "wall_s_pnpm_exec_x5": {
+   "plain": 0.53,
+   "vp": 0.58
+  }
+ },
+ "check": {
+  "vp check": {
+   "median_ms": 322,
+   "min_ms": 319,
+   "max_ms": 335,
+   "n": 7,
+   "peak_rss_mb": 123,
+   "exit": [
+    1
+   ]
+  },
+  "vp lint": {
+   "median_ms": 279,
+   "min_ms": 275,
+   "max_ms": 316,
+   "n": 7,
+   "peak_rss_mb": 125,
+   "exit": [
+    1
+   ]
+  },
+  "vp fmt --check": {
+   "median_ms": 154,
+   "min_ms": 153,
+   "max_ms": 158,
+   "n": 7,
+   "peak_rss_mb": 125,
+   "exit": [
+    0
+   ]
+  },
+  "eslint": {
+   "median_ms": 2798,
+   "min_ms": 2749,
+   "max_ms": 2896,
+   "n": 7,
+   "peak_rss_mb": 1464,
+   "exit": [
+    1
+   ]
+  },
+  "prettier --check": {
+   "median_ms": 250,
+   "min_ms": 248,
+   "max_ms": 251,
+   "n": 7,
+   "peak_rss_mb": 138,
+   "exit": [
+    0
+   ]
+  },
+  "tsc x6": {
+   "median_ms": 2390,
+   "min_ms": 2373,
+   "max_ms": 2405,
+   "n": 7,
+   "peak_rss_mb": 470,
+   "exit": [
+    0
+   ]
+  },
+  "eslint+prettier+tsc": {
+   "median_ms": 5423,
+   "min_ms": 5358,
+   "max_ms": 5449,
+   "n": 7,
+   "peak_rss_mb": 1304,
+   "exit": [
+    0
+   ]
+  }
+ },
+ "rule_parity": {
+  "on": 92,
+  "exist": 91,
+  "missing": [
+   "no-octal"
+  ],
+  "not_default": [
+   "@typescript-eslint/ban-ts-comment",
+   "@typescript-eslint/no-array-constructor",
+   "@typescript-eslint/no-empty-object-type",
+   "@typescript-eslint/no-explicit-any",
+   "@typescript-eslint/no-misused-promises",
+   "@typescript-eslint/no-namespace",
+   "@typescript-eslint/no-require-imports",
+   "@typescript-eslint/no-unnecessary-type-assertion",
+   "@typescript-eslint/no-unnecessary-type-constraint",
+   "@typescript-eslint/no-unsafe-argument",
+   "@typescript-eslint/no-unsafe-assignment",
+   "@typescript-eslint/no-unsafe-call",
+   "@typescript-eslint/no-unsafe-enum-comparison",
+   "@typescript-eslint/no-unsafe-function-type",
+   "@typescript-eslint/no-unsafe-member-access",
+   "@typescript-eslint/no-unsafe-return",
+   "@typescript-eslint/only-throw-error",
+   "@typescript-eslint/prefer-promise-reject-errors",
+   "@typescript-eslint/require-await",
+   "@typescript-eslint/restrict-plus-operands",
+   "no-case-declarations",
+   "no-empty",
+   "no-fallthrough",
+   "no-prototype-builtins",
+   "no-regex-spaces",
+   "no-unexpected-multiline",
+   "no-useless-assignment",
+   "no-var",
+   "prefer-const",
+   "prefer-rest-params",
+   "prefer-spread",
+   "preserve-caught-error"
+  ]
+ },
+ "build": {
+  "vite build": {
+   "median_ms": 238,
+   "min_ms": 234,
+   "max_ms": 291,
+   "n": 10
+  },
+  "vp build": {
+   "median_ms": 291,
+   "min_ms": 282,
+   "max_ms": 336,
+   "n": 10
+  }
+ },
+ "build_output": {
+  "files": 7,
+  "raw_bytes": 490992,
+  "gzip9_bytes": 204925,
+  "identical_between_vite_and_vp": true
+ },
+ "repo_health": [
+  {
+   "requested": "voidzero-dev/vite-plus",
+   "area": "tooling",
+   "status": "ok",
+   "resolved": "voidzero-dev/vite-plus",
+   "renamed": false,
+   "archived": false,
+   "default_branch": "main",
+   "open_issues": 109,
+   "open_prs": 39,
+   "issues_enabled": true,
+   "ttfr_issues": {
+    "n_sample": 100,
+    "n_responded": 27,
+    "n_no_response": 73,
+    "n_excluded_truncated": 0,
+    "sample_capped_at_100": true,
+    "hours": {
+     "median": 2.9,
+     "p90": 93.7
+    }
+   },
+   "ttfr_prs": {
+    "n_sample": 100,
+    "n_responded": 91,
+    "n_no_response": 9,
+    "n_excluded_truncated": 0,
+    "sample_capped_at_100": true,
+    "hours": {
+     "median": 2.0,
+     "p90": 11.9
+    }
+   },
+   "issue_resolution": {
+    "n": 801,
+    "capped": false,
+    "days": {
+     "median": 3.03,
+     "p90": 78.53
+    },
+    "by_state_reason": {
+     "completed": {
+      "n": 690,
+      "days": {
+       "median": 3.05,
+       "p90": 70.94
+      }
+     },
+     "duplicate": {
+      "n": 29,
+      "days": {
+       "median": 0.32,
+       "p90": 61.05
+      }
+     },
+     "not_planned": {
+      "n": 82,
+      "days": {
+       "median": 9.43,
+       "p90": 161.69
+      }
+     }
+    }
+   },
+   "pr_closure": {
+    "opened": 2624,
+    "closed_or_merged": 2567,
+    "ratio": 0.978
+   },
+   "releases": {
+    "source": "releases",
+    "count": 152,
+    "prereleases_in_count": 76,
+    "latest_release_date": "2026-12-18",
+    "latest_release_tag": "v1.11.1",
+    "latest_stable_release_date": "2026-12-18",
+    "total_releases_ever": 152
+   },
+   "absence_factor": {
+    "commits": 2034,
+    "commits_total_reported": 2034,
+    "capped": false,
+    "authors": 137,
+    "factor": 3,
+    "top_author_share": 0.309
+   },
+   "scorecard": {
+    "status": "not scanned"
+   }
+  },
+  {
+   "requested": "voidzero-dev/vite-task",
+   "area": "tooling",
+   "status": "ok",
+   "resolved": "voidzero-dev/vite-task",
+   "renamed": false,
+   "archived": false,
+   "default_branch": "main",
+   "open_issues": 70,
+   "open_prs": 65,
+   "issues_enabled": true,
+   "ttfr_issues": {
+    "n_sample": 100,
+    "n_responded": 28,
+    "n_no_response": 72,
+    "n_excluded_truncated": 0,
+    "sample_capped_at_100": true,
+    "hours": {
+     "median": 349.8,
+     "p90": 2345.4
+    }
+   },
+   "ttfr_prs": {
+    "n_sample": 100,
+    "n_responded": 7,
+    "n_no_response": 93,
+    "n_excluded_truncated": 0,
+    "sample_capped_at_100": true,
+    "hours": {
+     "median": 37.0,
+     "p90": 134.2
+    }
+   },
+   "issue_resolution": {
+    "n": 161,
+    "capped": false,
+    "days": {
+     "median": 15.81,
+     "p90": 108.05
+    },
+    "by_state_reason": {
+     "completed": {
+      "n": 105,
+      "days": {
+       "median": 14.86,
+       "p90": 74.6
+      }
+     },
+     "duplicate": {
+      "n": 3,
+      "days": {
+       "median": 94.71,
+       "p90": 208.01
+      }
+     },
+     "not_planned": {
+      "n": 53,
+      "days": {
+       "median": 23.8,
+       "p90": 117.68
+      }
+     }
+    }
+   },
+   "pr_closure": {
+    "opened": 818,
+    "closed_or_merged": 733,
+    "ratio": 0.896
+   },
+   "releases": {
+    "source": "releases",
+    "count": 3,
+    "prereleases_in_count": 3,
+    "latest_release_date": "2026-12-16",
+    "latest_release_tag": "prebuilt-1411dfa45bea832a8b90e1677d76b5d3f90f7aa5",
+    "latest_stable_release_date": null,
+    "total_releases_ever": 3
+   },
+   "absence_factor": {
+    "commits": 628,
+    "commits_total_reported": 628,
+    "capped": false,
+    "authors": 26,
+    "factor": 1,
+    "top_author_share": 0.682
+   },
+   "scorecard": {
+    "status": "not scanned"
+   }
+  }
+ ],
+ "licence_history": {
+  "vite-plus": [
+   {
+    "commit": "a19e5a36",
+    "date": "2025-10-27",
+    "license": "BUSL-1.1"
+   },
+   {
+    "commit": "f6c223d2",
+    "date": "2026-02-27",
+    "license": "MIT"
+   }
+  ],
+  "vite-task": [
+   {
+    "commit": "a19e5a36",
+    "date": "2025-10-27",
+    "license": "BUSL-1.1"
+   },
+   {
+    "commit": "e0d1add8",
+    "date": "2026-03-04",
+    "license": "MIT"
+   }
+  ]
+ },
+ "funding": {
+  "source": "https://voidzero.dev/posts/voidzero-cloudflare",
+  "date": "2026-06-04",
+  "summary": "VC-funded (Accel led Seed and Series A), joined Cloudflare 2026-06-04, monetization not solved yet"
+ }
+}

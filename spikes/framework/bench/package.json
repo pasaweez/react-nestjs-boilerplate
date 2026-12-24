@@ -1,0 +1,1 @@
+{"name":"fw-bench","private":true,"type":"module","dependencies":{"autocannon":"^9.0.0"}}

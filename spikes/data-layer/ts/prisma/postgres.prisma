@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/prisma/generated/postgres"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String     @id
+  email     String     @unique
+  createdAt DateTime   @map("created_at") @db.Timestamptz(3)
+  areas     WatchArea[]
+
+  @@map("users")
+}
+
+model WatchArea {
+  id           String @id
+  userId       String @map("user_id")
+  user         User   @relation(fields: [userId], references: [id])
+  name         String
+  lat          Float
+  lon          Float
+  radiusKm     Float  @map("radius_km")
+  minMagnitude Float  @map("min_magnitude")
+
+  alerts       Alert[]
+
+  @@index([userId])
+  @@map("watch_areas")
+}
+
+model Quake {
+  id    String   @id
+  mag   Float
+  place String
+  time  DateTime @db.Timestamptz(3)
+  lat   Float
+  lon   Float
+
+  alerts Alert[]
+
+  @@index([time])
+  @@index([mag])
+  @@map("quakes")
+}
+
+model Alert {
+  id      String    @id
+  areaId  String    @map("area_id")
+  area    WatchArea @relation(fields: [areaId], references: [id])
+  quakeId String    @map("quake_id")
+  quake   Quake     @relation(fields: [quakeId], references: [id])
+  sentAt  DateTime  @map("sent_at") @db.Timestamptz(3)
+
+  @@index([areaId])
+  @@map("alerts")
+}

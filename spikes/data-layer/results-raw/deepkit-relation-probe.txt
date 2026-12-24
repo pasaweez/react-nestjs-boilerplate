@@ -1,0 +1,4 @@
+sqlite joinWith(user) -> user loaded: rel-1797698514977@x.io
+sqlite without join, user.email -> throws: Can not access User.email since class was not completely hydrated. Use 'await hydrateEntity(User)' to completely load it.
+mongodb joinWith(user) -> user loaded: rel-1797698515422@x.io
+mongodb without join, user.email -> throws: Can not access User.email since class was not completely hydrated. Use 'await hydrateEntity(User)' to completely load it.

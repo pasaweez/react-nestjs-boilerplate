@@ -1,0 +1,18 @@
+--- step 1: baseline (expect OK)
+[fastify] OK: generated spec matches specs/fastify.openapi.json
+--- step 2: changed one response field in fastify/app.mjs without updating the committed spec (expect DRIFT, exit 1)
+[fastify] DRIFT: generated spec differs from specs/fastify.openapi.json:
+--- specs/fastify.openapi.json	2026-12-19 21:45:26
++++ /tmp/drift-fastify-37514.out	2026-12-19 21:46:56
+@@ -35,7 +35,7 @@
+           "mag": {
+             "type": "number"
+           },
+-          "place": {
++          "placeName": {
+             "type": "string"
+           },
+           "time": {
+--- step 3: reverted (expect OK)
+[fastify] OK: generated spec matches specs/fastify.openapi.json
+RESULT fastify baseline=0 mutated=1 reverted=0 (want 0,1,0)

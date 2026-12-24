@@ -1,0 +1,39 @@
+{
+  "loadavg": [
+    31.00390625,
+    27.654296875,
+    31.3779296875
+  ],
+  "runs": [
+    {
+      "A ValidationPipe valid": 12817,
+      "A ValidationPipe invalid": 10069,
+      "B ZodValidationPipe valid": 139869,
+      "B ZodValidationPipe invalid": 23679,
+      "N StandardSchemaValidationPipe valid": 92233,
+      "N StandardSchemaValidationPipe invalid": 44446,
+      "B raw zod safeParse valid": 149440,
+      "B raw zod safeParse invalid": 126347
+    },
+    {
+      "A ValidationPipe valid": 13695,
+      "A ValidationPipe invalid": 10404,
+      "B ZodValidationPipe valid": 130233,
+      "B ZodValidationPipe invalid": 23531,
+      "N StandardSchemaValidationPipe valid": 94313,
+      "N StandardSchemaValidationPipe invalid": 41367,
+      "B raw zod safeParse valid": 151832,
+      "B raw zod safeParse invalid": 132315
+    },
+    {
+      "A ValidationPipe valid": 12456,
+      "A ValidationPipe invalid": 9756,
+      "B ZodValidationPipe valid": 131604,
+      "B ZodValidationPipe invalid": 23736,
+      "N StandardSchemaValidationPipe valid": 90709,
+      "N StandardSchemaValidationPipe invalid": 43545,
+      "B raw zod safeParse valid": 152247,
+      "B raw zod safeParse invalid": 132218
+    }
+  ]
+}

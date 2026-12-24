@@ -1,0 +1,222 @@
+{
+  "impl": "go",
+  "adapter": "streams",
+  "load_before": [
+    3.85,
+    6,
+    9.16
+  ],
+  "checks": {
+    "health": [
+      {
+        "adapter": "streams",
+        "impl": "go",
+        "instance": "A",
+        "ok": true,
+        "pid": 84799,
+        "sockets": 0
+      },
+      {
+        "adapter": "streams",
+        "impl": "go",
+        "instance": "B",
+        "ok": true,
+        "pid": 84800,
+        "sockets": 0
+      }
+    ],
+    "cross_ready_ms_after_healthy": 378,
+    "1_S3_auth": {
+      "valid_ws": true,
+      "valid_polling_then_upgrade": true,
+      "no_token": {
+        "rejected": true,
+        "message": "unauthorized",
+        "data": {
+          "code": "UNAUTHORIZED"
+        }
+      },
+      "garbage": {
+        "rejected": true,
+        "message": "unauthorized",
+        "data": {
+          "code": "UNAUTHORIZED"
+        }
+      },
+      "expired": {
+        "rejected": true,
+        "message": "unauthorized",
+        "data": {
+          "code": "UNAUTHORIZED"
+        }
+      },
+      "no_exp": {
+        "rejected": true,
+        "message": "unauthorized",
+        "data": {
+          "code": "UNAUTHORIZED"
+        }
+      },
+      "wrong_aud": {
+        "rejected": true,
+        "message": "unauthorized",
+        "data": {
+          "code": "UNAUTHORIZED"
+        }
+      },
+      "wrong_iss": {
+        "rejected": true,
+        "message": "unauthorized",
+        "data": {
+          "code": "UNAUTHORIZED"
+        }
+      },
+      "wrong_typ": {
+        "rejected": true,
+        "message": "unauthorized",
+        "data": {
+          "code": "UNAUTHORIZED"
+        }
+      },
+      "alg_none": {
+        "rejected": true,
+        "message": "unauthorized",
+        "data": {
+          "code": "UNAUTHORIZED"
+        }
+      },
+      "expired_polling": {
+        "rejected": true,
+        "message": "unauthorized",
+        "data": {
+          "code": "UNAUTHORIZED"
+        }
+      }
+    },
+    "2_subscribe_ack": {
+      "X": {
+        "instance": "A",
+        "ok": true,
+        "room": "area:1"
+      },
+      "Y": {
+        "instance": "B",
+        "ok": true,
+        "room": "area:1"
+      },
+      "bad_area": {
+        "error": "bad_area",
+        "ok": false
+      }
+    },
+    "2_room_isolation_emit_on_A": {
+      "received": {
+        "X_A_room1": 1,
+        "Y_B_room1": 1,
+        "Z_A_room2": 0,
+        "W_B_room2": 0
+      },
+      "expect": {
+        "X_A_room1": 1,
+        "Y_B_room1": 1,
+        "Z_A_room2": 0,
+        "W_B_room2": 0
+      },
+      "payload_sample": {
+        "from": "A",
+        "id": "m1",
+        "ts": 1797708819807.864,
+        "rx": 1797708819810.9153
+      }
+    },
+    "3_F4_cross_instance_emit_on_B": {
+      "received": {
+        "X_A_room1": 1,
+        "Y_B_room1": 1,
+        "Z_A_room2": 1,
+        "W_B_room2": 1
+      },
+      "expect": {
+        "X_A_room1": 1,
+        "Y_B_room1": 1,
+        "Z_A_room2": 1,
+        "W_B_room2": 1
+      },
+      "cross_latency_ms_Z": 1.92
+    },
+    "4_restart": {
+      "without_resubscribe": {
+        "client_options": "default reconnection, auth as function",
+        "resubscribe_in_connect_handler": false,
+        "reconnect_ms_after_kill": 2735,
+        "reconnect_ms_after_server_up": 1669,
+        "msgs_before": 1,
+        "msgs_after_restart": 0,
+        "events": [
+          [
+            "connect",
+            5
+          ],
+          [
+            "disconnect:transport close",
+            219
+          ],
+          [
+            "connect_error:websocket error",
+            810
+          ],
+          [
+            "connect",
+            2948
+          ]
+        ]
+      },
+      "with_resubscribe": {
+        "client_options": "default reconnection, auth as function",
+        "resubscribe_in_connect_handler": true,
+        "reconnect_ms_after_kill": 1383,
+        "reconnect_ms_after_server_up": 322,
+        "msgs_before": 1,
+        "msgs_after_restart": 1,
+        "events": [
+          [
+            "connect",
+            4
+          ],
+          [
+            "resubscribed",
+            4
+          ],
+          [
+            "disconnect:transport close",
+            219
+          ],
+          [
+            "connect",
+            1599
+          ],
+          [
+            "resubscribed",
+            1600
+          ]
+        ]
+      }
+    },
+    "4b_token_expiry": {
+      "connected_after_exp": true,
+      "received_after_exp": 1,
+      "static_auth_expired_token_after_restart": [
+        "connect",
+        "connect_error:websocket error",
+        "connect_error:websocket error",
+        "connect_error:unauthorized"
+      ],
+      "static_auth_connected_at_end": false
+    }
+  },
+  "load_after": [
+    3.83,
+    5.82,
+    9
+  ]
+}

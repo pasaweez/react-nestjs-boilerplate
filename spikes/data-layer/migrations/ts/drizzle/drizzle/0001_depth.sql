@@ -1,0 +1,1 @@
+ALTER TABLE `quakes` ADD `depth_km` real;
