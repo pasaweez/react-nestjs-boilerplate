@@ -46,7 +46,7 @@ docker compose up --wait
    - `apps/web/src/examples.ts`: set `nav: []`.
    - `packages/schemas/src/examples.ts`: delete every line that names `./examples/` and set `exampleEvents = {}`.
 3. Regenerate the API spec, the web client and the route tree: `pnpm spec:generate && pnpm build && pnpm format`
-4. Remove the example packages and settings: `pnpm --filter @repo/api remove @nestjs/http-client @nestjs/throttler`, and `HOLIDAY_COUNTRY` in `.env.example` and `compose.yaml`.
+4. Remove the example packages and settings: `pnpm --filter @repo/api remove @nestjs/http-client @nestjs/throttler`, and `HOLIDAY_COUNTRY` in `.env.example` (with its comment) and `compose.yaml`.
 5. Drop the example table, and the tasks in it, with a new migration: `pnpm --filter @repo/api exec prisma migrate dev --name remove-examples`
 
 ## Read

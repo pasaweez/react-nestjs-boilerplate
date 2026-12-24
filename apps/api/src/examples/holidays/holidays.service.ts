@@ -8,7 +8,7 @@ import { HOLIDAYS_NOTICE, type Holiday, type Holidays } from '@repo/schemas';
 import { z } from 'zod';
 
 const FRESH_MS = 24 * 3_600_000;
-/** After a failure, no new call for this long. Callers get the old list or a 503 at once. */
+/** After a failure, no new call for any year for this long. Callers get the old list or a 503. */
 const RETRY_AFTER_FAILURE_MS = 30_000;
 
 /** The part of `GET /PublicHolidays` that we read. */
@@ -36,6 +36,7 @@ interface Entry {
 export class HolidaysService {
   private readonly logger = new Logger('Holidays');
   private readonly years = new Map<number, Entry>();
+  private blockedUntil = 0;
   private readonly http: HttpClient;
   private readonly country: string;
   private readonly now: () => number;
@@ -57,7 +58,8 @@ export class HolidaysService {
   async list(year: number): Promise<Holidays> {
     let entry = this.years.get(year);
     if (!entry) this.years.set(year, (entry = { nextFetch: 0 }));
-    if (this.now() >= entry.nextFetch) entry.loading ??= this.load(year, entry);
+    if (this.now() >= Math.max(entry.nextFetch, this.blockedUntil))
+      entry.loading ??= this.load(year, entry);
     // An old list is served at once, while the refresh runs.
     if (!entry.value) await entry.loading;
     if (!entry.value)
@@ -93,15 +95,18 @@ export class HolidaysService {
           endDate,
           name: name[0].text,
         }));
-      if (!holidays.length)
+      if (!holidays.length) {
+        // Holidays do not all go away: keep the good list that we have.
+        if (entry.value?.holidays.length) throw new Error('an empty list');
         this.logger.warn(
           `no holidays for ${this.country} ${year}: is the country covered?`,
         );
+      }
       entry.value = { holidays, fetchedAt: this.now() };
       entry.nextFetch = this.now() + FRESH_MS;
     } catch (error) {
       this.logger.error(`cannot load ${year}: ${(error as Error).message}`);
-      entry.nextFetch = this.now() + RETRY_AFTER_FAILURE_MS;
+      this.blockedUntil = this.now() + RETRY_AFTER_FAILURE_MS;
     } finally {
       entry.loading = undefined;
     }

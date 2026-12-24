@@ -85,7 +85,9 @@ describe('E2 holidays: the external API', () => {
     await holidays.list(2027);
     answer = { status: 503, body: {} };
     now += 26 * HOUR;
-    const old = await holidays.list(2027);
+    // Served at once: before the failing upstream has had its three attempts.
+    const [old] = await Promise.all([holidays.list(2027), holidays.list(2027)]);
+    expect(calls.length).toBeLessThan(4);
     expect(old).toMatchObject({
       stale: true,
       fetchedAt: '2027-01-01T00:00:00.000Z',
@@ -94,9 +96,20 @@ describe('E2 holidays: the external API', () => {
     // Three attempts, then none for 30 s.
     await vi.waitFor(() => expect(calls).toHaveLength(4), 5_000);
     await new Promise((done) => setTimeout(done, 50));
+    now += 29_000;
     await holidays.list(2027);
+    // The upstream is down for every year.
+    await expect(holidays.list(2028)).rejects.toMatchObject({ status: 503 });
     await new Promise((done) => setTimeout(done, 50));
     expect(calls).toHaveLength(4);
+
+    // An empty answer does not replace a good list.
+    answer = { status: 200, body: [] };
+    now += 2_000;
+    await holidays.list(2027);
+    await vi.waitFor(() => expect(calls).toHaveLength(5));
+    await new Promise((done) => setTimeout(done, 50));
+    expect((await holidays.list(2027)).holidays).toHaveLength(2);
 
     answer = { status: 200, body: FIXTURE };
     now += 31_000;
