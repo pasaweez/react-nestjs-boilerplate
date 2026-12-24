@@ -26,7 +26,7 @@ A full-stack TypeScript monorepo with sign-in, webhooks, background jobs, live u
 - **Live updates.** Socket.IO sends each event only to the user it belongs to.
 - **MCP server.** AI agents sign in with OAuth or an API key and call your tools.
 - **Tests.** CI runs unit, cross-service and browser tests on every pull request.
-- **Coding agents.** [`AGENTS.md`](AGENTS.md) lists the commands, the rules and where new code goes.
+- **Agent-ready.** [`AGENTS.md`](AGENTS.md) gives coding agents the way of working, the rules and where new code goes. `pnpm check` runs the fast checks with one command. `.claude/settings.json` lets Claude Code run the checks without asking, and it does not let it open `.env`.
 
 The core has no business domain. [Small examples](#examples) show the features in separate folders, so you can remove them.
 
@@ -146,10 +146,11 @@ You need Node 24 and pnpm 11. Run `pnpm install` first. Run `pnpm build` before 
 
 | Command                            | What it does                                             |
 | ---------------------------------- | -------------------------------------------------------- |
+| `pnpm check`                       | Runs types, unit tests, API document check, lint, format |
 | `pnpm build`                       | Builds every app                                         |
 | `pnpm test`                        | Runs the unit tests                                      |
 | `pnpm test:repo`                   | Runs the tests across services (needs Docker)            |
-| `pnpm test:e2e`                    | Runs the browser tests (needs Docker)                    |
+| `pnpm test:e2e`                    | Runs the browser tests (webhook tests need Docker)       |
 | `pnpm typecheck`                   | Checks types                                             |
 | `pnpm lint` and `pnpm format`      | Lints and formats the code                               |
 | `pnpm spec:generate`               | Updates the API documents after a route or schema change |
@@ -198,6 +199,7 @@ The [tasks](apps/api/src/examples/tasks/README.md) and [holidays](apps/api/src/e
 3. Regenerate the API spec, the web client and the route tree: `pnpm spec:generate && pnpm build && pnpm format`
 4. Remove the example packages and settings: `pnpm --filter @repo/api remove @nestjs/http-client @nestjs/throttler`, `pnpm --filter @repo/web remove socket.io-client`, and `HOLIDAY_COUNTRY` in `.env.example` (with its comment) and `compose.yaml`.
 5. Drop the example table, and the tasks in it, with a new migration: `pnpm --filter @repo/api exec prisma migrate dev --name remove-examples`
+6. In `AGENTS.md`, "How to work", name one of your own features in place of `apps/api/src/examples/tasks/`.
 
 ## Project status
 

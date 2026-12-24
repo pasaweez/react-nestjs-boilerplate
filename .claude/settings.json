@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm install)",
+      "Bash(pnpm check)",
+      "Bash(pnpm build)",
+      "Bash(pnpm format)",
+      "Bash(pnpm spec:generate)",
+      "Bash(pnpm typecheck)",
+      "Bash(pnpm lint)",
+      "Bash(pnpm format:check)",
+      "Bash(pnpm spec:check)",
+      "Bash(pnpm test)",
+      "Bash(pnpm test:repo)",
+      "Bash(pnpm test:e2e)",
+      "Bash(pnpm --filter @repo/api test *)",
+      "Bash(pnpm --filter @repo/events test *)",
+      "Bash(pnpm --filter @repo/mcp test *)",
+      "Bash(pnpm --filter @repo/web test *)",
+      "Bash(pnpm --filter @repo/schemas test *)"
+    ],
+    "deny": ["Read(./.env)"]
+  }
+}
