@@ -2,7 +2,7 @@
 
 # React NestJS Boilerplate
 
-A full-stack TypeScript monorepo with sign-in, webhooks, background jobs, live updates and an MCP server already wired together.
+A full-stack TypeScript monorepo with sign-in, webhooks, background jobs, live updates and an MCP server.
 
 [![CI](https://github.com/pasaweez/react-nestjs-boilerplate/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pasaweez/react-nestjs-boilerplate/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/pasaweez/react-nestjs-boilerplate)](https://github.com/pasaweez/react-nestjs-boilerplate/releases)
@@ -18,17 +18,17 @@ A full-stack TypeScript monorepo with sign-in, webhooks, background jobs, live u
 
 ## Features
 
-- **Authentication**: email and password, two-factor codes, passkeys, one OIDC provider, and API keys for MCP clients, with [Better Auth](https://www.better-auth.com).
-- **Private by default**: every API route needs a session unless it is marked `@Public()`.
-- **Typed from API to page**: shared zod schemas, a generated OpenAPI document, and generated TanStack Query hooks. CI fails when the API document is out of date.
-- **Outgoing webhooks**: signed with [Standard Webhooks](https://www.standardwebhooks.com), sent through an outbox, with retries and a delivery log.
-- **Background jobs**: BullMQ queues and timed jobs on Redis.
-- **Live updates**: Socket.IO events that reach only the user they belong to.
-- **MCP server**: AI agents sign in with OAuth or an API key and call your tools.
-- **Tests at three levels**: unit, cross-service and browser tests, all in CI.
-- **Ready for coding agents**: [`AGENTS.md`](AGENTS.md) holds the commands, the rules, and where new code goes.
+- **Authentication.** Users sign in with a password, a passkey or one OIDC provider, and can turn on two-factor codes. [Better Auth](https://www.better-auth.com) runs it.
+- **Private routes by default.** The API asks for a session on every route that is not marked `@Public()`.
+- **Shared types.** The API and the web app use the same zod schemas. The build generates TanStack Query hooks from the OpenAPI document, and CI fails when that document is out of date.
+- **Outgoing webhooks.** A worker signs each event with [Standard Webhooks](https://www.standardwebhooks.com), retries failed deliveries and keeps a log. An outbox saves the event in the same transaction as the data.
+- **Background jobs.** BullMQ runs queues and timed jobs on Redis.
+- **Live updates.** Socket.IO sends each event only to the user it belongs to.
+- **MCP server.** AI agents sign in with OAuth or an API key and call your tools.
+- **Tests.** CI runs unit, cross-service and browser tests on every pull request.
+- **Coding agents.** [`AGENTS.md`](AGENTS.md) lists the commands, the rules and where new code goes.
 
-The core has no business domain. [Small examples](#examples) show the features, stay apart from the core, and can be removed.
+The core has no business domain. [Small examples](#examples) show the features in separate folders, so you can remove them.
 
 ## Tech stack
 
@@ -42,7 +42,7 @@ The core has no business domain. [Small examples](#examples) show the features, 
 | Tooling  | TypeScript 5, pnpm 11, Turborepo, Vitest, Playwright, Oxlint, Prettier    |
 | Delivery | Docker Compose, GitHub Actions, images on ghcr.io for amd64 and arm64     |
 
-[Why each library was picked](docs/WHY.md) has the options, the measurements and the trade-offs.
+[`WHY.md`](docs/WHY.md) compares the options for each library, with measurements and trade-offs.
 
 ## Quick start
 
@@ -83,7 +83,7 @@ VERSION=0.1.0 docker compose -f compose.yaml -f compose.images.yaml up --wait
 <details>
 <summary>Try "Sign in with OIDC"</summary>
 
-The button goes to a mock provider. On its page, enter any user name, and claims such as:
+The button goes to a mock provider. On its page, enter any user name and claims such as these:
 
 ```json
 { "email": "you@example.test", "email_verified": true, "name": "You" }
@@ -94,7 +94,9 @@ The button goes to a mock provider. On its page, enter any user name, and claims
 <details>
 <summary>Connect an MCP client</summary>
 
-Create a key on the **API keys** page. The client sends it as `Authorization: Bearer <key>`. To sign in with OAuth, first create a client for it. Use the email and password of an account without two-factor sign-in:
+Create a key on the **API keys** page. The client sends it as `Authorization: Bearer <key>`.
+
+To use OAuth instead, create an OAuth client first. Use the email and password of an account without two-factor sign-in:
 
 ```sh
 printf %s "$PASSWORD" | docker compose exec -T api node scripts/seed-mcp-client.ts <email> <name> <redirect-uri>
@@ -119,8 +121,8 @@ flowchart LR
     worker -->|signed webhooks| endpoint([Webhook endpoint])
 ```
 
-- `api` is the only way in for the browser. It owns users, sessions and the event outbox.
-- `events` stores webhook endpoints and deliveries. `worker` is the same app with a second entry point, and it sends the webhooks.
+- The browser sends every request for data to `api`, which owns users, sessions and the event outbox.
+- `events` stores webhook endpoints and deliveries. `worker` is a second entry point of the same app, and it sends the webhooks.
 - `api` and `events` each have their own database. Neither opens the other's.
 
 ```
@@ -141,20 +143,20 @@ spikes/           experiments behind the decisions
 
 ## Development
 
-You need Node 24 and pnpm 11. Run `pnpm install` first, and `pnpm build` before the first `pnpm lint`: lint reads generated files.
+You need Node 24 and pnpm 11. Run `pnpm install` first. Run `pnpm build` before the first `pnpm lint`, because lint reads generated files.
 
 | Command                            | What it does                                             |
 | ---------------------------------- | -------------------------------------------------------- |
 | `pnpm build`                       | Builds every app                                         |
-| `pnpm test`                        | Unit tests                                               |
-| `pnpm test:repo`                   | Tests across services (needs Docker)                     |
-| `pnpm test:e2e`                    | Browser tests (needs Docker)                             |
+| `pnpm test`                        | Runs the unit tests                                      |
+| `pnpm test:repo`                   | Runs the tests across services (needs Docker)            |
+| `pnpm test:e2e`                    | Runs the browser tests (needs Docker)                    |
 | `pnpm typecheck`                   | Checks types                                             |
-| `pnpm lint` and `pnpm format`      | Lints, and formats the code                              |
+| `pnpm lint` and `pnpm format`      | Lints and formats the code                               |
 | `pnpm spec:generate`               | Updates the API documents after a route or schema change |
 | `docker compose up --wait --build` | Rebuilds and runs the stack with your changes            |
 
-Before the first browser test, run `pnpm --filter @repo/web exec playwright install chromium`. Do not run `test:e2e` and `test:repo` at the same time: they share containers.
+Before the first browser test, run `pnpm --filter @repo/web exec playwright install chromium`. Do not run `test:e2e` and `test:repo` at the same time, because they share containers.
 
 ### Make it yours
 
@@ -165,7 +167,7 @@ Before the first browser test, run `pnpm --filter @repo/web exec playwright inst
 
 ## Examples
 
-Each example shows features of the core on a small `tasks` resource or a public API.
+Five examples use one small `tasks` resource. The sixth reads public holidays from an external API.
 
 | Example         | What it shows                                                                       |
 | --------------- | ----------------------------------------------------------------------------------- |
@@ -176,7 +178,7 @@ Each example shows features of the core on a small `tasks` resource or a public 
 | Task tools      | MCP tools that list, create and complete tasks                                      |
 | Public holidays | Public route with a rate limit, and an external API client with retries and a cache |
 
-The key files are listed in the READMEs of [tasks](apps/api/src/examples/tasks/README.md) and [holidays](apps/api/src/examples/holidays/README.md).
+The [tasks](apps/api/src/examples/tasks/README.md) and [holidays](apps/api/src/examples/holidays/README.md) READMEs list the key files.
 
 ### Remove the examples
 
@@ -200,7 +202,7 @@ The key files are listed in the READMEs of [tasks](apps/api/src/examples/tasks/R
 
 ## Project status
 
-The core and the examples above are built, for one `api` process. Inbound webhooks are designed but not built: [why](spikes/example-need/README.md). Before 1.0.0, a new minor version may break your code.
+The core and the examples above work with one `api` process. Inbound webhooks have a design but no code yet, and [this survey](spikes/example-need/README.md) explains why. Before 1.0.0, a new minor version may break your code.
 
 ## Documentation
 
