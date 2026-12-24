@@ -1,4 +1,5 @@
-import { noExamples, type McpExamples } from './manifest.ts';
+import { taskTools } from './examples/tasks/task-tools.ts';
+import type { McpExamples } from './manifest.ts';
 
-/** Example tools. None exist yet. */
-export const mcpExamples: McpExamples = noExamples;
+/** Example tools. */
+export const mcpExamples: McpExamples = { tools: taskTools };

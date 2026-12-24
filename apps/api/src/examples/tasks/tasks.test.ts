@@ -1,6 +1,6 @@
 import { MAX_TASKS_PER_USER } from '@repo/schemas';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { signUp, startTestApp, type Client } from '../../testing.ts';
+import { signUp, startTestApp, testEnv, type Client } from '../../testing.ts';
 import { TasksPrismaRepository } from './tasks.prisma-repository.ts';
 
 let test: Awaited<ReturnType<typeof startTestApp>>;
@@ -148,6 +148,21 @@ describe('Tasks', () => {
     // A task that is created as done was never completed here.
     await create(user, { title: 'born done', status: 'done' });
     expect(await events()).toHaveLength(2);
+  });
+
+  it('opens the internal routes with the internal token only', async () => {
+    const user = await signUp(test.app, 'internal@example.test');
+    const body = { userId: await userId(user), input: {} };
+    const list = (headers: Record<string, string>) =>
+      test.app.inject({
+        method: 'POST',
+        url: '/internal/tasks/list',
+        headers,
+        payload: body,
+      });
+    expect((await list({ cookie: user.cookieHeader() })).statusCode).toBe(401);
+    const token = { 'x-internal-token': testEnv.INTERNAL_TOKEN };
+    expect((await list(token)).statusCode).toBe(200);
   });
 
   it('refuses a task over the limit, also for parallel creates', async () => {

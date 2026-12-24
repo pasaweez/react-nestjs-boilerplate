@@ -223,6 +223,7 @@ test('MCP OAuth: sign in, consent, back to the client', async ({ page }) => {
     }),
   ).toBeVisible();
   await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+  await expect(page.getByText('Use the MCP tools as you.')).toBeVisible();
   await expect(page.getByText('Keep access after you sign out.')).toBeVisible();
   await expect(
     page.getByText('You will be sent to 127.0.0.1:8090.'),

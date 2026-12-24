@@ -22,10 +22,8 @@ import { createDb, DB, type Db } from './db/db.ts';
 import { DocsController } from './docs/docs.controller.ts';
 import { apiExamples } from './examples.ts';
 import { HealthController } from './health/health.controller.ts';
-import {
-  ApiKeysInternalController,
-  INTERNAL_TOKEN,
-} from './internal/api-keys.controller.ts';
+import { ApiKeysInternalController } from './internal/api-keys.controller.ts';
+import { INTERNAL_TOKEN } from './internal/internal-token.guard.ts';
 import { Jobs } from './jobs/jobs.ts';
 import { OutboxPrismaRepository } from './outbox/outbox.prisma-repository.ts';
 import { OUTBOX_REPOSITORY } from './outbox/outbox.repository.ts';
@@ -48,9 +46,9 @@ export class AppModule implements OnApplicationShutdown {
   ): DynamicModule {
     return {
       module: AppModule,
-      // Feature modules in `imports` inject the database.
+      // Feature modules in `imports` inject the database, and the token for `/internal/*` routes.
       global: true,
-      exports: [DB],
+      exports: [DB, INTERNAL_TOKEN],
       imports: [...apiExamples.modules, ...imports],
       controllers: [
         AuthController,
