@@ -3,6 +3,11 @@ import { expect, test, type Route } from '@playwright/test';
 import { API } from '../env.ts';
 import { noSeriousAxeIssue, signUp } from '../helpers.ts';
 
+// Due dates ask for holidays (E2). No test calls the real holiday API.
+test.beforeEach(({ page }) =>
+  page.route(`${API}/v1/public/holidays?*`, (route) => route.abort()),
+);
+
 test('tasks: add, finish, edit and delete, and keep it after a reload', async ({
   page,
 }) => {

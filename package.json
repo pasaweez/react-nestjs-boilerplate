@@ -17,7 +17,7 @@
     "lint": "oxlint --disable-nested-config --no-error-on-unmatched-pattern",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "spec:generate": "turbo run spec:generate",
+    "spec:generate": "turbo run spec:generate --filter=@repo/api",
     "spec:check": "turbo run spec:check"
   },
   "devDependencies": {

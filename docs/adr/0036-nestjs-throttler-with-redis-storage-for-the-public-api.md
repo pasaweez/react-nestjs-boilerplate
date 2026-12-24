@@ -46,3 +46,5 @@ S5 load test with 2 api instances.
 ## More Information
 
 Not recorded in decisions.md. Evidence paths are relative to `docs/research/`.
+
+2026-12-24, amended by the owner: built for one api process, with the in-memory storage. With N processes the limit is N times higher (sec-hardening.md 3), so a second one needs the Redis storage. The client IP is the socket address, or comes from `X-Forwarded-For` when `TRUST_PROXY` names the proxy.

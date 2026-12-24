@@ -20,6 +20,15 @@ const schema = z.object({
   EVENTS_URL: origin,
   /** Shared with events (ADR-0031). */
   INTERNAL_TOKEN: z.string().min(32),
+  /**
+   * The reverse proxies in front of api: IPs or CIDR ranges, with commas. Rate limits count by
+   * client IP. Unset, that is the socket address, and `X-Forwarded-For` is ignored.
+   */
+  TRUST_PROXY: z
+    .string()
+    .default('')
+    .transform((value) => value.split(',').flatMap((v) => v.trim() || []))
+    .pipe(z.array(z.union([z.ipv4(), z.ipv6(), z.cidrv4(), z.cidrv6()]))),
   AUTH_RATE_LIMIT: z.stringbool().default(true),
   OIDC_ISSUER: z.url({ protocol: /^https?$/ }),
   OIDC_CLIENT_ID: z.string().min(1),

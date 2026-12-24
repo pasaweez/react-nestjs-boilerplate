@@ -6,7 +6,7 @@ Model: ISO/IEC 25010:2023 product quality, 9 characteristics (source: https://is
 
 Context: react-nestjs-boilerplate is a boilerplate. Its users are (1) the owner starting a new project, (2) coding agents that extend it, (3) end users of whatever app is built on it. Capabilities are shown by examples on one resource, `tasks` (`docs/spec/SPEC.md`).
 
-Goals about the holiday API, Socket.IO, reminders or inbound webhooks wait until those parts are built (deferred 2026-12-24, `spikes/example-need/README.md`).
+Goals about Socket.IO, reminders or inbound webhooks wait until those parts are built (`spikes/example-need/README.md`).
 
 ## Priority
 
@@ -51,7 +51,7 @@ Goals about the holiday API, Socket.IO, reminders or inbound webhooks wait until
 
 ### Reliability (faultlessness, availability, fault tolerance, recoverability)
 
-- R1. The holiday API (example E2) times out or returns 5xx. Pass: the call times out within the set limit, retries with backoff, the API returns cached data or 503 `UPSTREAM_UNAVAILABLE`, and no request hangs. Check: Toxiproxy experiment.
+- R1. The holiday API (example E2) times out or returns 5xx. Pass: the call times out within the set limit, retries with backoff, the API returns cached data or 503, and no request hangs. Check: `holidays.test.ts`.
 - R2. A worker is killed during a job. Pass: the job runs again and completes; no job is lost; side effects stay single because handlers are idempotent. Check: queue spike kill test.
 - R3. A webhook receiver is down. Pass: outgoing deliveries retry with backoff and succeed after it comes back. Check: webhook spike.
 - R4. Redis restarts. Pass: the API keeps serving (cache miss path), workers reconnect without a manual restart. Check: compose restart test.

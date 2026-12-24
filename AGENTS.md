@@ -28,7 +28,7 @@ Follow `docs/design/DESIGN.md` section 7 ("Folder tree" and "Where new code goes
 ## Rules
 
 - Only `<feature>.prisma-repository.ts` imports Prisma. Exceptions: `apps/api/src/db/db.ts` (the SQLite guard) and `apps/api/src/auth/` (Better Auth's adapter).
-- Only `src/config.ts` reads `process.env`. Exceptions: `prisma.config.ts` (read by the Prisma CLI) and test helpers (`*.test.ts`, `src/testing.ts`, `scripts/test/`, `apps/web/e2e/`).
+- Only `src/config.ts` reads `process.env`. Exceptions: `src/examples/<example>/*.config.ts` (it goes away with the example), `prisma.config.ts` (read by the Prisma CLI) and test helpers (`*.test.ts`, `src/testing.ts`, `scripts/test/`, `apps/web/e2e/`).
 - Every route is private unless marked `@Public()`.
 - No container opens another container's database.
 - Core code never imports from `examples/`; only `src/examples.ts` does. Oxlint checks it.

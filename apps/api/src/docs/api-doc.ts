@@ -11,7 +11,9 @@ const ERRORS = {
   401: 'No valid session.',
   404: 'Not found, or not yours.',
   409: 'The current state does not allow this.',
+  429: 'Too many requests. Wait `Retry-After` seconds.',
   502: 'A service behind the API is unavailable.',
+  503: 'Temporarily unavailable. Try again later.',
 } as const;
 
 /** One operation: its id, its success response, and the errors it can return. */

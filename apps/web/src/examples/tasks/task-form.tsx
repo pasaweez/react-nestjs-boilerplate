@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { HolidayHint } from '../holidays/holiday-hint.tsx';
 import { toIso, toLocalInput } from './local-time.ts';
 
 export type TaskValues = { title: string; dueAt?: string | null };
@@ -24,6 +25,8 @@ export function TaskForm({
   const id = useId();
   const title = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
+  const initialDue = toLocalInput(task?.dueAt ?? null);
+  const [dueDate, setDueDate] = useState(initialDue.slice(0, 10));
   const [error, setError] = useState('');
   // Read-only while saving: the reset after a save would erase newly typed text.
   const [saving, setSaving] = useState(false);
@@ -53,6 +56,7 @@ export function TaskForm({
     try {
       await onSave(values);
       form.reset();
+      setDueDate(initialDue.slice(0, 10));
       if (!editing) title.current?.focus();
     } catch (failure) {
       setError((failure as Error).message);
@@ -95,11 +99,13 @@ export function TaskForm({
           readOnly={saving}
           max="9999-12-31T23:59"
           aria-describedby={`${id}-zone`}
-          defaultValue={toLocalInput(task?.dueAt ?? null)}
+          defaultValue={initialDue}
+          onChange={(event) => setDueDate(event.target.value.slice(0, 10))}
         />
         <p id={`${id}-zone`} className="text-xs text-muted-foreground">
           Time zone: {zone}
         </p>
+        <HolidayHint date={dueDate} />
       </div>
       <p role="alert" className="text-sm text-destructive empty:sr-only">
         {error}
