@@ -52,7 +52,7 @@ Core stays in every project and is never inside an `examples/` folder:
 Examples live in these folders only:
 - `apps/api/src/examples/<example>/`
 - `apps/mcp/src/examples/<example>/`
-- `apps/web/src/examples/<example>/` and `apps/web/src/routes/examples/` (pages under the URL `/examples/...`)
+- `apps/web/src/examples/<example>/`, `apps/web/src/routes/_authed/examples/` (signed-in pages under the URL `/examples/...`) and `apps/web/e2e/examples/`
 - `packages/schemas/src/examples/`
 - `apps/<app>/prisma/schema/examples/` (Prisma multi-file schema)
 - `examples/` at the repo root: the tracker stub and `examples/compose.examples.yaml`
@@ -84,7 +84,7 @@ Capability numbers are in section 5.
 - Story: As a signed-in user, I want to create, list, edit and complete my tasks, so that I can track my work.
 - Capabilities: 1, 3, 10 (SQLite).
 - Routes (api, private): `GET /v1/tasks`, `POST /v1/tasks`, `GET /v1/tasks/{id}`, `PATCH /v1/tasks/{id}`, `DELETE /v1/tasks/{id}`. api serves them from its own SQLite file; no internal hop (owner pick C2, option B).
-- Key files: `apps/api/src/examples/tasks/{tasks.module,tasks.controller,tasks.service,tasks.repository,tasks.prisma-repository}.ts`; `apps/api/prisma/schema/examples/task.prisma`; `packages/schemas/src/examples/tasks.ts`; `apps/web/src/routes/examples/tasks.tsx` with orval hooks.
+- Key files: `apps/api/src/examples/tasks/{tasks.module,tasks.controller,tasks.service,tasks.repository,tasks.prisma-repository}.ts`; `apps/api/prisma/schema/examples/task.prisma`; `packages/schemas/src/examples/tasks.ts`; `apps/web/src/routes/_authed/examples/tasks.tsx`; `apps/web/src/examples/tasks/` with orval hooks.
 - Run: `pnpm --filter @repo/api test src/examples/tasks`
 - Proof test: "Tasks are private to their owner".
 

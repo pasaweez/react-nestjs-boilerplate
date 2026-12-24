@@ -1,4 +1,6 @@
-import { noExamples, type WebExamples } from './manifest.ts';
+import type { WebExamples } from './manifest.ts';
 
-/** Example nav links. None exist yet. */
-export const webExamples: WebExamples = noExamples;
+/** Example nav links. */
+export const webExamples: WebExamples = {
+  nav: [{ href: '/examples/tasks', label: 'Tasks' }],
+};
