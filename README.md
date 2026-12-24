@@ -4,7 +4,7 @@ NestJS + React boilerplate. Prisma (SQLite, MongoDB), Better Auth with 2FA and p
 
 Domain-agnostic: the examples use one small `tasks` resource and stay apart from the core, so you can delete them (see [Remove the examples](#remove-the-examples)).
 
-Status: the core (auth, webhooks, MCP, API docs, compose) is built. Of the examples, `tasks`, its `task.completed` webhook, its MCP tools and the public holiday hint (external API, cache, rate limit) are built. Socket.IO and inbound webhooks are designed but not built (`spikes/example-need/`).
+Status: the core (auth, webhooks, MCP, API docs, compose) is built. Of the examples, `tasks`, its due-date reminders (a timed job), its webhooks, its MCP tools and the public holiday hint (external API, cache, rate limit) are built. Socket.IO and inbound webhooks are designed but not built (`spikes/example-need/`).
 
 ## Run
 
@@ -41,7 +41,7 @@ docker compose up --wait
    ```
 
 2. Empty the four lists that name them:
-   - `apps/api/src/examples.ts`: delete the two module imports and set `modules: []`.
+   - `apps/api/src/examples.ts`: delete the three example imports and set `modules: []` and `jobs: []`.
    - `apps/mcp/src/examples.ts`: delete the `taskTools` import and set `tools: []`.
    - `apps/web/src/examples.ts`: set `nav: []`.
    - `packages/schemas/src/examples.ts`: delete every line that names `./examples/` and set `exampleEvents = {}`.

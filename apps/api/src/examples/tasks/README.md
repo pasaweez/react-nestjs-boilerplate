@@ -1,20 +1,21 @@
-# Tasks (examples E1, E5 and E7)
+# Tasks (examples E1, E3, E5 and E7)
 
 ## Capabilities
 
-E1: 1 (auth and private REST), 3 (API docs), 10 (database). E5, the `task.completed` webhook: 5 (queue), 8 (webhooks out). E7, the MCP tools: 9 (MCP server).
+E1: 1 (auth and private REST), 3 (API docs), 10 (database). E3, the due-date reminder: 4 (scheduler), 8 (webhooks out). E5, the `task.completed` webhook: 5 (queue), 8 (webhooks out). E7, the MCP tools: 9 (MCP server).
 
 ## Key files
 
 - `tasks.controller.ts`: the five `/v1/tasks` routes.
 - `tasks-internal.controller.ts`: the `/internal/tasks/*` routes, for mcp only.
 - `tasks.service.ts`: the `completedAt` rule, the task limit, the 404, and when `task.completed` is raised: only when a task changes to done, not when it is created as done.
-- `tasks.repository.ts`: the storage interface, scoped to one owner.
+- `task-reminders.ts`: the timed job. Every 60 s it raises `task.reminder` for each open task due within 60 minutes, once per due date. A task whose due date passes before the next scan (it is under 60 s away, or api was down) gets none.
+- `tasks.repository.ts`: the storage interface.
 - `tasks.prisma-repository.ts`: SQLite storage. The task change and its event are one transaction.
 - `tasks.module.ts`: the Nest module that `src/examples.ts` lists.
 - `apps/api/prisma/schema/examples/task.prisma`: the table.
 - `packages/schemas/src/examples/tasks.ts`: the zod schemas and the limit.
-- `packages/schemas/src/examples/task-completed.ts`: the event. The webhooks page and `openapi.json` read it from the catalog.
+- `packages/schemas/src/examples/task-completed.ts` and `task-reminder.ts`: the events. The webhooks page and `openapi.json` read them from the catalog.
 - `apps/mcp/src/examples/tasks/task-tools.ts`: the tools `list_tasks`, `create_task` and `complete_task`. Their inputs are in `packages/schemas/src/examples/task-tools.ts`.
 - `apps/web/src/routes/_authed/examples/tasks.tsx`: the route `/examples/tasks`, signed-in users only.
 - `apps/web/src/examples/tasks/tasks.tsx`: the list, the status select and delete.
@@ -31,5 +32,6 @@ pnpm --filter @repo/api test src/examples/tasks
 ## Proof test
 
 - E1: `tasks.test.ts`, "Tasks are private to their owner".
+- E3: `task-reminders.test.ts`, "One reminder per due date".
 - E5: `scripts/test/cross/examples/task-completed.test.ts`, "Completing a task writes one delivery per endpoint" (`pnpm test:repo`, needs Docker).
 - E7: `scripts/test/cross/examples/task-tools.test.ts`, "Inspector lists and calls every task tool" (`pnpm test:repo`, needs Docker).

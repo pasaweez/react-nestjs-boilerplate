@@ -1,14 +1,26 @@
-import type { TaskStatus } from '@repo/schemas';
+import type { EventDraft, TaskStatus } from '@repo/schemas';
 import type { Db } from '../../db/db.ts';
 import type { Task } from '../../generated/client.ts';
 import type { Decision } from '../../outbox/decision.ts';
 import { appendEvents } from '../../outbox/outbox.prisma-repository.ts';
-import type { TaskData, TaskRow, TasksRepository } from './tasks.repository.ts';
+import type {
+  DueTask,
+  TaskData,
+  TaskRow,
+  TasksRepository,
+} from './tasks.repository.ts';
 
 // SQLite stores the status as text. Only the validated schemas write it.
+// `remindedDueAt` stays in here: no caller needs it.
 const row = (task: Task): TaskRow => ({
-  ...task,
+  id: task.id,
+  ownerId: task.ownerId,
+  title: task.title,
   status: task.status as TaskStatus,
+  dueAt: task.dueAt,
+  completedAt: task.completedAt,
+  createdAt: task.createdAt,
+  updatedAt: task.updatedAt,
 });
 
 export class TasksPrismaRepository implements TasksRepository {
@@ -61,5 +73,26 @@ export class TasksPrismaRepository implements TasksRepository {
       where: { id, ownerId },
     });
     return count > 0;
+  }
+
+  remindDue(
+    { after, until, limit }: { after: Date; until: Date; limit: number },
+    event: (task: DueTask) => EventDraft,
+  ) {
+    return this.db.transaction(async (tx) => {
+      // Raw SQL: Prisma has no update with a limit, and it would also change `updatedAt`.
+      const rows = await tx.$queryRaw<
+        (Omit<DueTask, 'dueAt'> & { dueAt: string | Date })[]
+      >`
+        UPDATE "Task" SET "remindedDueAt" = "dueAt"
+        WHERE "id" IN (SELECT "id" FROM "Task"
+          WHERE "dueAt" > ${after} AND "dueAt" <= ${until} AND "status" <> 'done'
+            AND "remindedDueAt" IS NOT "dueAt"
+          ORDER BY "dueAt" LIMIT ${limit})
+        RETURNING "id", "ownerId", "title", "dueAt"`;
+      const tasks = rows.map((r) => ({ ...r, dueAt: new Date(r.dueAt) }));
+      await appendEvents(tx, tasks.map(event));
+      return tasks;
+    });
   }
 }

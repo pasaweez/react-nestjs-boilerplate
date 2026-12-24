@@ -1,9 +1,10 @@
-// Example E5: a completed task reaches the subscribed endpoints of its owner.
+// Examples E3 and E5: a reminder and a completed task reach the subscribed endpoints of the owner.
 import addFormats from 'ajv-formats';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { Redis } from 'ioredis';
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { apiExamples } from '../../../../apps/api/src/examples.ts';
 import { Jobs } from '../../../../apps/api/src/jobs/jobs.ts';
 import { relayOutboxJob } from '../../../../apps/api/src/outbox/outbox.jobs.ts';
 import { signUp } from '../../../../apps/api/src/testing.ts';
@@ -21,7 +22,12 @@ let stopWorker: () => unknown;
 
 beforeAll(async () => {
   stack = await startStack();
-  await stack.api.get(Jobs).start(stack.api, REDIS_URL, [relayOutboxJob]);
+  await stack.api
+    .get(Jobs)
+    .start(stack.api, REDIS_URL, [
+      relayOutboxJob,
+      ...apiExamples.jobs.map((job) => ({ ...job, every: 1_000 })),
+    ]);
   stopWorker = startWorker(
     parseWorkerConfig({
       EVENTS_DATABASE_URL: MONGO_URL,
@@ -110,4 +116,31 @@ it('Completing a task writes one delivery per endpoint', async () => {
   const all = await deliveries();
   expect(all).toHaveLength(4);
   expect(new Set(all.map((d) => d.webhookId)).size).toBe(4);
+});
+
+it('A task due soon writes one reminder delivery', async () => {
+  const carol = await signUp(stack.api, 'carol@example.test');
+  const ownerId = (await carol.get('/v1/me')).body?.id as string;
+  await mongo.webhookEndpoint.create({
+    data: {
+      ownerId,
+      url: 'https://127.0.0.1/',
+      eventTypes: ['task.reminder'],
+      secrets: [],
+    },
+  });
+  const dueAt = new Date(Date.now() + 30 * 60_000).toISOString();
+  const task = await carol.post('/v1/tasks', { title: 'Pay rent', dueAt });
+  const reminders = () =>
+    mongo.delivery.findMany({ where: { eventType: 'task.reminder' } });
+  await expect
+    .poll(async () => (await reminders()).length, { timeout: 20_000 })
+    .toBe(1);
+  await new Promise((done) => setTimeout(done, 2_500)); // two more scans
+  const all = await reminders();
+  expect(all).toHaveLength(1);
+  expect(all[0]!.payload).toMatchObject({
+    type: 'task.reminder',
+    data: { taskId: task.body?.id, title: 'Pay rent', dueAt, ownerId },
+  });
 });

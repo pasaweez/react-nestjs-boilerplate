@@ -1,13 +1,15 @@
 // Example E1. `ownerId` is the user id, with no relation: core `User` must not name an example.
 model Task {
-  id          String    @id @default(cuid())
-  ownerId     String
-  title       String
-  status      String    @default("todo") // todo, doing, done
-  dueAt       DateTime?
-  completedAt DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id            String    @id @default(cuid())
+  ownerId       String
+  title         String
+  status        String    @default("todo") // todo, doing, done
+  dueAt         DateTime?
+  completedAt   DateTime?
+  remindedDueAt DateTime? // the due date that already had its reminder (E3)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   @@index([ownerId, createdAt])
+  @@index([dueAt])
 }

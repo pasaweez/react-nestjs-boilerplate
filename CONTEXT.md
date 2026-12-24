@@ -50,7 +50,7 @@ The time a Task should be done by (`dueAt`).
 _Avoid_: Deadline
 
 **Reminder**:
-The one message a user gets before a Task's Due Date.
+The one `task.reminder` Event before a Task's Due Date.
 _Avoid_: Notification, alert
 _Relations_: one per Due Date; a new Due Date gets a new Reminder.
 
