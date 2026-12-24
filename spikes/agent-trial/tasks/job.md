@@ -1,0 +1,1 @@
+Finished tasks pile up. Once a day, delete the tasks that were completed more than 30 days ago. The number of days must be configurable with the environment variable `TASK_RETENTION_DAYS`. Open tasks are never deleted. Name the job `delete-old-tasks`. Add tests.

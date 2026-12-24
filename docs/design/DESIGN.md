@@ -170,15 +170,15 @@ pnpm workspace with `apps/` and `packages/` (Turborepo: "We recommend starting w
 ```
 react-nestjs-boilerplate/
   AGENTS.md                      root rules: commands, placement rules, gotchas
-  CLAUDE.md                      "@AGENTS.md" plus Claude-only lines
+  CLAUDE.md                      "@AGENTS.md"
   package.json                   private root; scripts call turbo
-  pnpm-workspace.yaml            apps/*, packages/*
-  turbo.json                     build, test, lint, typecheck, spec:check
+  pnpm-workspace.yaml            apps/*, packages/*, scripts/test/cross
+  turbo.json                     generate, build, test, typecheck, test:e2e, spec:check, spec:generate
   tsconfig.base.json             shared compiler options (copied into each Docker build)
-  .oxlintrc.json                 32-rule config, consistent-type-imports off
+  .oxlintrc.json                 lint rules, consistent-type-imports off
   .prettierrc                    format settings
-  compose.yaml                   web, api, events, worker, mcp, redis, mongo rs
-  .env.example                   every variable, one section per app
+  compose.yaml                   web, api, events, worker, mcp, redis, mongo rs, oidc (test login)
+  .env.example                   the variables you may set
   .github/workflows/             ci.yml: tests, spec drift, secret scan; release.yml: images to ghcr.io
   docs/design/                   DESIGN.md, quality-goals.md
   docs/adr/                      decision records (MADR 4)
@@ -193,59 +193,57 @@ react-nestjs-boilerplate/
       e2e/                       Playwright tests
     api/                         Nest + Fastify, SQLite, Prisma 7
       prisma/                    schema/ (multi-file) and migrations/ (Prisma 7)
-      prisma/schema/examples/    example models (task, triage)
+      prisma/schema/examples/    example models (task)
       prisma.config.ts           Prisma 7 config (datasource URL lives here)
       openapi.json               generated spec, committed; CI fails on drift
       asyncapi.yaml              Socket.IO events; generated from the socket event catalog
       src/main.ts                bootstrap only
-      src/app.module.ts          imports every feature module
-      src/config.ts              the only reader of process.env
-      src/common/                guard, @Public(), exception filter, PrismaService
-      src/auth/                  Better Auth instance and its Nest routes
-      src/<feature>/             module, controller, service, repository, prisma-repository, tests
+      src/app.ts                 AppModule: registers every core controller and provider
+      src/config.ts              the only core reader of process.env
+      src/auth/                  Better Auth instance and its Nest routes, session guard, @Public()
+      src/db/                    the SQLite client
+      src/live/                  LiveGateway: Socket.IO events to one user
+      src/jobs/                  JobDef and the runner of timed jobs
+      src/<feature>/             controller, service, repository, prisma-repository, tests
       src/outbox/                event outbox repository and relay-outbox-events job (core)
-      src/examples/<example>/    tasks/, holidays/, triage/
+      src/examples/<example>/    tasks/, holidays/
       src/examples.ts            the only core file that imports from examples/
-      src/generated/prisma/      Prisma 7 client; generated, gitignored
-      test/                      e2e tests
+      src/generated/             Prisma 7 client; generated, gitignored
     events/                      Nest + Fastify, MongoDB replica set, Prisma 6
       prisma/schema.prisma       Prisma 6 Mongo schema (db push; no Prisma Migrate on Mongo)
       src/main.ts                internal HTTP entry
-      src/worker.ts              worker entry: fan-out-event consumer, delivery relay
+      src/worker.ts              worker entry; starts every job in src/jobs/
       src/config.ts              the only reader of process.env
-      src/<feature>/             endpoints/, deliveries/: module, service, repository, prisma-repository, tests
-      src/jobs/<job>/            fan-out-event/, relay-deliveries/: processor and test
-      src/generated/prisma/      Prisma 6 client; generated, gitignored
-      test/                      e2e tests
+      src/<feature>/             endpoints/ (module, controller, service, repositories), deliveries/ (repositories, attempt, fan-out)
+      src/jobs/<job>/            fan-out-event/, relay-deliveries/, delete-old-deliveries/
+      src/generated/             Prisma 6 client; generated, gitignored
     mcp/                         MCP server, official TS SDK
-      src/main.ts                Streamable HTTP and stdio entry
-      src/tools/<tool>.ts        one file per core tool (whoami), zod input schema
-      src/examples/<example>/    example tools (task-tools/)
+      src/main.ts                Streamable HTTP entry
+      src/tools.ts               ToolDef and the core tool (whoami)
+      src/examples/<example>/    example tools (tasks/task-tools.ts)
       src/examples.ts            the only core file that imports from examples/
   packages/
     schemas/                     zod schemas and inferred types shared by web, api, events, mcp; no Nest imports
       src/examples/              example schemas
-    nest-common/                 exception filter base, ioredis provider, webhook sign and verify with several secrets
-  examples/
-    tracker-stub/                example sender of signed inbound webhooks
-    compose.examples.yaml        compose override that adds tracker-stub
+    nest-common/                 internal token guard, webhook sender with the SSRF control
+  scripts/test/cross/            tests over several apps, with Docker
 ```
 
 ### Where new code goes
 
-1. New REST endpoint: add the route to `apps/<app>/src/<feature>/<feature>.controller.ts` and the logic to `<feature>.service.ts`; put the request and response zod schemas in `packages/schemas/src/<feature>.ts`; run `pnpm --filter <app> spec:generate` and commit `openapi.json`.
-2. New feature: create `apps/<app>/src/<feature>/` with `<feature>.module.ts`, controller, service, tests; import the module in `app.module.ts`.
-3. New table or collection: add the model to that app's `prisma/schema.prisma`; add `<feature>.repository.ts` (interface and token) and `<feature>.prisma-repository.ts` (Prisma code); bind them in `<feature>.module.ts`. Prisma is imported nowhere else.
-4. New queue job: add the payload schema to `packages/schemas/src/jobs/<job>.ts`; add the processor and its test to `apps/events/src/jobs/<job>/` for core jobs on events data, or to `apps/<app>/src/examples/<example>/` for example jobs; register it in that app's worker or module. A job that reads api data runs in api (ADR-0041). A timed job adds one `upsertJobScheduler` call with a fixed id.
+1. New REST endpoint: add the route to `<feature>.controller.ts` and the logic to `<feature>.service.ts` in `apps/<app>/src/<feature>/`; put the request and response zod schemas in `packages/schemas/src/` and export a new file from `index.ts` (an example: from `examples.ts`). In api, run `pnpm spec:generate` at the root (it builds first) and commit `openapi.json`.
+2. New feature: create `apps/<app>/src/<feature>/` with controller, service, repository and tests. Core api features have no module file: list the controller and providers in `src/app.ts`. An example, and a feature in events, has a `<feature>.module.ts`.
+3. New table or collection: api: add the model under `prisma/schema/`, then a migration with `pnpm --filter @repo/api exec prisma migrate dev --name <name>`, then `pnpm --filter @repo/api generate`. events: add it to `prisma/schema.prisma`; there are no migrations; run `pnpm --filter @repo/events db:push`, then `pnpm --filter @repo/events generate`. In both, add `<feature>.repository.ts` (interface and token) and `<feature>.prisma-repository.ts` (Prisma code). `AGENTS.md` lists the two other places that may import Prisma.
+4. New job. Timed, in api: a `JobDef` (name, interval, `run`) in the feature folder, added to the job list: `src/main.ts` for core, `src/examples.ts` for an example. Queue job in events: the payload schema in `packages/schemas/src/jobs.ts`, the processor in `apps/events/src/jobs/<job>/`, registered in `start-worker.ts`. A job that reads api data runs in api (ADR-0041).
 5. New external API: add a service in the feature folder with its own `HttpClient`: set `timeout` and `retry.attempts` (example: `examples/holidays/holidays.service.ts`).
-6. New MCP tool: `apps/mcp/src/tools/<tool>.ts` with a zod input schema; it calls api `/internal/*` only.
+6. New MCP tool: a `ToolDef` in `apps/mcp/src/tools.ts` (core) or `apps/mcp/src/examples/<example>/`, with a zod input schema (in `packages/schemas` when api uses it too); it calls api `/internal/*` only.
 7. New page: `apps/web/src/routes/<path>.tsx`; feature parts in `src/features/<feature>/`; data through orval hooks from `src/api/gen/`.
-8. New env variable: add it to `.env.example` and to that app's `src/config.ts`; nothing else reads `process.env`.
-9. Tests: unit tests beside the file as `<name>.test.ts`; e2e in the app's `test/`; browser tests in `apps/web/e2e/`.
+8. New env variable: add it to `.env.example`, to that service in `compose.yaml` (without it the container never gets the value), and to that app's `src/config.ts`. An example reads its own in `src/examples/<example>/*.config.ts`. `AGENTS.md` lists the other exceptions. A variable for the web page is read at build time: it goes in `build.args` in `compose.yaml` and in an `ARG` in the `Dockerfile`.
+9. Tests: unit tests beside the file as `<name>.test.ts`; tests over several apps in `scripts/test/cross/`; browser tests in `apps/web/e2e/`.
 10. Shared code: put it in a package only when a second app needs it (Nx: "Promote a library into shared when a second domain needs it", structure.md 3.2).
 11. Example code goes only under an `examples/` folder and is registered only in `src/examples.ts`. Core code never imports from `examples/` (ADR-0040).
 
-Evidence: rules 1 to 4, 8 and 9 follow the placement rules the agents kept in 18 of 18 runs with 0 wrong-place edits (trials.md 3). Rules 5 to 7, 10 and 11 are design calls, not measured.
+Evidence: rules 1 to 4, 8 and 9 follow the placement rules the agents kept in 18 of 18 runs with 0 wrong-place edits (trials.md 3). That trial used small skeletons. On this repo, 9 of 9 runs of three tasks passed with 0 wrong-place edits (`spikes/agent-trial/`, 2026-12-24). They used parts of rules 1, 3, 4, 6, 8, 9 and 11, in the wording before that trial. The wording above is not measured, and rules 5, 7 and 10 are design calls.
 
 ## 8. Prisma 6 and 7 side by side
 
@@ -261,46 +259,11 @@ The owner chose Prisma and accepted that a database switch rewrites the data lay
 
 Pattern, per module:
 - `<feature>.repository.ts`: a TypeScript interface with methods named for the use case, plus a `Symbol` token.
-- `<feature>.prisma-repository.ts`: the only file that touches `PrismaService`.
-- `<feature>.module.ts`: binds the token to the class.
+- `<feature>.prisma-repository.ts`: the only file that touches the Prisma client.
+- `<feature>.module.ts`, or `app.ts` for core: binds the token to the class.
 - The service injects the token with an explicit `@Inject(TOKEN)`.
 
-Sketch (apps/api, example `tasks`, in `apps/api/src/examples/tasks/`):
-
-```ts
-// tasks.repository.ts
-import type { NewTask, Task } from '@repo/schemas';
-export const TASKS_REPOSITORY = Symbol('TasksRepository');
-export interface TasksRepository {
-  listByOwner(ownerId: string): Promise<Task[]>;
-  create(ownerId: string, input: NewTask): Promise<Task>;
-}
-
-// tasks.prisma-repository.ts
-@Injectable()
-export class PrismaTasksRepository implements TasksRepository {
-  constructor(@Inject(PrismaService) private readonly db: PrismaService) {}
-  listByOwner(ownerId: string) {
-    return this.db.task.findMany({ where: { ownerId }, orderBy: { createdAt: 'desc' } });
-  }
-  create(ownerId: string, input: NewTask) {
-    return this.db.task.create({ data: { ...input, ownerId } });
-  }
-}
-
-// tasks.module.ts
-@Module({
-  controllers: [TasksController],
-  providers: [TasksService, { provide: TASKS_REPOSITORY, useClass: PrismaTasksRepository }],
-})
-export class TasksModule {}
-
-// tasks.service.ts
-@Injectable()
-export class TasksService {
-  constructor(@Inject(TASKS_REPOSITORY) private readonly tasks: TasksRepository) {}
-}
-```
+Example: `tasks.repository.ts`, `tasks.prisma-repository.ts`, `tasks.module.ts` and `tasks.service.ts` in `apps/api/src/examples/tasks/`.
 
 Why this shape:
 - The interface and DI are the same whatever the data layer is: "The interface and dependency injection are the same in every option, so services stay the same whichever data layer is chosen." (repository-pattern.md, Reading).
@@ -310,7 +273,7 @@ Why this shape:
 - Interfaces return the zod-inferred types from `@repo/schemas`, not Prisma types. When a Prisma row differs from the schema type (for example Mongo `ObjectId`), the Prisma repository maps it. Design call, not measured: this keeps Prisma types out of services.
 - Mongo repositories retry a transaction on `P2034`. Two concurrent Mongo transactions on the same unique key often failed with `P2034` before `P2002`; without a retry the receiver would answer 500 (outbox-mongo.md 3.1, 8 to 19 retries per run).
 - Cost: the measured Prisma path took 49 hand-written lines to add one entity on 3 databases (data-layer.md 3.3). With one database per service, it is one schema model plus one repository file.
-- Enforcement: an Oxlint `no-restricted-imports` rule that allows the generated Prisma client only in `*.prisma-repository.ts` and `prisma.service.ts`. Design call, not measured: oxlint-turbo.md did not test this rule.
+- Enforcement: none by a tool. Oxlint checks only imports from `examples/`; a reviewer checks the Prisma rule.
 
 ## 10. Public, private and internal API
 

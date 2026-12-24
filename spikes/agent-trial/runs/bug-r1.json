@@ -1,0 +1,33 @@
+{
+ "task": "bug",
+ "run": 1,
+ "changed": [
+  "M apps/api/src/examples/tasks/tasks.service.ts",
+  "M apps/api/src/examples/tasks/tasks.test.ts"
+ ],
+ "wrong_place": [],
+ "rule_breaks": [],
+ "own_tests": [
+  "apps/api/src/examples/tasks/tasks.test.ts"
+ ],
+ "typecheck": true,
+ "spec": true,
+ "lint": true,
+ "format": true,
+ "tests": true,
+ "hidden": "2/2",
+ "hidden_pass": true,
+ "hidden_failed": [],
+ "tools": {
+  "Bash": 4,
+  "SubagentHandback": 1
+ },
+ "files_before_first_edit": 5,
+ "read_first": [
+  "AGENTS.md",
+  "tasks.service.ts",
+  "tasks.prisma-repository.ts",
+  "tasks.repository.ts",
+  "tasks.test.ts"
+ ]
+}
