@@ -4,7 +4,13 @@
   "options": {
     "typeAware": true
   },
-  "ignorePatterns": ["**/test/**", "scratch/**", "spikes/**"],
+  "ignorePatterns": [
+    "**/test/**",
+    "scratch/**",
+    "spikes/**",
+    "apps/web/src/api/gen/**",
+    "**/routeTree.gen.ts"
+  ],
   "rules": {
     "typescript/ban-ts-comment": "error",
     "no-array-constructor": "error",

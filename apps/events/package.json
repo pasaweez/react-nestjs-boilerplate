@@ -1,0 +1,32 @@
+{
+  "name": "@repo/events",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "prisma generate",
+    "db:push": "node --env-file-if-exists=../../.env ./node_modules/prisma/build/index.js db push --skip-generate",
+    "dev": "prisma generate && pnpm db:push && pnpm build && (tsc -p tsconfig.build.json --watch --preserveWatchOutput & node --env-file-if-exists=../../.env --watch dist/worker.js & node --env-file-if-exists=../../.env --watch dist/main.js)",
+    "build": "tsc -p tsconfig.build.json && cp src/generated/*.node dist/generated/",
+    "start": "node --env-file-if-exists=../../.env dist/main.js",
+    "start:worker": "node --env-file-if-exists=../../.env dist/worker.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@nestjs/common": "12.7.4",
+    "@nestjs/core": "12.7.4",
+    "@nestjs/platform-fastify": "12.7.4",
+    "@prisma/client": "6.19.3",
+    "@repo/nest-common": "workspace:*",
+    "@repo/schemas": "workspace:*",
+    "bullmq": "6.9.0",
+    "fastify": "5.12.10",
+    "ioredis": "6.2.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "prisma": "6.19.3"
+  }
+}

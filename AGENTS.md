@@ -8,7 +8,12 @@ Domain-agnostic NestJS + React boilerplate. Feature examples live in `examples/`
 - Install: `pnpm install`
 - Build, test, typecheck all: `pnpm build`, `pnpm test`, `pnpm typecheck`
 - One app: `pnpm --filter <app> test`
+- Cross-app tests (needs Docker): `pnpm test:repo`
+- Browser tests (needs Docker): `pnpm test:e2e`. Do not run it beside `pnpm test:repo`: they share containers. Once: `pnpm --filter @repo/web exec playwright install chromium`
+- Run the stack: `cp .env.example .env && docker compose up --wait`
+- Browser tests against compose, as CI runs them: `pnpm test:e2e:compose` (ports 3000, 3001, 5173, 9090 must be free)
 - Lint and format: `pnpm lint`, `pnpm format:check`
+- Secret scan of the git history (needs Docker): `pnpm secrets:scan`
 - Remove all examples: `pnpm examples:remove`, then run the printed migration step.
 
 ## Where new code goes
@@ -22,8 +27,8 @@ Follow `docs/design/DESIGN.md` section 7 ("Folder tree" and "Where new code goes
 
 ## Rules
 
-- Only `<feature>.prisma-repository.ts` imports Prisma.
-- Only `src/config.ts` reads `process.env`.
+- Only `<feature>.prisma-repository.ts` imports Prisma. Exceptions: `apps/api/src/db/db.ts` (the SQLite guard) and `apps/api/src/auth/` (Better Auth's adapter).
+- Only `src/config.ts` reads `process.env`. Exceptions: `prisma.config.ts` (read by the Prisma CLI) and test helpers (`*.test.ts`, `src/testing.ts`, `scripts/test/`, `apps/web/e2e/`).
 - Every route is private unless marked `@Public()`.
 - No container opens another container's database.
 - Core code never imports from `examples/`; only `src/examples.ts` does.

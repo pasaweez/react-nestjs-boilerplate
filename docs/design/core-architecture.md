@@ -23,6 +23,7 @@ Labels: **observed** means a prototype ran it. **inferred** means nothing ran it
 | Does the outbox claim work with 2 processes? | Yes. 200 of 200 rows claimed once, 5 runs. `lockedUntil` must be NOT NULL. Times must be bound from JS, not SQL `datetime()`. | core-p2 Q2 (observed) |
 | Does the BullMQ job id stop a repeat? | Only while the job still exists. After the job is removed, a repeat runs again. The events unique key `(eventKey, endpointId)` is the real guard. | core-p2 Q2c (observed) |
 | Can code-first OpenAPI have `webhooks`? | Yes. `@nestjs/swagger` 12.1.3 reads `webhooks` from the document config. Spectral is clean, ajv validates real payloads, Scalar shows them. | core-p3 Q1 (observed) |
+| Does `@nestjs/bullmq` fit? | Not well. Redis down: `init()` hangs (3 of 3, 30 s), and `app.close()` waits on `worker.close()`. Two processors on one queue split jobs 50/50 by chance. The `JobDef` runner: 0 connections in the spec script, exit 0 in 3 of 3. Its `startJobs` waits while Redis is down, so it must run after `listen()` and must not block it. `ioredis` must be a direct dependency. | core-p5 (observed) |
 | Can the inbound webhook read the raw body beside Better Auth? | Yes, with `rawBody: true` and the default body parser. `bodyParser: false` turns raw body off with no error. | core-p3 Q2 (observed) |
 
 ## 2. The design
@@ -62,6 +63,7 @@ The base is candidate 2, "explicit manifest, plain data". Nothing is found at ru
 - No `@nestjs/bullmq`. A small `JobDef` table and a runner start the workers after boot.
 - All timed jobs share one `api-schedules` queue. At boot, a scheduler with no job in the table is removed. So a removed example leaves no live scheduler in Redis. Worker concurrency is at least the number of timed jobs. (SPEC 7.3 updated, owner decision.)
 - The events worker is plain code with two loops, not a Nest app. events HTTP stays Nest.
+- Failed jobs are logged as `failed for good` on the last attempt. Alerting on them is the adopter's job (BullMQ going-to-production checklist).
 
 ### Spec generation
 
@@ -73,6 +75,9 @@ The base is candidate 2, "explicit manifest, plain data". Nothing is found at ru
 
 - Global `SessionGuard`: default deny, `@Public()` opens a route. events checks the internal token on every route.
 - Better Auth: argon2id, cookie cache off, 2FA with the TOTP replay guard, passkey, generic OIDC (mock in compose), `mcp()` with DCR off and refresh reuse 0, API keys with a raised per-key limit. Settings come from `spikes/sec-hardening`.
+- Passkeys require user verification: passkey sign-in skips TOTP, and without it a passkey is one factor (NIST SP 800-63B-4 App. B). OIDC sign-in also skips TOTP: MFA is the IdP's job, the app does not check `acr`/`amr` and treats the sign-in as single-factor strength (OWASP ASVS 6.8.4 fallback).
+- MCP `offline_access` is allowed. Access token 900 s. Refresh token 30 days (2,592,000 s), renewed on each refresh, and it survives sign-out (OIDC Back-Channel Logout 1.0, 2.7).
+- Revoking a client (step 6b, ASVS 10.4.9): `@better-auth/oauth-provider` 1.7.31 has `GET /oauth2/get-consents` and `POST /oauth2/delete-consent`, but delete-consent removes only the consent row and the refresh grant does not read it, so the client keeps refreshing. `POST /oauth2/revoke` needs the token itself, which the user does not have, and `delete-client` is refused (`clientPrivileges`). So the api route `DELETE /v1/connected-apps/{id}` deletes the consent and the user's refresh tokens for that client in one transaction (built in step 6b). Access tokens already issued stay valid up to 900 s. An authorization code issued before revoke and not yet exchanged can still be exchanged until it expires (600 s); its row is JSON text in `verification`, so it is not deleted.
 - mcp checks Origin and Host, then an API key through api `/internal/api-keys/verify`, or a JWT through api's JWKS.
 
 ### Folder tree (core only)
@@ -172,14 +177,13 @@ Full sketch files: `spikes/core-arch/candidate-2/sketch/`.
 1. **`user.created`.** Decided by the owner: removed from core. A new user has no endpoint, and an operator endpoint is out of scope. The outbox stays core with no core producer.
 2. **Delivery insert.** Decided by the owner: one insert per delivery with no Mongo transaction; the unique key is the guard. SPEC 7.4 step 4 updated. Basis: Idempotent Consumer (microservices.io/patterns/communication-style/idempotent-consumer.html) and MongoDB "an operation on a single document is atomic" (mongodb.com/docs/manual/core/transactions). No source compares the two ways directly.
 3. **One schedule queue.** Decided by the owner: one `api-schedules` queue; stale schedulers are removed at boot. Prior art: Solid Queue README (Recurring tasks) and sidekiq-cron README (Schedule vs Dynamic jobs). BullMQ docs say a scheduler with no worker keeps only one waiting job, so the gain is no leftover data, not a fix for a crash.
-4. **No `@nestjs/bullmq`.** Accept a small job table instead? My pick: yes. It keeps spec generation and removal free of runtime discovery.
+4. **No `@nestjs/bullmq`.** Picked by measurement while the owner was away (core-p5); the owner can still change it. With `@nestjs/bullmq` 12.0.2 and Redis down, a spec script that calls `init()` hung 3 of 3 runs (killed at 30 s), and `main.ts` never reached `listen`. Two `@Processor` classes on one `api-schedules` queue split all jobs about 50/50 whatever the job name, so the owner's one-queue decision needs a dispatcher anyway. It has no public API to list processors for the stale-scheduler cleanup. The `JobDef` runner opened 0 Redis connections in the spec script and the app listened before Redis was up.
 5. **Prisma 7.11.** When 7.11 is released, drop only the lock part of the guard? My pick: yes, after the P2 tests pass on 7.11.
 
 ## 5. Not proven yet
 
 - Two api processes with Better Auth writes on one SQLite file. P2 ran two processes without Better Auth; P4 ran Better Auth in one process.
 - Passkey, API key and argon2id writes on the guarded client. P4 covered email sign-up, sign-in and sessions only.
-- Spec generation with BullMQ and lazy Redis, without `init()`.
 - The mock OIDC image, the gitleaks image, and orval on a document with `webhooks`.
 - A real MCP client (P4 used a scripted code + PKCE flow).
 - CI (ADR-0037). There is no remote yet, so CI steps run locally.

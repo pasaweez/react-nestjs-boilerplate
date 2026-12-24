@@ -1,5 +1,0 @@
-# Test values and doc examples, not real secrets.
-spikes/framework/bench/configs.mjs:generic-api-key:15
-spikes/sec-hardening/src/c-auth.ts:generic-api-key:34
-spikes/tooling/docs-cache/nx-affected2.md:jwt:149
-spikes/tooling/docs-cache/nx-docker.md:jwt:106

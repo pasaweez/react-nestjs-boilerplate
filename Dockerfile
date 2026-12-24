@@ -1,0 +1,25 @@
+# One image for api, events, worker and mcp (compose picks the command), one for the web files.
+# ponytail: the node image keeps the whole workspace with dev dependencies (Prisma CLI, seed
+# script). Prune per app with `turbo prune` when image size matters (ADR-0037).
+FROM node:24.20.0-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e AS build
+# Prisma 6 (events) needs OpenSSL, which the slim image does not have.
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 COREPACK_HOME=/opt/corepack TURBO_TELEMETRY_DISABLED=1 CHECKPOINT_DISABLE=1
+WORKDIR /app
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN corepack enable && corepack install && pnpm fetch
+COPY . .
+RUN pnpm install --offline --frozen-lockfile
+# Public, and built into the browser bundle.
+ARG VITE_API_URL=http://localhost:3000
+RUN VITE_API_URL="$VITE_API_URL" pnpm build
+
+FROM build AS app
+ENV NODE_ENV=production
+# api keeps its SQLite file here. A new named volume copies this owner.
+RUN mkdir /data && chown node:node /data
+USER node
+
+FROM nginxinc/nginx-unprivileged:1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6 AS web
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/apps/web/dist /usr/share/nginx/html

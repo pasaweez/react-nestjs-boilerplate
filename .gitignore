@@ -27,3 +27,11 @@ __pycache__/
 spikes/district-data/data/
 # Local throwaway work. Never pushed.
 scratch/
+# Prisma client output.
+apps/*/src/generated/
+# Local SQLite files.
+apps/*/*.db*
+# orval output and Playwright reports.
+apps/web/src/api/gen/
+apps/web/test-results/
+apps/web/playwright-report/

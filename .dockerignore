@@ -1,0 +1,14 @@
+# Local secrets, databases and host builds must not enter an image.
+**/.env*
+**/node_modules
+**/dist
+**/src/generated
+**/*.db*
+**/.turbo
+**/test-results
+**/playwright-report
+.git
+docs
+results
+scratch
+spikes

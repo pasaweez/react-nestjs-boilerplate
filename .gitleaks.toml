@@ -1,0 +1,14 @@
+# The default rules, plus the findings in measurement spikes: throwaway keys and test-run tokens,
+# some under their old .scratch/ path. Paths, not commit ids: ids change on a squash merge.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Test values in spikes"
+paths = [
+  '''^(\.scratch/)?spikes/core-p4/app/q(1|1-txprop|2)\.ts$''',
+  '''^(\.scratch/)?spikes/sec-hardening/src/c-auth\.ts$''',
+  '''^(\.scratch/)?spikes/better-auth/results/(browser-express|browser-fastify|core-express-mongodb|core-express-sqlite|core-fastify-mongodb|core-fastify-sqlite)\.json$''',
+  '''^(\.scratch/)?spikes/framework/bench/configs\.mjs$''',
+  '''^(\.scratch/)?spikes/tooling/docs-cache/nx-(docker|affected2)\.md$''',
+]

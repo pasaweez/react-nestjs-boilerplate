@@ -1,0 +1,17 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "generate": {
+      "inputs": [
+        "orval.config.ts",
+        "src/api/mutator.ts",
+        "$TURBO_ROOT$/apps/api/openapi.json"
+      ],
+      "outputs": ["src/api/gen/**"]
+    },
+    "build": {
+      "env": ["VITE_*"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.env*"]
+    }
+  }
+}

@@ -1,0 +1,109 @@
+[Nest] 2424  - 12/22/2026, 6:44:22 PM     LOG [NestFactory] Starting Nest application...
+[Nest] 2424  - 12/22/2026, 6:44:22 PM     LOG [InstanceLoader] AppModule dependencies initialized +2ms
+[Nest] 2424  - 12/22/2026, 6:44:22 PM     LOG [RoutesResolver] HealthController {/health}: +2ms
+[Nest] 2424  - 12/22/2026, 6:44:22 PM     LOG [RouterExplorer] Mapped {/health, GET} route +1ms
+[Nest] 2424  - 12/22/2026, 6:44:22 PM     LOG [NestApplication] Nest application successfully started +0ms
+listening
+Error: connect ECONNREFUSED 127.0.0.1:6397
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+  errno: -61,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 6397
+}
+Error: connect ECONNREFUSED 127.0.0.1:6397
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+  errno: -61,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 6397
+}
+Error: connect ECONNREFUSED 127.0.0.1:6397
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+  errno: -61,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 6397
+}
+Error: connect ECONNREFUSED 127.0.0.1:6397
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+  errno: -61,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 6397
+}
+Error: connect ECONNREFUSED 127.0.0.1:6397
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+  errno: -61,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 6397
+}
+Error: connect ECONNREFUSED 127.0.0.1:6397
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+  errno: -61,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 6397
+}
+Error: connect ECONNREFUSED 127.0.0.1:6397
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+  errno: -61,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 6397
+}
+Error: connect ECONNREFUSED 127.0.0.1:6397
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+  errno: -61,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 6397
+}
+Error: connect ECONNREFUSED 127.0.0.1:6397
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+  errno: -61,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 6397
+}
+Error: connect ECONNREFUSED 127.0.0.1:6397
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+  errno: -61,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 6397
+}
+Error: connect ECONNREFUSED 127.0.0.1:6397
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+  errno: -61,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 6397
+}
+Error: connect ECONNREFUSED 127.0.0.1:6397
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+  errno: -61,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 6397
+}
+fired JobDef example-tick
+fired JobDef example-tick
+fired JobDef example-tick
+fired JobDef example-tick
+fired JobDef example-tick
+fired JobDef example-tick
+closed
