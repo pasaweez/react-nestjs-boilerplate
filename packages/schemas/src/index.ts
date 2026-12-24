@@ -7,3 +7,4 @@ export * from './responses.ts';
 export * from './events/openapi-webhooks.ts';
 export * from './socket-events.ts';
 export * from './json-schema.ts';
+export * from './examples.ts';

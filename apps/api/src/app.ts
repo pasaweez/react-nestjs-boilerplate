@@ -18,7 +18,7 @@ import type { Config } from './config.ts';
 import { ConnectedAppsController } from './connected-apps/connected-apps.controller.ts';
 import { ConnectedAppsPrismaRepository } from './connected-apps/connected-apps.prisma-repository.ts';
 import { CONNECTED_APPS_REPOSITORY } from './connected-apps/connected-apps.repository.ts';
-import { createDb, type Db } from './db/db.ts';
+import { createDb, DB, type Db } from './db/db.ts';
 import { DocsController } from './docs/docs.controller.ts';
 import { apiExamples } from './examples.ts';
 import { HealthController } from './health/health.controller.ts';
@@ -32,7 +32,7 @@ import { OUTBOX_REPOSITORY } from './outbox/outbox.repository.ts';
 import { EventsClient } from './webhook-endpoints/events-client.ts';
 import { WebhookEndpointsController } from './webhook-endpoints/webhook-endpoints.controller.ts';
 
-export const DB = Symbol('DB');
+export { DB };
 
 @Module({})
 export class AppModule implements OnApplicationShutdown {
@@ -48,6 +48,9 @@ export class AppModule implements OnApplicationShutdown {
   ): DynamicModule {
     return {
       module: AppModule,
+      // Feature modules in `imports` inject the database.
+      global: true,
+      exports: [DB],
       imports: [...apiExamples.modules, ...imports],
       controllers: [
         AuthController,
