@@ -6,6 +6,8 @@ Model: ISO/IEC 25010:2023 product quality, 9 characteristics (source: https://is
 
 Context: react-nestjs-boilerplate is a boilerplate. Its users are (1) the owner starting a new project, (2) coding agents that extend it, (3) end users of whatever app is built on it. Capabilities are shown by examples on one resource, `tasks` (`docs/spec/SPEC.md`).
 
+Goals about the holiday API, Socket.IO, reminders or inbound webhooks wait until those parts are built (deferred 2026-12-24, `spikes/example-need/README.md`).
+
 ## Priority
 
 1. Maintainability. The main reason the boilerplate exists is to be extended fast, by people and agents.

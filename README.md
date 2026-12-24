@@ -1,10 +1,10 @@
 # react-nestjs-boilerplate
 
-NestJS + React boilerplate. Prisma (SQLite, MongoDB), Better Auth with 2FA and passkeys, BullMQ, Socket.IO, MCP server, Turborepo, Docker.
+NestJS + React boilerplate. Prisma (SQLite, MongoDB), Better Auth with 2FA and passkeys, BullMQ, webhooks, MCP server, Turborepo, Docker.
 
-Domain-agnostic: every feature has a small example on a `tasks` resource, kept apart from the core so you can delete it (see [Remove the examples](#remove-the-examples)).
+Domain-agnostic: the examples use one small `tasks` resource and stay apart from the core, so you can delete them (see [Remove the examples](#remove-the-examples)).
 
-Status: the core (auth, webhooks, MCP, API docs, compose) is built. Of the examples, only `tasks` is built.
+Status: the core (auth, webhooks, MCP, API docs, compose) is built. Of the examples, `tasks` is built; its webhook and MCP tools are next. Rate limit, cache, Socket.IO and inbound webhooks are designed but not built (`spikes/example-need/`).
 
 ## Run
 
@@ -53,5 +53,3 @@ docker compose up --wait
 - Architecture: `docs/design/DESIGN.md`
 - Decision records: `docs/adr/`
 - Examples spec: `docs/spec/SPEC.md`
-
-The holiday example calls the OpenHolidays API (https://www.openholidaysapi.org). Contains information from OpenHolidays API, which is made available here under the Open Database License (ODbL) 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). Keep this notice, and the one in the date picker, while the example is in your project.
