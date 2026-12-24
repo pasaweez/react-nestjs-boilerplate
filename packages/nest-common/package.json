@@ -10,13 +10,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@nestjs/common": "12.7.4",
     "standardwebhooks": "1.4.2",
     "undici": "8.14.1"
-  },
-  "peerDependencies": {
-    "@nestjs/common": "12.7.4"
-  },
-  "devDependencies": {
-    "@nestjs/common": "12.7.4"
   }
 }

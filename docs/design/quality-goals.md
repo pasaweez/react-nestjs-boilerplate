@@ -71,7 +71,7 @@ All numbers are proposed and get replaced by measured baselines in Step 2.
 - P2. Private DB-backed read at 64 connections. Pass: p99 under 100 ms on each DB. Check: framework and data layer benchmarks.
 - P3. 1,000 Socket.IO clients connected. Pass: broadcast latency p99 under 200 ms, API RSS under 512 MB. Check: WebSocket load test.
 - P4. A reminder reaches the open tasks page within about 60 s after the task enters the reminder window (scheduler every 60 s, plus push). Check: SPEC.md E4 "Reminder appears in the open page". The parts after the scan were measured at p99 19 ms on the earlier demo (two-services.md 2.5). (Proposed 2026-12-20, SPEC.md section 9; replaces the weather wording the owner accepted the same day.)
-- P5. Each service image under 200 MB (proposed). Check: CI image size report.
+- P5. Each image under 200 MB to pull, compressed (proposed). Measured 2026-12-24 on arm64: web 23 MB, server 297 MB, so server misses it. The Prisma CLIs, clients and engines of two major versions are its largest part. Check: `docker images`, content size.
 
 ### Interaction capability (learnability, self-descriptiveness, user assistance)
 

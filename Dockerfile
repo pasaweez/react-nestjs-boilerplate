@@ -1,11 +1,12 @@
-# One image for api, events, worker and mcp (compose picks the command), one for the web files.
-# ponytail: the node image keeps the whole workspace with dev dependencies (Prisma CLI, seed
-# script). Prune per app with `turbo prune` when image size matters (ADR-0037).
-FROM node:24.20.0-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e AS build
+# Two images: `server` for api, events, worker and mcp (compose picks the command), `web` for the
+# web files. Names and tags: docs/RELEASING.md.
+FROM node:24.20.0-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e AS base
 # Prisma 6 (events) needs OpenSSL, which the slim image does not have.
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
-ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 COREPACK_HOME=/opt/corepack TURBO_TELEMETRY_DISABLED=1 CHECKPOINT_DISABLE=1
 WORKDIR /app
+
+FROM base AS build
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 COREPACK_HOME=/opt/corepack TURBO_TELEMETRY_DISABLED=1 CHECKPOINT_DISABLE=1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN corepack enable && corepack install && pnpm fetch
 COPY . .
@@ -14,8 +15,20 @@ RUN pnpm install --offline --frozen-lockfile
 ARG VITE_API_URL=http://localhost:3000
 RUN VITE_API_URL="$VITE_API_URL" pnpm build
 
-FROM build AS app
-ENV NODE_ENV=production
+# Installs again without dev dependencies, web and the tests.
+FROM build AS server-files
+RUN rm -rf node_modules apps/*/node_modules packages/*/node_modules scripts/test/cross/node_modules \
+  && CI=true pnpm install --offline --frozen-lockfile --prod \
+    --filter '@repo/api...' --filter '@repo/events...' --filter '@repo/mcp...' \
+  && rm -rf apps/web apps/*/.turbo
+
+FROM base AS server
+ENV NODE_ENV=production CHECKPOINT_DISABLE=1
+# By name: the release builds from the git URL, where .dockerignore does not apply.
+COPY --from=server-files /app/LICENSE ./
+COPY --from=server-files /app/node_modules ./node_modules
+COPY --from=server-files /app/packages ./packages
+COPY --from=server-files /app/apps ./apps
 # api keeps its SQLite file here. A new named volume copies this owner.
 RUN mkdir /data && chown node:node /data
 USER node

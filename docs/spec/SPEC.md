@@ -189,7 +189,7 @@ The 12 capabilities of the earlier spec (plan.md) are kept and renumbered in the
 | 11 | Rate limit on the public API [2] | E2 | 20 x 200, 5 x 429 on one api process (E2) |
 | 12 | SSRF control on webhook URLs (new row; ADR-0035) | K3 | 16 of 16 refused (sec-hardening.md 2.3) |
 | 13 | In-process cache with single-flight [9] | E2 | 1 call for 100 callers (E2) |
-| 14 | CI, compose, agent files [12] | K6 | `ci.yml` ran on GitHub for PR #1 and PR #4 and all 5 jobs passed; ADR-0037 proposed |
+| 14 | CI, compose, agent files [12] | K6 | `ci.yml` ran on GitHub for PR #1 and PR #4 and all 5 jobs passed; `release.yml` pushes the images (ADR-0037) |
 | 15 | Example removal (new) | K7 | WEAK: the README steps were run once by hand with E1 (2026-12-24); no CI job |
 
 Not built: the inbound half of 8 (E6). 4 and 5 are shown by core (`relay-outbox-events`, `fan-out-event`). Weak: 14, 15.
@@ -506,7 +506,7 @@ Feature: MCP auth
 
 ```gherkin
 Feature: API docs
-  # Layer: integration in CI (`spec:check` runs in CI since PR #1; a red run on drift was not tried there; ADR-0037 proposed)
+  # Layer: integration in CI (`spec:check` runs in CI since PR #1; a red run on drift was not tried there)
   Scenario: Spec drift fails CI
     Given a response field is renamed in a controller and openapi.json is not regenerated
     When the spec:check task runs
