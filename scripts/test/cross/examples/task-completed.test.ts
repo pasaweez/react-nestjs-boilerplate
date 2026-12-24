@@ -4,7 +4,7 @@ import { Ajv2020 } from 'ajv/dist/2020.js';
 import { Redis } from 'ioredis';
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { remindDueTasksJob } from '../../../../apps/api/src/examples/tasks/task-reminders.ts';
+import { apiExamples } from '../../../../apps/api/src/examples.ts';
 import { Jobs } from '../../../../apps/api/src/jobs/jobs.ts';
 import { relayOutboxJob } from '../../../../apps/api/src/outbox/outbox.jobs.ts';
 import { signUp } from '../../../../apps/api/src/testing.ts';
@@ -26,7 +26,7 @@ beforeAll(async () => {
     .get(Jobs)
     .start(stack.api, REDIS_URL, [
       relayOutboxJob,
-      { ...remindDueTasksJob, every: 1_000 },
+      ...apiExamples.jobs.map((job) => ({ ...job, every: 1_000 })),
     ]);
   stopWorker = startWorker(
     parseWorkerConfig({

@@ -108,7 +108,7 @@ Capability numbers are in section 5.
 - Flow: `remind-due-tasks` runs every 60 s in the api process, because the tasks are in api's SQLite file and no other container opens it (ADR-0041). It finds tasks with status not `done`, `dueAt` within the next 60 min, and no reminder for that `dueAt`. One transaction marks them (`remindedDueAt = dueAt`) and appends one `task.reminder` event each, at most 100 tasks per transaction. The core event path (section 7.4) delivers the event to the user's webhook endpoints. E4 also shows it in the open page.
 - A new `dueAt` differs from `remindedDueAt`, so it gets its own reminder. Nothing has to be cleared. The event key `<taskId>:<dueAt>` stops a second event for the same due date.
 - No queue per reminder: the scan only writes to SQLite, and the outbox already retries the hand-off.
-- A task whose due time passed while api was down gets no reminder.
+- A task whose due time passes before the next scan (it is under 60 s away, or api was down) gets no reminder.
 - Key files: `apps/api/src/examples/tasks/task-reminders.ts`; `packages/schemas/src/examples/task-reminder.ts`.
 - Run: `pnpm --filter @repo/api test src/examples/tasks`
 - Proof test: "One reminder per due date".
@@ -180,7 +180,7 @@ The 12 capabilities of the earlier spec (plan.md) are kept and renumbered in the
 | 5 | BullMQ queue [5] | E4, K3 (event hand-off) | measured on the earlier demo; the api-to-events hand-off not run before |
 | 6 | Outbound HTTP client with timeout and retry [6] | E2 | run against a fake upstream (E2) |
 | 7 | Socket.IO live push [3] | E4 | 500 of 500 across instances (two-services.md 2.5) |
-| 8 | Standard Webhooks out (outbox) and in (signature + dedup) [7] | K3, E5, E6 | out: Mongo delivery claim 0 duplicates in 20 of 20 and the SQLite claim statement 0 in 10 of 10 on `node:sqlite` (outbox-mongo.md 3.3); the Prisma 7 SQLite path and the hand-off are untested (section 7.4); in: raw body beside Better Auth untested |
+| 8 | Standard Webhooks out (outbox) and in (signature + dedup) [7] | K3, E3, E5, E6 | out: Mongo delivery claim 0 duplicates in 20 of 20 and the SQLite claim statement 0 in 10 of 10 on `node:sqlite` (outbox-mongo.md 3.3); the Prisma 7 SQLite path and the hand-off are untested (section 7.4); in: raw body beside Better Auth untested |
 | 9 | MCP server with OAuth and API keys [8] | K4, E7 | two-services.md 2.4, sec-hardening.md 4.2 to 4.4 |
 | 10 | SQLite and MongoDB, one database per service [10] | SQLite: K1, E1, E5 (event outbox), E6; MongoDB: K3 (endpoints, deliveries, attempt log) | two-services.md 2.1 |
 | 11 | Rate limit on the public API [2] | E2 | 20 x 200, 5 x 429 on one api process (E2) |
@@ -831,7 +831,7 @@ Feature: Task tools
     Then the SDK returns a validation error and api receives 0 calls
 ```
 
-Count: 61 scenarios (the Outline counts as 1): 28 core, 33 examples. The earlier spec had 51. The extra ones are the removal tests (K7), the `webhook.test` check, the per-tool MCP checks, the two OpenHolidays checks (regional filter, attribution) and the three option-B event path checks in E5 (rollback, crash in the hand-off, two api processes). Core scenarios use only core routes, so they still pass after the examples are removed. Every number in a tasks scenario is a target until it runs; numbers labelled "measured on the earlier demo" came from weather or earthquake spikes.
+Count: 63 scenarios (the Outline counts as 1): 28 core, 35 examples. The earlier spec had 51. The extra ones are the removal tests (K7), the `webhook.test` check, the per-tool MCP checks, the two OpenHolidays checks (regional filter, attribution) and the three option-B event path checks in E5 (rollback, crash in the hand-off, two api processes). Core scenarios use only core routes, so they still pass after the examples are removed. Every number in a tasks scenario is a target until it runs; numbers labelled "measured on the earlier demo" came from weather or earthquake spikes.
 
 ## 9. Quality goals rewrite
 

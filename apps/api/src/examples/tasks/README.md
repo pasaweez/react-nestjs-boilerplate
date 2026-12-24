@@ -9,7 +9,7 @@ E1: 1 (auth and private REST), 3 (API docs), 10 (database). E3, the due-date rem
 - `tasks.controller.ts`: the five `/v1/tasks` routes.
 - `tasks-internal.controller.ts`: the `/internal/tasks/*` routes, for mcp only.
 - `tasks.service.ts`: the `completedAt` rule, the task limit, the 404, and when `task.completed` is raised: only when a task changes to done, not when it is created as done.
-- `task-reminders.ts`: the timed job. Every 60 s it raises `task.reminder` for each open task due within 60 minutes, once per due date. A task whose due date passed while api was down gets none.
+- `task-reminders.ts`: the timed job. Every 60 s it raises `task.reminder` for each open task due within 60 minutes, once per due date. A task whose due date passes before the next scan (it is under 60 s away, or api was down) gets none.
 - `tasks.repository.ts`: the storage interface.
 - `tasks.prisma-repository.ts`: SQLite storage. The task change and its event are one transaction.
 - `tasks.module.ts`: the Nest module that `src/examples.ts` lists.

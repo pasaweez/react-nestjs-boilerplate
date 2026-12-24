@@ -141,7 +141,7 @@ Render check: all three diagrams rendered with `@mermaid-js/mermaid-cli` (sectio
 | 5 | BullMQ queue | E4, K3 | api `live-push`; api to events `fan-out-event` |
 | 6 | Outbound HTTP client with timeout and retry | E2 | api `examples/holidays/holidays.service.ts` |
 | 7 | Socket.IO live push | E4 | api `live` gateway, Redis sharded adapter |
-| 8 | Standard Webhooks out and in | K3, E5, E6 | api event outbox + relay; events `deliveries` + worker `relay-deliveries`; api `webhooks-in` |
+| 8 | Standard Webhooks out and in | K3, E3, E5, E6 | api event outbox + relay; events `deliveries` + worker `relay-deliveries`; api `webhooks-in` |
 | 9 | MCP server with OAuth and API keys | K4, E7 | mcp, api `internal`, api `mcp()` OAuth provider |
 | 10 | SQLite and MongoDB, one database per service | K1, K3, E1, E5, E6 | api `*.prisma-repository.ts` (Prisma 7); events (Prisma 6) |
 | 11 | Rate limit on the public API | E2 | `@nestjs/throttler`, counts in memory |

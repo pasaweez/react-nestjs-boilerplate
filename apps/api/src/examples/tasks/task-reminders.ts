@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers/promises';
 import type { JobDef } from '../../jobs/jobs.ts';
 import { raise } from '../../outbox/decision.ts';
 import { TASKS_REPOSITORY, type TasksRepository } from './tasks.repository.ts';
@@ -7,7 +8,7 @@ const BATCH = 100;
 
 /**
  * Example E3: raises `task.reminder` for each open task due within the lead time, once per due
- * date. A task whose due date passed while api was down gets none.
+ * date. A task whose due date passes before the next scan gets none.
  */
 export async function remindDueTasks(
   tasks: Pick<TasksRepository, 'remindDue'>,
@@ -20,7 +21,6 @@ export async function remindDueTasks(
   };
   let count: number;
   do {
-    // One short transaction per batch: requests wait while it holds the write lock.
     const reminded = await tasks.remindDue(window, (task) =>
       raise('task.reminder', {
         taskId: task.id,
@@ -30,6 +30,8 @@ export async function remindDueTasks(
       }),
     );
     count = reminded.length;
+    // SQLite runs on this thread: let waiting requests in between two batches.
+    await setImmediate();
   } while (count === BATCH);
 }
 

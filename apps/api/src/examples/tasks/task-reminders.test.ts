@@ -39,7 +39,7 @@ describe('Due-date reminders', () => {
     const dueAt = inMinutes(30);
     const id = await create(dueAt);
     const before = (await user.get(`/v1/tasks/${id}`)).body;
-    // Two overlapping scans, as with two api processes, then three more.
+    // Two overlapping scans in one process, then three more.
     await Promise.all([scan(), scan()]);
     for (let i = 0; i < 3; i++) await scan();
     const first = { taskId: id, title: 'Pay rent', dueAt, ownerId };
