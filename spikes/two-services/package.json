@@ -1,7 +1,0 @@
-{
-  "name": "rnb-two-services-spike",
-  "private": true,
-  "packageManager": "pnpm@11.25.0",
-  "scripts": { "build": "turbo run build", "test": "turbo run test", "typecheck": "turbo run typecheck" },
-  "devDependencies": { "turbo": "2.11.17", "typescript": "5.9.3", "vitest": "5.1.2", "@types/node": "^24" }
-}

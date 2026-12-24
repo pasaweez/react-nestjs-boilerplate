@@ -1,1 +1,0 @@
-{"name":"qs-ts","private":true,"type":"module","dependencies":{"@nats-io/jetstream":"^3.5.0","@nats-io/transport-node":"^3.5.0","bullmq":"^6.9.0","croner":"^11.2.0","ioredis":"^6.2.0"}}

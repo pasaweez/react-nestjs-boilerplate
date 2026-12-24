@@ -35,7 +35,7 @@ export function startWorker(
     stopHeartbeat?.();
     await stopRelay();
     await stopCleanup();
-    // With Redis down a graceful close never returns (spikes/core-p5), so force it.
+    // With Redis down a graceful close never returns, so force it.
     await fanOutWorker.close(connection.status !== 'ready');
     connection.disconnect();
     await deliveries.onApplicationShutdown();

@@ -1,2 +1,0 @@
-{ "compilerOptions": { "target": "ES2022", "module": "node16", "moduleResolution": "node16", "outDir": "dist", "rootDir": ".", "experimentalDecorators": true, "emitDecoratorMetadata": true, "strict": true, "strictPropertyInitialization": false, "esModuleInterop": true, "skipLibCheck": true, "types": ["node"] },
-  "include": ["server", "contracts"] }

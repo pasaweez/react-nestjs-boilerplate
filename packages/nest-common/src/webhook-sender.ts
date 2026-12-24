@@ -1,5 +1,4 @@
-// SSRF controls for customer webhook URLs (ADR-0035). From spikes/sec-hardening, without its
-// test-only overrides. No parameter properties: Node runs this file with type stripping.
+// SSRF controls for customer webhook URLs (ADR-0035). No parameter properties: Node runs this file with type stripping.
 import { lookup as dnsLookup, type LookupAddress } from 'node:dns';
 import { BlockList, isIP, type LookupFunction } from 'node:net';
 import { Webhook } from 'standardwebhooks';

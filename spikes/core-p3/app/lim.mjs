@@ -1,1 +1,0 @@
-for (const b of [16384, 16385]) { const r = await fetch("http://127.0.0.1:57803/webhooks/tracker", { method: "POST", headers: { "content-type": "application/json" }, body: '{"p":"' + "x".repeat(b - 8) + '"}' }); console.log(b, r.status, (await r.text()).slice(0, 80)); }

@@ -1,8 +1,0 @@
-Checked on 2026-12-19 for `fastify/fastify`, window 2025-12-19 to 2026-12-19, by calling the GitHub REST API (`gh api`) separately from the GraphQL path the script uses:
-
-- Closed issues in window: REST search `is:issue is:closed closed:2025-12-19..2026-12-19` returned 117. The script reported n=117.
-- PRs opened and closed or merged in window: REST search returned 816 and 644. The script reported 816 and 644 (ratio 0.789).
-- Releases: REST `/releases` (non-draft, published on or after 2025-12-19) gave 35, of which 8 pre-releases. The script reported 35 and 8. REST `/releases/latest` gave v5.12.10 published 2026-12-18. The script reported the same date.
-- Absence factor: REST `/commits` on the default branch with the window dates, counted by login or email, gave 405 commits, 130 authors, factor 6. The script reported 405, 130 and 6.
-- First response, three newest issues (#7410, #7405, #7402): REST `/issues/<n>/comments` showed no non-author comment on #7410 and #7405, and a comment by another user on #7402 about 4.9 hours after creation. This matches the rule. This was a 3-item spot check, not a full recomputation of the median.
-- Scorecard: the raw API response for `fastify/fastify` lists 14 checks. It has no `Vulnerabilities` and no `Contributors` entry, so those two show `n/a`. The other three named checks match the script output (Code-Review 8, Security-Policy 10, Maintained 10).

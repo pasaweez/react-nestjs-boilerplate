@@ -1,4 +1,4 @@
-/** The Standard Webhooks example schedule: the wait before each attempt (SPEC K3). */
+/** The Standard Webhooks example schedule: the wait before each attempt (docs/SPEC.md, K3). */
 export const RETRY_SCHEDULE_MS: readonly number[] = [
   0,
   5_000,

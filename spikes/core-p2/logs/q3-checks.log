@@ -1,4 +1,0 @@
-{"c":"commit-fail","failed":"DriverAdapterError: SocketTimeout","inTxAfter":true,"sqlSeen":["COMMIT"],"plain":"ok","next":"P2039: Database error. Code: `SQLITE_ERROR`. Message: `cannot start a transaction within a","inTxEnd":true,"visibleFromOtherProcess":[""]}
-find-inner "Error: OUTER_CLIENT_IN_TX: outer Prisma client used inside an interactive transaction; use"
-find-tick outside-first {"inside":"allowed","outside":"allowed","tx":"ider increasing the interactive transaction timeout or doing less work in the transaction."}
-find-tick inside-first {"inside":"Error: OUTER_CLIENT_IN_TX: outer Prisma client used inside an interactive transaction; use","outside":"Error: OUTER_CLIENT_IN_TX: outer Prisma client used inside an interactive transaction; use","tx":"tx ok"}

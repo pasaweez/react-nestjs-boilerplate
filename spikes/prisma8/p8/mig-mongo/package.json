@@ -1,8 +1,0 @@
-{
-  "name": "mig-mongo",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "contract:emit": "prisma contract emit"
-  }
-}

@@ -54,3 +54,5 @@ Oxlint `no-restricted-imports` allows the Prisma client only in `*.prisma-reposi
 ## More Information
 
 DESIGN.md section 9 has the code sketch. Evidence paths are relative to `docs/research/`.
+
+2026-12-24: no Oxlint rule checks the Prisma imports. A reviewer checks them.

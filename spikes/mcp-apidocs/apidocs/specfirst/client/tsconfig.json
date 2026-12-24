@@ -1,1 +1,0 @@
-{ "compilerOptions": { "target": "ES2022", "module": "esnext", "moduleResolution": "bundler", "strict": true, "noEmit": true, "skipLibCheck": true, "types": [] }, "include": ["use.ts", "schema.d.ts"] }

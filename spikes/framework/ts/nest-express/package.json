@@ -1,1 +1,0 @@
-{ "name": "fw-nest-express", "private": true, "type": "module", "scripts": { "build": "tsc -p .", "start": "NODE_ENV=production node dist/main.js" } }

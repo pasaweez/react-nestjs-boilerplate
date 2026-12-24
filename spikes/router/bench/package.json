@@ -1,1 +1,0 @@
-{ "name": "router-spike-bench", "private": true, "type": "module", "devDependencies": { "@playwright/test": "1.66.1" } }

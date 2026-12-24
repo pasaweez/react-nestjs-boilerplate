@@ -1,2 +1,0 @@
-{"ok":true,"status":201,"data":{"id":1,"lat":35.6,"lon":139.7,"minMagnitude":4,"name":"Tokyo","radiusKm":100}} {"ok":false,"status":401,"error":{"error":"unauthorized"}}
-{"ok":true,"status":201,"data":{"id":1,"name":"Tokyo","lat":35.6,"lon":139.7,"radiusKm":100,"minMagnitude":4}} {"ok":false,"status":401,"error":{"error":"unauthorized"}}

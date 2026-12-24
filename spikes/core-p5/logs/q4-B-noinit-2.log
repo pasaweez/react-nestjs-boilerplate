@@ -1,7 +1,0 @@
-[mark] start @1ms
-[Nest] 99130  - 12/22/2026, 6:39:30 PM     LOG [NestFactory] Starting Nest application...
-[Nest] 99130  - 12/22/2026, 6:39:30 PM     LOG [InstanceLoader] AppModule dependencies initialized +2ms
-[mark] created @23ms
-[mark] document paths=/health @26ms
-[mark] closed @27ms
-[mark] exit code=0 @27ms

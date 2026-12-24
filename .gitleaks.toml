@@ -1,3 +1,6 @@
+# The spikes are only in the git history now, and CI scans all of it. A new project made from the
+# template does not have that history and can delete this file.
+#
 # The default rules, plus the findings in measurement spikes: throwaway keys and test-run tokens,
 # some under their old .scratch/ path. Paths, not commit ids: ids change on a squash merge.
 [extend]

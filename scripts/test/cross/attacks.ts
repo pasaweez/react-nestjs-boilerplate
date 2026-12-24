@@ -1,4 +1,4 @@
-// Test data: the 16 attack URLs of sec-hardening.md 2.3, with the refusal code of the https form.
+// Test data: 16 attack URLs, with the refusal code of the https form.
 import { lookup } from 'node:dns/promises';
 import { createServer, type Server } from 'node:net';
 

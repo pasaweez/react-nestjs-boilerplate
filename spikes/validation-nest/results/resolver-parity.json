@@ -1,8 +1,0 @@
-{
-  "same": 25,
-  "n": 27,
-  "diffs": [
-    "unknown key at root: front=[\"\"] api=[\"isAdmin\"]",
-    "unknown key nested: front=[\"prefs\"] api=[\"prefs.role\"]"
-  ]
-}

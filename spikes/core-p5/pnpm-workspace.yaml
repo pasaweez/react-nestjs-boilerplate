@@ -1,4 +1,0 @@
-packages: []
-allowBuilds:
-  msgpackr-extract: true
-  esbuild: true

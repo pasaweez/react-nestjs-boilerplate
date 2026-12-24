@@ -65,3 +65,5 @@ Supersedes ADR-0033. Evidence paths are relative to `docs/research/`.
 2026-12-21: core raises `user.created` through this outbox, so it keeps a producer after `examples:remove` (SPEC.md K3).
 
 2026-12-22: reversed by the owner. Core has no `user.created`; the outbox stays core with no core producer (SPEC.md section 12).
+
+2026-12-24: the current event path is in `docs/ARCHITECTURE.md` and `docs/SPEC.md` (K3).

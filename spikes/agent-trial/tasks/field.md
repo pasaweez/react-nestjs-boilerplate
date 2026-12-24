@@ -1,1 +1,0 @@
-Add a priority to tasks: `low`, `normal` or `high`. A new task is `normal` when no priority is given, and tasks that already exist become `normal`. The user can set and change it through the API and on the tasks page, and sees it in the task list. Add tests.

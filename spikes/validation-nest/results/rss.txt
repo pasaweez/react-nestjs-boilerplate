@@ -1,2 +1,0 @@
-a idle MiB 131 after 3 x 8s valid runs 273,313,323
-b idle MiB 127 after 3 x 8s valid runs 289,307,306
