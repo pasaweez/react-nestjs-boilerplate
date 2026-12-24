@@ -49,8 +49,8 @@ Status: `accepted` = picked by the owner on 2026-12-20 (decisions.md or plan.md)
 | 0041 | [Service roles: api on SQLite, events on MongoDB](0041-service-roles-api-on-sqlite-events-on-mongodb.md) | accepted |
 | 0042 | [Event outbox in api (SQLite), handed to events through BullMQ](0042-event-outbox-in-api-sqlite-handed-to-events-through-bullmq.md) | accepted |
 
-Amended on 2026-12-24 for one api process, see the last lines of each: 0017 and 0036.
+Amended on 2026-12-24 for one api process, see the last lines of each: 0010, 0017, 0032 and 0036.
 
-Accepted but not built (2026-12-24, `spikes/example-need/README.md`): 0010, 0032, and the receiver half of 0018.
+Accepted but not built (2026-12-24, `spikes/example-need/README.md`): the adapter of 0010, 0032, and the receiver half of 0018.
 
 Count: 38 accepted, 3 superseded, 1 proposed (42 records).

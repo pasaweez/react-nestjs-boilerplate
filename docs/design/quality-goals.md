@@ -6,7 +6,7 @@ Model: ISO/IEC 25010:2023 product quality, 9 characteristics (source: https://is
 
 Context: react-nestjs-boilerplate is a boilerplate. Its users are (1) the owner starting a new project, (2) coding agents that extend it, (3) end users of whatever app is built on it. Capabilities are shown by examples on one resource, `tasks` (`docs/spec/SPEC.md`).
 
-Goals about Socket.IO or inbound webhooks wait until those parts are built (`spikes/example-need/README.md`).
+Goals about inbound webhooks and a second api process wait until those parts are built (`spikes/example-need/README.md`).
 
 ## Priority
 
@@ -43,7 +43,7 @@ Goals about Socket.IO or inbound webhooks wait until those parts are built (`spi
 
 - S1. A request to a private endpoint without a valid access token. Pass: 401, no data in the body. Check: contract test on every private route, generated from the OpenAPI file.
 - S2. A session ends at sign-out: the saved cookie returns 401 at 0 s and at 5 s. A reused MCP refresh token returns 400 `invalid_grant`. An MCP access token returns 401 once its life (owner pick, at most 1 h) has passed. Check: integration tests in section 6 (F2, F9). (Rewritten 2026-12-20 per SPEC.md section 7, accepted by the owner.)
-- S3. A Socket.IO connect without a valid token. Pass: the handshake is rejected. Check: WebSocket spike test.
+- S3. A Socket.IO connect without a valid token. Pass: the handshake is rejected. Check: `apps/api/src/live/live.gateway.test.ts`.
 - S4. An incoming webhook with a bad signature, an old timestamp, or a repeated `webhook-id`. Pass: rejected or ignored, no side effect. Check: webhook spike against the Standard Webhooks verifier.
 - S5. A client sends more than the public API limit. Pass: 429 with a `Retry-After` header; other clients are not affected. Check: load test on the public route.
 - S6. Passwords are stored with argon2id or bcrypt at OWASP settings. Pass: no plain or fast-hashed password in any DB. Check: auth spike test.
@@ -70,7 +70,7 @@ All numbers are proposed and get replaced by measured baselines in Step 2.
 - P1. `GET /v1/public/holidays?year=2027` with a warm cache at 64 connections: p99 under 50 ms on the owner's Mac. autocannon, 30 s, 5 runs, median of the p99s. The throttler is disabled for this run only. (Proposed 2026-12-20, SPEC.md section 9; replaces the weather wording the owner accepted the same day.)
 - P2. Private DB-backed read at 64 connections. Pass: p99 under 100 ms on each DB. Check: framework and data layer benchmarks.
 - P3. 1,000 Socket.IO clients connected. Pass: broadcast latency p99 under 200 ms, API RSS under 512 MB. Check: WebSocket load test.
-- P4. A reminder reaches a subscribed browser within 60 s after the task enters the reminder window (scheduler every 60 s, plus push). Check: SPEC.md E4 "Reminder appears in the open page". The parts after the scan were measured at p99 19 ms on the earlier demo (two-services.md 2.5). (Proposed 2026-12-20, SPEC.md section 9; replaces the weather wording the owner accepted the same day.)
+- P4. A reminder reaches the open tasks page within about 60 s after the task enters the reminder window (scheduler every 60 s, plus push). Check: SPEC.md E4 "Reminder appears in the open page". The parts after the scan were measured at p99 19 ms on the earlier demo (two-services.md 2.5). (Proposed 2026-12-20, SPEC.md section 9; replaces the weather wording the owner accepted the same day.)
 - P5. Each service image under 200 MB (proposed). Check: CI image size report.
 
 ### Interaction capability (learnability, self-descriptiveness, user assistance)

@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { ConfirmButton } from '../../components/confirm-button.tsx';
 import { QueryState } from '../../components/query-state.tsx';
 import { TaskForm } from './task-form.tsx';
+import { useTaskEvents } from './use-task-events.ts';
 
 const STATUS: Record<TaskStatus, string> = {
   todo: 'To do',
@@ -24,12 +25,25 @@ const gone = (error: unknown) =>
 const explain = (error: unknown) =>
   gone(error) ? new Error(GONE) : (error as Error);
 
+const formatDue = (dueAt: string) =>
+  new Date(dueAt).toLocaleString(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    // Matches the date input, also in a Thai browser.
+    calendar: 'gregory',
+  });
+
 /** A row that left its place: moved to `status`, or deleted when there is none. */
 type Left = { id: string; status?: TaskStatus };
 
 export function Tasks() {
-  // No refetch on window focus: it could drop a row that is being edited.
-  const tasks = useListTasks({ query: { refetchOnWindowFocus: false } });
+  // A reload that a live event asked for has no user to press a button, so it tries again.
+  const tasks = useListTasks({
+    query: {
+      retry: (failures, error) =>
+        failures < 2 && !(error instanceof ApiError && error.status < 500),
+    },
+  });
   const create = useCreateTask();
   const [notice, setNotice] = useState('');
   const [left, setLeft] = useState<Left>();
@@ -37,7 +51,31 @@ export function Tasks() {
   const heading = useRef<HTMLHeadingElement>(null);
   const summary = useRef<HTMLElement>(null);
 
-  const all = tasks.data ?? [];
+  // Changes from elsewhere. They wait while the list loads: that answer can be older than the
+  // change, and a second load would end the wait of the row that asked for the first.
+  const [changes, setChanges] = useState(0);
+  const [reminded, setReminded] = useState<string[]>([]);
+  const loaded = useRef(0);
+  const { isFetching, refetch } = tasks;
+  useTaskEvents({
+    change: () => setChanges((n) => n + 1),
+    reminder: ({ taskId, dueAt }) =>
+      setReminded((keys) => [...keys, `${taskId} ${dueAt}`]),
+  });
+  useEffect(() => {
+    if (loaded.current === changes || isFetching) return;
+    loaded.current = changes;
+    void refetch();
+  }, [changes, isFetching, refetch]);
+
+  // A row in edit mode stays as it was, and where it was, until the edit ends. Otherwise a task
+  // that is deleted or finished elsewhere would take the typed text with it.
+  const [editing, setEditing] = useState<Task[]>([]);
+  const isEditing = (id: string) => editing.some((task) => task.id === id);
+  const all = [
+    ...(tasks.data ?? []).filter((task) => !isEditing(task.id)),
+    ...editing,
+  ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const open = all.filter((task) => task.status !== 'done');
   const done = all
     .filter((task) => task.status === 'done')
@@ -65,6 +103,13 @@ export function Tasks() {
       onChanged={() => tasks.refetch()}
       onLeft={setLeft}
       onNotice={setNotice}
+      editing={isEditing(task.id)}
+      onEditing={(on) =>
+        setEditing((rows) => [
+          ...rows.filter((r) => r.id !== task.id),
+          ...(on ? [task] : []),
+        ])
+      }
     />
   );
 
@@ -82,6 +127,18 @@ export function Tasks() {
         }}
       />
       <output className="text-sm empty:sr-only">{notice}</output>
+      {/* A reminder goes away when its task is done, deleted or gets another due date. */}
+      <output className="text-sm font-semibold empty:sr-only">
+        {open.map(
+          ({ id, title, dueAt }) =>
+            dueAt &&
+            reminded.includes(`${id} ${dueAt}`) && (
+              <span key={id} className="block wrap-anywhere">
+                Reminder: {title} is due {formatDue(dueAt)}.
+              </span>
+            ),
+        )}
+      </output>
       <QueryState
         query={tasks}
         empty="No tasks yet. Add your first task above."
@@ -114,6 +171,8 @@ function Row({
   onChanged,
   onLeft,
   onNotice,
+  editing,
+  onEditing,
 }: {
   task: Task;
   /** When the list was loaded. */
@@ -121,13 +180,14 @@ function Row({
   onChanged: () => Promise<unknown>;
   onLeft: (left: Left) => void;
   onNotice: (notice: string) => void;
+  editing: boolean;
+  onEditing: (on: boolean) => void;
 }) {
   const { id, title, status, dueAt } = task;
   const save = useUpdateTask();
   // Pending until the new list is here, so the select does not flick back.
   const move = useUpdateTask({ mutation: { onSuccess: onChanged } });
   const remove = useDeleteTask();
-  const [editing, setEditing] = useState(false);
   const edit = useRef<HTMLButtonElement>(null);
   const wasEditing = useRef(false);
 
@@ -159,7 +219,7 @@ function Row({
         <TaskForm
           task={task}
           submit="Save"
-          onCancel={() => setEditing(false)}
+          onCancel={() => onEditing(false)}
           onSave={async (data) => {
             onNotice('');
             try {
@@ -169,7 +229,7 @@ function Row({
               throw explain(error);
             }
             await onChanged();
-            setEditing(false);
+            onEditing(false);
           }}
         />
       </li>
@@ -183,13 +243,7 @@ function Row({
         <p className="wrap-anywhere">{title}</p>
         {dueAt && (
           <p className="text-sm text-muted-foreground">
-            Due{' '}
-            {new Date(dueAt).toLocaleString(undefined, {
-              dateStyle: 'medium',
-              timeStyle: 'short',
-              // Matches the date input, also in a Thai browser.
-              calendar: 'gregory',
-            })}
+            Due {formatDue(dueAt)}
             {overdue && (
               <strong className="ml-2 text-destructive">Overdue</strong>
             )}
@@ -215,7 +269,7 @@ function Row({
           variant="outline"
           size="sm"
           aria-label={`Edit ${title}`}
-          onClick={() => setEditing(true)}
+          onClick={() => onEditing(true)}
         >
           Edit
         </Button>

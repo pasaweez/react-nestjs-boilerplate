@@ -51,3 +51,5 @@ Compose test: a message emitted on api instance 1 reaches a client on instance 2
 ## More Information
 
 decisions.md, Infrastructure libraries. Evidence paths are relative to `docs/research/`.
+
+2026-12-24, amended by the owner: built for one api process, without an adapter (`apps/api/src/live/live.gateway.ts`). The clients use WebSocket only, so a second process needs no sticky sessions. For that second process, add only the sharded adapter: `LiveGateway.send` stays the same, because `fetchSockets()` then returns the sockets of every process, with the handshake that the session check needs. That handshake holds the session cookie, so it crosses Redis: keep Redis private. Checked in review with two servers on Socket.IO's in-memory cluster adapter, not with Redis. Until then a page connected to one process misses a change made in the other, until its next load.

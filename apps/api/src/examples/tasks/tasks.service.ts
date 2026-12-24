@@ -11,6 +11,7 @@ import {
   type TaskStatus,
   type UpdateTask,
 } from '@repo/schemas';
+import { LiveGateway } from '../../live/live.gateway.ts';
 import { raise } from '../../outbox/decision.ts';
 import {
   TASKS_REPOSITORY,
@@ -41,8 +42,18 @@ const found = (task: TaskRow | null) => {
 @Injectable()
 export class TasksService {
   private readonly tasks: TasksRepository;
-  constructor(@Inject(TASKS_REPOSITORY) tasks: TasksRepository) {
+  private readonly live: LiveGateway;
+  constructor(
+    @Inject(TASKS_REPOSITORY) tasks: TasksRepository,
+    @Inject(LiveGateway) live: LiveGateway,
+  ) {
     this.tasks = tasks;
+    this.live = live;
+  }
+
+  /** After the commit. The response does not wait for it. */
+  private changed(ownerId: string, taskId: string) {
+    void this.live.send(ownerId, 'task.changed', { taskId });
   }
 
   async list(ownerId: string) {
@@ -66,6 +77,7 @@ export class TasksService {
     );
     if (!task)
       throw new ConflictException(`At most ${MAX_TASKS_PER_USER} tasks`);
+    this.changed(ownerId, task.id);
     return view(task);
   }
 
@@ -95,10 +107,12 @@ export class TasksService {
             : [],
       };
     });
+    if (task) this.changed(ownerId, id);
     return found(task);
   }
 
   async delete(ownerId: string, id: string) {
     if (!(await this.tasks.delete(ownerId, id))) throw new NotFoundException();
+    this.changed(ownerId, id);
   }
 }
