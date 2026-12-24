@@ -18,7 +18,7 @@ A full-stack TypeScript monorepo with sign-in, webhooks, background jobs, live u
 
 ## Features
 
-- **Authentication**: email and password, two-factor codes, passkeys, one OIDC provider, and API keys, with [Better Auth](https://www.better-auth.com).
+- **Authentication**: email and password, two-factor codes, passkeys, one OIDC provider, and API keys for MCP clients, with [Better Auth](https://www.better-auth.com).
 - **Private by default**: every API route needs a session unless it is marked `@Public()`.
 - **Typed from API to page**: shared zod schemas, a generated OpenAPI document, and generated TanStack Query hooks. CI fails when the API document is out of date.
 - **Outgoing webhooks**: signed with [Standard Webhooks](https://www.standardwebhooks.com), sent through an outbox, with retries and a delivery log.
@@ -28,7 +28,7 @@ A full-stack TypeScript monorepo with sign-in, webhooks, background jobs, live u
 - **Tests at three levels**: unit, cross-service and browser tests, all in CI.
 - **Ready for coding agents**: [`AGENTS.md`](AGENTS.md) holds the commands, the rules, and where new code goes.
 
-The features are shown by [small examples](#examples) that you can remove.
+The core has no business domain. [Small examples](#examples) show the features, stay apart from the core, and can be removed.
 
 ## Tech stack
 
@@ -61,7 +61,7 @@ docker compose up --wait
 | http://localhost:3000/docs | API reference |
 | http://localhost:3001/mcp  | MCP server    |
 
-Open the web app and sign up with any email and password.
+Open the web app and sign up with any email and a password of at least 8 characters.
 
 `docker compose down` keeps the data. `docker compose down --volumes` deletes it.
 
@@ -94,7 +94,7 @@ The button goes to a mock provider. On its page, enter any user name, and claims
 <details>
 <summary>Connect an MCP client</summary>
 
-An MCP client can send an API key from the **API keys** page. To sign in with OAuth, first create a client for it. Use the email and password of an account without two-factor sign-in:
+Create a key on the **API keys** page. The client sends it as `Authorization: Bearer <key>`. To sign in with OAuth, first create a client for it. Use the email and password of an account without two-factor sign-in:
 
 ```sh
 printf %s "$PASSWORD" | docker compose exec -T api node scripts/seed-mcp-client.ts <email> <name> <redirect-uri>
@@ -112,7 +112,7 @@ flowchart LR
     mcp --> api
     api --> sqlite[(SQLite)]
     api --> events[events<br/>NestJS]
-    api -->|jobs| redis[(Redis)]
+    api <-->|jobs| redis[(Redis)]
     redis --> worker[worker]
     events --> mongo[(MongoDB)]
     worker --> mongo
@@ -141,7 +141,7 @@ spikes/           experiments behind the decisions
 
 ## Development
 
-You need Node 24 and pnpm 11. Run `pnpm install` first.
+You need Node 24 and pnpm 11. Run `pnpm install` first, and `pnpm build` before the first `pnpm lint`: lint reads generated files.
 
 | Command                            | What it does                                             |
 | ---------------------------------- | -------------------------------------------------------- |
@@ -158,7 +158,7 @@ Before the first browser test, run `pnpm --filter @repo/web exec playwright inst
 
 ### Make it yours
 
-1. Change the project name in `package.json`, `compose.yaml` and `compose.images.yaml`.
+1. Change the project name in `package.json` and `compose.yaml`, the owner and name of the images in `compose.images.yaml`, and the page title in `apps/web/index.html`.
 2. Change `APP_NAME` in `apps/api/src/auth/auth.ts`. Users see it in their authenticator app and passkey prompt.
 3. Change the links in `README.md` and `.github/ISSUE_TEMPLATE/config.yml`, and the name in `LICENSE`.
 4. [Remove the examples](#remove-the-examples) when you no longer need them.
@@ -167,14 +167,14 @@ Before the first browser test, run `pnpm --filter @repo/web exec playwright inst
 
 Each example shows features of the core on a small `tasks` resource or a public API.
 
-| Example         | What it shows                                              |
-| --------------- | ---------------------------------------------------------- |
-| Tasks           | Private REST API, database and web page                    |
-| Due reminders   | A timed job that sends a webhook and a live message        |
-| Task webhooks   | A `task.completed` event, from the outbox to the delivery  |
-| Live tasks      | Changes from other tabs over Socket.IO                     |
-| Task tools      | MCP tools that list, create and complete tasks             |
-| Public holidays | External API client with retries, a cache and a rate limit |
+| Example         | What it shows                                                                       |
+| --------------- | ----------------------------------------------------------------------------------- |
+| Tasks           | Private REST API, database and web page                                             |
+| Due reminders   | A timed job that sends a webhook and a live message                                 |
+| Task webhooks   | A `task.completed` event, from the outbox to the delivery                           |
+| Live tasks      | Changes from other tabs over Socket.IO                                              |
+| Task tools      | MCP tools that list, create and complete tasks                                      |
+| Public holidays | Public route with a rate limit, and an external API client with retries and a cache |
 
 The key files are listed in the READMEs of [tasks](apps/api/src/examples/tasks/README.md) and [holidays](apps/api/src/examples/holidays/README.md).
 

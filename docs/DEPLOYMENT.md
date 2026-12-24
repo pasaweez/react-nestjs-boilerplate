@@ -6,8 +6,9 @@
 
 1. Replace every secret.
 2. Use your own OIDC provider.
-3. Remove the `oidc` service.
-4. Serve over HTTPS.
+3. Remove the `oidc` service from `compose.yaml`, and its line in `depends_on` of `api`.
+4. Set `API_URL`, `WEB_URL`, `MCP_URL` and `VITE_API_URL` to your public addresses.
+5. Serve over HTTPS.
 
 ## Web and api addresses
 
