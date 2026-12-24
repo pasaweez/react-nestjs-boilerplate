@@ -5,7 +5,7 @@ This document explains each technology pick in `react-nestjs-boilerplate`: what 
 ## What the boilerplate is
 
 - A domain-agnostic NestJS + React monorepo. Capabilities are shown by small examples on one resource, `tasks`, that you can delete (`README.md`, "Remove the examples").
-- Built or being built: private REST, webhooks out, MCP, queue and scheduler, a database per service, API docs, and CI with compose and agent files.
+- Built: private REST, webhooks out, MCP, queue and scheduler, a database per service, API docs, and CI with compose and agent files.
 - Picked and measured, but deferred on 2026-12-24 because nothing needs them today: public rate-limited REST, the external API client, the Redis cache, Socket.IO, and inbound webhooks (`spikes/example-need/README.md`). The sections below still explain those picks.
 - Architecture: `docs/design/DESIGN.md`. Decisions: `docs/adr/` (38 accepted, ADR-0037 proposed). Index of every pick with its evidence: `docs/research/decisions.md`.
 

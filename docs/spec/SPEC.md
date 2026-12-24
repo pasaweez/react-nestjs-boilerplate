@@ -4,7 +4,7 @@ Written 2026-12-20. Status: accepted by the owner on 2026-12-21. It replaces the
 
 Updated later on 2026-12-20 with the owner's picks (impact file part C, decisions.md last line): the MongoDB service is `events`; tasks live in api on SQLite (option B), so the event outbox moves to api (ADR-0041, ADR-0042, both proposed); the external API is OpenHolidays API with `HOLIDAY_COUNTRY` default `DE`; the package scope is `@repo/*`; "triage inbox", `tracker-stub` and the task limits as recommended.
 
-Updated 2026-12-24: E5 and E7 are built next. E2, E3, E4 and E6 are deferred, with the core parts that only they use: the throttler, the resilient HTTP client factory, the Socket.IO gateway with `live-push`, and the inbound webhook helper. Why, and what would make each one needed: `spikes/example-need/README.md`.
+Updated 2026-12-24: E5 and E7 are built. E2, E3, E4 and E6 are deferred, with the core parts that only they use: the throttler, the resilient HTTP client factory, the Socket.IO gateway with `live-push`, and the inbound webhook helper. Why, and what would make each one needed: `spikes/example-need/README.md`.
 
 Format, unchanged from the earlier spec. Each feature has a user story ("As a…, I want…, so that…", GOV.UK and Atlassian, sources.md 1.2 and 1.3) and acceptance tests in Gherkin Given/When/Then (Cucumber reference, sources.md 1.1). The set is the smallest end-to-end slice that touches every capability once, Patton's "walking skeleton" (sources.md 1.4).
 
@@ -144,10 +144,10 @@ Capability numbers are in section 5.
 ### E7. Task tools for AI agents (MCP)
 - Story: As a user of an AI assistant, I want it to list, create and close my tasks, so that I don't need the web app.
 - Capabilities: 9, 1 (writes go through api).
-- Tools: `list_tasks` (status filter, due before), `create_task`, `complete_task`. Each calls api `/internal/*` with the user id from the token or key.
+- Tools: `list_tasks` (status filter, due before), `create_task`, `complete_task`. Each calls api `/internal/tasks/*` with the user id from the token or key. All input goes in the body, never in the path. No scope limits the tools: every app the user allows can use all of them, and the consent page says so.
 - Auth: core (OAuth through Better Auth `mcp()`, DCR off; or an API key, ADR-0031, ADR-0039).
-- Key files: `apps/mcp/src/examples/task-tools/{list-tasks,create-task,complete-task}.ts`; `apps/api/src/examples/tasks/tasks-internal.controller.ts`.
-- Run: `pnpm --filter mcp test src/examples/task-tools`
+- Key files: `apps/mcp/src/examples/tasks/task-tools.ts`; `packages/schemas/src/examples/task-tools.ts`; `apps/api/src/examples/tasks/tasks-internal.controller.ts`.
+- Run: `pnpm test:repo` (`scripts/test/cross/examples/task-tools.test.ts`)
 - Proof test: "Inspector lists and calls every task tool".
 
 ### Core features (not examples, kept after removal)
@@ -799,7 +799,7 @@ Feature: Triage inbox
 
 ```gherkin
 Feature: Task tools
-  # Layer: MCP (Inspector, Streamable HTTP; not run before for these tools)
+  # Layer: MCP (Streamable HTTP; run with the official SDK client, not with Inspector itself)
   Scenario: Inspector lists and calls every task tool
     Given a valid API key for user A
     When MCP Inspector connects to /mcp and lists tools
@@ -807,19 +807,19 @@ Feature: Task tools
     And create_task {title: "Call bank"} then list_tasks returns the new task
     And complete_task on it makes GET /v1/tasks/{id} show status "done"
 
-  # Layer: integration (not run before)
+  # Layer: integration (run)
   Scenario: A task created by an agent belongs to the key's owner
     Given user A's API key
     When create_task runs with that key
     Then GET /v1/tasks as user A shows the task and user B's list does not
 
-  # Layer: integration (not run before)
+  # Layer: integration (run)
   Scenario: An agent cannot close another user's task
     Given user B's task id
     When complete_task runs with user A's key and that id
     Then the tool returns a not-found error and B's task is unchanged
 
-  # Layer: unit
+  # Layer: integration (run)
   Scenario: Bad tool input
     When create_task is called with an empty title
     Then the SDK returns a validation error and api receives 0 calls

@@ -169,6 +169,9 @@ importers:
       '@modelcontextprotocol/server':
         specifier: 2.6.0
         version: 2.6.0
+      '@repo/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
       jose:
         specifier: 6.3.1
         version: 6.3.1

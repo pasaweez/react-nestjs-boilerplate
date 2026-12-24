@@ -4,26 +4,16 @@ import {
   HttpCode,
   HttpException,
   Inject,
-  Injectable,
   Post,
   StandardSchemaValidationPipe,
   UseGuards,
   UsePipes,
 } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
-import { InternalTokenGuard } from '@repo/nest-common';
 import { z } from 'zod';
 import { AUTH, type Auth } from '../auth/auth.ts';
 import { Public } from '../auth/public.ts';
-
-export const INTERNAL_TOKEN = Symbol('INTERNAL_TOKEN');
-
-@Injectable()
-class ApiInternalTokenGuard extends InternalTokenGuard {
-  constructor(@Inject(INTERNAL_TOKEN) token: string) {
-    super(token);
-  }
-}
+import { ApiInternalTokenGuard } from './internal-token.guard.ts';
 
 const verifySchema = z.object({ key: z.string().min(1).max(512) });
 

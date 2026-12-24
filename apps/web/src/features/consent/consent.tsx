@@ -60,6 +60,8 @@ export function Consent({ email }: { email: string }) {
       <ErrorSummary errors={error ? [{ message: error }] : []} />
       <p className="text-sm font-medium">This app will be able to:</p>
       <ul className="list-disc pl-5 text-sm">
+        {/* No scope limits the tools, so every app gets them. */}
+        <li>Use the MCP tools as you. They may read and change your data.</li>
         {scopes.map((scope) => (
           <li key={scope}>{scopeText(scope)}</li>
         ))}

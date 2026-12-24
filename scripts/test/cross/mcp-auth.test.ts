@@ -1,12 +1,6 @@
 // K4: api and mcp as two servers, the official SDK client, a real code + PKCE flow.
 import { createHash, randomBytes } from 'node:crypto';
 import { request } from 'node:http';
-import { createServer } from 'node:net';
-import type { AddressInfo } from 'node:net';
-import {
-  Client,
-  StreamableHTTPClientTransport,
-} from '@modelcontextprotocol/client';
 import { decodeJwt } from 'jose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { seedMcpClient } from '../../../apps/api/scripts/seed-mcp-client.ts';
@@ -14,40 +8,15 @@ import { parseConfig as parseApiConfig } from '../../../apps/api/src/config.ts';
 import {
   PASSWORD,
   signUp,
-  startTestApp,
   testEnv,
   type Client as Browser,
 } from '../../../apps/api/src/testing.ts';
-import { createMcpHttpServer } from '../../../apps/mcp/src/app.ts';
-import { listen, testConfig } from '../../../apps/mcp/src/testing.ts';
+import { connect, startMcpStack } from './mcp-harness.ts';
 
 const REDIRECT = 'http://127.0.0.1:8090/callback';
 
-/** api needs MCP_URL before mcp listens, so pick the port first. */
-async function freePort() {
-  const probe = createServer();
-  await new Promise<void>((done) => probe.listen(0, '127.0.0.1', done));
-  const { port } = probe.address() as AddressInfo;
-  await new Promise((done) => probe.close(done));
-  return port;
-}
-
 async function startStack(apiEnv: Record<string, string> = {}) {
-  const port = await freePort();
-  const mcpUrl = `http://127.0.0.1:${port}/mcp`;
-  const env = { ...apiEnv, MCP_URL: mcpUrl };
-  const api = await startTestApp({ env });
-  await api.app.listen(0, '127.0.0.1');
-  const mcp = createMcpHttpServer(
-    testConfig({
-      MCP_URL: mcpUrl,
-      API_URL: testEnv.API_URL,
-      API_INTERNAL_URL: await api.app.getUrl(),
-      INTERNAL_TOKEN: testEnv.INTERNAL_TOKEN,
-    }),
-  );
-  await listen(mcp, port);
-
+  const { api, env, mcpUrl, close } = await startMcpStack(apiEnv);
   const email = 'mcp@example.test';
   const browser = await signUp(api.app, email);
   const userId = (await browser.get('/v1/me')).body?.id as string;
@@ -68,11 +37,7 @@ async function startStack(apiEnv: Record<string, string> = {}) {
     userId,
     clientId,
     seed,
-    async close() {
-      mcp.closeAllConnections();
-      await new Promise((done) => mcp.close(done));
-      await api.close();
-    },
+    close,
   };
 }
 type Stack = Awaited<ReturnType<typeof startStack>>;
@@ -164,12 +129,7 @@ const bearer = (value: string) => ({ authorization: `Bearer ${value}` });
 
 /** Connects with the SDK client, lists the tools and calls whoami. */
 async function whoami(stack: Stack, credential: string) {
-  const client = new Client({ name: 'test', version: '1.0.0' });
-  await client.connect(
-    new StreamableHTTPClientTransport(new URL(stack.mcpUrl), {
-      requestInit: { headers: bearer(credential) },
-    }),
-  );
+  const client = await connect(stack.mcpUrl, credential);
   try {
     const { tools } = await client.listTools();
     // Examples may add tools; the core tool must be there.

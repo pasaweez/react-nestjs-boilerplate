@@ -7,6 +7,7 @@ import {
   type JWTVerifyGetKey,
 } from 'jose';
 import type { Config } from './config.ts';
+import { createInternalApi } from './internal-api.ts';
 
 /**
  * DNS rebinding defence. MCP: "Servers MUST validate the Origin header". Exact match, port included.
@@ -71,6 +72,8 @@ export function createAuthenticator(
     new URL('/api/auth/jwks', config.API_INTERNAL_URL),
   ),
 ) {
+  const internalApi = createInternalApi(config);
+
   async function fromJwt(token: string): Promise<Caller> {
     try {
       const { payload } = await jwtVerify(token, jwks, {
@@ -89,19 +92,7 @@ export function createAuthenticator(
     let response: Response;
     let body: { userId?: unknown };
     try {
-      response = await fetch(
-        `${config.API_INTERNAL_URL}/internal/api-keys/verify`,
-        {
-          method: 'POST',
-          headers: {
-            'x-internal-token': config.INTERNAL_TOKEN,
-            'content-type': 'application/json',
-          },
-          body: JSON.stringify({ key }),
-          redirect: 'error', // the token must not follow a redirect
-          signal: AbortSignal.timeout(5_000),
-        },
-      );
+      response = await internalApi('/internal/api-keys/verify', { key });
       if (response.status === 429) throw new AuthError(429);
       if (!response.ok) throw new Error(`api answered ${response.status}`);
       body = (await response.json()) as { userId?: unknown };
