@@ -10,11 +10,12 @@ test('live tasks: another tab, a row being edited, a lost connection, a new sess
   await page
     .context()
     .route(`${API}/v1/public/holidays?*`, (route) => route.abort());
-  // The real server, with a switch to cut the connection.
-  let down = false;
+  // The real server. A new connection waits for `up`. Closing it here instead would leave the
+  // client in its 20 s connect timeout.
+  let up = Promise.resolve();
   let socket: WebSocketRoute | undefined;
   await page.routeWebSocket(/\/socket\.io\//, async (ws) => {
-    if (down) return ws.close();
+    await up;
     ws.connectToServer();
     socket = ws;
   });
@@ -60,12 +61,13 @@ test('live tasks: another tab, a row being edited, a lost connection, a new sess
   await expect(open).not.toContainText('Pay rent');
 
   // Events are lost while the connection is down. The page catches up when it is back.
-  down = true;
+  let back = () => {};
+  up = new Promise<void>((resolve) => (back = resolve));
   await socket!.close();
   await add('Water plants', '2030-01-31T09:30');
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(2_000); // the client has tried again by now
   await expect(open).not.toContainText('Water plants');
-  down = false;
+  back();
   await expect(open).toContainText('Water plants', { timeout: 15_000 });
 
   // The session was replaced: the server closes the old socket, and the page takes a new one.
