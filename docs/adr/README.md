@@ -42,7 +42,7 @@ Status: `accepted` = picked by the owner on 2026-12-20 (decisions.md or plan.md)
 | 0034 | [Shared zod schemas in a package with no Nest imports](0034-shared-zod-schemas-in-a-package-with-no-nest-imports.md) | accepted |
 | 0035 | [SSRF controls for customer webhook URLs](0035-ssrf-controls-for-customer-webhook-urls.md) | accepted |
 | 0036 | [@nestjs/throttler with Redis storage for the public API](0036-nestjs-throttler-with-redis-storage-for-the-public-api.md) | accepted |
-| 0037 | [CI images to ghcr.io and docker compose](0037-ci-images-to-ghcr-io-and-docker-compose.md) | proposed |
+| 0037 | [CI images to ghcr.io and docker compose](0037-ci-images-to-ghcr-io-and-docker-compose.md) | accepted |
 | 0038 | [AGENTS.md with a CLAUDE.md that imports it](0038-agents-md-with-a-claude-md-that-imports-it.md) | accepted |
 | 0039 | [Better Auth security settings](0039-better-auth-security-settings.md) | accepted |
 | 0040 | [Domain-agnostic boilerplate with removable examples](0040-domain-agnostic-boilerplate-with-removable-examples.md) | accepted |
@@ -53,4 +53,4 @@ Amended on 2026-12-24 for one api process, see the last lines of each: 0010, 001
 
 Accepted but not built (2026-12-24, `spikes/example-need/README.md`): the adapter of 0010, 0032, and the receiver half of 0018.
 
-Count: 38 accepted, 3 superseded, 1 proposed (42 records).
+Count: 39 accepted, 3 superseded (42 records).

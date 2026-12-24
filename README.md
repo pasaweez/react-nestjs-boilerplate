@@ -30,6 +30,17 @@ docker compose up --wait
 - Create the OAuth client for an MCP client: `printf %s "$PASSWORD" | docker compose exec -T api node scripts/seed-mcp-client.ts <email> <name> <redirect-uri>`
 - `docker compose down` keeps the data. `docker compose down --volumes` deletes it.
 
+## Run the published images
+
+Every [release](https://github.com/pasaweez/react-nestjs-boilerplate/releases) has a `server` and a `web` image, for amd64 and arm64. To try one without a build:
+
+```sh
+cp .env.example .env
+VERSION=0.1.0 docker compose -f compose.yaml -f compose.images.yaml up --wait
+```
+
+Before 1.0.0, a new minor version may break your code. Image names, tags and how to release: `docs/RELEASING.md`.
+
 ## Remove the examples
 
 1. Delete the example files and the generated Prisma client:

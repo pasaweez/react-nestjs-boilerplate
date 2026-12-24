@@ -10,7 +10,7 @@ x-healthcheck: &healthcheck
 
 # The same image for every Node service; `api` builds it.
 x-app: &app
-  image: react-nestjs-boilerplate-app:local
+  image: react-nestjs-boilerplate-server:local
   pull_policy: never
   restart: unless-stopped
 
@@ -77,7 +77,7 @@ services:
     pull_policy: build
     build:
       context: .
-      target: app
+      target: server
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
     working_dir: /app/apps/api
@@ -194,6 +194,8 @@ services:
         ]
 
   web:
+    image: react-nestjs-boilerplate-web:local
+    pull_policy: build
     build:
       context: .
       target: web

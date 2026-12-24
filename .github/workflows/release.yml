@@ -1,0 +1,56 @@
+# A tag `vX.Y.Z` or `vX.Y.Z-rc.N` pushes the images, then opens a draft release for a person to
+# finish and publish. Names, tags and steps: docs/RELEASING.md.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+jobs:
+  images:
+    strategy:
+      matrix:
+        image: [server, web]
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # signs the build provenance
+    # Docker's own workflow: one native runner per platform, joined under one tag.
+    uses: docker/github-builder/.github/workflows/build.yml@d05aa2abdc70e01efba93e917b2f135d31e5151e # v1.22.0
+    with:
+      output: image
+      push: true
+      target: ${{ matrix.image }}
+      platforms: linux/amd64,linux/arm64
+      build-args: VITE_API_URL=${{ vars.VITE_API_URL || 'http://localhost:3000' }}
+      meta-images: ghcr.io/${{ github.repository }}-${{ matrix.image }}
+      # A version with `-rc.N` gets only its own tag: no `X.Y`, no `latest`.
+      meta-tags: |
+        type=semver,pattern={{version}}
+        type=semver,pattern={{major}}.{{minor}}
+      set-meta-labels: true
+      set-meta-annotations: true
+    secrets:
+      registry-auths: |
+        - registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+  draft:
+    needs: images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      packages: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: .github/release-notes/draft.sh

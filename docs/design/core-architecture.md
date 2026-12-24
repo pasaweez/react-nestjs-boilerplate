@@ -186,7 +186,6 @@ Full sketch files: `spikes/core-arch/candidate-2/sketch/`.
 - Passkey, API key and argon2id writes on the guarded client. P4 covered email sign-up, sign-in and sessions only.
 - The mock OIDC image, the gitleaks image, and orval on a document with `webhooks`.
 - A real MCP client (P4 used a scripted code + PKCE flow).
-- CI (ADR-0037). There is no remote yet, so CI steps run locally.
 - K7 has nothing real to remove until E1 lands. The probe fixture proves the seam now. The full K7 scenario runs again with E1.
 
 ## 6. Proposed build order

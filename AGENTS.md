@@ -14,6 +14,7 @@ Domain-agnostic NestJS + React boilerplate. Feature examples live in `examples/`
 - Browser tests against compose, as CI runs them: `pnpm test:e2e:compose` (ports 3000, 3001, 5173, 9090 must be free)
 - Lint and format: `pnpm lint`, `pnpm format:check`
 - Secret scan of the git history (needs Docker): `pnpm secrets:scan`
+- Release: `docs/RELEASING.md`. Never move a version tag, and never push with `--tags`.
 - Remove all examples: follow "Remove the examples" in `README.md`. A new example adds its paths there.
 
 ## Where new code goes

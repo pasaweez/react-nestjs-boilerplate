@@ -7,7 +7,7 @@ This document explains each technology pick in `react-nestjs-boilerplate`: what 
 - A domain-agnostic NestJS + React monorepo. Capabilities are shown by small examples on one resource, `tasks`, that you can delete (`README.md`, "Remove the examples").
 - Built: private REST, public rate-limited REST, an external API client, live updates over Socket.IO, webhooks out, MCP, queue and scheduler, a database per service, API docs, and CI with compose and agent files.
 - Picked and measured, but not built: the circuit breaker, the Redis cache, the Socket.IO adapter for a second api process, and inbound webhooks (`spikes/example-need/README.md`). The sections below still explain those picks.
-- Architecture: `docs/design/DESIGN.md`. Decisions: `docs/adr/` (38 accepted, ADR-0037 proposed). Index of every pick with its evidence: `docs/research/decisions.md`.
+- Architecture: `docs/design/DESIGN.md`. Decisions: `docs/adr/` (39 accepted). Index of every pick with its evidence: `docs/research/decisions.md`.
 
 ## Method
 
@@ -369,7 +369,7 @@ Pick: api on SQLite, events on MongoDB, and the worker as a second entry point o
 - Spikes used an earlier demo. Most spikes ran on an earlier demo case (earthquake alerts, "Quake Watch"), so the reports mention quakes and USGS. The capabilities tested are the same. A later demo (Bangkok weather) was also removed on 2026-12-20. Neither changes what the spikes measured.
 - Postgres numbers. The framework and first data-layer benchmarks included Postgres, which was later dropped. Those rows do not describe SQLite or MongoDB.
 - Owner reasons. Several final picks rest partly on what the team already uses (pnpm, Turborepo, Vitest, TanStack Query, shadcn/ui) or on a preference (Prisma's company backing, the official Nest HTTP client). The data did not force those picks; it showed no blocker.
-- CI runs on GitHub since PR #1 (ADR-0037 is still proposed). The TOTP replay hook depends on Better Auth internals.
+- The TOTP replay hook depends on Better Auth internals.
 - Young dependencies. `@nestjs/http-client` (3 months old) and the Prisma 7/6 split (pending Prisma 8) are expected to change.
 - Excluded measurement. One latency comparison between two HTTP clients was taken while Redis was down and is not valid; it is not used here.
 - Single source for one figure. `docs/research/decisions.md` and ADR-0007 give MikroORM's top author share as 73% of commits in 12 months; no report in `docs/research/` records it.

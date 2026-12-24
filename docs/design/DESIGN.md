@@ -179,7 +179,7 @@ react-nestjs-boilerplate/
   .prettierrc                    format settings
   compose.yaml                   web, api, events, worker, mcp, redis, mongo rs
   .env.example                   every variable, one section per app
-  .github/workflows/             ci.yml: affected tests, spec drift, secret scan, images to ghcr.io
+  .github/workflows/             ci.yml: tests, spec drift, secret scan; release.yml: images to ghcr.io
   docs/design/                   DESIGN.md, quality-goals.md
   docs/adr/                      decision records (MADR 4)
   apps/
@@ -402,13 +402,13 @@ Each item has my recommendation and its basis.
 10. SSRF controls for customer webhook URLs (ADR-0035). Recommend the controls in section 11 and a spike before release: the spec calls SSRF out and nothing was tested.
 11. Public API limiter: `@nestjs/throttler` (ADR-0036). Nest + Fastify passed the 429 + `Retry-After` test (framework.md 3.1, 5). Counts in memory since 2026-12-24.
 12. Reopened by ADR-0040; no rules remain, see ADR-0041 and SPEC.md section 9. Was: rule location, rules carry their own location, places stay in api (ADR-0025, section 6). Recommend it: the worker needs no call to api per rule. The other option moves places into alerts. Not measured.
-13. CI images to ghcr.io and docker compose (ADR-0037). Recommend the tooling.md workflow; it lints clean but never ran, and the push waits for a GitHub repo (plan.md 22).
+13. CI images to ghcr.io and docker compose (ADR-0037). Closed 2026-12-24: accepted, see `docs/RELEASING.md`.
 14. Agent files: AGENTS.md with a CLAUDE.md that imports it, root and per app (ADR-0038). Recommend it: Claude Code reads AGENTS.md only when no CLAUDE.md exists (structure.md 3.4).
 15. Security settings to confirm: cookie cache off; `refreshTokenReuseInterval: 0`; MCP token life shorter than 1 h; DCR on or off; TOTP replay accepted or fixed (ADR-0039). Recommend all four tightened; each is a config line, none retested.
 16. Reopened by ADR-0040; see SPEC.md section 9. Was: rewrite quality goals: F1 (DB switch by config) becomes "each service's tests pass on its own database"; M4 becomes "a new entity is one model and one repository file"; S2 (refresh token family) becomes a session revocation test; P1 and P4 move from quakes to weather (`GET /v1/public/districts/{id}` p99 under 50 ms; a reading reaches the browser within one pull interval plus 60 s); C1 drops Go. Recommend these; they follow the owner's picks.
-17. P5 image size: unpacked Node images are 252 MB, the stripped alpine runtime 185 MB (api) and 206 MB (mcp) (tooling.md 3.5). Pick unpacked or compressed size.
+17. P5 image size: unpacked Node images are 252 MB, the stripped alpine runtime 185 MB (api) and 206 MB (mcp) (tooling.md 3.5). Closed 2026-12-24: the goal counts the compressed size (quality-goals.md P5).
 18. Build tool for web: Vite (ADR-0023). Recommend confirming it: every frontend spike used Vite, and `vp build` gave byte-identical output (vite-plus.md 3.4). plan.md 13 lists the build tool as open.
-19. Items the task brief lists as owner picks but decisions.md does not record: CI to ghcr.io, docker compose, agent files. They are proposed (ADR-0037, ADR-0038) until the owner confirms.
+19. Items the task brief lists as owner picks but decisions.md does not record: CI to ghcr.io, docker compose, agent files. Closed: ADR-0037 and ADR-0038 are accepted.
 
 ## 14. Could not cite
 
