@@ -6,6 +6,8 @@ Domain-agnostic since 2026-12-20 (ADR-0040). Examples spec: `docs/spec/SPEC.md`.
 
 How to read the citations: `report.md 3.2` means section 3.2 of `docs/research/report.md`. `sources/x.md` means `docs/research/sources/x.md`.
 
+> Status 2026-12-24: this is the full design. These parts are deferred and not in the code: the holiday API, throttler and Redis cache (E2), reminders (E3), Socket.IO and live push (E4), and the triage inbox, inbound webhooks and `tracker-stub` (E6). See `spikes/example-need/README.md`.
+
 ## 1. What changed since the inputs were written
 
 - `structure-trees.md` (2026-12-19) puts one `packages/db` with a SQLite and a Mongo adapter per entity. The owner later chose one database per service (decisions.md, Scope). So each service now keeps its own Prisma schema and repositories inside its app. There is no shared `packages/db`.
@@ -148,7 +150,7 @@ Render check: all three diagrams rendered with `@mermaid-js/mermaid-cli` (sectio
 | 14 | CI, compose, agent files | K6 | `.github/workflows/ci.yml`, `compose.yaml`, root and per-app agent files |
 | 15 | Example removal | K7 | Steps in `README.md`, `src/examples.ts` per app, Oxlint import rule |
 
-Every capability maps to at least one component. Weakest evidence: 3 (code-first `webhooks` block untested, mcp-apidocs.md 3.4), 14 (CI never ran, tooling.md 3.6), 15 (not run before). Mapping source: SPEC.md section 5.
+Not built, deferred on 2026-12-24 (`spikes/example-need/README.md`): 6, 7, 11, 13, the inbound half of 8, and E3. Weakest evidence: 3 (code-first `webhooks` block untested, mcp-apidocs.md 3.4), 15 (run once by hand). Mapping source: SPEC.md section 5.
 
 ## 6. Main flows
 

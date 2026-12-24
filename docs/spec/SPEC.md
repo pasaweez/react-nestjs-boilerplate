@@ -4,6 +4,8 @@ Written 2026-12-20. Status: accepted by the owner on 2026-12-21. It replaces the
 
 Updated later on 2026-12-20 with the owner's picks (impact file part C, decisions.md last line): the MongoDB service is `events`; tasks live in api on SQLite (option B), so the event outbox moves to api (ADR-0041, ADR-0042, both proposed); the external API is OpenHolidays API with `HOLIDAY_COUNTRY` default `DE`; the package scope is `@repo/*`; "triage inbox", `tracker-stub` and the task limits as recommended.
 
+Updated 2026-12-24: E5 and E7 are built next. E2, E3, E4 and E6 are deferred, with the core parts that only they use: the throttler, the resilient HTTP client factory, the Socket.IO gateway with `live-push`, and the inbound webhook helper. Why, and what would make each one needed: `spikes/example-need/README.md`.
+
 Format, unchanged from the earlier spec. Each feature has a user story ("As a…, I want…, so that…", GOV.UK and Atlassian, sources.md 1.2 and 1.3) and acceptance tests in Gherkin Given/When/Then (Cucumber reference, sources.md 1.1). The set is the smallest end-to-end slice that touches every capability once, Patton's "walking skeleton" (sources.md 1.4).
 
 Evidence labels used in the tests:
@@ -12,7 +14,7 @@ Evidence labels used in the tests:
 
 ## 1. Goal and non-goals
 
-Goal: a boilerplate with no business domain in its core. Each capability is shown once by a small example on `tasks`, and every example can be deleted in one command.
+Goal: a boilerplate with no business domain in its core. Capabilities are shown by small examples on `tasks`, and the examples can be deleted (3.2).
 
 Non-goals (YAGNI):
 - No projects, labels, assignees other than the owner, comments, attachments or sub-tasks. A task has a title, a status, a due date and an owner.
@@ -41,7 +43,7 @@ Field names follow the four fields the owner named (title, status, due date, own
 
 ### 3.1 Core and examples
 
-Core stays in every project and is never inside an `examples/` folder:
+Core stays in every project and is never inside an `examples/` folder. The throttler setup, the Socket.IO gateway, the inbound webhook helper and the HTTP client factory in this list are deferred, not built:
 - api: Better Auth (2FA TOTP with the replay hook, passkeys, OIDC, `mcp()` provider, API keys), users, `SessionGuard` + `@Public()`, internal token guard, `config.ts`, exception filter, `PrismaService`, throttler setup, Socket.IO gateway with the session handshake and the `live-push` consumer, inbound webhook verify + dedup helper, `/internal/api-keys/verify`, OpenAPI generation and Scalar, BullMQ bootstrap for api jobs, the event outbox (`OutboxEvent` table) and its relay that hands each event to BullMQ (ADR-0042).
 - events (the MongoDB service, renamed from `alerts`, impact file C1): `PrismaService` (Prisma 6), internal token guard, worker entry with BullMQ bootstrap, webhook endpoints with SSRF checks, the `fan-out-event` consumer, deliveries with their attempt log, the delivery relay, a `webhook.test` event per endpoint. No example lives in events (section 7.4).
 - mcp: server bootstrap, Origin and Host check, OAuth (JWKS) and API key auth, one core tool `whoami`.
@@ -89,6 +91,7 @@ Capability numbers are in section 5.
 - Proof test: "Tasks are private to their owner".
 
 ### E2. Holiday check on due dates (public REST, external API, cache, rate limit)
+- Deferred on 2026-12-24: nothing needs it today (`spikes/example-need/README.md`). The design below is kept, not built.
 - Story: As a user picking a due date, I want to see when the date is a public holiday, so that I don't set work for a day off.
 - Capabilities: 2, 6, 11, 13.
 - Route (api, public, throttled): `GET /v1/public/holidays?year=<yyyy>` for the country in `HOLIDAY_COUNTRY`. The web date picker calls it and marks holiday dates.
@@ -99,6 +102,7 @@ Capability numbers are in section 5.
 - Attribution (required): the data is under ODbL-1.0. The date picker and the example README show the notice in section 6. Both go away with the example.
 
 ### E3. Due-date reminders (scheduler, queue worker)
+- Deferred on 2026-12-24: nothing needs it today (`spikes/example-need/README.md`). The design below is kept, not built.
 - Story: As a user with a task due soon, I want a reminder before the due time, so that I don't miss it.
 - Capabilities: 4, 5.
 - Flow: the jobs run in the api process, because the tasks are in api's SQLite file and no other container opens it (ADR-0041). A BullMQ job scheduler with a fixed id (`scan-due-tasks`, every 60 s) finds tasks with status not `done`, `dueAt` within `REMINDER_LEAD` (default 60 min) and no reminder sent for that `dueAt`. For each it enqueues `send-reminder` with job id `reminder-<taskId>-<dueAt as epoch ms>`. BullMQ rejects `:` in a custom job id (`Custom Id cannot contain :`, two-services.md 2.5), so ids use `-`. The processor sets `reminderSentAt` with a conditional update (only if still null for that `dueAt`) and then enqueues `live-push` (E4).
@@ -108,6 +112,7 @@ Capability numbers are in section 5.
 - Proof test: "One reminder per due date".
 
 ### E4. Live task updates (Socket.IO)
+- Deferred on 2026-12-24: nothing needs it today (`spikes/example-need/README.md`). The design below is kept, not built.
 - Story: As a user with the tasks page open in two tabs or devices, I want changes and reminders to appear at once, so that I don't have to reload.
 - Capabilities: 7, 5 (the `live-push` queue).
 - Events to room `user:<id>`: `task.changed` (after create, update, delete, complete) and `task.reminder` (from E3). No anonymous rooms.
@@ -125,6 +130,7 @@ Capability numbers are in section 5.
 - Proof test: "Completing a task writes one delivery per endpoint".
 
 ### E6. Triage inbox (inbound webhook)
+- Deferred on 2026-12-24: nothing needs it today (`spikes/example-need/README.md`). The design below is kept, not built.
 - Story: As a user whose issue tracker can send webhooks, I want new issues to land in a triage inbox, so that I choose which ones become tasks.
 - Capabilities: 8 (in), 10 (SQLite).
 - Term: Linear's docs call this "an issue intake inbox" (impact file C5). The name is an owner pick.
@@ -181,7 +187,7 @@ The 12 capabilities of the earlier spec (plan.md) are kept and renumbered in the
 | 14 | CI, compose, agent files [12] | K6 | `ci.yml` ran on GitHub for PR #1 and PR #4 and all 5 jobs passed; ADR-0037 proposed |
 | 15 | Example removal (new) | K7 | WEAK: the README steps were run once by hand with E1 (2026-12-24); no CI job |
 
-Every capability has at least one example or core feature. Weak: 3, 14, 15.
+Not built (deferred with their examples): 6, 7, 11, 13, and the inbound half of 8. 4 and 5 are shown by core (`relay-outbox-events`, `fan-out-event`). Weak: 3, 14, 15.
 
 The earlier list also counted argon2id passwords and the TOTP replay fix under auth. They stay in K1.
 
