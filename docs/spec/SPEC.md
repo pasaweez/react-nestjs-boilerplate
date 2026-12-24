@@ -178,12 +178,12 @@ The 12 capabilities of the earlier spec (plan.md) are kept and renumbered in the
 |---|---|---|---|
 | 1 | Auth (2FA TOTP, passkeys, mock-OIDC social login) and private REST [1] | K1, E1, E6, E7 | measured on the earlier demo (sec-hardening.md 4.5, better-auth.md); tasks API routes run (E1) |
 | 2 | Public, private and internal REST with default deny [1, 2] | K2, E2 | 0 of 43 routes public by mistake (two-services.md 2.3) |
-| 3 | zod + OpenAPI + Scalar + orval hooks [11] | E1, K5 | WEAK: code-first `webhooks` block untested (mcp-apidocs.md 3.4) |
+| 3 | zod + OpenAPI + Scalar + orval hooks [11] | E1, K5 | a real `webhook.test` and a real `task.completed` payload validate against the `webhooks` block of `openapi.json` (`event-path.test.ts`, `task-completed.test.ts`) |
 | 4 | Job schedulers [4] | E3 | 30 of 30 ticks, 2 instances (queue-scheduler.md 3.5) |
-| 5 | BullMQ queue [5] | K3 (event hand-off) | measured on the earlier demo; the api-to-events hand-off not run before |
+| 5 | BullMQ queue [5] | K3 (event hand-off) | measured on the earlier demo; the api-to-events hand-off runs in `event-path.test.ts` |
 | 6 | Outbound HTTP client with timeout and retry [6] | E2 | run against a fake upstream (E2) |
 | 7 | Socket.IO live push [3] | E4 | one process: `live.gateway.test.ts`. Two: 500 of 500 on the earlier demo (two-services.md 2.5), not built |
-| 8 | Standard Webhooks out (outbox) and in (signature + dedup) [7] | K3, E3, E5, E6 | out: Mongo delivery claim 0 duplicates in 20 of 20 and the SQLite claim statement 0 in 10 of 10 on `node:sqlite` (outbox-mongo.md 3.3); the Prisma 7 SQLite path and the hand-off are untested (section 7.4); in: raw body beside Better Auth untested |
+| 8 | Standard Webhooks out (outbox) and in (signature + dedup) [7] | K3, E3, E5, E6 | out: Mongo delivery claim 0 duplicates in 20 of 20 and the SQLite claim statement 0 in 10 of 10 on `node:sqlite` (outbox-mongo.md 3.3); the Prisma 7 SQLite path and the hand-off: section 7.4; in: raw body beside Better Auth untested |
 | 9 | MCP server with OAuth and API keys [8] | K4, E7 | two-services.md 2.4, sec-hardening.md 4.2 to 4.4 |
 | 10 | SQLite and MongoDB, one database per service [10] | SQLite: K1, E1, E5 (event outbox), E6; MongoDB: K3 (endpoints, deliveries, attempt log) | two-services.md 2.1 |
 | 11 | Rate limit on the public API [2] | E2 | 20 x 200, 5 x 429 on one api process (E2) |
@@ -192,7 +192,7 @@ The 12 capabilities of the earlier spec (plan.md) are kept and renumbered in the
 | 14 | CI, compose, agent files [12] | K6 | `ci.yml` ran on GitHub for PR #1 and PR #4 and all 5 jobs passed; ADR-0037 proposed |
 | 15 | Example removal (new) | K7 | WEAK: the README steps were run once by hand with E1 (2026-12-24); no CI job |
 
-Not built: the inbound half of 8 (E6). 4 and 5 are shown by core (`relay-outbox-events`, `fan-out-event`). Weak: 3, 14, 15.
+Not built: the inbound half of 8 (E6). 4 and 5 are shown by core (`relay-outbox-events`, `fan-out-event`). Weak: 14, 15.
 
 The earlier list also counted argon2id passwords and the TOTP replay fix under auth. They stay in K1.
 
@@ -348,13 +348,13 @@ What the evidence covers and what it does not:
 |---|---|---|
 | SQLite claim statement, 2 worker processes on one file, 200 events | tested on `node:sqlite` (WAL, `busy_timeout=5000`): 0 duplicates in 10 of 10 runs (5 runs x 2 receiver delays) | outbox-mongo.md 3.3, row "SQLite (b) claim" and line 104 |
 | SQLite crash cases (kill before commit, after commit, after send before mark) | tested on `node:sqlite`, single worker | security.md 3.3, outbox-mongo.md 3.1 column "Same as SQLite" |
-| Same claim through Prisma 7 with `@prisma/adapter-better-sqlite3` and `$queryRaw` | not tested | none |
-| Task change plus `OutboxEvent` in one Prisma 7 `$transaction` on SQLite | not tested; only a Mongo `$transaction` was smoke-tested | two-services.md 2.1 (0029 row) |
-| Concurrent writers from 2 or more api processes on one SQLite file through Prisma 7 | not tested: "concurrent writers were not tested" | two-services.md 2.5 |
-| Hand-off SQLite relay to BullMQ to events fan-out | not tested | none |
+| Same claim through Prisma 7 with `@prisma/adapter-better-sqlite3` and `$queryRaw` | tested: 2 relay processes on one file claim 200 rows once each | `scripts/test/cross/event-path.test.ts` |
+| Task change plus `OutboxEvent` in one Prisma 7 `$transaction` on SQLite | tested: a failed event insert rolls the task change back | `apps/api/src/examples/tasks/tasks.test.ts` |
+| Concurrent writers from 2 or more api processes on one SQLite file through Prisma 7 | only the relay claim is tested (row above); user writes from 2 api processes are not | two-services.md 2.5 |
+| Hand-off SQLite relay to BullMQ to events fan-out | tested, from the task change to one delivery per endpoint | `event-path.test.ts`, `examples/task-completed.test.ts` in `scripts/test/cross/` |
 | Mongo delivery claim, 2 worker processes | tested: 0 duplicates in 20 of 20 runs (2 claim variants x 2 delays x 5) | outbox-mongo.md 3.3 |
 
-Note: the impact file (part C2) and the step-2 brief said the 2-worker claim on SQLite was not tested. outbox-mongo.md 3.3 shows it was, on `node:sqlite`. What is untested is the Prisma 7 path, the shared transaction, multi-process writes through Prisma, and the hand-off. E5 and K3 have tests for each (section 8).
+Note: the impact file (part C2) and the step-2 brief said the 2-worker claim on SQLite was not tested. outbox-mongo.md 3.3 shows it was, on `node:sqlite`. What stays untested is user writes from 2 or more api processes.
 
 ## 8. Acceptance tests
 
@@ -519,7 +519,7 @@ Feature: API docs
     And every route from the live Fastify router outside /internal and /api/auth appears in openapi.json
     And openapi.json contains no /internal path
 
-  # Layer: integration (mcp-apidocs.md 3.4: not tested in code-first tools)
+  # Layer: integration (`scripts/test/cross/event-path.test.ts`)
   Scenario: Webhooks are documented
     Then openapi.json has a webhooks entry "webhook.test" whose schema validates a real delivered payload
 
@@ -883,23 +883,21 @@ Answered 2026-12-20 (decisions.md last line; prior art in `docs/spec/domain-agno
 6. Package scope: `@repo/*`.
 7. Task limits: 500 tasks per user, reminder lead 60 min, scan every 60 s.
 
-Still open (my recommendation and its basis):
-1. Accept ADR-0041 (MongoDB keeps endpoints, deliveries and the attempt log; api jobs run in the api process). Recommend yes: it is the only option compared that leaves MongoDB a real role after the examples are removed and keeps one owner per database file.
-2. Accept ADR-0042 (event outbox in api SQLite, hand-off through BullMQ). Recommend yes, after the two E5 option-B scenarios pass; the parts in section 7.4 marked "not tested" are its risk.
-3. Where the Bangkok district data goes for the later weather repo. It now waits in `spikes/weather-repo-seed/` (impact file, Applied section).
+Still open:
+1. Closed 2026-12-21: the owner accepted ADR-0041 and ADR-0042. Their scenarios pass.
+2. Where the Bangkok district data goes for the later weather repo. It now waits in `spikes/weather-repo-seed/` (impact file, Applied section).
 
 ## 12. Could not cite, and open risks
 
 - The 500-task cap, the 60 min reminder lead, the 60 s scan interval, the 1 s outbox relay interval, the 7-day outbox retention, the 24 h fresh holiday cache, and the per-user cap of 5 endpoints are design calls, not measured.
-- Prisma multi-file schema (`prisma/schema/` folder) is assumed to work on Prisma 7 (SQLite). No spike checked it. With option B no example model is in the Mongo schema, so Prisma 6 does not need it. If it fails on Prisma 7, example models stay in the main schema and `examples:remove` must edit it.
+- Closed: the Prisma multi-file schema (`prisma/schema/` folder) works on Prisma 7 (SQLite); the examples use it.
 - OpenHolidays API: no terms page and no published rate limit were found. ODbL-1.0 covers the data only. No load was sent.
 - The P1 50 ms target carries over the old proposed number. No baseline exists for the holidays route.
 
 Open risks of option B (tests in section 8, E5):
-- The SQLite claim through Prisma 7 `$queryRaw` with the better-sqlite3 adapter is untested; the 0-duplicate result is from `node:sqlite`.
-- A task change and its `OutboxEvent` in one Prisma 7 `$transaction` on SQLite is untested.
-- Two or more api processes writing one SQLite file through Prisma 7 is untested (two-services.md 2.5: "concurrent writers were not tested"). If it fails, api runs as one instance, and the F4 goal (2 API instances) holds only for reads; Socket.IO fan-out across instances does not depend on it.
-- The hand-off (api relay, BullMQ, events fan-out) is new code with no spike. A crash between `add` and the mark relies on the BullMQ job id and the unique key; the job id stops a repeat only while BullMQ still holds the job, so the unique key is the real guard.
+- Closed: the claim through Prisma 7, the shared transaction and the hand-off have tests (section 7.4).
+- User writes from two or more api processes into one SQLite file through Prisma 7 are untested (two-services.md 2.5: "concurrent writers were not tested"). Until then api runs as one instance, and the F4 goal (2 API instances) holds only for reads; Socket.IO fan-out across instances does not depend on it.
+- The hand-off (api relay, BullMQ, events fan-out) has tests, but no test kills it halfway. A crash between `add` and the mark relies on the BullMQ job id and the unique key; the job id stops a repeat only while BullMQ still holds the job, so the unique key is the real guard.
 - Closed 2026-12-21: core raises `user.created` through the api outbox (K3), so the outbox keeps a producer after the examples are removed.
 - Reversed 2026-12-22 (owner): no `user.created` in core. A new user has no endpoint, so it reaches nobody, and an operator endpoint is out of scope for a boilerplate. `task.completed` (E5) shows the outbound pattern, and `webhook.test` lets a user test an endpoint. The outbox stays core with no core producer; the K3 outbox scenario uses a test-only event type.
 
