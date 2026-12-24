@@ -1,0 +1,25 @@
+asyncapi: 3.1.0
+info:
+  title: Live events
+  version: 1.0.0
+  description: Socket.IO events that the server sends to a signed-in browser.
+  contact:
+    name: Maintainers
+    url: https://example.com
+    email: maintainers@example.com
+  license:
+    name: MIT
+    url: https://opensource.org/license/mit
+  tags:
+    - name: live
+      description: Live updates over Socket.IO.
+defaultContentType: application/json
+servers:
+  api:
+    host: localhost:3000
+    protocol: wss
+    description: The API (local address).
+channels: {}
+operations: {}
+components:
+  messages: {}

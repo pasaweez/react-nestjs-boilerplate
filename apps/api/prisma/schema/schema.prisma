@@ -1,0 +1,9 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../../src/generated"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "sqlite"
+}

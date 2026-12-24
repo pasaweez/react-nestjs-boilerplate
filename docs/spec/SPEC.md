@@ -146,9 +146,13 @@ Capability numbers are in section 5.
 ### Core features (not examples, kept after removal)
 
 - K1. Account and sign-in: 2FA TOTP, passkeys, social login through a mock OIDC provider in compose. Capabilities 1, 10.
+  - Passkeys require user verification (`userVerification: 'required'`), because a passkey sign-in skips TOTP and without verification it is one factor ([NIST SP 800-63B-4 App. B](https://pages.nist.gov/800-63-4/sp800-63b/syncable/)).
+  - OIDC sign-in also skips TOTP. MFA there is the identity provider's job: the app does not check `acr` or `amr`, so it treats an OIDC sign-in as single-factor strength (the documented fallback of [OWASP ASVS 5.0 6.8.4](https://raw.githubusercontent.com/OWASP/ASVS/master/5.0/en/0x15-V6-Authentication.md)).
 - K2. API boundary: public, private and internal REST with default deny. Capability 1, 2.
 - K3. Webhook delivery: event outbox and relay in api, fan-out, deliveries and delivery relay in events, endpoints with SSRF checks, retry schedule, `webhook.test`. Capabilities 5, 8, 12.
 - K4. MCP auth: OAuth and API keys, core tool `whoami`. Capability 9.
+  - An MCP client may request `offline_access`. The access token lives 900 s. Each refresh token lives 30 days (Better Auth default, 2,592,000 s), and each refresh issues a new one with a new 30 days. It survives sign-out by design ([OIDC Back-Channel Logout 1.0, 2.7](https://openid.net/specs/openid-connect-backchannel-1_0.html)).
+  - The user must be able to revoke a client ([OWASP ASVS 5.0 10.4.9](https://raw.githubusercontent.com/OWASP/ASVS/master/5.0/en/0x19-V10-OAuth-and-OIDC.md)); `/settings/security` has Revoke, which deletes the consent and the refresh tokens. See `docs/design/core-architecture.md`, Auth.
 - K5. API docs: OpenAPI 3.1, AsyncAPI 3, Scalar, orval. Capability 3.
 - K6. Run and ship: compose, CI, agent files. Capability 14.
 - K7. Example removal: `pnpm examples:remove`. Capability 15.
@@ -174,7 +178,7 @@ The 12 capabilities of the earlier spec (plan.md) are kept and renumbered in the
 | 11 | Rate limit on the public API [2] | E2 | 10 x 200, 20 x 429 across 2 instances (sec-hardening.md 3.2) |
 | 12 | SSRF control on webhook URLs (new row; ADR-0035) | K3 | 16 of 16 refused (sec-hardening.md 2.3) |
 | 13 | Redis cache with single-flight [9] | E2 | 1 call for 100 callers in 27 of 27 (resilience.md 3.6) |
-| 14 | CI, compose, agent files [12] | K6 | WEAK: CI never ran; ADR-0037 proposed |
+| 14 | CI, compose, agent files [12] | K6 | WEAK: compose, the e2e run against it and the secret scan ran on one machine; `ci.yml` passes actionlint but never ran on GitHub; ADR-0037 proposed |
 | 15 | Example removal (new) | K7 | not run before |
 
 Every capability has at least one example or core feature. Weak: 3, 14, 15.
@@ -299,18 +303,21 @@ erDiagram
     datetime lockedUntil
     json attemptLog "array, one entry per attempt"
     datetime deliveredAt
+    datetime createdAt "cleanup after DELIVERY_RETENTION_DAYS"
   }
 ```
 
 - `Delivery` (`eventKey`, `endpointId`) unique. A repeated `fan-out-event` job hits `P2002` and writes nothing (two-services.md 2.5 found that a retry after commit wrote the event twice; the key stops that).
 - `attemptLog` holds `{at, statusCode, error, ms}` per attempt, at most 10 entries (the retry schedule has 10 attempts). This is the free-form document part. Design call, not measured.
 - `WebhookEndpoint.secrets` is stored in plain form because the relay signs with it. Encryption at rest is not designed (residual risk). At most 5 endpoints per user (design call).
-- `webhook.test` writes one `Delivery` straight into events, with no api outbox row: the test is started by an api call that events serves.
+- `webhook.test` writes one `Delivery` straight into events, with no api outbox row: the test is started by an api call that events serves. A test delivery gets exactly one attempt and no retry schedule: on failure it is `dead` at once and the user can test again. While one is pending, a second test is 409.
 
 ### 7.3 Redis (not a database of record)
 - `ext:holidays:<country>:<year>` and `ext:holidays:countries` (E2).
-- BullMQ queues: `send-reminder` (E3, consumed in api), `live-push` (core, consumed in api), `fan-out-event` (core, consumed in events), `relay-deliveries` schedule (core, events).
+- BullMQ queues: `send-reminder` (E3, consumed in api), `live-push` (core, consumed in api), `fan-out-event` (core, consumed in events). `relay-deliveries` is an in-process loop in the events worker (10 senders), not a BullMQ schedule (core build step 4).
 - Every timed job in api uses one queue, `api-schedules`: `relay-outbox-events` (core, every 1 s) and `scan-due-tasks` (E3, every 60 s). At boot, api lists the schedulers in this queue (`getJobSchedulers`) and removes each one that has no job in the code (`removeJobScheduler`), so `examples:remove` leaves no scheduler in Redis. Worker concurrency is at least the number of timed jobs, so a slow scan does not delay the relay. Owner decision 2026-12-22. Prior art: Solid Queue and sidekiq-cron both remove schedules that are no longer in the config when they start.
+- Delivery retention: the events worker deletes `delivered` and `dead` rows created more than `DELIVERY_RETENTION_DAYS` ago (default 30, minimum 7), at start and then once a day. `pending` rows stay. The minimum keeps the (`eventKey`, `endpointId`) dedup key longer than the fan-out job retries (about 6 days). Prior art: GitHub shows [3 days of deliveries](https://docs.github.com/en/webhooks/testing-and-troubleshooting-webhooks/viewing-webhook-deliveries), Svix keeps [payloads 90 days](https://docs.svix.com/retention), and [OWASP ASVS 5.0 16.1.1](https://raw.githubusercontent.com/OWASP/ASVS/master/5.0/en/0x25-V16-Security-Logging-and-Error-Handling.md) asks to document how long logs are kept.
+- Failed BullMQ jobs: a job that fails its last attempt is logged as `failed for good` with its name and id. The failed set is capped (`fan-out-event`: 10,000, timed jobs: 100). Alerting on failed jobs is the adopter's job ([BullMQ going to production](https://docs.bullmq.io/guide/going-to-production): "You get alerts when jobs fail, workers stop or jobs pile up").
 - Throttler counters, Socket.IO sharded adapter channels.
 
 ### 7.4 Event path from api to events (option B)
@@ -345,7 +352,7 @@ Note: the impact file (part C2) and the step-2 brief said the 2-worker claim on 
 Layers:
 - unit = Vitest, no I/O.
 - integration = Vitest + Testcontainers (`redis:7-alpine`, `mongo:8` replica set, SQLite temp file) and a fake upstream HTTP server serving fixtures.
-- e2e = Playwright against `docker compose`.
+- e2e = Playwright. CI runs it against `docker compose` (`pnpm test:e2e:compose`). For development, `pnpm test:e2e` starts api, events, web and a MongoDB container itself and skips the tests that need the compose stack.
 - MCP = MCP Inspector CLI, or the official SDK client.
 
 Performance runs (P1 in section 9) are quality-goal checks, not acceptance tests.

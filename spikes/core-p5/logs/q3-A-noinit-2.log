@@ -1,0 +1,14 @@
+[mark] start @21ms
+[Nest] 131  - 12/22/2026, 6:41:29 PM     LOG [NestFactory] Starting Nest application...
+[Nest] 131  - 12/22/2026, 6:41:29 PM     LOG [InstanceLoader] BullModule dependencies initialized +5ms
+[Nest] 131  - 12/22/2026, 6:41:29 PM     LOG [InstanceLoader] AppModule dependencies initialized +0ms
+[Nest] 131  - 12/22/2026, 6:41:29 PM     LOG [InstanceLoader] DiscoveryModule dependencies initialized +0ms
+[Nest] 131  - 12/22/2026, 6:41:29 PM     LOG [InstanceLoader] BullModule dependencies initialized +13ms
+[Nest] 131  - 12/22/2026, 6:41:29 PM     LOG [InstanceLoader] BullModule dependencies initialized +0ms
+[Nest] 131  - 12/22/2026, 6:41:29 PM     LOG [InstanceLoader] BullModule dependencies initialized +0ms
+[Nest] 131  - 12/22/2026, 6:41:29 PM     LOG [InstanceLoader] SchedulesModule dependencies initialized +0ms
+[Nest] 131  - 12/22/2026, 6:41:29 PM     LOG [InstanceLoader] ExampleModule dependencies initialized +0ms
+[mark] created @59ms
+[mark] document paths=/health @62ms
+[mark] closed @64ms
+[mark] exit code=0 @72ms

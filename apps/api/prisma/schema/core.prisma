@@ -1,0 +1,13 @@
+model OutboxEvent {
+  id          String    @id @default(cuid())
+  eventId     String    @unique @default(uuid())
+  eventType   String
+  eventKey    String    @unique
+  ownerId     String
+  payload     String
+  status      String    @default("pending") // pending, handed_off
+  attempts    Int       @default(0)
+  lockedUntil DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  handedOffAt DateTime?
+}

@@ -1,0 +1,56 @@
+// MongoDB has no migrations: `prisma db push` creates the collections and the unique indexes.
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("EVENTS_DATABASE_URL")
+}
+
+model WebhookEndpoint {
+  id         String     @id @default(auto()) @map("_id") @db.ObjectId
+  // api's user id. No foreign key: the user lives in api.
+  ownerId    String
+  url        String
+  // whsec values, newest first. Plain: the relay signs with them.
+  secrets    String[]
+  eventTypes String[]
+  active     Boolean    @default(true)
+  disabledAt DateTime?
+  createdAt  DateTime   @default(now())
+  deliveries Delivery[]
+
+  @@index([ownerId])
+}
+
+model Delivery {
+  id            String          @id @default(auto()) @map("_id") @db.ObjectId
+  webhookId     String          @unique
+  eventId       String
+  eventType     String
+  eventKey      String
+  endpointId    String          @db.ObjectId
+  endpoint      WebhookEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  ownerId       String
+  payload       Json
+  status        String          @default("pending")
+  attempts      Int             @default(0)
+  nextAttemptAt DateTime        @default(now())
+  lockedUntil   DateTime        @default(now())
+  // Set by each claim. Only the holder can write the result.
+  claimToken    String?
+  attemptLog    Json[]
+  deliveredAt   DateTime?
+  createdAt     DateTime        @default(now())
+
+  @@unique([eventKey, endpointId])
+  @@index([endpointId])
+  // The relay's claim query.
+  @@index([status, nextAttemptAt])
+  // The daily cleanup.
+  @@index([status, createdAt])
+}

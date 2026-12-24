@@ -9,10 +9,16 @@
   "scripts": {
     "build": "turbo run build",
     "test": "turbo run test",
+    "test:repo": "turbo run generate && pnpm --filter @repo/cross-tests test:cross",
+    "test:e2e": "turbo run test:e2e",
+    "test:e2e:compose": "turbo run generate && E2E_COMPOSE=1 pnpm --filter @repo/web test:e2e",
+    "secrets:scan": "docker run --rm -v \"$PWD:/repo:ro\" ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git /repo --redact --no-banner",
     "typecheck": "turbo run typecheck",
     "lint": "oxlint --disable-nested-config --no-error-on-unmatched-pattern",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "spec:generate": "turbo run spec:generate",
+    "spec:check": "turbo run spec:check"
   },
   "devDependencies": {
     "@types/node": "^24",

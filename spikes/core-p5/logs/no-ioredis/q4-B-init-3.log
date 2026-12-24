@@ -1,0 +1,11 @@
+[mark] start @1ms
+[Nest] 95541  - 12/22/2026, 6:36:07 PM     LOG [NestFactory] Starting Nest application...
+[Nest] 95541  - 12/22/2026, 6:36:07 PM     LOG [InstanceLoader] AppModule dependencies initialized +3ms
+[mark] created @26ms
+[Nest] 95541  - 12/22/2026, 6:36:07 PM     LOG [RoutesResolver] HealthController {/health}: +2ms
+[Nest] 95541  - 12/22/2026, 6:36:07 PM     LOG [RouterExplorer] Mapped {/health, GET} route +2ms
+[Nest] 95541  - 12/22/2026, 6:36:07 PM     LOG [NestApplication] Nest application successfully started +0ms
+[mark] init done @29ms
+[mark] document paths=/health @32ms
+[mark] closed @33ms
+[mark] exit code=0 @33ms

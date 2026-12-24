@@ -8,6 +8,11 @@
     "build": { "dependsOn": ["^build", "generate"], "outputs": ["dist/**"] },
     "test": { "dependsOn": ["^build", "generate"] },
     "typecheck": { "dependsOn": ["^build", "generate"] },
-    "spec:check": { "dependsOn": ["build"] }
+    "test:e2e": {
+      "dependsOn": ["generate", "@repo/api#build", "@repo/events#build"],
+      "cache": false
+    },
+    "spec:check": { "dependsOn": ["build"] },
+    "spec:generate": { "dependsOn": ["build"], "cache": false }
   }
 }

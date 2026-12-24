@@ -1,0 +1,205 @@
+[mark] start @21ms
+[Nest] 95528  - 12/22/2026, 6:36:05 PM     LOG [NestFactory] Starting Nest application...
+[Nest] 95528  - 12/22/2026, 6:36:05 PM     LOG [InstanceLoader] BullModule dependencies initialized +4ms
+[Nest] 95528  - 12/22/2026, 6:36:05 PM     LOG [InstanceLoader] AppModule dependencies initialized +0ms
+[Nest] 95528  - 12/22/2026, 6:36:05 PM     LOG [InstanceLoader] DiscoveryModule dependencies initialized +0ms
+Error: BullMQ could not load the optional 'ioredis' package. Install it with `npm install ioredis`, or provide a different Redis client instance (e.g. node-redis) via the connection option. In a native ESM environment, pass an already-constructed client instance instead of connection options.
+    at loadIORedis (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:54:11)
+    at RedisConnection.init (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:260:37)
+    at new RedisConnection (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:153:34)
+    at Queue.backendFactory (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/utils/create-backend.js:47:28)
+    at Queue.createBackend (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:62:29)
+    at new QueueBase (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:29:14)
+    at new Queue (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue.js:40:9)
+    at createQueueAndWorkers (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.providers.js:9:11)
+    at InstanceWrapper.useFactory [as metatype] (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.providers.js:138:20)
+    at Injector.instantiateClass (file://spikes/core-p5/node_modules/.pnpm/@nestjs+core@12.7.4_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__reflect-metadata@0.2.2_rxjs@7.8.2/node_modules/@nestjs/core/injector/injector.js:691:55)
+Error: BullMQ could not load the optional 'ioredis' package. Install it with `npm install ioredis`, or provide a different Redis client instance (e.g. node-redis) via the connection option. In a native ESM environment, pass an already-constructed client instance instead of connection options.
+    at loadIORedis (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:54:11)
+    at RedisConnection.init (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:260:37)
+    at new RedisConnection (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:153:34)
+    at Queue.backendFactory (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/utils/create-backend.js:47:28)
+    at Queue.createBackend (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:62:29)
+    at new QueueBase (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:29:14)
+    at new Queue (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue.js:40:9)
+    at createQueueAndWorkers (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.providers.js:9:11)
+    at InstanceWrapper.useFactory [as metatype] (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.providers.js:138:20)
+    at Injector.instantiateClass (file://spikes/core-p5/node_modules/.pnpm/@nestjs+core@12.7.4_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__reflect-metadata@0.2.2_rxjs@7.8.2/node_modules/@nestjs/core/injector/injector.js:691:55)
+[Nest] 95528  - 12/22/2026, 6:36:05 PM     LOG [InstanceLoader] BullModule dependencies initialized +1ms
+[Nest] 95528  - 12/22/2026, 6:36:05 PM     LOG [InstanceLoader] BullModule dependencies initialized +0ms
+[Nest] 95528  - 12/22/2026, 6:36:05 PM     LOG [InstanceLoader] BullModule dependencies initialized +0ms
+[Nest] 95528  - 12/22/2026, 6:36:05 PM     LOG [InstanceLoader] SchedulesModule dependencies initialized +0ms
+[Nest] 95528  - 12/22/2026, 6:36:05 PM     LOG [InstanceLoader] ExampleModule dependencies initialized +0ms
+[mark] created @48ms
+[Nest] 95528  - 12/22/2026, 6:36:05 PM     LOG [RoutesResolver] HealthController {/health}: +1ms
+[Nest] 95528  - 12/22/2026, 6:36:05 PM     LOG [RouterExplorer] Mapped {/health, GET} route +2ms
+Error: BullMQ could not load the optional 'ioredis' package. Install it with `npm install ioredis`, or provide a different Redis client instance (e.g. node-redis) via the connection option. In a native ESM environment, pass an already-constructed client instance instead of connection options.
+    at loadIORedis (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:54:11)
+    at RedisConnection.init (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:260:37)
+    at new RedisConnection (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:153:34)
+    at Worker.backendFactory (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/utils/create-backend.js:47:28)
+    at Worker.createBackend (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:151:29)
+    at new QueueBase (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:29:14)
+    at new Worker (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:43:9)
+    at BullExplorer.handleProcessor (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:150:15)
+    at file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:76:22
+    at Array.forEach (<anonymous>)
+Error: BullMQ could not load the optional 'ioredis' package. Install it with `npm install ioredis`, or provide a different Redis client instance (e.g. node-redis) via the connection option. In a native ESM environment, pass an already-constructed client instance instead of connection options.
+    at loadIORedis (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:54:11)
+    at RedisConnection.init (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:260:37)
+    at new RedisConnection (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:153:34)
+    at createBlockingConnection (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/utils/create-backend.js:33:12)
+    at Worker.backendFactory (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/utils/create-backend.js:54:15)
+    at Worker.createBackend (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:151:29)
+    at new QueueBase (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:29:14)
+    at new Worker (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:43:9)
+    at BullExplorer.handleProcessor (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:150:15)
+    at file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:76:22
+Error: BullMQ could not load the optional 'ioredis' package. Install it with `npm install ioredis`, or provide a different Redis client instance (e.g. node-redis) via the connection option. In a native ESM environment, pass an already-constructed client instance instead of connection options.
+    at loadIORedis (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:54:11)
+    at RedisConnection.init (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:260:37)
+    at new RedisConnection (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:153:34)
+    at Worker.backendFactory (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/utils/create-backend.js:47:28)
+    at Worker.createBackend (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:151:29)
+    at new QueueBase (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:29:14)
+    at new Worker (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:43:9)
+    at BullExplorer.handleProcessor (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:150:15)
+    at file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:76:22
+    at Array.forEach (<anonymous>)
+Error: BullMQ could not load the optional 'ioredis' package. Install it with `npm install ioredis`, or provide a different Redis client instance (e.g. node-redis) via the connection option. In a native ESM environment, pass an already-constructed client instance instead of connection options.
+    at loadIORedis (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:54:11)
+    at RedisConnection.init (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:260:37)
+    at new RedisConnection (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:153:34)
+    at Worker.backendFactory (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/utils/create-backend.js:47:28)
+    at Worker.createBackend (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:151:29)
+    at new QueueBase (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:29:14)
+    at new Worker (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:43:9)
+    at BullExplorer.handleProcessor (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:150:15)
+    at file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:76:22
+    at Array.forEach (<anonymous>)
+Error: BullMQ could not load the optional 'ioredis' package. Install it with `npm install ioredis`, or provide a different Redis client instance (e.g. node-redis) via the connection option. In a native ESM environment, pass an already-constructed client instance instead of connection options.
+    at loadIORedis (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:54:11)
+    at RedisConnection.init (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:260:37)
+    at new RedisConnection (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:153:34)
+    at Worker.backendFactory (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/utils/create-backend.js:47:28)
+    at Worker.createBackend (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:151:29)
+    at new QueueBase (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:29:14)
+    at new Worker (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:43:9)
+    at BullExplorer.handleProcessor (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:150:15)
+    at file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:76:22
+    at Array.forEach (<anonymous>)
+Error: BullMQ could not load the optional 'ioredis' package. Install it with `npm install ioredis`, or provide a different Redis client instance (e.g. node-redis) via the connection option. In a native ESM environment, pass an already-constructed client instance instead of connection options.
+    at loadIORedis (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:54:11)
+    at RedisConnection.init (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:260:37)
+    at new RedisConnection (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:153:34)
+    at Worker.backendFactory (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/utils/create-backend.js:47:28)
+    at Worker.createBackend (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:151:29)
+    at new QueueBase (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:29:14)
+    at new Worker (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:43:9)
+    at BullExplorer.handleProcessor (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:150:15)
+    at file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:76:22
+    at Array.forEach (<anonymous>)
+Error: BullMQ could not load the optional 'ioredis' package. Install it with `npm install ioredis`, or provide a different Redis client instance (e.g. node-redis) via the connection option. In a native ESM environment, pass an already-constructed client instance instead of connection options.
+    at loadIORedis (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:54:11)
+    at RedisConnection.init (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:260:37)
+    at new RedisConnection (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:153:34)
+    at Worker.backendFactory (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/utils/create-backend.js:47:28)
+    at Worker.createBackend (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:151:29)
+    at new QueueBase (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:29:14)
+    at new Worker (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:43:9)
+    at BullExplorer.handleProcessor (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:150:15)
+    at file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:76:22
+    at Array.forEach (<anonymous>)
+Error: BullMQ could not load the optional 'ioredis' package. Install it with `npm install ioredis`, or provide a different Redis client instance (e.g. node-redis) via the connection option. In a native ESM environment, pass an already-constructed client instance instead of connection options.
+    at loadIORedis (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:54:11)
+    at RedisConnection.init (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:260:37)
+    at new RedisConnection (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:153:34)
+    at Worker.backendFactory (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/utils/create-backend.js:47:28)
+    at Worker.createBackend (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:151:29)
+    at new QueueBase (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:29:14)
+    at new Worker (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:43:9)
+    at BullExplorer.handleProcessor (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:150:15)
+    at file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:76:22
+    at Array.forEach (<anonymous>)
+Error: BullMQ could not load the optional 'ioredis' package. Install it with `npm install ioredis`, or provide a different Redis client instance (e.g. node-redis) via the connection option. In a native ESM environment, pass an already-constructed client instance instead of connection options.
+    at loadIORedis (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:54:11)
+    at RedisConnection.init (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:260:37)
+    at new RedisConnection (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:153:34)
+    at Worker.backendFactory (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/utils/create-backend.js:47:28)
+    at Worker.createBackend (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:151:29)
+    at new QueueBase (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:29:14)
+    at new Worker (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:43:9)
+    at BullExplorer.handleProcessor (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:150:15)
+    at file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:76:22
+    at Array.forEach (<anonymous>)
+Error: BullMQ could not load the optional 'ioredis' package. Install it with `npm install ioredis`, or provide a different Redis client instance (e.g. node-redis) via the connection option. In a native ESM environment, pass an already-constructed client instance instead of connection options.
+    at loadIORedis (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:54:11)
+    at RedisConnection.init (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:260:37)
+    at new RedisConnection (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:153:34)
+    at Worker.backendFactory (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/utils/create-backend.js:47:28)
+    at Worker.createBackend (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:151:29)
+    at new QueueBase (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:29:14)
+    at new Worker (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:43:9)
+    at BullExplorer.handleProcessor (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:150:15)
+    at file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:76:22
+    at Array.forEach (<anonymous>)
+Error: BullMQ could not load the optional 'ioredis' package. Install it with `npm install ioredis`, or provide a different Redis client instance (e.g. node-redis) via the connection option. In a native ESM environment, pass an already-constructed client instance instead of connection options.
+    at loadIORedis (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:54:11)
+    at RedisConnection.init (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:260:37)
+    at new RedisConnection (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:153:34)
+    at Worker.backendFactory (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/utils/create-backend.js:47:28)
+    at Worker.createBackend (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:151:29)
+    at new QueueBase (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:29:14)
+    at new Worker (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:43:9)
+    at BullExplorer.handleProcessor (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:150:15)
+    at file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:76:22
+    at Array.forEach (<anonymous>)
+Error: BullMQ could not load the optional 'ioredis' package. Install it with `npm install ioredis`, or provide a different Redis client instance (e.g. node-redis) via the connection option. In a native ESM environment, pass an already-constructed client instance instead of connection options.
+    at loadIORedis (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:54:11)
+    at RedisConnection.init (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:260:37)
+    at new RedisConnection (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:153:34)
+    at Worker.backendFactory (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/utils/create-backend.js:47:28)
+    at Worker.createBackend (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:151:29)
+    at new QueueBase (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:29:14)
+    at new Worker (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:43:9)
+    at BullExplorer.handleProcessor (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:150:15)
+    at file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:76:22
+    at Array.forEach (<anonymous>)
+Error: BullMQ could not load the optional 'ioredis' package. Install it with `npm install ioredis`, or provide a different Redis client instance (e.g. node-redis) via the connection option. In a native ESM environment, pass an already-constructed client instance instead of connection options.
+    at loadIORedis (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:54:11)
+    at RedisConnection.init (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:260:37)
+    at new RedisConnection (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:153:34)
+    at Worker.backendFactory (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/utils/create-backend.js:47:28)
+    at Worker.createBackend (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:151:29)
+    at new QueueBase (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:29:14)
+    at new Worker (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/worker.js:43:9)
+    at BullExplorer.handleProcessor (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:150:15)
+    at file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.explorer.js:76:22
+    at Array.forEach (<anonymous>)
+[mark] exit code=1 @53ms
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: BullMQ could not load the optional 'ioredis' package. Install it with `npm install ioredis`, or provide a different Redis client instance (e.g. node-redis) via the connection option. In a native ESM environment, pass an already-constructed client instance instead of connection options.
+    at loadIORedis (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:54:11)
+    at RedisConnection.init (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:260:37)
+    at new RedisConnection (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:153:34)
+    at Queue.backendFactory (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/utils/create-backend.js:47:28)
+    at Queue.createBackend (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:62:29)
+    at new QueueBase (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:29:14)
+    at new Queue (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue.js:40:9)
+    at createQueueAndWorkers (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.providers.js:9:11)
+    at InstanceWrapper.useFactory [as metatype] (file://spikes/core-p5/node_modules/.pnpm/@nestjs+bullmq@12.0.2_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+_e378e38ff4754d2189b5348744926cd5/node_modules/@nestjs/bullmq/dist/bull.providers.js:138:20)
+    at Injector.instantiateClass (file://spikes/core-p5/node_modules/.pnpm/@nestjs+core@12.7.4_@nestjs+common@12.7.4_reflect-metadata@0.2.2_rxjs@7.8.2__reflect-metadata@0.2.2_rxjs@7.8.2/node_modules/@nestjs/core/injector/injector.js:691:55)
+Emitted 'error' event on Queue instance at:
+    at Queue.emit (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:85:30)
+    at Queue.emit (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue.js:58:22)
+    at RedisQueueBackend.<anonymous> (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/queue-base.js:36:50)
+    at RedisQueueBackend.emit (node:events:514:20)
+    at RedisConnection.<anonymous> (spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-queue-backend.js:206:49)
+    at RedisConnection.emit (node:events:514:20)
+    at spikes/core-p5/node_modules/.pnpm/bullmq@6.9.0/node_modules/bullmq/dist/cjs/classes/redis-connection.js:162:22
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v26.15.1
