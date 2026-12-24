@@ -26,7 +26,7 @@ A full-stack TypeScript monorepo with sign-in, webhooks, background jobs, live u
 - **Live updates.** Socket.IO sends each event only to the user it belongs to.
 - **MCP server.** AI agents sign in with OAuth or an API key and call your tools.
 - **Tests.** CI runs unit, cross-service and browser tests on every pull request.
-- **Coding agents.** [`AGENTS.md`](AGENTS.md) lists the commands, the rules and where new code goes.
+- **Agent-ready.** [`AGENTS.md`](AGENTS.md) gives coding agents the way of working, the rules and where new code goes. `pnpm check` tells them if the work is right, and `.claude/settings.json` lets Claude Code run the checks without asking and keeps it out of `.env`.
 
 The core has no business domain. [Small examples](#examples) show the features in separate folders, so you can remove them.
 
@@ -146,10 +146,11 @@ You need Node 24 and pnpm 11. Run `pnpm install` first. Run `pnpm build` before 
 
 | Command                            | What it does                                             |
 | ---------------------------------- | -------------------------------------------------------- |
+| `pnpm check`                       | Runs types, unit tests, API document check, lint, format |
 | `pnpm build`                       | Builds every app                                         |
 | `pnpm test`                        | Runs the unit tests                                      |
 | `pnpm test:repo`                   | Runs the tests across services (needs Docker)            |
-| `pnpm test:e2e`                    | Runs the browser tests (needs Docker)                    |
+| `pnpm test:e2e`                    | Runs the browser tests (webhook tests need Docker)       |
 | `pnpm typecheck`                   | Checks types                                             |
 | `pnpm lint` and `pnpm format`      | Lints and formats the code                               |
 | `pnpm spec:generate`               | Updates the API documents after a route or schema change |

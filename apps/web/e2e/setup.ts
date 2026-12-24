@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import startMongo, { MONGO_URL } from '../../../scripts/test/cross/mongo.ts';
-import { API, API_PORT, EVENTS_PORT, OIDC_PORT, WEB } from './env.ts';
+import { API, API_PORT, EVENTS_PORT, noEvents, OIDC_PORT, WEB } from './env.ts';
 
 const web = join(import.meta.dirname, '..');
 const api = join(web, '../api');
@@ -30,7 +30,20 @@ async function ready(
   throw new Error(`No answer from ${url}. Is the port taken?`);
 }
 
+function dockerRuns() {
+  try {
+    execFileSync('docker', ['info'], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export default async function setup() {
+  if (!dockerRuns()) {
+    process.env.E2E_NO_EVENTS = '1';
+    console.warn('Docker is not running: the webhook tests are skipped.');
+  }
   const dir = mkdtempSync(join(tmpdir(), 'web-e2e-'));
   const env = {
     ...process.env,
@@ -78,7 +91,7 @@ export default async function setup() {
     env,
     stdio: 'pipe',
   });
-  const stopMongo = await startMongo();
+  const stopMongo = noEvents() ? () => {} : await startMongo();
   // Never into dist/: this bundle points at the test api.
   const out = join(dir, 'web');
   execFileSync('pnpm', ['exec', 'vite', 'build', '--outDir', out], {
@@ -105,12 +118,15 @@ export default async function setup() {
       ],
       { cwd: web, env, stdio: ['ignore', 'ignore', 'inherit'] },
     ),
-    spawn(process.execPath, ['dist/main.js'], {
-      cwd: events,
-      env,
-      stdio: ['ignore', 'ignore', 'inherit'],
-    }),
   ];
+  if (!noEvents())
+    servers.push(
+      spawn(process.execPath, ['dist/main.js'], {
+        cwd: events,
+        env,
+        stdio: ['ignore', 'ignore', 'inherit'],
+      }),
+    );
   const stop = () => {
     for (const server of servers) server.kill('SIGKILL');
     oidc.close();
@@ -120,9 +136,10 @@ export default async function setup() {
   try {
     await ready(`${API}/health`, servers[0]);
     await ready(WEB, servers[1]);
-    await ready(`http://127.0.0.1:${EVENTS_PORT}/health`, servers[2], {
-      'x-internal-token': env.INTERNAL_TOKEN,
-    });
+    if (servers[2])
+      await ready(`http://127.0.0.1:${EVENTS_PORT}/health`, servers[2], {
+        'x-internal-token': env.INTERNAL_TOKEN,
+      });
   } catch (error) {
     stop();
     throw error;

@@ -1,6 +1,6 @@
 // Example E1: the tasks page.
 import { expect, test, type Route } from '@playwright/test';
-import { API } from '../env.ts';
+import { API, noEvents } from '../env.ts';
 import { noSeriousAxeIssue, signUp } from '../helpers.ts';
 
 // Due dates ask for holidays (E2). No test calls the real holiday API.
@@ -188,6 +188,7 @@ test('tasks: add, finish, edit and delete, and keep it after a reload', async ({
 test('task.completed: a webhook endpoint can subscribe to it', async ({
   page,
 }) => {
+  test.skip(noEvents(), 'needs Docker');
   await signUp(page, 'task-hooks@example.test');
   await page.getByRole('link', { name: 'Webhooks' }).click();
   // A public address that no test sends to.

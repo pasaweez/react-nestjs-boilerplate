@@ -1,6 +1,6 @@
 // The settings pages of K3 (webhooks) and K4 (API keys), with real events and MongoDB.
 import { expect, test, type Page } from '@playwright/test';
-import { PASSWORD } from './env.ts';
+import { noEvents, PASSWORD } from './env.ts';
 import { noSeriousAxeIssue, signUp } from './helpers.ts';
 
 const HOOK = 'https://93.184.216.34/hook';
@@ -30,6 +30,7 @@ test('a signed-out settings visit returns there after sign-up and sign-in', asyn
 });
 
 test('webhooks: add an endpoint, send a test, delete it', async ({ page }) => {
+  test.skip(noEvents(), 'needs Docker');
   await signUp(page, 'hooks@example.test');
   await page.getByRole('link', { name: 'Webhooks' }).click();
   await expect(page.getByText('No endpoints yet.')).toBeVisible();

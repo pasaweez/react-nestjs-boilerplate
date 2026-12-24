@@ -18,6 +18,9 @@ export class ApiError extends Error {
   }
 }
 
+/** The error type of every orval hook. The body of an `ApiError` is `Body`, but unchecked. */
+export type ErrorType<_Body> = Error;
+
 /** The fetch behind every orval hook: sends the session cookie, throws on non-2xx. */
 export async function apiFetch<T>(
   url: string,
