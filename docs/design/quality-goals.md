@@ -28,7 +28,7 @@ Context: react-nestjs-boilerplate is a boilerplate. Its users are (1) the owner 
 - M4. Adding an entity to one service touches at most 4 files plus one migration on SQLite: the Prisma model, `<feature>.repository.ts`, `<feature>.prisma-repository.ts`, and the module binding. It changes 0 controllers and 0 unrelated services. Check: count files in the diff of a sample "add `Favorite`" change. (Rewritten 2026-12-20 per SPEC.md section 7, accepted by the owner.)
 - M5. The full test suite runs locally with one command and finishes in 5 minutes or less on the owner's Mac (proposed). Check: CI and local run timing.
 - M6. Each package (web, api, events, mcp, schemas, nest-common) builds and tests on its own. Pass: affected-only CI after a one-file change runs only that package and its dependents. Check: monorepo spike.
-- M7. `pnpm examples:remove` followed by build, typecheck, lint and test exits 0. Check: SPEC.md K7 CI job. (Proposed 2026-12-20, SPEC.md section 9.)
+- M7. After the README steps "Remove the examples", build, typecheck, lint and test exit 0. Check: by hand on a copy of the repo when an example is added; no CI job. (Proposed 2026-12-20, SPEC.md section 9.)
 
 ### Flexibility (adaptability, replaceability, installability, scalability)
 

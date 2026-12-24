@@ -14,7 +14,7 @@ Domain-agnostic NestJS + React boilerplate. Feature examples live in `examples/`
 - Browser tests against compose, as CI runs them: `pnpm test:e2e:compose` (ports 3000, 3001, 5173, 9090 must be free)
 - Lint and format: `pnpm lint`, `pnpm format:check`
 - Secret scan of the git history (needs Docker): `pnpm secrets:scan`
-- Remove all examples: `pnpm examples:remove`, then run the printed migration step.
+- Remove all examples: follow "Remove the examples" in `README.md`. A new example adds its paths there.
 
 ## Where new code goes
 
@@ -31,7 +31,7 @@ Follow `docs/design/DESIGN.md` section 7 ("Folder tree" and "Where new code goes
 - Only `src/config.ts` reads `process.env`. Exceptions: `prisma.config.ts` (read by the Prisma CLI) and test helpers (`*.test.ts`, `src/testing.ts`, `scripts/test/`, `apps/web/e2e/`).
 - Every route is private unless marked `@Public()`.
 - No container opens another container's database.
-- Core code never imports from `examples/`; only `src/examples.ts` does.
+- Core code never imports from `examples/`; only `src/examples.ts` does. Oxlint checks it.
 - Never edit generated files (`src/generated/`, `apps/web/src/api/gen/`).
 
 ## Gotchas

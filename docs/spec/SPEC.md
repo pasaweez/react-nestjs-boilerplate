@@ -1,6 +1,6 @@
 # react-nestjs-boilerplate examples spec (Step 4, rewrite)
 
-Written 2026-12-20. Status: accepted by the owner on 2026-12-21. It replaces the Bangkok Air Alert spec that the owner accepted earlier on 2026-12-20. The owner then decided (last three lines of `docs/research/decisions.md`) that the boilerplate is domain-agnostic. Feature examples live inside the real apps under `examples/` folders, all on one neutral resource, `tasks`. `pnpm examples:remove` deletes them and the build still passes. The other docs that must change are in `docs/spec/domain-agnostic-impact.md`.
+Written 2026-12-20. Status: accepted by the owner on 2026-12-21. It replaces the Bangkok Air Alert spec that the owner accepted earlier on 2026-12-20. The owner then decided (last three lines of `docs/research/decisions.md`) that the boilerplate is domain-agnostic. Feature examples live inside the real apps under `examples/` folders, all on one neutral resource, `tasks`. They can be deleted and the build still passes. The other docs that must change are in `docs/spec/domain-agnostic-impact.md`.
 
 Updated later on 2026-12-20 with the owner's picks (impact file part C, decisions.md last line): the MongoDB service is `events`; tasks live in api on SQLite (option B), so the event outbox moves to api (ADR-0041, ADR-0042, both proposed); the external API is OpenHolidays API with `HOLIDAY_COUNTRY` default `DE`; the package scope is `@repo/*`; "triage inbox", `tracker-stub` and the task limits as recommended.
 
@@ -60,11 +60,11 @@ Examples live in these folders only:
 ### 3.2 How core loads examples without depending on them
 
 - Each Nest app and the mcp server has one file outside `examples/`: `src/examples.ts`, which exports the list of example modules (or tools). It is the only core file allowed to import from `examples/`.
-- `pnpm examples:remove` deletes every `examples/` folder listed in 3.1, rewrites each `src/examples.ts` to an empty list, and deletes the web route folder so TanStack Router regenerates the route tree.
-- An Oxlint `no-restricted-imports` rule fails any import of `**/examples/**` from a file other than `src/examples.ts`.
+- Removal is by hand, with the steps in `README.md` ("Remove the examples"): delete the example folders listed in 3.1, empty each `src/examples.ts`, regenerate the specs, the web client and the route tree. There is no script (ADR-0040, 2026-12-24).
+- An Oxlint `no-restricted-imports` rule fails any import of `**/examples/**` from a core file. `src/examples.ts` and files inside an `examples/` folder may import examples.
 - The tracker stub runs only with `docker compose -f compose.yaml -f examples/compose.examples.yaml up`. `compose.yaml` never names it.
 - Prior art: react-boilerplate's `npm run clean` deletes the example app and moves blank templates in (`internals/scripts/clean.js`: `shell.rm('-rf', 'app/components/*')`, then `shell.mv('internals/templates/containers', 'app')`; checked with `gh api` on 2026-12-20). Here the blank state is the empty list, so nothing is moved.
-- Migration after removal: on SQLite the dropped example tables need one new migration (`pnpm --filter api prisma migrate dev --name remove-examples`). The script prints this step and does not run it. Design call, not measured.
+- Migration after removal: on SQLite the dropped example tables need one new migration (`pnpm --filter @repo/api exec prisma migrate dev --name remove-examples`).
 
 ### 3.3 Each example README
 
@@ -96,7 +96,7 @@ Capability numbers are in section 5.
 - Key files: `apps/api/src/examples/holidays/{holidays.module,holidays.controller,holidays.client,holidays.service}.ts`; `packages/schemas/src/examples/holidays.ts`; `apps/web/src/examples/holidays/holiday-date-picker.tsx`.
 - Run: `pnpm --filter api test src/examples/holidays`
 - Proof test: "Upstream down, cached value served".
-- Attribution (required): the data is under ODbL-1.0. The date picker and the example README show the notice in section 6. `examples:remove` deletes both with the example.
+- Attribution (required): the data is under ODbL-1.0. The date picker and the example README show the notice in section 6. Both go away with the example.
 
 ### E3. Due-date reminders (scheduler, queue worker)
 - Story: As a user with a task due soon, I want a reminder before the due time, so that I don't miss it.
@@ -155,7 +155,7 @@ Capability numbers are in section 5.
   - The user must be able to revoke a client ([OWASP ASVS 5.0 10.4.9](https://raw.githubusercontent.com/OWASP/ASVS/master/5.0/en/0x19-V10-OAuth-and-OIDC.md)); `/settings/security` has Revoke, which deletes the consent and the refresh tokens. See `docs/design/core-architecture.md`, Auth.
 - K5. API docs: OpenAPI 3.1, AsyncAPI 3, Scalar, orval. Capability 3.
 - K6. Run and ship: compose, CI, agent files. Capability 14.
-- K7. Example removal: `pnpm examples:remove`. Capability 15.
+- K7. Example removal: manual steps in `README.md`. Capability 15.
 
 Story check (GOV.UK: "If you’re struggling to write the goal then you should reconsider"). K5, K6 and K7 have developer goals. They stay because capabilities 3, 14 and 15 need them.
 
@@ -178,8 +178,8 @@ The 12 capabilities of the earlier spec (plan.md) are kept and renumbered in the
 | 11 | Rate limit on the public API [2] | E2 | 10 x 200, 20 x 429 across 2 instances (sec-hardening.md 3.2) |
 | 12 | SSRF control on webhook URLs (new row; ADR-0035) | K3 | 16 of 16 refused (sec-hardening.md 2.3) |
 | 13 | Redis cache with single-flight [9] | E2 | 1 call for 100 callers in 27 of 27 (resilience.md 3.6) |
-| 14 | CI, compose, agent files [12] | K6 | WEAK: compose, the e2e run against it and the secret scan ran on one machine; `ci.yml` passes actionlint but never ran on GitHub; ADR-0037 proposed |
-| 15 | Example removal (new) | K7 | not run before |
+| 14 | CI, compose, agent files [12] | K6 | `ci.yml` ran on GitHub for PR #1 and PR #4 and all 5 jobs passed; ADR-0037 proposed |
+| 15 | Example removal (new) | K7 | WEAK: the README steps were run once by hand with E1 (2026-12-24); no CI job |
 
 Every capability has at least one example or core feature. Weak: 3, 14, 15.
 
@@ -273,7 +273,7 @@ erDiagram
 
 ### 7.2 events (MongoDB replica set, Prisma 6)
 
-Everything in events is core. MongoDB keeps a real role after `pnpm examples:remove`: webhook endpoints, and each delivery with its embedded attempt log (ADR-0041 compares 4 options).
+Everything in events is core. MongoDB keeps a real role after the examples are removed: webhook endpoints, and each delivery with its embedded attempt log (ADR-0041 compares 4 options).
 
 ```mermaid
 erDiagram
@@ -315,7 +315,7 @@ erDiagram
 ### 7.3 Redis (not a database of record)
 - `ext:holidays:<country>:<year>` and `ext:holidays:countries` (E2).
 - BullMQ queues: `send-reminder` (E3, consumed in api), `live-push` (core, consumed in api), `fan-out-event` (core, consumed in events). `relay-deliveries` is an in-process loop in the events worker (10 senders), not a BullMQ schedule (core build step 4).
-- Every timed job in api uses one queue, `api-schedules`: `relay-outbox-events` (core, every 1 s) and `scan-due-tasks` (E3, every 60 s). At boot, api lists the schedulers in this queue (`getJobSchedulers`) and removes each one that has no job in the code (`removeJobScheduler`), so `examples:remove` leaves no scheduler in Redis. Worker concurrency is at least the number of timed jobs, so a slow scan does not delay the relay. Owner decision 2026-12-22. Prior art: Solid Queue and sidekiq-cron both remove schedules that are no longer in the config when they start.
+- Every timed job in api uses one queue, `api-schedules`: `relay-outbox-events` (core, every 1 s) and `scan-due-tasks` (E3, every 60 s). At boot, api lists the schedulers in this queue (`getJobSchedulers`) and removes each one that has no job in the code (`removeJobScheduler`), so a removed example leaves no scheduler in Redis. Worker concurrency is at least the number of timed jobs, so a slow scan does not delay the relay. Owner decision 2026-12-22. Prior art: Solid Queue and sidekiq-cron both remove schedules that are no longer in the config when they start.
 - Delivery retention: the events worker deletes `delivered` and `dead` rows created more than `DELIVERY_RETENTION_DAYS` ago (default 30, minimum 7), at start and then once a day. `pending` rows stay. The minimum keeps the (`eventKey`, `endpointId`) dedup key longer than the fan-out job retries (about 6 days). Prior art: GitHub shows [3 days of deliveries](https://docs.github.com/en/webhooks/testing-and-troubleshooting-webhooks/viewing-webhook-deliveries), Svix keeps [payloads 90 days](https://docs.svix.com/retention), and [OWASP ASVS 5.0 16.1.1](https://raw.githubusercontent.com/OWASP/ASVS/master/5.0/en/0x25-V16-Security-Logging-and-Error-Handling.md) asks to document how long logs are kept.
 - Failed BullMQ jobs: a job that fails its last attempt is logged as `failed for good` with its name and id. The failed set is capped (`fan-out-event`: 10,000, timed jobs: 100). Alerting on failed jobs is the adopter's job ([BullMQ going to production](https://docs.bullmq.io/guide/going-to-production): "You get alerts when jobs fail, workers stop or jobs pile up").
 - Throttler counters, Socket.IO sharded adapter channels.
@@ -442,7 +442,7 @@ Feature: Webhook delivery
     When the test writes one business row and one OutboxEvent row in one db.transaction
     Then the receiver gets one signed delivery of that event
     And a forced failure of the OutboxEvent insert rolls back the business row
-    And this still passes after pnpm examples:remove
+    And this still passes after the examples are removed
 
   # Layer: integration (not run before for webhook.test)
   Scenario: Test delivery is signed and verifiable
@@ -497,7 +497,7 @@ Feature: MCP auth
 
 ```gherkin
 Feature: API docs
-  # Layer: integration in CI (not run before: CI never ran, ADR-0037 proposed)
+  # Layer: integration in CI (`spec:check` runs in CI since PR #1; a red run on drift was not tried there; ADR-0037 proposed)
   Scenario: Spec drift fails CI
     Given a response field is renamed in a controller and openapi.json is not regenerated
     When the spec:check task runs
@@ -524,18 +524,18 @@ Feature: API docs
 
 ```gherkin
 Feature: Run and ship
-  # Layer: e2e (not run before)
+  # Layer: e2e (passed in the CI job `e2e`, PR #1)
   Scenario: Clean start
     Given a fresh clone and a copy of .env.example
     When docker compose up runs on a machine with Docker
     Then all containers report healthy within 10 minutes and / loads after sign-in
 
-  # Layer: integration (not run before)
+  # Layer: integration (passed in the CI job `e2e`, PR #1: `compose.spec.ts`)
   Scenario: Container restart
     When the redis container restarts
     Then GET /health on api returns 200 within 30 s, and the relay-outbox schedule resumes with no manual restart
 
-  # Layer: integration, run as a CI step (not run before)
+  # Layer: integration, run as a CI step (passed in the CI job `secrets`, PR #1)
   Scenario: No secret in git
     When the secret scanner runs on the repo
     Then it reports 0 findings
@@ -545,22 +545,22 @@ Feature: Run and ship
 
 ```gherkin
 Feature: Example removal
-  # Layer: CI job on a scratch copy of the repo (not run before)
+  # Layer: by hand on a copy of the repo (run with E1 on 2026-12-24, with `pnpm test:e2e:compose` on the copy)
   Scenario: The repo builds and runs with no examples
     Given a clean checkout
-    When pnpm examples:remove runs
-    Then no folder named examples remains under apps/, packages/ or the repo root
+    When the README steps "Remove the examples" are done
+    Then none of the example folders listed in 3.1 remain
     And pnpm build, pnpm typecheck, pnpm lint and pnpm test exit 0
     And docker compose up reports every container healthy within 10 minutes
 
-  # Layer: lint (not run before)
+  # Layer: lint (runs in `pnpm lint`)
   Scenario: Core never imports an example
     When Oxlint runs on the repo
     Then 0 files other than src/examples.ts import a path under examples/
 
-  # Layer: integration (not run before)
+  # Layer: by hand (run with E1 on 2026-12-24 for openapi.json; MCP Inspector not run)
   Scenario: Specs shrink with the examples
-    Given pnpm examples:remove has run
+    Given the README steps "Remove the examples" are done
     When spec:generate runs
     Then openapi.json has no /v1/tasks, /v1/triage-items or /v1/public/holidays path and no task.completed webhook
     And MCP Inspector lists exactly the tool whoami
@@ -818,7 +818,7 @@ Feature: Task tools
     Then the SDK returns a validation error and api receives 0 calls
 ```
 
-Count: 61 scenarios (the Outline counts as 1): 28 core, 33 examples. The earlier spec had 51. The extra ones are the removal tests (K7), the `webhook.test` check, the per-tool MCP checks, the two OpenHolidays checks (regional filter, attribution) and the three option-B event path checks in E5 (rollback, crash in the hand-off, two api processes). Core scenarios use only core routes, so they still pass after `pnpm examples:remove`. Every number in a tasks scenario is a target until it runs; numbers labelled "measured on the earlier demo" came from weather or earthquake spikes.
+Count: 61 scenarios (the Outline counts as 1): 28 core, 33 examples. The earlier spec had 51. The extra ones are the removal tests (K7), the `webhook.test` check, the per-tool MCP checks, the two OpenHolidays checks (regional filter, attribution) and the three option-B event path checks in E5 (rollback, crash in the hand-off, two api processes). Core scenarios use only core routes, so they still pass after the examples are removed. Every number in a tasks scenario is a target until it runs; numbers labelled "measured on the earlier demo" came from weather or earthquake spikes.
 
 ## 9. Quality goals rewrite
 
@@ -830,7 +830,7 @@ The owner accepted F1, M4, S2 and C1 from the earlier section 7 on 2026-12-20. T
 - C1 (kept). The web client and the MCP server agree with the committed specs.
 - P1 (new, proposed). `GET /v1/public/holidays?year=2027` with a warm cache at 64 connections: p99 under 50 ms on the owner's Mac. autocannon, 30 s, 5 runs, median of the p99s, throttler off for this run only. The 50 ms target carries over the old proposed number.
 - P4 (new, proposed). A reminder reaches a subscribed browser within 60 s after the task enters the reminder window (scheduler every 60 s, plus push). The parts after the scan were measured at p99 19 ms on the earlier demo (two-services.md 2.5).
-- M7 (new, proposed). `pnpm examples:remove` followed by build, typecheck, lint and test exits 0 (K7).
+- M7 (new, proposed). After the README steps "Remove the examples", build, typecheck, lint and test exit 0 (K7).
 
 ## 10. Earlier owner answers (Bangkok Air Alert spec, 2026-12-20)
 
@@ -860,7 +860,7 @@ Answered 2026-12-20 (decisions.md last line; prior art in `docs/spec/domain-agno
 7. Task limits: 500 tasks per user, reminder lead 60 min, scan every 60 s.
 
 Still open (my recommendation and its basis):
-1. Accept ADR-0041 (MongoDB keeps endpoints, deliveries and the attempt log; api jobs run in the api process). Recommend yes: it is the only option compared that leaves MongoDB a real role after `examples:remove` and keeps one owner per database file.
+1. Accept ADR-0041 (MongoDB keeps endpoints, deliveries and the attempt log; api jobs run in the api process). Recommend yes: it is the only option compared that leaves MongoDB a real role after the examples are removed and keeps one owner per database file.
 2. Accept ADR-0042 (event outbox in api SQLite, hand-off through BullMQ). Recommend yes, after the two E5 option-B scenarios pass; the parts in section 7.4 marked "not tested" are its risk.
 3. Where the Bangkok district data goes for the later weather repo. It now waits in `spikes/weather-repo-seed/` (impact file, Applied section).
 
@@ -876,7 +876,7 @@ Open risks of option B (tests in section 8, E5):
 - A task change and its `OutboxEvent` in one Prisma 7 `$transaction` on SQLite is untested.
 - Two or more api processes writing one SQLite file through Prisma 7 is untested (two-services.md 2.5: "concurrent writers were not tested"). If it fails, api runs as one instance, and the F4 goal (2 API instances) holds only for reads; Socket.IO fan-out across instances does not depend on it.
 - The hand-off (api relay, BullMQ, events fan-out) is new code with no spike. A crash between `add` and the mark relies on the BullMQ job id and the unique key; the job id stops a repeat only while BullMQ still holds the job, so the unique key is the real guard.
-- Closed 2026-12-21: core raises `user.created` through the api outbox (K3), so the outbox keeps a producer after `examples:remove`.
+- Closed 2026-12-21: core raises `user.created` through the api outbox (K3), so the outbox keeps a producer after the examples are removed.
 - Reversed 2026-12-22 (owner): no `user.created` in core. A new user has no endpoint, so it reaches nobody, and an operator endpoint is out of scope for a boilerplate. `task.completed` (E5) shows the outbound pattern, and `webhook.test` lets a user test an endpoint. The outbox stays core with no core producer; the K3 outbox scenario uses a test-only event type.
 
 ## 13. Render check

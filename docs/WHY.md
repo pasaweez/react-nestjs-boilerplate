@@ -4,7 +4,7 @@ This document explains each technology pick in `react-nestjs-boilerplate`: what 
 
 ## What the boilerplate is
 
-- A domain-agnostic NestJS + React monorepo. Each capability is shown by a small example on one resource, `tasks`, that `pnpm examples:remove` deletes (`docs/spec/SPEC.md`).
+- A domain-agnostic NestJS + React monorepo. Each capability is shown by a small example on one resource, `tasks`, that you can delete (`README.md`, "Remove the examples").
 - The examples use each capability once: private REST, public rate-limited REST, Socket.IO, scheduler, queue worker, external API, webhooks out and in, MCP, Redis cache, a database per service, API docs, and CI with compose and agent files (`docs/spec/SPEC.md` section 2).
 - Architecture: `docs/design/DESIGN.md`. Decisions: `docs/adr/` (38 accepted, ADR-0037 proposed). Index of every pick with its evidence: `docs/research/decisions.md`.
 
