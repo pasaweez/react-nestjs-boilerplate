@@ -1,0 +1,44 @@
+name: Feature request
+description: Suggest a change or a new part for the boilerplate.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The core stays small. A new feature usually fits best as an example in an `examples/` folder (see docs/spec/SPEC.md, section 3).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What you want to do, and why the boilerplate makes it hard today.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Suggested solution
+      description: How it could work. Links to docs, specs or other projects that do the same thing help.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Other ways you thought about, and why you did not pick them.
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Where should it live?
+      options:
+        - core
+        - an example
+        - not sure
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the issues and found no request like this.
+          required: true

@@ -1,0 +1,72 @@
+name: Bug report
+description: Something in the boilerplate does not work as the docs say.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please search open and closed issues first.
+        Do not report a security problem here. Use "Report a security vulnerability" instead.
+        Do not paste secrets, tokens or personal data. Replace them with placeholders.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected to see.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - api (auth, REST, outbox)
+        - events (webhooks, deliveries)
+        - mcp
+        - web
+        - compose, Docker or CI
+        - docs
+        - not sure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start from a fresh clone if you can. A link to a repo that shows the problem helps most.
+      placeholder: |
+        1. cp .env.example .env
+        2. docker compose up --wait
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: Output of `git rev-parse --short HEAD`.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, and the output of `node -v`, `pnpm -v` and `docker version --format '{{.Server.Version}}'`.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Error output or logs. Remove secrets first.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the issues and found no report of this bug.
+          required: true
+        - label: I removed secrets, tokens and personal data from this report.
+          required: true

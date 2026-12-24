@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/pasaweez/react-nestjs-boilerplate/security/advisories/new
+    about: Report it privately. Do not open a public issue.
+  - name: Read the docs
+    url: https://github.com/pasaweez/react-nestjs-boilerplate/tree/main/docs
+    about: Design, spec and the reasons for each decision.
