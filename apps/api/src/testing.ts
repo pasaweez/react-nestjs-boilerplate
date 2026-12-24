@@ -35,7 +35,7 @@ export const testEnv = {
 /** The app on a fresh, migrated SQLite file. */
 export async function startTestApp({
   env = {},
-  adapter = new FastifyAdapter(),
+  adapter = undefined as FastifyAdapter | undefined,
   imports = [] as DynamicModule['imports'],
 } = {}) {
   const root = join(import.meta.dirname, '..');

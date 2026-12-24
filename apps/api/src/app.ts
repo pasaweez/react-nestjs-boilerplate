@@ -98,7 +98,7 @@ export class AppModule implements OnApplicationShutdown {
 export async function createApp(
   config: Config,
   {
-    adapter = new FastifyAdapter(),
+    adapter = new FastifyAdapter({ trustProxy: config.TRUST_PROXY }),
     imports = [] as DynamicModule['imports'],
     // Spec generation passes a stub: Better Auth opens the database when it starts.
     authFactory = createAuth,

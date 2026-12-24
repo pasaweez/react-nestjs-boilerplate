@@ -261,7 +261,7 @@ Evidence:
 - No breaker library is built into any client; cockatiel plugs into `@nestjs/http-client` as an interceptor that runs once per attempt.
 - Cache stampede: with single-flight on, 100 concurrent cold misses made 1 upstream call in 27 of 27 runs; with it off, 37 to 101 calls, and the breaker sometimes opened and returned 502 (`docs/research/resilience.md` 3.6).
 
-Pick: `@nestjs/http-client` 1.0.0 with a cockatiel breaker as an interceptor, explicit `timeout` and `retry.attempts`, and a single-flight cache (ADR-0017). Owner reason: it is the official NestJS client.
+Pick: `@nestjs/http-client` 1.0.0 with a cockatiel breaker as an interceptor, explicit `timeout` and `retry.attempts`, and a single-flight cache (ADR-0017). Owner reason: it is the official NestJS client. Built on 2026-12-24 without the breaker, with the cache in memory: one api process and one low-traffic call do not need more.
 
 Risk: the package is about 3 months old (1.0.0 on 2026-12-04), has 11 stars, and most human commits come from one person, the Nest maintainer. Zero advisories on a new package is weak evidence.
 
@@ -298,7 +298,7 @@ Evidence (`docs/research/sec-hardening.md` section 3):
 - With Redis storage, 30 requests alternating between 2 instances gave exactly 10 x 200 and 20 x 429. With the default in-memory storage, 20 x 200: the limit doubles with each instance.
 - Fastify `trustProxy: true` let a spoofed `X-Forwarded-For` bypass the limit (30 x 200). Setting the proxy's address worked. A number is unsafe: the Nest docs say it "makes Fastify trust no proxy at all".
 
-Pick: `@nestjs/throttler` with `@nest-lab/throttler-storage-redis`.
+Pick: `@nestjs/throttler` with `@nest-lab/throttler-storage-redis`. Built on 2026-12-24 with the in-memory storage, for one api process. Two or more need the Redis storage.
 
 Risk: that storage package peers only up to Nest 11, so it needs an npm `overrides` entry. Its Nest 12 issue (#75) has no maintainer reply (https://github.com/jmcdo29/nest-lab/issues/75).
 
@@ -369,7 +369,7 @@ Pick: api on SQLite, events on MongoDB, and the worker as a second entry point o
 - Spikes used an earlier demo. Most spikes ran on an earlier demo case (earthquake alerts, "Quake Watch"), so the reports mention quakes and USGS. The capabilities tested are the same. A later demo (Bangkok weather) was also removed on 2026-12-20. Neither changes what the spikes measured.
 - Postgres numbers. The framework and first data-layer benchmarks included Postgres, which was later dropped. Those rows do not describe SQLite or MongoDB.
 - Owner reasons. Several final picks rest partly on what the team already uses (pnpm, Turborepo, Vitest, TanStack Query, shadcn/ui) or on a preference (Prisma's company backing, the official Nest HTTP client). The data did not force those picks; it showed no blocker.
-- CI runs on GitHub since PR #1 (ADR-0037 is still proposed). The throttler Redis storage needs an npm `overrides` entry on Nest 12. The TOTP replay hook depends on Better Auth internals.
+- CI runs on GitHub since PR #1 (ADR-0037 is still proposed). The TOTP replay hook depends on Better Auth internals.
 - Young dependencies. `@nestjs/http-client` (3 months old) and the Prisma 7/6 split (pending Prisma 8) are expected to change.
 - Excluded measurement. One latency comparison between two HTTP clients was taken while Redis was down and is not valid; it is not used here.
 - Single source for one figure. `docs/research/decisions.md` and ADR-0007 give MikroORM's top author share as 73% of commits in 12 months; no report in `docs/research/` records it.

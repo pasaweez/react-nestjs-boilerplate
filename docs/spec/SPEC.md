@@ -4,7 +4,7 @@ Written 2026-12-20. Status: accepted by the owner on 2026-12-21. It replaces the
 
 Updated later on 2026-12-20 with the owner's picks (impact file part C, decisions.md last line): the MongoDB service is `events`; tasks live in api on SQLite (option B), so the event outbox moves to api (ADR-0041, ADR-0042, both proposed); the external API is OpenHolidays API with `HOLIDAY_COUNTRY` default `DE`; the package scope is `@repo/*`; "triage inbox", `tracker-stub` and the task limits as recommended.
 
-Updated 2026-12-24: E5 and E7 are built. E2, E3, E4 and E6 are deferred, with the core parts that only they use: the throttler, the resilient HTTP client factory, the Socket.IO gateway with `live-push`, and the inbound webhook helper. Why, and what would make each one needed: `spikes/example-need/README.md`.
+Updated 2026-12-24: E2, E5 and E7 are built. The owner then asked for E3 and E4 too, for one api process. E6 is deferred, with the inbound webhook helper. Why: `spikes/example-need/README.md`.
 
 Format, unchanged from the earlier spec. Each feature has a user story ("As a…, I want…, so that…", GOV.UK and Atlassian, sources.md 1.2 and 1.3) and acceptance tests in Gherkin Given/When/Then (Cucumber reference, sources.md 1.1). The set is the smallest end-to-end slice that touches every capability once, Patton's "walking skeleton" (sources.md 1.4).
 
@@ -43,12 +43,12 @@ Field names follow the four fields the owner named (title, status, due date, own
 
 ### 3.1 Core and examples
 
-Core stays in every project and is never inside an `examples/` folder. The throttler setup, the Socket.IO gateway, the inbound webhook helper and the HTTP client factory in this list are deferred, not built:
-- api: Better Auth (2FA TOTP with the replay hook, passkeys, OIDC, `mcp()` provider, API keys), users, `SessionGuard` + `@Public()`, internal token guard, `config.ts`, exception filter, `PrismaService`, throttler setup, Socket.IO gateway with the session handshake and the `live-push` consumer, inbound webhook verify + dedup helper, `/internal/api-keys/verify`, OpenAPI generation and Scalar, BullMQ bootstrap for api jobs, the event outbox (`OutboxEvent` table) and its relay that hands each event to BullMQ (ADR-0042).
+Core stays in every project and is never inside an `examples/` folder. The Socket.IO gateway (E4) and the inbound webhook helper (E6) in this list are not built:
+- api: Better Auth (2FA TOTP with the replay hook, passkeys, OIDC, `mcp()` provider, API keys), users, `SessionGuard` + `@Public()`, internal token guard, `config.ts`, exception filter, `PrismaService`, Socket.IO gateway with the session handshake and the `live-push` consumer, inbound webhook verify + dedup helper, `/internal/api-keys/verify`, OpenAPI generation and Scalar, BullMQ bootstrap for api jobs, the event outbox (`OutboxEvent` table) and its relay that hands each event to BullMQ (ADR-0042).
 - events (the MongoDB service, renamed from `alerts`, impact file C1): `PrismaService` (Prisma 6), internal token guard, worker entry with BullMQ bootstrap, webhook endpoints with SSRF checks, the `fan-out-event` consumer, deliveries with their attempt log, the delivery relay, a `webhook.test` event per endpoint. No example lives in events (section 7.4).
 - mcp: server bootstrap, Origin and Host check, OAuth (JWKS) and API key auth, one core tool `whoami`.
 - web: sign-in, `/settings/security`, `/settings/webhooks`, `/settings/api-keys`, the layout, the orval mutator.
-- packages: `schemas` (core schemas), `nest-common` (exception filter base, ioredis provider, webhook sign and verify with several secrets, and the resilient HTTP client factory that the earlier DESIGN.md placed in `packages/weather`).
+- packages: `schemas` (core schemas), `nest-common` (exception filter base, ioredis provider, webhook sign and verify with several secrets).
 - repo: `compose.yaml`, CI, agent files.
 
 Examples live in these folders only:
@@ -92,18 +92,18 @@ Capability numbers are in section 5.
 - Proof test: "Tasks are private to their owner".
 
 ### E2. Holiday check on due dates (public REST, external API, cache, rate limit)
-- Deferred on 2026-12-24: nothing needs it today (`spikes/example-need/README.md`). The design below is kept, not built.
 - Story: As a user picking a due date, I want to see when the date is a public holiday, so that I don't set work for a day off.
 - Capabilities: 2, 6, 11, 13.
-- Route (api, public, throttled): `GET /v1/public/holidays?year=<yyyy>` for the country in `HOLIDAY_COUNTRY`. The web date picker calls it and marks holiday dates.
+- Route (api, public, throttled): `GET /v1/public/holidays?year=<yyyy>` for the country in `HOLIDAY_COUNTRY`. The task form shows a hint under the due date. The form uses the browser's own date input, which cannot mark days.
 - External API: OpenHolidays API, keyless (section 6). Owner pick 2026-12-20 (impact file C3).
-- Key files: `apps/api/src/examples/holidays/{holidays.module,holidays.controller,holidays.client,holidays.service}.ts`; `packages/schemas/src/examples/holidays.ts`; `apps/web/src/examples/holidays/holiday-date-picker.tsx`.
-- Run: `pnpm --filter api test src/examples/holidays`
+- Built for one api process (owner, 2026-12-24): the cache and the counts are in memory. ADR-0017 and ADR-0036 say what to change for two.
+- Key files: `apps/api/src/examples/holidays/README.md` lists them.
+- Run: `pnpm --filter @repo/api test src/examples/holidays`
 - Proof test: "Upstream down, cached value served".
-- Attribution (required): the data is under ODbL-1.0. The date picker and the example README show the notice in section 6. Both go away with the example.
+- Attribution (required): the data is under ODbL-1.0. The hint, the API answer (`notice`) and the example README show the notice in section 6. All go away with the example.
 
 ### E3. Due-date reminders (scheduler, queue worker)
-- Deferred on 2026-12-24: nothing needs it today (`spikes/example-need/README.md`). The design below is kept, not built.
+- Not built yet. The owner asked for it on 2026-12-24 (`spikes/example-need/README.md`).
 - Story: As a user with a task due soon, I want a reminder before the due time, so that I don't miss it.
 - Capabilities: 4, 5.
 - Flow: the jobs run in the api process, because the tasks are in api's SQLite file and no other container opens it (ADR-0041). A BullMQ job scheduler with a fixed id (`scan-due-tasks`, every 60 s) finds tasks with status not `done`, `dueAt` within `REMINDER_LEAD` (default 60 min) and no reminder sent for that `dueAt`. For each it enqueues `send-reminder` with job id `reminder-<taskId>-<dueAt as epoch ms>`. BullMQ rejects `:` in a custom job id (`Custom Id cannot contain :`, two-services.md 2.5), so ids use `-`. The processor sets `reminderSentAt` with a conditional update (only if still null for that `dueAt`) and then enqueues `live-push` (E4).
@@ -113,7 +113,7 @@ Capability numbers are in section 5.
 - Proof test: "One reminder per due date".
 
 ### E4. Live task updates (Socket.IO)
-- Deferred on 2026-12-24: nothing needs it today (`spikes/example-need/README.md`). The design below is kept, not built.
+- Not built yet. The owner asked for it on 2026-12-24 (`spikes/example-need/README.md`).
 - Story: As a user with the tasks page open in two tabs or devices, I want changes and reminders to appear at once, so that I don't have to reload.
 - Capabilities: 7, 5 (the `live-push` queue).
 - Events to room `user:<id>`: `task.changed` (after create, update, delete, complete) and `task.reminder` (from E3). No anonymous rooms.
@@ -177,18 +177,18 @@ The 12 capabilities of the earlier spec (plan.md) are kept and renumbered in the
 | 3 | zod + OpenAPI + Scalar + orval hooks [11] | E1, K5 | WEAK: code-first `webhooks` block untested (mcp-apidocs.md 3.4) |
 | 4 | Job schedulers [4] | E3 | 30 of 30 ticks, 2 instances (queue-scheduler.md 3.5) |
 | 5 | BullMQ queue [5] | E3, E4, K3 (event hand-off) | measured on the earlier demo; the api-to-events hand-off not run before |
-| 6 | Outbound HTTP client with retry and breaker [6] | E2 | pattern measured (http-client.md); OpenHolidays API untested in code |
+| 6 | Outbound HTTP client with timeout and retry [6] | E2 | run against a fake upstream (E2) |
 | 7 | Socket.IO live push [3] | E4 | 500 of 500 across instances (two-services.md 2.5) |
 | 8 | Standard Webhooks out (outbox) and in (signature + dedup) [7] | K3, E5, E6 | out: Mongo delivery claim 0 duplicates in 20 of 20 and the SQLite claim statement 0 in 10 of 10 on `node:sqlite` (outbox-mongo.md 3.3); the Prisma 7 SQLite path and the hand-off are untested (section 7.4); in: raw body beside Better Auth untested |
 | 9 | MCP server with OAuth and API keys [8] | K4, E7 | two-services.md 2.4, sec-hardening.md 4.2 to 4.4 |
 | 10 | SQLite and MongoDB, one database per service [10] | SQLite: K1, E1, E5 (event outbox), E6; MongoDB: K3 (endpoints, deliveries, attempt log) | two-services.md 2.1 |
-| 11 | Rate limit on the public API [2] | E2 | 10 x 200, 20 x 429 across 2 instances (sec-hardening.md 3.2) |
+| 11 | Rate limit on the public API [2] | E2 | 20 x 200, 5 x 429 on one api process (E2) |
 | 12 | SSRF control on webhook URLs (new row; ADR-0035) | K3 | 16 of 16 refused (sec-hardening.md 2.3) |
-| 13 | Redis cache with single-flight [9] | E2 | 1 call for 100 callers in 27 of 27 (resilience.md 3.6) |
+| 13 | In-process cache with single-flight [9] | E2 | 1 call for 100 callers (E2) |
 | 14 | CI, compose, agent files [12] | K6 | `ci.yml` ran on GitHub for PR #1 and PR #4 and all 5 jobs passed; ADR-0037 proposed |
 | 15 | Example removal (new) | K7 | WEAK: the README steps were run once by hand with E1 (2026-12-24); no CI job |
 
-Not built (deferred with their examples): 6, 7, 11, 13, and the inbound half of 8. 4 and 5 are shown by core (`relay-outbox-events`, `fan-out-event`). Weak: 3, 14, 15.
+Not built: 7 (E4) and the inbound half of 8 (E6). 4 and 5 are shown by core (`relay-outbox-events`, `fan-out-event`). Weak: 3, 14, 15.
 
 The earlier list also counted argon2id passwords and the TOTP replay fix under auth. They stay in K1.
 
@@ -196,14 +196,14 @@ The earlier list also counted argon2id passwords and the TOTP replay fix under a
 
 Pick (owner, 2026-12-20, impact file C3): OpenHolidays API. Nager.Date was rejected because its terms allow only private or non-profit use (section 6.1).
 - Call: `GET https://openholidaysapi.org/PublicHolidays?countryIsoCode={country}&languageIsoCode=EN&validFrom={year}-01-01&validTo={year}-12-31`. Keyless. On 2026-12-20: `DE` 2027 answered 200, 5,955 B, 0.71 s, 20 entries, 9 of them `nationwide: true`; `TH` 2027 answered 200 with `[]`. `HOLIDAY_COUNTRY` defaults to `DE` (owner pick).
-- Coverage: an empty list does not say whether the country is covered. The client reads `GET /Countries` (36 countries on 2026-12-20, no `TH`, sources.md 5.2), caches it for 24 h, and answers `covered: false` with no `PublicHolidays` call when the country is missing.
-- Entry shape: `{id, startDate, endDate, type, name: [{language, text}], regionalScope, temporalScope, nationwide}`. The client keeps entries with `nationwide: true` only, so the picker does not mark a regional holiday for every user. A subdivision setting is not built (YAGNI). Each `name` is the `text` whose `language` is `EN`.
+- Coverage: an empty list does not say whether the country is covered. api logs a warning on an empty list, and `.env.example` links the list of covered countries (36 on 2026-12-24, no `TH`).
+- Entry shape: `{id, startDate, endDate, type, name: [{language, text}], regionalScope, temporalScope, nationwide}`. The client keeps entries with `nationwide: true` only, so the hint does not show a regional holiday to every user. A subdivision setting is not built (YAGNI). The call asks for `EN` only, so the client takes the first `name`.
 - Licence: the data repo `openpotato/openholidaysapi.data` is ODbL-1.0; the API server code `openpotato/openholidaysapi` is AGPL-3.0, which matters only to someone who self-hosts it (GitHub API, 2026-12-20). No API terms page or published rate limit was found. Confidence: medium; the owner accepted the pick on the data licence.
-- Attribution, required: showing holidays in the web UI is "Publicly Use a Produced Work" under ODbL 4.3: "You must include a notice associated with the Produced Work reasonably calculated to make any Person that uses, views, accesses, interacts with, or is otherwise exposed to the Produced Work aware that Content was obtained from the Database ... and that it is available under this License." Its example notice: "Contains information from DATABASE NAME, which is made available here under the Open Database License (ODbL)." (https://opendatacommons.org/licenses/odbl/1-0/, section 4.3, fetched 2026-12-20). The date picker shows "Contains information from OpenHolidays API, which is made available here under the Open Database License (ODbL)." with links to https://www.openholidaysapi.org and the licence text. The example README repeats it.
-- Cache: key `ext:holidays:<country>:<year>`, fresh for 24 h, kept 30 d. Holidays change rarely, so a long stale window is safe. Design call, not measured.
-- Resilience (ADR-0017, via the `nest-common` client factory): timeout 2 s per attempt, 4 attempts, cockatiel breaker, single-flight on cache miss. With the breaker open: serve the cached value with `stale: true` and `ageSeconds`. With no cached value: 503 `UPSTREAM_UNAVAILABLE`.
-- Response: `{country, year, covered, holidays: [{date, name}], source: "OpenHolidays API", attribution, fetchedAt, stale, ageSeconds}`.
-- Tests never call the real API. They use a fake upstream serving fixtures. So this pick decides only what the live demo shows.
+- Attribution, required: showing holidays in the web UI is "Publicly Use a Produced Work" under ODbL 4.3: "You must include a notice associated with the Produced Work reasonably calculated to make any Person that uses, views, accesses, interacts with, or is otherwise exposed to the Produced Work aware that Content was obtained from the Database ... and that it is available under this License." Its example notice: "Contains information from DATABASE NAME, which is made available here under the Open Database License (ODbL)." (https://opendatacommons.org/licenses/odbl/1-0/, section 4.3, fetched 2026-12-20). The hint shows "Contains information from OpenHolidays API, which is made available here under the Open Database License (ODbL)." with links to https://www.openholidaysapi.org and the licence text. The example README repeats it.
+- Cache: in the api process, one entry per year (2000 to 2100), fresh for 24 h. An older list is served at once with `stale: true` while one refresh runs. Holidays change rarely, so an old list is safe. Design call, not measured.
+- Resilience (ADR-0017): timeout 2 s per attempt, 3 attempts, one upstream call for all waiting requests. After a failure there is no new call for 30 s: callers get the old list, or 503 when there is none.
+- Response: `{country, year, holidays: [{startDate, endDate, name}], notice, fetchedAt, stale}`.
+- Tests never call the real API. The api tests use a fake upstream, the browser tests a fake api answer.
 
 ### 6.1 Rejected: Nager.Date v4
 
@@ -320,12 +320,10 @@ erDiagram
 - `webhook.test` writes one `Delivery` straight into events, with no api outbox row: the test is started by an api call that events serves. A test delivery gets exactly one attempt and no retry schedule: on failure it is `dead` at once and the user can test again. While one is pending, a second test is 409.
 
 ### 7.3 Redis (not a database of record)
-- `ext:holidays:<country>:<year>` and `ext:holidays:countries` (E2).
 - BullMQ queues: `send-reminder` (E3, consumed in api), `live-push` (core, consumed in api), `fan-out-event` (core, consumed in events). `relay-deliveries` is an in-process loop in the events worker (10 senders), not a BullMQ schedule (core build step 4).
 - Every timed job in api uses one queue, `api-schedules`: `relay-outbox-events` (core, every 1 s) and `scan-due-tasks` (E3, every 60 s). At boot, api lists the schedulers in this queue (`getJobSchedulers`) and removes each one that has no job in the code (`removeJobScheduler`), so a removed example leaves no scheduler in Redis. Worker concurrency is at least the number of timed jobs, so a slow scan does not delay the relay. Owner decision 2026-12-22. Prior art: Solid Queue and sidekiq-cron both remove schedules that are no longer in the config when they start.
 - Delivery retention: the events worker deletes `delivered` and `dead` rows created more than `DELIVERY_RETENTION_DAYS` ago (default 30, minimum 7), at start and then once a day. `pending` rows stay. The minimum keeps the (`eventKey`, `endpointId`) dedup key longer than the fan-out job retries (about 6 days). Prior art: GitHub shows [3 days of deliveries](https://docs.github.com/en/webhooks/testing-and-troubleshooting-webhooks/viewing-webhook-deliveries), Svix keeps [payloads 90 days](https://docs.svix.com/retention), and [OWASP ASVS 5.0 16.1.1](https://raw.githubusercontent.com/OWASP/ASVS/master/5.0/en/0x25-V16-Security-Logging-and-Error-Handling.md) asks to document how long logs are kept.
 - Failed BullMQ jobs: a job that fails its last attempt is logged as `failed for good` with its name and id. The failed set is capped (`fan-out-event`: 10,000, timed jobs: 100). Alerting on failed jobs is the adopter's job ([BullMQ going to production](https://docs.bullmq.io/guide/going-to-production): "You get alerts when jobs fail, workers stop or jobs pile up").
-- Throttler counters, Socket.IO sharded adapter channels.
 
 ### 7.4 Event path from api to events (option B)
 
@@ -599,59 +597,54 @@ Feature: Tasks
 
 ### E2 Holiday check
 
+All run: `apps/api/src/examples/holidays/holidays.test.ts`, and the last one in `apps/web/e2e/examples/holidays.spec.ts`.
+
 ```gherkin
 Feature: Holiday check
-  # Layer: integration (fake upstream, Redis container; not run before)
-  Scenario: Fresh data
-    Given the fake upstream serves the DE 2027 fixture (20 entries, 9 nationwide)
-    When an anonymous client calls GET /v1/public/holidays?year=2027
-    Then the response is 200 with covered true and 9 holidays, one dated 2027-01-01
-    And source is "OpenHolidays API" and stale is false
+  # Layer: integration (fake upstream)
+  Scenario: Nationwide holidays, asked for once a day
+    Given the fake upstream has 2 nationwide holidays and 1 regional one
+    When the 2027 list is read twice within 23 hours
+    Then it has the 2 nationwide holidays and stale is false
+    And the fake upstream received 1 call
 
-  # Layer: integration (pattern measured: http-client.md, resilience.md)
+  # Layer: integration (fake upstream)
   Scenario: Upstream down, cached value served
     Given the cache holds the 2027 list 26 hours old
     And the fake upstream answers 503 to every call
-    When a client calls GET /v1/public/holidays?year=2027
-    Then the response is 200 within 10 s with stale true and ageSeconds >= 93600
-    And the fake upstream received exactly 4 calls, then 0 more while the breaker is open
+    When the 2027 list is read
+    Then the old list is returned with stale true
+    And the fake upstream received exactly 3 calls, then 0 more for 30 s
 
-  # Layer: integration (resilience.md 3.6 pattern)
+  # Layer: integration (fake upstream)
   Scenario: Cold cache under a burst
     Given the cache is empty
-    When 100 clients call GET /v1/public/holidays?year=2027 at once
-    Then the fake upstream receives exactly 1 PublicHolidays call
+    When 100 callers read the 2027 list at once
+    Then the fake upstream receives exactly 1 call
 
-  # Layer: unit
-  Scenario: Country not covered
-    Given HOLIDAY_COUNTRY is TH and the fake /Countries list has no TH
-    When the client is asked for 2027
-    Then the result has covered false and an empty holidays list
-    And the fake upstream received 0 PublicHolidays calls
+  # Layer: integration (fake upstream)
+  Scenario: No list at all
+    Given the cache is empty and the upstream fails, hangs, or sends a wrong shape
+    When the 2027 list is read
+    Then the answer is 503 within 9 s
 
-  # Layer: unit
-  Scenario: Regional holidays are left out
-    Given a fixture with 2 entries where nationwide is true and 3 where it is false
-    When the client parses it
-    Then the result has 2 holidays, each with its EN name text
+  # Layer: integration (one api process)
+  Scenario: A spoofed X-Forwarded-For does not bypass the limit
+    Given TRUST_PROXY is not set and the limit is 20 per 10 s
+    When 25 requests carry different X-Forwarded-For values
+    Then 20 return 200 and 5 return 429 with Retry-After
 
-  # Layer: e2e (not run before)
-  Scenario: Attribution is shown with the data
-    When the user opens the date picker on /examples/tasks
-    Then the text "Contains information from OpenHolidays API, which is made available here under the Open Database License (ODbL)." is visible
-    And it links to https://www.openholidaysapi.org and the ODbL 1.0 text
+  # Layer: integration (one api process)
+  Scenario: Behind a trusted proxy each client has its own count
+    Given TRUST_PROXY is the proxy address
+    When 25 requests carry different X-Forwarded-For values
+    Then 25 return 200
 
-  # Layer: integration (2 api processes, Redis container; sec-hardening.md 3.2 measured 10 x 200, 20 x 429)
-  Scenario: Public API limit is shared across instances
-    Given 2 api instances with Redis throttler storage and a limit of 10 per 10 s
-    When one client sends 30 requests, alternating between the instances
-    Then 10 return 200 and 20 return 429 with Retry-After 10
-
-  # Layer: integration (sec-hardening.md 3.3)
-  Scenario: Spoofed X-Forwarded-For does not bypass the limit
-    Given trustProxy is set to the proxy address, not true
-    When 30 requests carry different X-Forwarded-For values
-    Then 20 of 30 return 429
+  # Layer: e2e
+  Scenario: The hint and its attribution are shown
+    When the user picks a holiday as the due date on /examples/tasks
+    Then the holiday name and the ODbL notice are visible
+    And the notice links to https://www.openholidaysapi.org and the ODbL 1.0 text
 ```
 
 ### E3 Due-date reminders
@@ -873,7 +866,7 @@ Still open (my recommendation and its basis):
 
 ## 12. Could not cite, and open risks
 
-- The 500-task cap, the 60 min reminder lead, the 60 s scan interval, the 1 s outbox relay interval, the 7-day outbox retention, the 24 h fresh and 30 d stale holiday cache, and the per-user cap of 5 endpoints are design calls, not measured.
+- The 500-task cap, the 60 min reminder lead, the 60 s scan interval, the 1 s outbox relay interval, the 7-day outbox retention, the 24 h fresh holiday cache, and the per-user cap of 5 endpoints are design calls, not measured.
 - Prisma multi-file schema (`prisma/schema/` folder) is assumed to work on Prisma 7 (SQLite). No spike checked it. With option B no example model is in the Mongo schema, so Prisma 6 does not need it. If it fails on Prisma 7, example models stay in the main schema and `examples:remove` must edit it.
 - OpenHolidays API: no terms page and no published rate limit were found. ODbL-1.0 covers the data only. No load was sent.
 - The P1 50 ms target carries over the old proposed number. No baseline exists for the holidays route.

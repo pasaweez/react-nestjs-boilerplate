@@ -4,7 +4,7 @@ NestJS + React boilerplate. Prisma (SQLite, MongoDB), Better Auth with 2FA and p
 
 Domain-agnostic: the examples use one small `tasks` resource and stay apart from the core, so you can delete them (see [Remove the examples](#remove-the-examples)).
 
-Status: the core (auth, webhooks, MCP, API docs, compose) is built. Of the examples, `tasks`, its `task.completed` webhook and its MCP tools are built. Rate limit, cache, Socket.IO and inbound webhooks are designed but not built (`spikes/example-need/`).
+Status: the core (auth, webhooks, MCP, API docs, compose) is built. Of the examples, `tasks`, its `task.completed` webhook, its MCP tools and the public holiday hint (external API, cache, rate limit) are built. Socket.IO and inbound webhooks are designed but not built (`spikes/example-need/`).
 
 ## Run
 
@@ -41,12 +41,13 @@ docker compose up --wait
    ```
 
 2. Empty the four lists that name them:
-   - `apps/api/src/examples.ts`: delete the `TasksModule` import and set `modules: []`.
+   - `apps/api/src/examples.ts`: delete the two module imports and set `modules: []`.
    - `apps/mcp/src/examples.ts`: delete the `taskTools` import and set `tools: []`.
    - `apps/web/src/examples.ts`: set `nav: []`.
-   - `packages/schemas/src/examples.ts`: delete the three lines that name `./examples/` and set `exampleEvents = {}`.
+   - `packages/schemas/src/examples.ts`: delete every line that names `./examples/` and set `exampleEvents = {}`.
 3. Regenerate the API spec, the web client and the route tree: `pnpm spec:generate && pnpm build && pnpm format`
-4. Drop the example table, and the tasks in it, with a new migration: `pnpm --filter @repo/api exec prisma migrate dev --name remove-examples`
+4. Remove the example packages and settings: `pnpm --filter @repo/api remove @nestjs/http-client @nestjs/throttler`, and `HOLIDAY_COUNTRY` in `.env.example` (with its comment) and `compose.yaml`.
+5. Drop the example table, and the tasks in it, with a new migration: `pnpm --filter @repo/api exec prisma migrate dev --name remove-examples`
 
 ## Read
 

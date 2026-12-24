@@ -6,7 +6,7 @@ Domain-agnostic since 2026-12-20 (ADR-0040). Examples spec: `docs/spec/SPEC.md`.
 
 How to read the citations: `report.md 3.2` means section 3.2 of `docs/research/report.md`. `sources/x.md` means `docs/research/sources/x.md`.
 
-> Status 2026-12-24: this is the full design. These parts are deferred and not in the code: the holiday API, throttler and Redis cache (E2), reminders (E3), Socket.IO and live push (E4), and the triage inbox, inbound webhooks and `tracker-stub` (E6). See `spikes/example-need/README.md`.
+> Status 2026-12-24: this is the full design. These parts are not in the code: reminders (E3), Socket.IO and live push (E4), and the triage inbox, inbound webhooks and `tracker-stub` (E6). See `spikes/example-need/README.md`.
 
 ## 1. What changed since the inputs were written
 
@@ -102,7 +102,7 @@ C4Component
     Component(live, "live module", "Socket.IO gateway + BullMQ consumer", "Consumes live-push jobs, emits to user rooms")
     Component(inbound, "webhooks-in module", "Verify + dedup helper", "Verifies Standard Webhooks, dedups on webhook-id")
     Component(internal, "internal module", "Controllers under /internal", "API-key verify (core) and task calls for mcp (example)")
-    Component(httpc, "HTTP client factory", "packages/nest-common", "http-client, cockatiel breaker, single-flight Redis cache")
+    Component(httpc, "holidays service (example)", "@nestjs/http-client", "Timeout, retries, single-flight cache in memory")
     Component(prisma, "PrismaService", "Prisma 7 client", "Only the *.prisma-repository.ts files use it")
     Component(filter, "Exception filter", "Nest filter", "Maps domain and upstream errors to HTTP")
   }
@@ -139,18 +139,18 @@ Render check: all three diagrams rendered with `@mermaid-js/mermaid-cli` (sectio
 | 3 | zod + OpenAPI + Scalar + orval hooks | E1, K5 | api `openapi.json`, Scalar route; web `src/api/gen/` |
 | 4 | Job schedulers | E3 | api `examples/reminders` (`scan-due-tasks`), BullMQ job schedulers |
 | 5 | BullMQ queue | E3, E4, K3 | api `send-reminder`, `live-push`; api to events `fan-out-event` |
-| 6 | Outbound HTTP client with retry and breaker | E2 | api `examples/holidays` client built with the `nest-common` factory |
+| 6 | Outbound HTTP client with timeout and retry | E2 | api `examples/holidays/holidays.service.ts` |
 | 7 | Socket.IO live push | E4 | api `live` gateway, Redis sharded adapter |
 | 8 | Standard Webhooks out and in | K3, E5, E6 | api event outbox + relay; events `deliveries` + worker `relay-deliveries`; api `webhooks-in` |
 | 9 | MCP server with OAuth and API keys | K4, E7 | mcp, api `internal`, api `mcp()` OAuth provider |
 | 10 | SQLite and MongoDB, one database per service | K1, K3, E1, E5, E6 | api `*.prisma-repository.ts` (Prisma 7); events (Prisma 6) |
-| 11 | Rate limit on the public API | E2 | `@nestjs/throttler` with Redis storage |
+| 11 | Rate limit on the public API | E2 | `@nestjs/throttler`, counts in memory |
 | 12 | SSRF control on webhook URLs | K3 | events `endpoints` (registration) and worker (send) |
-| 13 | Redis cache with single-flight | E2 | `nest-common` HTTP client factory |
+| 13 | In-process cache with single-flight | E2 | api `examples/holidays/holidays.service.ts` |
 | 14 | CI, compose, agent files | K6 | `.github/workflows/ci.yml`, `compose.yaml`, root and per-app agent files |
 | 15 | Example removal | K7 | Steps in `README.md`, `src/examples.ts` per app, Oxlint import rule |
 
-Not built, deferred on 2026-12-24 (`spikes/example-need/README.md`): 6, 7, 11, 13, the inbound half of 8, and E3. Weakest evidence: 3 (code-first `webhooks` block untested, mcp-apidocs.md 3.4), 15 (run once by hand). Mapping source: SPEC.md section 5.
+Not built (`spikes/example-need/README.md`): 7, the inbound half of 8, and E3. Weakest evidence: 3 (code-first `webhooks` block untested, mcp-apidocs.md 3.4), 15 (run once by hand). Mapping source: SPEC.md section 5.
 
 ## 6. Main flows
 
@@ -159,7 +159,7 @@ Not built, deferred on 2026-12-24 (`spikes/example-need/README.md`): 6, 7, 11, 1
 - Live push: api consumes `live-push` and emits `task.changed` and `task.reminder` to the room `user:<id>`; the sharded adapter fans out to every api instance (0 of 60,000 messages lost, websocket.md 3.5). Design call, not measured: the queue uses only tested parts.
 - Outbound webhook: `relay-deliveries` claims one delivery with `updateMany` on `status` and `lockedUntil`, signs with `standardwebhooks`, posts, appends to the attempt log, marks delivered (0 duplicate sends in 20 of 20 runs with 2 workers, outbox-mongo.md 3.3).
 - Inbound webhook: api verifies the signature on the raw body, then in one SQLite transaction inserts `webhook-id` (unique) and the triage item (1 side effect for 3 sequential and 10 concurrent repeats, security.md 3.2).
-- Public read: `GET /v1/public/holidays`; cache hit returns at once; on a miss, single-flight makes one upstream call for 100 concurrent callers (27 of 27 runs, resilience.md 3.6).
+- Public read: `GET /v1/public/holidays`; a cached year returns at once, also when it is old; on a miss, one upstream call serves 100 concurrent callers (`holidays.test.ts`).
 - MCP call: the OAuth access token is a JWT with `aud` = the MCP resource (better-auth.md 3.9). mcp checks it against api's JWKS; this is inferred from better-auth.md 3.5, which tested session JWTs from a separate process, not MCP access tokens. An API key is checked by `POST /internal/api-keys/verify` on api (ADR-0031), not tested.
 - MCP discovery: the mcp container serves its own Protected Resource Metadata (`/.well-known/oauth-protected-resource`, RFC 9728) with `authorization_servers` = api. In the spike api served this metadata through `auth.handler` and `requireMcpAuth` ran in the same process (better-auth.md 3.9), so the split across containers is a design call, not measured. The other option is one public origin with a reverse proxy that sends `/mcp` to mcp and `/.well-known/*` to api.
 
@@ -225,7 +225,7 @@ react-nestjs-boilerplate/
   packages/
     schemas/                     zod schemas and inferred types shared by web, api, events, mcp; no Nest imports
       src/examples/              example schemas
-    nest-common/                 exception filter base, ioredis provider, webhook sign and verify with several secrets, resilient HTTP client factory
+    nest-common/                 exception filter base, ioredis provider, webhook sign and verify with several secrets
   examples/
     tracker-stub/                example sender of signed inbound webhooks
     compose.examples.yaml        compose override that adds tracker-stub
@@ -237,7 +237,7 @@ react-nestjs-boilerplate/
 2. New feature: create `apps/<app>/src/<feature>/` with `<feature>.module.ts`, controller, service, tests; import the module in `app.module.ts`.
 3. New table or collection: add the model to that app's `prisma/schema.prisma`; add `<feature>.repository.ts` (interface and token) and `<feature>.prisma-repository.ts` (Prisma code); bind them in `<feature>.module.ts`. Prisma is imported nowhere else.
 4. New queue job: add the payload schema to `packages/schemas/src/jobs/<job>.ts`; add the processor and its test to `apps/events/src/jobs/<job>/` for core jobs on events data, or to `apps/<app>/src/examples/<example>/` for example jobs; register it in that app's worker or module. A job that reads api data runs in api (ADR-0041). A timed job adds one `upsertJobScheduler` call with a fixed id.
-5. New external API: add a client in the feature folder, built with the `nest-common` client factory (timeout, attempts, breaker).
+5. New external API: add a service in the feature folder with its own `HttpClient`: set `timeout` and `retry.attempts` (example: `examples/holidays/holidays.service.ts`).
 6. New MCP tool: `apps/mcp/src/tools/<tool>.ts` with a zod input schema; it calls api `/internal/*` only.
 7. New page: `apps/web/src/routes/<path>.tsx`; feature parts in `src/features/<feature>/`; data through orval hooks from `src/api/gen/`.
 8. New env variable: add it to `.env.example` and to that app's `src/config.ts`; nothing else reads `process.env`.
@@ -337,12 +337,12 @@ STRIDE letters: S spoofing, T tampering, R repudiation, I information disclosure
 
 | STRIDE | Threat | Control | Evidence | Residual risk |
 |---|---|---|---|---|
-| D | One client floods `/v1/public/*` | `@nestjs/throttler`, 429 with `Retry-After` | framework.md 3.1 and 5: Nest + Fastify with `@nestjs/throttler` 6.8.0 passed "20 per 10 s then 429 with Retry-After" (single instance) | Counters are per instance unless stored in Redis; Redis storage not tested. Behind a proxy the client IP must come from a trusted header (better-auth.md 3.2 found the shared-bucket fallback) |
-| D | Cache stampede on a cold key | single-flight + Redis cache | 1 upstream call for 100 callers in 27 of 27 runs; without it 37 to 101 calls and some 502s (resilience.md 3.6) | Single-flight is per process; N api instances can make N calls |
+| D | One client floods `/v1/public/*` | `@nestjs/throttler`, 429 with `Retry-After` | framework.md 3.1 and 5: Nest + Fastify with `@nestjs/throttler` 6.8.0 passed "20 per 10 s then 429 with Retry-After" (single instance) | Counters are per api process (ADR-0036). Behind a proxy, `TRUST_PROXY` must name it, or all clients share one count |
+| D | Cache stampede on a cold key | single-flight + cache in memory | 1 upstream call for 100 callers (`holidays.test.ts`); without it 37 to 101 calls (resilience.md 3.6) | Single-flight is per process; N api instances can make N calls |
 | T | Bad query values (out-of-range values, unknown keys) | zod via Standard Schema pipe | 26/26 wrong payloads rejected with the right path (validation-nest.md 5) | Cross-field rules are not in OpenAPI (validation-nest.md 6) |
 | I | Private data on a public route | Default-deny guard, `@Public()` opt-in, S1 e2e test | better-auth.md 3.2: private route 401 with no data; S1 test is proposed | A developer marks a private route public; review and the S1 test catch only routes in the spec |
-| S, T | SSRF through the holiday call | Base URL fixed in `config.ts`; user input is only a zod-bounded year | Design call, not measured | `@nestjs/http-client` redirect handling not tested (http-client.md Limits); a "redirect origin bypass" issue was fixed in 0.0.x (http-client.md repo health) |
-| D | Upstream slow or down | timeout 2 s per attempt, 4 attempts, breaker | 25/26 then 26/26 on rerun; breaker fails fast in 7 ms (http-client.md Checks) | Worst case about 8 s for one call (resilience.md 6) |
+| S, T | SSRF through the holiday call | Base URL fixed in `holidays.config.ts`; user input is only a zod-bounded year | Design call, not measured | `@nestjs/http-client` redirect handling not tested (http-client.md Limits); a "redirect origin bypass" issue was fixed in 0.0.x (http-client.md repo health) |
+| D | Upstream slow or down | timeout 2 s per attempt, 3 attempts, then no call for 30 s | `holidays.test.ts` | Worst case about 7 s for the first call with no cached list |
 | R | No record of who called | Request log with client IP | Not tested | Low for public read-only data |
 
 ### Private API, auth and Socket.IO
@@ -400,7 +400,7 @@ Each item has my recommendation and its basis.
 8. Superseded on 2026-12-20: the outbox moves to api SQLite and events keeps the deliveries (ADR-0042, proposed). Was: outbox only in alerts (Mongo), relay in the worker entry (ADR-0033). Recommended then: the Mongo claim was tested with 2 worker processes (outbox-mongo.md 3.3).
 9. Shared zod package with no Nest imports (ADR-0034). Recommend it: a DTO that imports `@nestjs/swagger` cannot be bundled for the browser (validation-nest.md 3.4). Cost 98.7 KB gzip for zod in the SPA; `zod/mini` not tried.
 10. SSRF controls for customer webhook URLs (ADR-0035). Recommend the controls in section 11 and a spike before release: the spec calls SSRF out and nothing was tested.
-11. Public API limiter: `@nestjs/throttler` with Redis storage (ADR-0036). Recommend it: Nest + Fastify passed the 429 + `Retry-After` test (framework.md 3.1, 5). Redis storage not tested.
+11. Public API limiter: `@nestjs/throttler` (ADR-0036). Nest + Fastify passed the 429 + `Retry-After` test (framework.md 3.1, 5). Counts in memory since 2026-12-24.
 12. Reopened by ADR-0040; no rules remain, see ADR-0041 and SPEC.md section 9. Was: rule location, rules carry their own location, places stay in api (ADR-0025, section 6). Recommend it: the worker needs no call to api per rule. The other option moves places into alerts. Not measured.
 13. CI images to ghcr.io and docker compose (ADR-0037). Recommend the tooling.md workflow; it lints clean but never ran, and the push waits for a GitHub repo (plan.md 22).
 14. Agent files: AGENTS.md with a CLAUDE.md that imports it, root and per app (ADR-0038). Recommend it: Claude Code reads AGENTS.md only when no CLAUDE.md exists (structure.md 3.4).

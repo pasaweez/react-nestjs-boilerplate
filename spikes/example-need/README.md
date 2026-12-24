@@ -4,6 +4,8 @@ Question: SPEC.md lists examples E2 to E7. Which of them solve a problem today?
 
 Date: 2026-12-24. Decision: build E5 and E7. Defer E2, E3, E4 and E6.
 
+Update, the same day: the owner named a real use, so E2, E3 and E4 are built too, for one api process. See [A real use](#a-real-use). E6 stays deferred.
+
 ## What other boilerplates ship
 
 `python3 survey.py` reads the 40 most starred GitHub repos that match "nestjs boilerplate", "starter" or "template", and looks for known packages in their `package.json` files (raw data: `result.json`).
@@ -46,3 +48,15 @@ Without E5 the webhooks page has no event that a user can pick, only test delive
 - E6: a real sender has to call the app.
 
 The design work and the measurements for all of them stay in `docs/`.
+
+## A real use
+
+The owner works on a private production platform of about 20 services. Reading its code on 2026-12-24 gave:
+
+| Example | Found there                                                                                                     | Not found there                             |
+| ------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| E2      | several clients for external APIs, one with a retry loop written by hand, some with a time limit and some without | a circuit breaker, a cache of external reads |
+| E3      | 7 cron jobs in one NestJS service                                                                               | a queue for them                            |
+| E4      | 4 services with a Socket.IO server, used by several web apps                                                    | a Redis adapter: they run as one process    |
+
+So the three examples solve a problem that a team has today. They leave out what that team does not use: the breaker, the Redis adapter, the Redis counts and the extra queues. The limit of this evidence: it is one platform.

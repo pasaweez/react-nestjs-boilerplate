@@ -61,3 +61,5 @@ Resilience checks (timeout, reset, 5xx, breaker, stampede) run against a fake up
 The single-flight part comes from resilience.md 5, not from a separate decisions.md entry. Evidence paths are relative to `docs/research/`.
 
 2026-12-20: the client factory moved from `packages/weather` to `packages/nest-common` (ADR-0040); the decision is unchanged.
+
+2026-12-24, amended by the owner: built for one api process. The cache is in memory, there is no cockatiel breaker and no shared client factory. A failed load blocks new calls for 30 s, which covers what the breaker was for. For two or more api processes, or many calls to one upstream, go back to the Redis cache and the breaker above. Code: `apps/api/src/examples/holidays/holidays.service.ts`.
