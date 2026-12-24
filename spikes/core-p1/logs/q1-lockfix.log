@@ -1,8 +1,0 @@
-interactive { r: 'rolled back', surviving: 500, of: 500 }
-nested write { r: 'rolled back', surviving: 500, of: 500 }
-Warning: Detected unsettled top-level await at file://.scratch/spikes/core-p1/app/q1-lockfix.ts:39
-const misuse = await prisma.$transaction(async () => { await prisma.outboxEvent.count(); }, { timeout: 1000 }).then(() => "ok", (e) => String(e.message).replace(/\s+/g, " ").slice(-120));
-               ^
-
-
-

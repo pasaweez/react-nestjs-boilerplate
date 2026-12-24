@@ -49,3 +49,5 @@ An agent trial (M1, M2, M3) on the built boilerplate.
 DESIGN.md section 1 lists what changed. Evidence paths are relative to `docs/research/`.
 
 2026-12-20: examples live under `examples/` folders and register only in `src/examples.ts` (ADR-0040).
+
+2026-12-24: the current tree and rules are in `docs/ARCHITECTURE.md`.

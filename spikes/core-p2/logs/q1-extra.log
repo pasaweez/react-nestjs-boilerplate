@@ -1,2 +1,0 @@
-{"name":"outer-write","result":"P2028: ion was 1000 ms, however 1004 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.","ms":1106,"outerRowsPersisted":1}
-{"name":"locktimeout-long-tx","result":"Error: LOCK_TIMEOUT: waited 2000 ms for the SQLite connection","ms":2108,"outerRowsPersisted":0}

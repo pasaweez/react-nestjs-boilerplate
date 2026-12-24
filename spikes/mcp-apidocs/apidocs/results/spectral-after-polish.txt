@@ -1,7 +1,0 @@
-specs/fastify.openapi.json openapi:3.1.0 errors 0 warnings 0 {}
-specs/hono.openapi.json openapi:3.1.0 errors 0 warnings 0 {}
-specs/nest.openapi.json openapi:3.1.0 errors 0 warnings 0 {}
-specs/swaggo-v1.swagger.json swagger:2.0 errors 0 warnings 0 {}
-specs/huma.openapi.yaml openapi:3.1.0 errors 0 warnings 0 {}
-specs/specfirst.openapi.yaml openapi:3.1.0 errors 0 warnings 0 {}
-specs/swaggo-v2.openapi.yaml openapi:3.1.0 errors 0 warnings 0 {}

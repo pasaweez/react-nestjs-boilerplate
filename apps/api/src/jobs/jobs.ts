@@ -6,7 +6,7 @@ import { Logger } from '@nestjs/common';
 import { Queue, Worker } from 'bullmq';
 import { Redis } from 'ioredis';
 
-/** One queue for every timed job (SPEC 7.3). */
+/** One queue for every timed job. */
 export const SCHEDULE_QUEUE = 'api-schedules';
 const CLOSE_TIMEOUT_MS = 10_000;
 
@@ -88,7 +88,7 @@ export class Jobs implements BeforeApplicationShutdown {
     connection.on('ready', () => void sync().catch(log));
 
     this.stop = async () => {
-      // With Redis down a graceful close never returns (spikes/core-p5), so force it.
+      // With Redis down a graceful close never returns, so force it.
       const up = connection.status === 'ready';
       let timer: NodeJS.Timeout | undefined;
       const timeout = new Promise<void>((resolve) => {

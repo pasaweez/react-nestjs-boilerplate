@@ -1,1 +1,0 @@
-typesafety/probe6.ts(3,34): error TS2561: Object literal may only specify known properties, but 'emial' does not exist in type 'UserWhereInput'. Did you mean to write 'email'?

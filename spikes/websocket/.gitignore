@@ -1,6 +1,0 @@
-node_modules
-keys/
-raw/
-*.log
-go/ws-go
-go-legacy/legacy

@@ -2,8 +2,8 @@ import type { BetterAuthPlugin } from 'better-auth';
 import { createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
 
 /**
- * RFC 6238 5.2: a TOTP code works once. Better Auth 1.7.31 accepts a replay (ADR-0039,
- * sec-hardening.md 4.5). Inserts a (user, code) marker in the `verification` table, then counts:
+ * RFC 6238 5.2: a TOTP code works once. Better Auth 1.7.31 accepts a replay (ADR-0039).
+ * Inserts a (user, code) marker in the `verification` table, then counts:
  * more than one is a replay or a race, and both are rejected.
  */
 export const totpReplayGuard = () =>

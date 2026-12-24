@@ -42,7 +42,7 @@ The core has no business domain. [Small examples](#examples) show the features i
 | Tooling  | TypeScript 5, pnpm 11, Turborepo, Vitest, Playwright, Oxlint, Prettier    |
 | Delivery | Docker Compose, GitHub Actions, images on ghcr.io for amd64 and arm64     |
 
-[`WHY.md`](docs/WHY.md) compares the options for each library, with measurements and trade-offs.
+The [decision records](docs/adr/README.md) say why each one was picked.
 
 ## Quick start
 
@@ -135,11 +135,10 @@ packages/
   schemas/        zod schemas and types that all apps share
   nest-common/    code that the NestJS apps share
 scripts/test/     tests across services
-docs/             design, decisions and research
-spikes/           experiments behind the decisions
+docs/             architecture, spec and decisions
 ```
 
-[`DESIGN.md`](docs/design/DESIGN.md) has the full design and [where new code goes](docs/design/DESIGN.md#where-new-code-goes).
+[`ARCHITECTURE.md`](docs/ARCHITECTURE.md) has the flows, the security limits and [where new code goes](docs/ARCHITECTURE.md#where-new-code-goes).
 
 ## Development
 
@@ -202,18 +201,17 @@ The [tasks](apps/api/src/examples/tasks/README.md) and [holidays](apps/api/src/e
 
 ## Project status
 
-The core and the examples above work with one `api` process. Inbound webhooks have a design but no code yet, and [this survey](spikes/example-need/README.md) explains why. Before 1.0.0, a new minor version may break your code.
+The core and the examples above work with one `api` process. Incoming webhooks are [not built](docs/SPEC.md#not-built). Before 1.0.0, a new minor version may break your code.
 
 ## Documentation
 
-| Document                               | What is in it                                     |
-| -------------------------------------- | ------------------------------------------------- |
-| [Deployment](docs/DEPLOYMENT.md)       | What to change before you deploy, and proxy rules |
-| [Architecture](docs/design/DESIGN.md)  | Services, flows, folders and threat check         |
-| [Library choices](docs/WHY.md)         | Why each library was picked, with measurements    |
-| [Decision records](docs/adr/README.md) | One page for each decision                        |
-| [Examples spec](docs/spec/SPEC.md)     | What each example must do                         |
-| [Releasing](docs/RELEASING.md)         | Versions, image names and release steps           |
+| Document                               | What is in it                                          |
+| -------------------------------------- | ------------------------------------------------------ |
+| [Deployment](docs/DEPLOYMENT.md)       | What to change before you deploy, and proxy rules      |
+| [Architecture](docs/ARCHITECTURE.md)   | Services, flows, where new code goes, security, limits |
+| [Decision records](docs/adr/README.md) | One page for each decision                             |
+| [Spec](docs/SPEC.md)                   | What each feature does, and the test that proves it    |
+| [Releasing](docs/RELEASING.md)         | Versions, image names and release steps                |
 
 ## Contributing
 

@@ -6,6 +6,9 @@
   "engines": {
     "node": ">=24"
   },
+  "prettier": {
+    "singleQuote": true
+  },
   "scripts": {
     "build": "turbo run build",
     "test": "turbo run test",

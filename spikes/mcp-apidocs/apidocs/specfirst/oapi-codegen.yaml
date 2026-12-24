@@ -1,6 +1,0 @@
-package: api
-output: api/api.gen.go
-generate:
-  std-http-server: true
-  models: true
-  strict-server: true

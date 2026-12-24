@@ -108,8 +108,8 @@ export async function createApp(
     authFactory = createAuth,
   } = {},
 ): Promise<NestFastifyApplication> {
-  // rawBody: Better Auth and the inbound webhooks need the exact bytes. Never set bodyParser: false,
-  // it turns rawBody off with no error (core-p3).
+  // rawBody: Better Auth needs the exact bytes. Never set bodyParser: false,
+  // it turns rawBody off with no error.
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule.forRoot(config, imports, authFactory),
     adapter,

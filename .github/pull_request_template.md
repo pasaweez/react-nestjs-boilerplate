@@ -26,7 +26,7 @@
 ## Checklist
 
 - [ ] Tests cover the change, or I said above why none apply.
-- [ ] Docs match the change (README, `docs/spec/SPEC.md`, `docs/research/decisions.md` for a new decision with its source).
+- [ ] Docs match the change (README, `docs/ARCHITECTURE.md`, `docs/SPEC.md`, a record in `docs/adr/` for a new decision with its source).
 - [ ] Core code does not import from `examples/`.
 - [ ] No secrets, tokens, home paths or personal data in the code, docs or commits.
 - [ ] If an AI tool wrote part of this, I say which part, and I have read and understood all of it.

@@ -1,5 +1,0 @@
-mikroorm mongo populate user: {"n":2,"userEmail":"user0@bench.io","initialized":true}
-prisma mongo include user: {"n":2,"userEmail":"user0@bench.io"}
-typeorm mongo relations:{user:true}: {"n":1,"userLoaded":false}
-standalone mongod transaction FAILED: MongoServerError: This MongoDB deployment does not support retryable writes. Please add retryWrites=false to your connection string.
-undefined: This MongoDB deployment does not support retryable writes. Please add retryWrites=false to your connection string.

@@ -1,8 +1,12 @@
 # Tasks (examples E1, E3, E4, E5 and E7)
 
-## Capabilities
+## What it shows
 
-E1: 1 (auth and private REST), 3 (API docs), 10 (database). E3, the due-date reminder: 4 (scheduler), 8 (webhooks out). E4, live updates: 7 (Socket.IO). E5, the `task.completed` webhook: 5 (queue), 8 (webhooks out). E7, the MCP tools: 9 (MCP server).
+- E1: private REST, API docs and the database.
+- E3, the due-date reminder: a timed job and an outgoing webhook.
+- E4, live updates: Socket.IO.
+- E5, the `task.completed` webhook: the outbox, the queue and an outgoing webhook.
+- E7, the MCP tools: the MCP server.
 
 ## Key files
 

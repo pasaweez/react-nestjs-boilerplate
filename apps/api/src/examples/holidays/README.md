@@ -1,8 +1,8 @@
 # Holidays (example E2)
 
-## Capabilities
+## What it shows
 
-2 (public REST), 6 (outbound HTTP client), 11 (rate limit), 13 (cache).
+A public route with a rate limit, and a call to an external API with retries and a cache.
 
 ## Key files
 

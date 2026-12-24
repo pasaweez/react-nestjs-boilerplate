@@ -39,7 +39,7 @@ const remove = (who: Client, id: unknown) =>
   who.send('DELETE', `${BASE}/${id}`);
 
 describe('K3 SSRF at registration', () => {
-  it('has the 16 URLs of sec-hardening.md 2.3', () => {
+  it('has 16 attack URLs', () => {
     expect(attacks).toHaveLength(16);
   });
 

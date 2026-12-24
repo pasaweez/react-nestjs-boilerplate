@@ -1,3 +1,0 @@
-{ "compilerOptions": { "target": "es2023", "module": "nodenext", "moduleResolution": "nodenext", "strict": true,
-  "experimentalDecorators": true, "emitDecoratorMetadata": true, "skipLibCheck": true, "types": ["node"],
-  "rootDir": "src", "outDir": "dist" }, "include": ["src"] }

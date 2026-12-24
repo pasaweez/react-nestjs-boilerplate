@@ -24,7 +24,7 @@ export function createAuth(
     appName: APP_NAME,
     baseURL: config.API_URL,
     secret: config.AUTH_SECRET,
-    // `db.client.$transaction` is undefined, so Better Auth takes its non-transaction path (core-p4).
+    // `db.client.$transaction` is undefined, so Better Auth takes its non-transaction path.
     database: prismaAdapter(db.client, {
       provider: 'sqlite',
       transaction: false,
@@ -71,7 +71,7 @@ export function createAuth(
         allowDynamicClientRegistration: false,
         refreshTokenReuseInterval: 0,
         accessTokenExpiresIn: config.MCP_ACCESS_TOKEN_TTL,
-        // DCR off does not stop a signed-in user from creating a client (core-p4).
+        // DCR off does not stop a signed-in user from creating a client.
         // Only a seed script with its own instance may allow it.
         clientPrivileges: () => allowClientAdmin,
       }),

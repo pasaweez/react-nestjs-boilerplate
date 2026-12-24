@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        The core stays small. A new feature usually fits best as an example in an `examples/` folder (see docs/spec/SPEC.md, section 3).
+        The core stays small. A new feature usually fits best as an example in an `examples/` folder (see docs/SPEC.md).
   - type: textarea
     id: problem
     attributes:

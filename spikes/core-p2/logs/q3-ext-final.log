@@ -1,7 +1,0 @@
-outside-first {"inside":"OUTER_CLIENT_IN_TX","outside":"allowed"}
-inside-first {"inside":"OUTER_CLIENT_IN_TX","outside":"allowed"}
-outer create OUTER_CLIENT_IN_TX
-outer $queryRaw OUTER_CLIENT_IN_TX
-outer batch OUTER_CLIENT_IN_TX
-outer nested OUTER_CLIENT_IN_TX
-tx.* only (incl. nested, raw): allowed

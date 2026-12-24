@@ -10,7 +10,7 @@ import type {
 /**
  * Writes events in the caller's transaction. An event key that exists already is skipped.
  * Every date is bound from JS: SQLite compares them as text, and SQL `datetime()` uses another
- * format (spikes/core-p2). `catalog` is replaced only in tests.
+ * format. `catalog` is replaced only in tests.
  */
 export async function appendEvents(
   tx: Tx,

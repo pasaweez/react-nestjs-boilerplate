@@ -1,7 +1,0 @@
-dist
-bin
-gen
-node_modules
-packages/contracts/src/schema.ts
-test-results
-pnpm-lock.yaml

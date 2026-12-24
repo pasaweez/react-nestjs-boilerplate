@@ -1,2 +1,0 @@
-batch $transaction([...]) { r: 'rolled back', reportedOk: 500, surviving: 500 }
-nested write { r: 'rolled back', reportedOk: 500, surviving: 461 }

@@ -2,7 +2,11 @@
 
 Format: MADR 4 (Context and Problem Statement, Decision Drivers, Considered Options, Decision Outcome with Consequences and Confirmation, Pros and Cons of the Options, More Information).
 
-Status: `accepted` = picked by the owner on 2026-12-20 (decisions.md or plan.md). `proposed` = design call in `docs/design/DESIGN.md` or `docs/spec/SPEC.md`, waiting for the owner. `superseded by N` = replaced by record N; the body is kept as history.
+Status: `accepted` = picked by the owner on 2026-12-20 or later. `proposed` = waiting for the owner. `superseded by N` = replaced by record N; the body is kept as history.
+
+The records keep their first text. What is true now is in [ARCHITECTURE.md](../ARCHITECTURE.md) and [SPEC.md](../SPEC.md).
+
+Sources: a record may name `DESIGN.md`, `SPEC.md` with a section number, `spikes/`, `results/`, or a report such as `security.md 3.3`. These are files in the archive ([ADR-0043](0043-experiments-and-research-live-outside-the-template.md)): [reports](https://github.com/pasaweez/react-nestjs-boilerplate/tree/d1bdd93b113c8db5e484ad1ee2a850dedfbc58bb/docs/research), [design](https://github.com/pasaweez/react-nestjs-boilerplate/blob/d1bdd93b113c8db5e484ad1ee2a850dedfbc58bb/docs/design/DESIGN.md), [spec](https://github.com/pasaweez/react-nestjs-boilerplate/blob/d1bdd93b113c8db5e484ad1ee2a850dedfbc58bb/docs/spec/SPEC.md), [library comparison](https://github.com/pasaweez/react-nestjs-boilerplate/blob/d1bdd93b113c8db5e484ad1ee2a850dedfbc58bb/docs/WHY.md), [spikes](https://github.com/pasaweez/react-nestjs-boilerplate/tree/d1bdd93b113c8db5e484ad1ee2a850dedfbc58bb/spikes). The timings come from one laptop and a few runs, so read them as a hint.
 
 | # | Decision | Status |
 |---|---|---|
@@ -48,9 +52,10 @@ Status: `accepted` = picked by the owner on 2026-12-20 (decisions.md or plan.md)
 | 0040 | [Domain-agnostic boilerplate with removable examples](0040-domain-agnostic-boilerplate-with-removable-examples.md) | accepted |
 | 0041 | [Service roles: api on SQLite, events on MongoDB](0041-service-roles-api-on-sqlite-events-on-mongodb.md) | accepted |
 | 0042 | [Event outbox in api (SQLite), handed to events through BullMQ](0042-event-outbox-in-api-sqlite-handed-to-events-through-bullmq.md) | accepted |
+| 0043 | [Experiments and research live outside the template](0043-experiments-and-research-live-outside-the-template.md) | accepted |
 
 Amended on 2026-12-24 for one api process, see the last lines of each: 0010, 0017, 0032 and 0036.
 
-Accepted but not built (2026-12-24, `spikes/example-need/README.md`): the adapter of 0010, 0032, and the receiver half of 0018.
+Accepted but not built (2026-12-24): the adapter of 0010, 0032, and the receiver half of 0018.
 
-Count: 39 accepted, 3 superseded (42 records).
+Count: 40 accepted, 3 superseded (43 records).

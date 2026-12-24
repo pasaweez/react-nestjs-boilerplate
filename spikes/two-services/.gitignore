@@ -1,9 +1,0 @@
-node_modules/
-dist/
-.turbo/
-**/src/generated/
-data/
-*.db
-*.db-*
-results/raw/
-.deploy/

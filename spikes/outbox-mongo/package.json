@@ -1,1 +1,0 @@
-{"name":"outbox-mongo","private":true,"type":"module","dependencies":{"@prisma/client":"^6.19.3","prisma":"^6.19.3","standardwebhooks":"^1.4.2"}}

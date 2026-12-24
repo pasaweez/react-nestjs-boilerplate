@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import type { DeliveriesRepository } from './deliveries.repository.ts';
 
 /**
- * One delivery per subscribed endpoint, one insert at a time with no transaction (SPEC 7.4 step 4).
+ * One delivery per subscribed endpoint, one insert at a time with no transaction.
  * A repeat skips the rows that exist and writes the rest. An unknown type or bad data throws: the
  * outbox row is already handed off, so only the job retry and the failed set keep the event (api
  * can ship a type before the worker has it).

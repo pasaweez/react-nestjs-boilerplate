@@ -1,7 +1,0 @@
-deepkit/deepkit-framework	data-ts
-upper/db	data-go
-balderdashy/waterline	data-ts
-loopbackio/loopback-datasource-juggler	data-ts
-feathersjs/feathers	data-ts
-pubkey/rxdb	data-ts
-payloadcms/payload	data-ts

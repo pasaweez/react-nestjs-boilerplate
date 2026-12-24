@@ -96,8 +96,8 @@ export class EndpointsService {
     const endpoint = await this.get(ownerId, id);
     if (!endpoint.active) throw new ConflictException('Endpoint is disabled');
     // Stops a user from flooding their URL and the Delivery collection. 409, because api passes it
-    // on. ponytail: check then insert, so parallel calls can pass together. Use the rate limit of
-    // capability 11 when it lands.
+    // on. ponytail: check then insert, so parallel calls can pass together. Add a rate limit if
+    // that matters.
     if (await this.deliveries.hasPendingTest(endpoint.id))
       throw new ConflictException('A test delivery is still pending');
     const def = eventCatalog['webhook.test'];

@@ -1,6 +1,6 @@
 # react-nestjs-boilerplate
 
-Domain-agnostic NestJS + React boilerplate. Feature examples live in `examples/` folders (`docs/spec/SPEC.md`). Design: `docs/design/DESIGN.md`. Decisions: `docs/adr/`. Spec: `docs/spec/SPEC.md`. Why each library: `docs/WHY.md`.
+Domain-agnostic NestJS + React boilerplate. Read `docs/ARCHITECTURE.md` before you add or move code: it has the flows, the folder tree, where new code goes, and the security limits. What each feature does: `docs/SPEC.md`. Words we use: `docs/CONTEXT.md`. Why: `docs/adr/`.
 
 ## Commands
 
@@ -21,7 +21,7 @@ Domain-agnostic NestJS + React boilerplate. Feature examples live in `examples/`
 
 ## Where new code goes
 
-Follow `docs/design/DESIGN.md` section 7 ("Folder tree" and "Where new code goes"). Short form:
+Follow "Where new code goes" in `docs/ARCHITECTURE.md`. Short form:
 
 - Nest code: `apps/<app>/src/<feature>/` with controller, service, repository, prisma-repository, tests. Core api features are registered in `apps/api/src/app.ts`; examples and events features have a module.
 - Shared zod schemas: `packages/schemas/src/` (no Nest imports).
@@ -32,7 +32,7 @@ Follow `docs/design/DESIGN.md` section 7 ("Folder tree" and "Where new code goes
 
 ## Rules
 
-- Only `<feature>.prisma-repository.ts` imports Prisma. Exceptions: `apps/api/src/db/db.ts` (the SQLite guard) and `apps/api/src/auth/` (Better Auth's adapter).
+- Only `<feature>.prisma-repository.ts` imports Prisma. Exceptions: `apps/api/src/db/db.ts` (the SQLite guard) and `apps/api/src/auth/` (Better Auth's adapter). No tool checks this rule.
 - Only `src/config.ts` reads `process.env`. Exceptions: `src/examples/<example>/*.config.ts` (it goes away with the example), `prisma.config.ts` (read by the Prisma CLI) and test helpers (`*.test.ts`, `src/testing.ts`, `scripts/test/`, `apps/web/e2e/`).
 - Every route is private unless marked `@Public()`.
 - No container opens another container's database.
