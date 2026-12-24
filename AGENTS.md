@@ -4,12 +4,11 @@ Domain-agnostic NestJS + React boilerplate. Read `docs/ARCHITECTURE.md` before y
 
 ## How to work
 
-1. Find the nearest example and copy its shape. `apps/api/src/examples/tasks/` has every part of a feature, and its `README.md` lists the files.
-2. Put the code where "Where new code goes" says, and write the tests with it.
-3. Run the tests of one app while you work, for example `pnpm --filter @repo/api test src/<feature>`.
-4. Run `pnpm check` before you say you are done. It must exit with 0. It runs typecheck, unit tests, API document check, lint and format check, and prints only failures.
-5. A page changed: also run `pnpm test:e2e`. Events, webhooks, mcp or internal routes changed: also run `pnpm test:repo`.
-6. Update `docs/` when a rule or a flow changes. In your report, name the checks you ran and the ones you skipped.
+1. Put the code where "Where new code goes" says, and write the tests with it. For the shape of a feature, look at `apps/api/src/examples/tasks/`: its `README.md` lists the files. A core feature has no module file, and its table has a relation to `User`.
+2. Run the tests of one app while you work, for example `pnpm --filter @repo/api test src/<feature>`.
+3. Run `pnpm check` before you say you are done. It must exit with 0. It runs typecheck, unit tests, API document check, lint and format check.
+4. A page or auth changed: also run `pnpm test:e2e`. Events, webhooks, mcp or internal routes changed: also run `pnpm test:repo`.
+5. Update `docs/` when a rule or a flow changes. In your report, name the checks you ran and the ones you skipped.
 
 ## Commands
 

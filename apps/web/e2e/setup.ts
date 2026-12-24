@@ -40,7 +40,8 @@ function dockerRuns() {
 }
 
 export default async function setup() {
-  if (!dockerRuns()) {
+  // In CI a missing Docker must fail, not skip: `startMongo` throws.
+  if (!process.env.CI && !dockerRuns()) {
     process.env.E2E_NO_EVENTS = '1';
     console.warn('Docker is not running: the webhook tests are skipped.');
   }

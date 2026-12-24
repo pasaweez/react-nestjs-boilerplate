@@ -1,5 +1,6 @@
 {
   "$schema": "https://turborepo.com/schema.json",
+  "globalDependencies": ["tsconfig.base.json"],
   "tasks": {
     "generate": {
       "outputs": ["src/generated/**"],
@@ -8,6 +9,19 @@
     "build": { "dependsOn": ["^build", "generate"], "outputs": ["dist/**"] },
     "test": { "dependsOn": ["^build", "generate"] },
     "typecheck": { "dependsOn": ["^build", "generate"] },
+    "@repo/web#typecheck": {
+      "dependsOn": [
+        "^build",
+        "generate",
+        "@repo/api#generate",
+        "@repo/events#generate"
+      ],
+      "cache": false
+    },
+    "@repo/cross-tests#typecheck": {
+      "dependsOn": ["^build", "@repo/api#generate", "@repo/events#generate"],
+      "cache": false
+    },
     "test:e2e": {
       "dependsOn": ["generate", "@repo/api#build", "@repo/events#build"],
       "cache": false
