@@ -20,11 +20,15 @@ FROM build AS server-files
 RUN rm -rf node_modules apps/*/node_modules packages/*/node_modules scripts/test/cross/node_modules \
   && CI=true pnpm install --offline --frozen-lockfile --prod \
     --filter '@repo/api...' --filter '@repo/events...' --filter '@repo/mcp...' \
-  && rm -rf apps/web scripts .turbo apps/*/.turbo
+  && rm -rf apps/web apps/*/.turbo
 
 FROM base AS server
 ENV NODE_ENV=production CHECKPOINT_DISABLE=1
-COPY --from=server-files /app /app
+# By name: the release builds from the git URL, where .dockerignore does not apply.
+COPY --from=server-files /app/LICENSE ./
+COPY --from=server-files /app/node_modules ./node_modules
+COPY --from=server-files /app/packages ./packages
+COPY --from=server-files /app/apps ./apps
 # api keeps its SQLite file here. A new named volume copies this owner.
 RUN mkdir /data && chown node:node /data
 USER node

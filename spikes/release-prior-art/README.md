@@ -4,15 +4,15 @@ Read on 2026-12-24. `python3 survey.py` needs a signed-in `gh`, takes about 45 s
 
 ## Result
 
-**Image names.** 13 of the 41 repos have images for 2 or more parts of the product in their compose files or workflows. Sorted by hand from `result.json`:
+**Image names.** 16 of the 41 repos have images for 2 or more parts of the product in their compose files or workflows. Sorted by hand from `result.json`:
 
 | Form | Count | Repos |
 |---|---|---|
-| `<owner>/<product>-<part>` | 8 | immich, dify, langfuse, plane, karakeep, openstatus, flagsmith, zitadel |
+| `<owner>/<product>-<part>` | 10 | immich, dify, langfuse, plane, karakeep, openstatus, flagsmith, zitadel, lobehub, windmill |
 | `<owner>/<repo>/<part>` | 2 | novu, hatchet |
-| `<owner>/<part>` | 3 | authentik, penpot, trigger.dev |
+| `<owner>/<part>` | 4 | authentik, penpot, trigger.dev, formbricks |
 
-Some mix forms: openstatus also has bare names on Docker Hub, and trigger.dev has one image under the product name.
+Some mix forms: openstatus also has bare names on Docker Hub, and trigger.dev and formbricks have one image under the product name.
 
 **Release candidates.** 12 of 39 repos with releases have an rc tag among their last 60. 5 write `-rc.1` (immich, formbricks, netbird, flux, activepieces) and 7 write `-rc1`. 9 of the 12 mark pre-releases on GitHub. We use `-rc.1`: SemVer compares dot-separated numbers as numbers, so `rc.10` comes after `rc.9`.
 
@@ -34,4 +34,4 @@ We found no formal incident report about an rc that became `latest`, only issues
 ## Limits
 
 - The repos were picked by hand, so the counts are not a sample of GitHub.
-- The script reads at most 25 compose and workflow files per repo and finds names by pattern. It misses names built from variables, so 13 is a lower bound, and it keeps some noise, such as test images.
+- The script reads at most 25 compose and workflow files per repo and finds names by pattern. It misses names built from variables, so 16 is a lower bound, and it keeps some noise, such as test images.

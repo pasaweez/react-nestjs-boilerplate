@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 export VERSION="${TAG#v}"
 repo="${GITHUB_REPOSITORY,,}" # image names are lowercase
 export SERVER_IMAGE="ghcr.io/$repo-server" WEB_IMAGE="ghcr.io/$repo-web"
-digest() { docker buildx imagetools inspect "$1:$VERSION" --format '{{.Manifest.Digest}}'; }
+digest() { docker buildx imagetools inspect "$1:$VERSION" --format '{{printf "%s" .Manifest.Digest}}'; }
 if [[ -n "${DRY_RUN:-}" ]]; then
   digest() { echo 'sha256:dry-run'; }
 else
@@ -36,5 +36,9 @@ notes="$(envsubst '$VERSION $SERVER_IMAGE $SERVER_DIGEST $WEB_IMAGE $WEB_DIGEST'
 if [[ -n "${DRY_RUN:-}" ]]; then
   printf '%s\n' "${options[*]}" "$notes"
 else
+  if gh release view "$TAG" >/dev/null 2>&1; then
+    echo "A release for $TAG exists. Delete the draft first." >&2
+    exit 1
+  fi
   gh release create "$TAG" "${options[@]}" --notes "$notes"
 fi

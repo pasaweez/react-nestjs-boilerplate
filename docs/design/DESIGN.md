@@ -384,7 +384,7 @@ STRIDE letters: S spoofing, T tampering, R repudiation, I information disclosure
 
 ## 12. Decision records
 
-All records are in `docs/adr/`, MADR 4 format. Count on 2026-12-20 (from the `status` lines of the 42 files): 36 accepted, 3 superseded (0001 by 0040, 0025 by 0041, 0033 by 0042), 3 proposed (0037, 0041, 0042). Index: `docs/adr/README.md`.
+All records are in `docs/adr/`, MADR 4 format. Count on 2026-12-24 (from the `status` lines of the 42 files): 39 accepted, 3 superseded (0001 by 0040, 0025 by 0041, 0033 by 0042). Index: `docs/adr/README.md`.
 
 ## 13. Open questions for the owner
 

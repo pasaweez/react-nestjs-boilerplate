@@ -26,7 +26,7 @@ Capability 12 asks for CI that pushes images and a compose stack. The monorepo h
 
 ## Decision Outcome
 
-* Names: `ghcr.io/<owner>/<repo>-<part>`. It is the most common form in the survey (8 of 13).
+* Names: `ghcr.io/<owner>/<repo>-<part>`. It is the most common form in the survey (10 of 16).
 * Images: `server` and `web`. The four Node processes share their code and packages, and compose already picks the command. Immich also runs several roles from one server image.
 * Tags: git tag `vX.Y.Z`, image tag `X.Y.Z`. Final versions also move `X.Y` and `latest`. A release candidate is `X.Y.Z-rc.N`, gets only that tag, and is a GitHub pre-release. No `0` tag.
 * Build: `docker/github-builder`, pinned by commit, on a pushed `v*` tag, for amd64 and arm64.
@@ -52,7 +52,7 @@ The rules and steps are in `docs/RELEASING.md`.
 ### `<repo>/<part>`
 
 * Good, because the parts are grouped under the repo
-* Bad, because it is rarer (2 of 13), and registries such as Docker Hub allow only two levels
+* Bad, because it is rarer (2 of 16), and registries such as Docker Hub allow only two levels
 
 ### `<part>`
 

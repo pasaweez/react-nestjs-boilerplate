@@ -39,12 +39,11 @@ Make an rc first when the release changes the images, the release workflow or a 
    ```
 
 3. Wait for the `release` workflow. It pushes both images for amd64 and arm64, then opens a **draft** release from `.github/release-notes/release.md`, or from `rc.md` for an rc. GitHub adds the list of merged pull requests.
-4. Run the images: `cp .env.example .env && VERSION=0.1.0 docker compose -f compose.yaml -f compose.images.yaml up --wait`
-5. Fill in the draft, delete the empty sections and the comments, and publish it.
+4. The first release only: a new package on ghcr.io can start private. Check with `docker logout ghcr.io` and a pull. If it is private, open the package, then Package settings, Change visibility, Public. GitHub does not let you make it private again.
+5. Run the images: `cp .env.example .env && VERSION=0.1.0 docker compose -f compose.yaml -f compose.images.yaml up --wait`
+6. Fill in the draft, delete the empty sections and the comments, and publish it. Check the list of pull requests: for the first final version GitHub may start it at the rc, so set the previous tag by hand or list the changes yourself.
 
-The first release only: a new package on ghcr.io can start private. Open each package, then Package settings, Change visibility, Public. GitHub does not let you make it private again.
-
-If the workflow fails, run it again. If the code must change, use the next version.
+If the workflow fails, use "Re-run failed jobs", never "Re-run all jobs": that builds again and moves a version tag that is already out. If the code must change, use the next version.
 
 ## In your own copy
 
