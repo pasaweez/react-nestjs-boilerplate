@@ -16,7 +16,33 @@ export function nextStep(data: unknown): 'two-factor' | 'redirect' | 'home' {
 
 export type AuthError = { code?: string; message?: string; status?: number };
 
+const SESSION_ENDED = msg`Your session has ended. Sign in again.`;
+const PASSKEY_CANCELLED = msg`The passkey request was cancelled or timed out.`;
+
+// The codes of Better Auth and its plugins that a user can cause. Others show the server text.
 const MESSAGES: Record<string, MessageDescriptor> = {
+  INVALID_EMAIL_OR_PASSWORD: msg`Invalid email or password`,
+  INVALID_EMAIL: msg`Invalid email`,
+  INVALID_PASSWORD: msg`Invalid password`,
+  PASSWORD_TOO_SHORT: msg`Password too short`,
+  PASSWORD_TOO_LONG: msg`Password too long`,
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: msg`User already exists. Use another email.`,
+  INVALID_CODE: msg`Invalid code`,
+  INVALID_BACKUP_CODE: msg`Invalid backup code`,
+  TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: msg`Too many attempts. Please request a new code.`,
+  ACCOUNT_TEMPORARILY_LOCKED: msg`Too many failed verification attempts. Your account is temporarily locked. Please try again later.`,
+  INVALID_TWO_FACTOR_COOKIE: msg`Your two-factor sign-in has expired. Sign in again.`,
+  UNAUTHORIZED: SESSION_ENDED,
+  UNAUTHORIZED_SESSION: SESSION_ENDED,
+  SESSION_REQUIRED: SESSION_ENDED,
+  // The browser gives one error for a cancel and for a timeout.
+  ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY: PASSKEY_CANCELLED,
+  ERROR_CEREMONY_ABORTED: PASSKEY_CANCELLED,
+  AUTH_CANCELLED: PASSKEY_CANCELLED,
+  ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED: msg`This passkey is already registered.`,
+  PASSKEY_NOT_FOUND: msg`Passkey not found`,
+  AUTHENTICATION_FAILED: msg`Authentication failed`,
+  INVALID_NAME_LENGTH: msg`The name length is either too large or too small.`,
   TOTP_CODE_ALREADY_USED: msg`This code was already used. Wait for the next code.`,
   SESSION_NOT_FRESH: msg`Sign out and sign in again, then retry.`,
   invalid_signature: msg`This sign-in link is not valid or has expired. Start again from your app.`,

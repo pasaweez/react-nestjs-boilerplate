@@ -5,9 +5,10 @@ import {
 import { ConfirmButton } from '../../components/confirm-button.tsx';
 import { QueryState } from '../../components/query-state.tsx';
 import { Trans, useLingui } from '@lingui/react/macro';
+import { formatDate } from '../../lib/date.ts';
 
 export function ConnectedApps() {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const apps = useListConnectedApps();
   const revoke = useRevokeConnectedApp();
 
@@ -27,7 +28,7 @@ export function ConnectedApps() {
               <span className="flex-1 break-words">
                 {name}
                 <span className="block text-muted-foreground">
-                  {t`Scopes: ${{ scopes: scopes.join(', ') }}. Granted ${{ date: new Date(grantedAt).toLocaleDateString() }}.`}
+                  {t`Scopes: ${{ scopes: scopes.join(', ') }}. Granted ${{ date: formatDate(grantedAt, i18n.locale) }}.`}
                 </span>
               </span>
               <ConfirmButton

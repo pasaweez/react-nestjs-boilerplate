@@ -23,7 +23,7 @@ A full-stack TypeScript monorepo with sign-in, webhooks, background jobs, live u
 - **Shared types.** The API and the web app use the same zod schemas. The build generates TanStack Query hooks from the OpenAPI document, and CI fails when that document is out of date.
 - **Outgoing webhooks.** A worker signs each event with [Standard Webhooks](https://www.standardwebhooks.com), retries failed deliveries and keeps a log. An outbox saves the event in the same transaction as the data.
 - **Background jobs.** BullMQ runs queues and timed jobs on Redis.
-- **Ready for more languages.** The text of the web app is in a [Lingui](https://lingui.dev) message catalog. The template has English only.
+- **Ready for more languages.** The web app has English and Thai, with [Lingui](https://lingui.dev) message catalogs and a language switch. The Thai text has not been reviewed by a person.
 - **Live updates.** Socket.IO sends each event only to the user it belongs to.
 - **MCP server.** AI agents sign in with OAuth or an API key and call your tools.
 - **Tests.** CI runs unit, cross-service and browser tests on every pull request.
@@ -168,9 +168,20 @@ Before the first browser test, run `pnpm --filter @repo/web exec playwright inst
 
 ### Add a language
 
-1. Add its code to `locales` in `apps/web/lingui.config.ts`.
-2. Run `pnpm --filter @repo/web run i18n:extract`, then translate the new file in `apps/web/src/locales/`.
-3. Choose which catalog to load: `apps/web/src/i18n.ts` and its call in `apps/web/src/main.tsx` load `en` only. The app does not detect the browser language and has no language switch. Set `lang` in `apps/web/index.html` to match.
+1. Add its code to `locales` in `apps/web/lingui.config.ts` and in `apps/web/src/i18n.ts`.
+2. Add its name, in that language, to `NAMES` in `apps/web/src/components/language-switcher.tsx`.
+3. Run `pnpm --filter @repo/web run i18n:extract`, then translate the new file in `apps/web/src/locales/`.
+
+### Use one language only
+
+To keep English only:
+
+1. Delete `apps/web/src/locales/th.po`, `apps/web/src/components/language-switcher.tsx` and `apps/web/e2e/language.spec.ts`.
+2. Remove `<LanguageSwitcher />` and its import from `apps/web/src/features/layout/layout.tsx` and `apps/web/src/features/auth/auth-page.tsx`.
+3. Remove `'th'` from `locales` in `apps/web/lingui.config.ts` and in `apps/web/src/i18n.ts`, and the cases with `th` from `apps/web/src/i18n.test.ts`.
+4. Run `pnpm --filter @repo/web run i18n:extract`, then `pnpm check`.
+
+To keep another language only, keep `en.po`: English is the source of the texts. Set `locales` in `src/i18n.ts` to your language, make it the fallback in `detectLocale` and `main.tsx`, and delete the switcher as above.
 
 ## Examples
 

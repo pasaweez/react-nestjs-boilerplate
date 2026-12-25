@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link, Outlet, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { LanguageSwitcher } from '../../components/language-switcher.tsx';
 import { webExamples } from '../../examples.ts';
 import { authClient } from '../../lib/auth-client.ts';
 import { unreachable } from '../auth/result.ts';
@@ -29,7 +30,7 @@ export function Layout() {
   return (
     <>
       <header className="flex flex-wrap items-center gap-4 border-b px-4 py-3">
-        <nav className="flex flex-1 flex-wrap gap-4 text-sm">
+        <nav className="flex flex-1 basis-full flex-wrap gap-4 text-sm sm:basis-0">
           <Link to="/">
             <Trans>Home</Trans>
           </Link>
@@ -49,6 +50,7 @@ export function Layout() {
           ))}
         </nav>
         <output className="text-sm text-destructive">{error}</output>
+        <LanguageSwitcher />
         <Button variant="outline" size="sm" onClick={() => void signOut()}>
           <Trans>Sign out</Trans>
         </Button>

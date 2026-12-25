@@ -7,8 +7,10 @@ import { parseConfig } from '../../api/src/config.ts';
 import { compose } from './compose.ts';
 import { API, COMPOSE, PASSWORD, REDIRECT } from './env.ts';
 
-export async function noSeriousAxeIssue(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
+export async function noSeriousAxeIssue(page: Page, skip: string[] = []) {
+  const { violations } = await new AxeBuilder({ page })
+    .disableRules(skip)
+    .analyze();
   expect(
     violations
       .filter((v) => v.impact === 'serious' || v.impact === 'critical')

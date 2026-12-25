@@ -28,11 +28,11 @@ const gone = (error: unknown) =>
 const explain = (error: unknown) =>
   gone(error) ? new Error(i18n._(GONE)) : (error as Error);
 
-const formatDue = (dueAt: string) =>
-  new Date(dueAt).toLocaleString(undefined, {
+const formatDue = (dueAt: string, locale: string) =>
+  new Date(dueAt).toLocaleString(locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
-    // Matches the date input, also in a Thai browser.
+    // Matches the date input, also in Thai.
     calendar: 'gregory',
   });
 
@@ -40,7 +40,7 @@ const formatDue = (dueAt: string) =>
 type Left = { id: string; status?: TaskStatus };
 
 export function Tasks() {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   // A reload that a live event asked for has no user to press a button, so it tries again.
   const tasks = useListTasks({
     query: {
@@ -138,7 +138,7 @@ export function Tasks() {
             dueAt &&
             reminded.includes(`${id} ${dueAt}`) && (
               <span key={id} className="block wrap-anywhere">
-                {t`Reminder: ${title} is due ${{ date: formatDue(dueAt) }}.`}
+                {t`Reminder: ${title} is due ${{ date: formatDue(dueAt, i18n.locale) }}.`}
               </span>
             ),
         )}
@@ -189,7 +189,7 @@ function Row({
   editing: boolean;
   onEditing: (on: boolean) => void;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const { id, title, status, dueAt } = task;
   const save = useUpdateTask();
   // Pending until the new list is here, so the select does not flick back.
@@ -251,7 +251,7 @@ function Row({
         <p className="wrap-anywhere">{title}</p>
         {dueAt && (
           <p className="text-sm text-muted-foreground">
-            {t`Due ${{ date: formatDue(dueAt) }}`}
+            {t`Due ${{ date: formatDue(dueAt, i18n.locale) }}`}
             {overdue && (
               <strong className="ml-2 text-destructive">
                 <Trans>Overdue</Trans>
