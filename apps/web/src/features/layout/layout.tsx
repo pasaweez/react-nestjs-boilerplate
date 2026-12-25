@@ -49,8 +49,8 @@ export function Layout() {
             </a>
           ))}
         </nav>
-        <output className="text-sm text-destructive">{error}</output>
         <LanguageSwitcher />
+        <output className="text-sm text-destructive">{error}</output>
         <Button variant="outline" size="sm" onClick={() => void signOut()}>
           <Trans>Sign out</Trans>
         </Button>

@@ -25,7 +25,7 @@ msgstr "{date}: {status}, {ms} มิลลิวินาที"
 
 #: src/features/webhooks/deliveries.tsx
 msgid "{eventType}, {date}, attempts: {attempts}"
-msgstr "{eventType}, {date}, ส่งแล้ว {attempts} ครั้ง"
+msgstr "{eventType}, {date}, ลองส่ง {attempts} ครั้ง"
 
 #: src/examples/holidays/holiday-hint.tsx
 msgid "{holiday} is a public holiday in {country}."
@@ -188,7 +188,7 @@ msgstr "ลบ {title} ไหม เมื่อลบแล้วจะกู�
 
 #: src/features/webhooks/webhooks.tsx
 msgid "Delete {url}? Its deliveries are removed too."
-msgstr "ลบ {url} ไหม ประวัติการส่งของ endpoint นี้จะถูกลบด้วย"
+msgstr "ลบ {url} ไหม รายการส่งของ endpoint นี้จะถูกลบด้วย"
 
 #: src/features/webhooks/deliveries.tsx
 msgid "Delivered"
@@ -516,7 +516,7 @@ msgstr "สแกนคิวอาร์โค้ดด้วยแอปยื
 
 #: src/features/security/connected-apps.tsx
 msgid "Scopes: {scopes}. Granted {date}."
-msgstr "ขอบเขตสิทธิ์: {scopes} อนุญาตเมื่อ {date}"
+msgstr "ขอบเขตสิทธิ์: {scopes} · อนุญาตเมื่อ {date}"
 
 #: src/features/layout/layout.tsx
 #: src/routes/_authed/settings/security.tsx
@@ -625,8 +625,8 @@ msgid "The name length is either too large or too small."
 msgstr "ชื่อยาวหรือสั้นเกินไป"
 
 #: src/features/auth/result.ts
-msgid "The passkey request was cancelled or timed out."
-msgstr "คำขอพาสคีย์ถูกยกเลิกหรือหมดเวลา"
+msgid "The passkey request did not finish. Try again."
+msgstr "คำขอพาสคีย์ไม่เสร็จสมบูรณ์ ลองอีกครั้ง"
 
 #: src/features/webhooks/webhooks.tsx
 msgid "There are no events to choose yet. The endpoint gets test deliveries."
@@ -669,12 +669,12 @@ msgid "To do"
 msgstr "ต้องทำ"
 
 #: src/features/auth/result.ts
-msgid "Too many attempts. Please request a new code."
-msgstr "ลองหลายครั้งเกินไป โปรดขอรหัสใหม่"
+msgid "Too many failed verification attempts. Your account is temporarily locked. Please try again later."
+msgstr "ยืนยันไม่สำเร็จหลายครั้งเกินไป บัญชีของคุณถูกล็อกชั่วคราว ลองอีกครั้งภายหลัง"
 
 #: src/features/auth/result.ts
-msgid "Too many failed verification attempts. Your account is temporarily locked. Please try again later."
-msgstr "ยืนยันไม่สำเร็จหลายครั้งเกินไป บัญชีของคุณถูกล็อกชั่วคราว โปรดลองอีกครั้งภายหลัง"
+msgid "Too many wrong codes. Sign in again."
+msgstr "กรอกรหัสผิดหลายครั้งเกินไป เข้าสู่ระบบอีกครั้ง"
 
 #: src/features/security/two-factor.tsx
 msgid "Turn off"
@@ -707,7 +707,7 @@ msgstr "ใช้แอปยืนยันตัวตน"
 
 #: src/features/auth/result.ts
 msgid "User already exists. Use another email."
-msgstr "มีผู้ใช้นี้อยู่แล้ว โปรดใช้อีเมลอื่น"
+msgstr "มีผู้ใช้นี้อยู่แล้ว ใช้อีเมลอื่น"
 
 #: src/routes/_authed/index.tsx
 msgid "User id"
@@ -752,8 +752,8 @@ msgstr "คีย์ API ใหม่ของคุณ"
 
 #: src/features/auth/result.ts
 msgid "Your session has ended. Sign in again."
-msgstr "เซสชันสิ้นสุดแล้ว โปรดเข้าสู่ระบบอีกครั้ง"
+msgstr "เซสชันสิ้นสุดแล้ว เข้าสู่ระบบอีกครั้ง"
 
 #: src/features/auth/result.ts
 msgid "Your two-factor sign-in has expired. Sign in again."
-msgstr "การยืนยันตัวตนแบบสองปัจจัยหมดเวลา โปรดเข้าสู่ระบบอีกครั้ง"
+msgstr "การยืนยันตัวตนแบบสองปัจจัยหมดเวลา เข้าสู่ระบบอีกครั้ง"

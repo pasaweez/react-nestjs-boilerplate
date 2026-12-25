@@ -12,9 +12,7 @@ export function AuthPage({
 }) {
   return (
     <main className="mx-auto w-full max-w-sm px-4 py-12">
-      <div className="mb-4 flex justify-end">
-        <LanguageSwitcher />
-      </div>
+      <LanguageSwitcher className="mb-4 justify-end" />
       <Card>
         <CardContent className="flex flex-col gap-4">
           <h1 className="text-xl font-semibold">{title}</h1>

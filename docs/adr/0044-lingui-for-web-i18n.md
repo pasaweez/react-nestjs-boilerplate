@@ -46,6 +46,7 @@ Chosen option: "Lingui", with English and Thai.
 
 * Good, because every text has one place to translate
 * Bad, because every new text also needs a Thai translation, or `pnpm check` and the build fail. The Thai text has not been reviewed by a person
+* Bad, because a switch that cannot load its catalog changes nothing and shows no message
 * Bad, because a text already held in the page (a form error, "Copied.") keeps the old language until the next action
 * Bad, because `/v1` errors, event summaries and holiday names stay English. So do Better Auth errors with no code (too many requests) or with a general code (an email that the server refuses at sign-up)
 * Bad, because a new or changed text needs `pnpm --filter @repo/web run i18n:extract`
@@ -75,7 +76,7 @@ Against this decision:
 * [TanStack Router](https://tanstack.com/router/latest/docs/guide/internationalization-i18n) leads with the language in the URL, and [Google](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites) asks for one URL per language on public pages. This app has no public pages.
 * [USWDS](https://designsystem.digital.gov/patterns/select-a-language/two-languages/) warns against redirects by the browser language. We do not redirect.
 * A pull-down grows better if a project adds many languages.
-* The saved choice and consent: [WP29 Opinion 04/2012](https://prod.iapp.org/media/pdf/resource_center/wp194_Cookie-Consent-Exemption_06-2012.pdf) exempts session or short-term storage of a language choice, and longer storage with a clear notice. Thailand's [DGA standard 3.0](https://standard.dga.or.th/wp-content/uploads/2023/09/%E0%B8%A1%E0%B8%AA%E0%B8%9E%E0%B8%A3.-11-2566-%E0%B8%A7%E0%B9%88%E0%B8%B2%E0%B8%94%E0%B9%89%E0%B8%A7%E0%B8%A2%E0%B8%A1%E0%B8%B2%E0%B8%95%E0%B8%A3%E0%B8%90%E0%B8%B2%E0%B8%99%E0%B9%80%E0%B8%A7%E0%B9%87%E0%B8%9A%E0%B9%84%E0%B8%8B%E0%B8%95%E0%B9%8C%E0%B8%A0%E0%B8%B2%E0%B8%84%E0%B8%A3%E0%B8%B1%E0%B8%90-%E0%B9%80%E0%B8%A7%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%8A%E0%B8%B1%E0%B8%99-3.0.pdf) asks government sites for consent first. A project with such users must check. This is not legal advice.
+* The saved choice and consent: [WP29 Opinion 04/2012](https://ec.europa.eu/justice/article-29/documentation/opinion-recommendation/files/2012/wp194_en.pdf), section 3.6, exempts only session or short-term storage of a language choice. For longer storage it accepts a clear notice beside the control as consent. The template has no such notice. Thailand's [DGA standard 3.0](https://standard.dga.or.th/wp-content/uploads/2023/09/%E0%B8%A1%E0%B8%AA%E0%B8%9E%E0%B8%A3.-11-2566-%E0%B8%A7%E0%B9%88%E0%B8%B2%E0%B8%94%E0%B9%89%E0%B8%A7%E0%B8%A2%E0%B8%A1%E0%B8%B2%E0%B8%95%E0%B8%A3%E0%B8%90%E0%B8%B2%E0%B8%99%E0%B9%80%E0%B8%A7%E0%B9%87%E0%B8%9A%E0%B9%84%E0%B8%8B%E0%B8%95%E0%B9%8C%E0%B8%A0%E0%B8%B2%E0%B8%84%E0%B8%A3%E0%B8%B1%E0%B8%90-%E0%B9%80%E0%B8%A7%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%8A%E0%B8%B1%E0%B8%99-3.0.pdf) asks government sites for consent first. A project with such users must check. This is not legal advice.
 
 Other facts:
 

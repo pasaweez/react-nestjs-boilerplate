@@ -625,8 +625,8 @@ msgid "The name length is either too large or too small."
 msgstr "The name length is either too large or too small."
 
 #: src/features/auth/result.ts
-msgid "The passkey request was cancelled or timed out."
-msgstr "The passkey request was cancelled or timed out."
+msgid "The passkey request did not finish. Try again."
+msgstr "The passkey request did not finish. Try again."
 
 #: src/features/webhooks/webhooks.tsx
 msgid "There are no events to choose yet. The endpoint gets test deliveries."
@@ -669,12 +669,12 @@ msgid "To do"
 msgstr "To do"
 
 #: src/features/auth/result.ts
-msgid "Too many attempts. Please request a new code."
-msgstr "Too many attempts. Please request a new code."
-
-#: src/features/auth/result.ts
 msgid "Too many failed verification attempts. Your account is temporarily locked. Please try again later."
 msgstr "Too many failed verification attempts. Your account is temporarily locked. Please try again later."
+
+#: src/features/auth/result.ts
+msgid "Too many wrong codes. Sign in again."
+msgstr "Too many wrong codes. Sign in again."
 
 #: src/features/security/two-factor.tsx
 msgid "Turn off"

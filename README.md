@@ -76,7 +76,7 @@ Every [release](https://github.com/pasaweez/react-nestjs-boilerplate/releases) h
 
 ```sh
 cp .env.example .env
-VERSION=0.2.0 docker compose -f compose.yaml -f compose.images.yaml up --wait
+VERSION=0.3.0 docker compose -f compose.yaml -f compose.images.yaml up --wait
 ```
 
 </details>
@@ -172,16 +172,12 @@ Before the first browser test, run `pnpm --filter @repo/web exec playwright inst
 2. Add its name, in that language, to `NAMES` in `apps/web/src/components/language-switcher.tsx`.
 3. Run `pnpm --filter @repo/web run i18n:extract`, then translate the new file in `apps/web/src/locales/`.
 
-### Use one language only
-
-To keep English only:
+### Keep English only
 
 1. Delete `apps/web/src/locales/th.po`, `apps/web/src/components/language-switcher.tsx` and `apps/web/e2e/language.spec.ts`.
 2. Remove `<LanguageSwitcher />` and its import from `apps/web/src/features/layout/layout.tsx` and `apps/web/src/features/auth/auth-page.tsx`.
 3. Remove `'th'` from `locales` in `apps/web/lingui.config.ts` and in `apps/web/src/i18n.ts`, and the cases with `th` from `apps/web/src/i18n.test.ts`.
 4. Run `pnpm --filter @repo/web run i18n:extract`, then `pnpm check`.
-
-To keep another language only, keep `en.po`: English is the source of the texts. Set `locales` in `src/i18n.ts` to your language, make it the fallback in `detectLocale` and `main.tsx`, and delete the switcher as above.
 
 ## Examples
 
