@@ -108,6 +108,10 @@ msgstr "API request failed with status {status}"
 msgid "Authentication code"
 msgstr "Authentication code"
 
+#: src/features/auth/result.ts
+msgid "Authentication failed"
+msgstr "Authentication failed"
+
 #: src/features/auth/sign-in.tsx
 msgid "Backup code"
 msgstr "Backup code"
@@ -322,6 +326,26 @@ msgstr "Hide password"
 msgid "Home"
 msgstr "Home"
 
+#: src/features/auth/result.ts
+msgid "Invalid backup code"
+msgstr "Invalid backup code"
+
+#: src/features/auth/result.ts
+msgid "Invalid code"
+msgstr "Invalid code"
+
+#: src/features/auth/result.ts
+msgid "Invalid email"
+msgstr "Invalid email"
+
+#: src/features/auth/result.ts
+msgid "Invalid email or password"
+msgstr "Invalid email or password"
+
+#: src/features/auth/result.ts
+msgid "Invalid password"
+msgstr "Invalid password"
+
 #: src/features/consent/describe.ts
 msgid "Keep access after you sign out. Access continues until you revoke it, or until the app does not refresh it for 30 days."
 msgstr "Keep access after you sign out. Access continues until you revoke it, or until the app does not refresh it for 30 days."
@@ -329,6 +353,10 @@ msgstr "Keep access after you sign out. Access continues until you revoke it, or
 #: src/features/api-keys/api-keys.tsx
 msgid "Key"
 msgstr "Key"
+
+#: src/components/language-switcher.tsx
+msgid "Language"
+msgstr "Language"
 
 #: src/features/api-keys/api-keys.tsx
 msgid "Last used"
@@ -411,6 +439,10 @@ msgstr "Passkey"
 msgid "Passkey added."
 msgstr "Passkey added."
 
+#: src/features/auth/result.ts
+msgid "Passkey not found"
+msgstr "Passkey not found"
+
 #: src/features/security/passkeys.tsx
 msgid "Passkey removed."
 msgstr "Passkey removed."
@@ -424,6 +456,14 @@ msgstr "Passkeys"
 #: src/features/security/two-factor.tsx
 msgid "Password"
 msgstr "Password"
+
+#: src/features/auth/result.ts
+msgid "Password too long"
+msgstr "Password too long"
+
+#: src/features/auth/result.ts
+msgid "Password too short"
+msgstr "Password too short"
 
 #: src/features/webhooks/deliveries.tsx
 msgid "Pending"
@@ -580,6 +620,14 @@ msgstr "Test deliveries only"
 msgid "Test delivery queued."
 msgstr "Test delivery queued."
 
+#: src/features/auth/result.ts
+msgid "The name length is either too large or too small."
+msgstr "The name length is either too large or too small."
+
+#: src/features/auth/result.ts
+msgid "The passkey request did not finish. Try again."
+msgstr "The passkey request did not finish. Try again."
+
 #: src/features/webhooks/webhooks.tsx
 msgid "There are no events to choose yet. The endpoint gets test deliveries."
 msgstr "There are no events to choose yet. The endpoint gets test deliveries."
@@ -595,6 +643,10 @@ msgstr "This app will be able to:"
 #: src/features/auth/result.ts
 msgid "This code was already used. Wait for the next code."
 msgstr "This code was already used. Wait for the next code."
+
+#: src/features/auth/result.ts
+msgid "This passkey is already registered."
+msgstr "This passkey is already registered."
 
 #: src/features/auth/result.ts
 msgid "This sign-in link is not valid or has expired. Start again from your app."
@@ -615,6 +667,14 @@ msgstr "Title"
 #: src/examples/tasks/tasks.tsx
 msgid "To do"
 msgstr "To do"
+
+#: src/features/auth/result.ts
+msgid "Too many failed verification attempts. Your account is temporarily locked. Please try again later."
+msgstr "Too many failed verification attempts. Your account is temporarily locked. Please try again later."
+
+#: src/features/auth/result.ts
+msgid "Too many wrong codes. Sign in again."
+msgstr "Too many wrong codes. Sign in again."
 
 #: src/features/security/two-factor.tsx
 msgid "Turn off"
@@ -644,6 +704,10 @@ msgstr "Use the MCP tools as you. They may read and change your data."
 #: src/features/auth/sign-in.tsx
 msgid "Use your authenticator app"
 msgstr "Use your authenticator app"
+
+#: src/features/auth/result.ts
+msgid "User already exists. Use another email."
+msgstr "User already exists. Use another email."
 
 #: src/routes/_authed/index.tsx
 msgid "User id"
@@ -685,3 +749,11 @@ msgstr "Your API keys"
 #: src/features/api-keys/api-keys.tsx
 msgid "Your new API key"
 msgstr "Your new API key"
+
+#: src/features/auth/result.ts
+msgid "Your session has ended. Sign in again."
+msgstr "Your session has ended. Sign in again."
+
+#: src/features/auth/result.ts
+msgid "Your two-factor sign-in has expired. Sign in again."
+msgstr "Your two-factor sign-in has expired. Sign in again."

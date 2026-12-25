@@ -6,15 +6,15 @@ import {
 import { useListHolidays } from '../../api/gen/api.ts';
 import { useLingui } from '@lingui/react/macro';
 
-const countryName = (code: string) =>
-  new Intl.DisplayNames(['en'], { type: 'region' }).of(code) ?? code;
+const countryName = (code: string, locale: string) =>
+  new Intl.DisplayNames([locale], { type: 'region' }).of(code) ?? code;
 
 /**
  * Says when `date` (yyyy-mm-dd, or empty) is a public holiday. A native date input cannot mark
  * days. Only a hint: while the list is loading or unavailable it shows nothing.
  */
 export function HolidayHint({ date }: { date: string }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const year = Number(date.slice(0, 4));
   const { data } = useListHolidays(
     { year },
@@ -34,7 +34,7 @@ export function HolidayHint({ date }: { date: string }) {
       {data && holiday && (
         <>
           <span className="text-sm">
-            {t`${{ holiday: holiday.name }} is a public holiday in ${{ country: countryName(data.country) }}.`}
+            {t`${{ holiday: holiday.name }} is a public holiday in ${{ country: countryName(data.country, i18n.locale) }}.`}
           </span>
           <span className="text-muted-foreground">
             {HOLIDAYS_NOTICE}{' '}

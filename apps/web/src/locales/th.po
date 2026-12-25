@@ -1,0 +1,759 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-25 15:54+0700\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: th\n"
+
+#: src/features/consent/consent.tsx
+msgid "{app} wants to access your account"
+msgstr "{app} ขอเข้าถึงบัญชีของคุณ"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "{count} of {max} endpoints."
+msgstr "ใช้ไป {count} จาก {max} endpoint"
+
+#: src/features/webhooks/deliveries.tsx
+msgid "{date}: {status}, {error}, {ms} ms"
+msgstr "{date}: {status}, {error}, {ms} มิลลิวินาที"
+
+#: src/features/webhooks/deliveries.tsx
+msgid "{date}: {status}, {ms} ms"
+msgstr "{date}: {status}, {ms} มิลลิวินาที"
+
+#: src/features/webhooks/deliveries.tsx
+msgid "{eventType}, {date}, attempts: {attempts}"
+msgstr "{eventType}, {date}, ลองส่ง {attempts} ครั้ง"
+
+#: src/examples/holidays/holiday-hint.tsx
+msgid "{holiday} is a public holiday in {country}."
+msgstr "{holiday} เป็นวันหยุดราชการใน{country}"
+
+#: src/components/confirm-button.tsx
+msgid "{label} {name}"
+msgstr "{label} {name}"
+
+#: src/features/auth/auth-form.tsx
+msgid "{label} must be at least {minLength, plural, one {# character} other {# characters}}"
+msgstr "{label}ต้องมีอย่างน้อย {minLength, plural, other {# ตัวอักษร}}"
+
+#: src/features/security/passkeys.tsx
+msgid "{shownName}, added {date}"
+msgstr "{shownName} เพิ่มเมื่อ {date}"
+
+#: src/examples/tasks/tasks.tsx
+msgid "{title} moved to {nextName}."
+msgstr "ย้าย {title} ไปที่ “{nextName}” แล้ว"
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Actions"
+msgstr "การดำเนินการ"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Active"
+msgstr "ใช้งานอยู่"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Add"
+msgstr "เพิ่ม"
+
+#: src/features/security/passkeys.tsx
+msgid "Add a passkey"
+msgstr "เพิ่มพาสคีย์"
+
+#: src/examples/tasks/task-form.tsx
+msgid "Add a task"
+msgstr "เพิ่มงาน"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Add endpoint"
+msgstr "เพิ่ม endpoint"
+
+#: src/features/security/passkeys.tsx
+msgid "Added {date}"
+msgstr "เพิ่มเมื่อ {date}"
+
+#: src/features/consent/consent.tsx
+msgid "Allow"
+msgstr "อนุญาต"
+
+#: src/features/auth/sign-up.tsx
+msgid "Already have an account? <0>Sign in</0>"
+msgstr "มีบัญชีอยู่แล้วใช่ไหม <0>เข้าสู่ระบบ</0>"
+
+#: src/features/security/two-factor.tsx
+msgid "An authenticator app code applies to password sign-in only. Your account has no password."
+msgstr "รหัสจากแอปยืนยันตัวตนใช้กับการเข้าสู่ระบบด้วยรหัสผ่านเท่านั้น บัญชีของคุณไม่มีรหัสผ่าน"
+
+#: src/features/consent/describe.ts
+msgid "an unknown address"
+msgstr "ที่อยู่ที่ไม่รู้จัก"
+
+#: src/features/consent/consent.tsx
+msgid "An unnamed app"
+msgstr "แอปที่ไม่มีชื่อ"
+
+#: src/features/api-keys/api-keys.tsx
+#: src/features/layout/layout.tsx
+msgid "API keys"
+msgstr "คีย์ API"
+
+#: src/api/mutator.ts
+msgid "API request failed with status {status}"
+msgstr "คำขอ API ไม่สำเร็จ สถานะ {status}"
+
+#: src/features/auth/sign-in.tsx
+msgid "Authentication code"
+msgstr "รหัสยืนยันตัวตน"
+
+#: src/features/auth/result.ts
+msgid "Authentication failed"
+msgstr "ยืนยันตัวตนไม่สำเร็จ"
+
+#: src/features/auth/sign-in.tsx
+msgid "Backup code"
+msgstr "รหัสสำรอง"
+
+#: src/features/security/two-factor.tsx
+msgid "Backup codes"
+msgstr "รหัสสำรอง"
+
+#: src/components/confirm-button.tsx
+#: src/examples/tasks/task-form.tsx
+msgid "Cancel"
+msgstr "ยกเลิก"
+
+#: src/features/security/two-factor.tsx
+msgid "Cancel setup"
+msgstr "ยกเลิกการตั้งค่า"
+
+#: src/features/consent/consent.tsx
+msgid "Cannot show this request"
+msgstr "แสดงคำขอนี้ไม่ได้"
+
+#: src/features/security/two-factor.tsx
+msgid "Code from your authenticator app"
+msgstr "รหัสจากแอปยืนยันตัวตน"
+
+#: src/features/security/two-factor.tsx
+msgid "Confirm code"
+msgstr "ยืนยันรหัส"
+
+#: src/features/consent/describe.ts
+msgid "Confirm who you are."
+msgstr "ยืนยันว่าคุณคือใคร"
+
+#: src/features/security/connected-apps.tsx
+msgid "Connected apps"
+msgstr "แอปที่เชื่อมต่อ"
+
+#: src/components/secret-once.tsx
+msgid "Copied."
+msgstr "คัดลอกแล้ว"
+
+#: src/components/secret-once.tsx
+msgid "Copy"
+msgstr "คัดลอก"
+
+#: src/components/secret-once.tsx
+msgid "Copy it now. It will not be shown again."
+msgstr "คัดลอกไว้ตอนนี้ ระบบจะไม่แสดงอีก"
+
+#: src/components/secret-once.tsx
+msgid "Could not copy. Select the text and copy it."
+msgstr "คัดลอกไม่ได้ ให้เลือกข้อความแล้วคัดลอกเอง"
+
+#: src/features/auth/result.ts
+msgid "Could not reach the server. Try again."
+msgstr "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองอีกครั้ง"
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Create API key"
+msgstr "สร้างคีย์ API"
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Created"
+msgstr "สร้างเมื่อ"
+
+#: src/examples/tasks/tasks.tsx
+#: src/features/webhooks/webhooks.tsx
+msgid "Delete"
+msgstr "ลบ"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Delete {title}? This cannot be undone."
+msgstr "ลบ {title} ไหม เมื่อลบแล้วจะกู้คืนไม่ได้"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Delete {url}? Its deliveries are removed too."
+msgstr "ลบ {url} ไหม รายการส่งของ endpoint นี้จะถูกลบด้วย"
+
+#: src/features/webhooks/deliveries.tsx
+msgid "Delivered"
+msgstr "ส่งสำเร็จ"
+
+#: src/features/consent/consent.tsx
+msgid "Deny"
+msgstr "ปฏิเสธ"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Disabled"
+msgstr "ปิดใช้งาน"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Doing"
+msgstr "กำลังทำ"
+
+#: src/features/auth/sign-in.tsx
+msgid "Don't have an account? <0>Sign up</0>"
+msgstr "ยังไม่มีบัญชีใช่ไหม <0>สมัครสมาชิก</0>"
+
+#: src/components/secret-once.tsx
+msgid "Done"
+msgstr "เสร็จสิ้น"
+
+#: src/examples/tasks/tasks.tsx
+msgctxt "task status"
+msgid "Done"
+msgstr "เสร็จแล้ว"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Done ({count})"
+msgstr "เสร็จแล้ว ({count})"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Done tasks"
+msgstr "งานที่เสร็จแล้ว"
+
+#: src/components/secret-once.tsx
+msgid "Download"
+msgstr "ดาวน์โหลด"
+
+#: src/examples/tasks/task-form.tsx
+msgid "Due (optional)"
+msgstr "กำหนดส่ง (ไม่บังคับ)"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Due {date}"
+msgstr "กำหนดส่ง {date}"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Edit"
+msgstr "แก้ไข"
+
+#: src/examples/tasks/task-form.tsx
+#: src/examples/tasks/tasks.tsx
+msgid "Edit {title}"
+msgstr "แก้ไข {title}"
+
+#: src/features/auth/sign-in.tsx
+#: src/features/auth/sign-up.tsx
+#: src/routes/_authed/index.tsx
+msgid "Email"
+msgstr "อีเมล"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Endpoint URL (https)"
+msgstr "URL ของ endpoint (https)"
+
+#: src/features/auth/sign-in.tsx
+msgid "Enter a backup code"
+msgstr "กรอกรหัสสำรอง"
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Enter a name for the key"
+msgstr "กรอกชื่อคีย์"
+
+#: src/features/auth/sign-up.tsx
+msgid "Enter a password"
+msgstr "กรอกรหัสผ่าน"
+
+#: src/examples/tasks/task-form.tsx
+msgid "Enter a title."
+msgstr "กรอกชื่องาน"
+
+#: src/features/auth/auth-form.tsx
+msgid "Enter a valid email address"
+msgstr "กรอกอีเมลให้ถูกต้อง"
+
+#: src/features/auth/sign-in.tsx
+#: src/features/security/two-factor.tsx
+msgid "Enter the code from your authenticator app"
+msgstr "กรอกรหัสจากแอปยืนยันตัวตน"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Enter the URL of your endpoint"
+msgstr "กรอก URL ของ endpoint"
+
+#: src/features/auth/sign-in.tsx
+#: src/features/auth/sign-up.tsx
+msgid "Enter your email address"
+msgstr "กรอกอีเมลของคุณ"
+
+#: src/features/auth/sign-up.tsx
+msgid "Enter your name"
+msgstr "กรอกชื่อของคุณ"
+
+#: src/features/auth/sign-in.tsx
+#: src/features/security/two-factor.tsx
+msgid "Enter your password"
+msgstr "กรอกรหัสผ่านของคุณ"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Events"
+msgstr "เหตุการณ์"
+
+#: src/features/webhooks/deliveries.tsx
+msgid "Failed"
+msgstr "ส่งไม่สำเร็จ"
+
+#: src/features/webhooks/deliveries.tsx
+msgid "Finished deliveries are kept for 30 days by default."
+msgstr "โดยค่าเริ่มต้น ระบบเก็บรายการที่ส่งเสร็จแล้วไว้ 30 วัน"
+
+#: src/features/auth/auth-form.tsx
+msgid "Hide"
+msgstr "ซ่อน"
+
+#: src/features/auth/auth-form.tsx
+msgid "Hide password"
+msgstr "ซ่อนรหัสผ่าน"
+
+#: src/features/layout/layout.tsx
+#: src/routes/_authed/index.tsx
+msgid "Home"
+msgstr "หน้าแรก"
+
+#: src/features/auth/result.ts
+msgid "Invalid backup code"
+msgstr "รหัสสำรองไม่ถูกต้อง"
+
+#: src/features/auth/result.ts
+msgid "Invalid code"
+msgstr "รหัสไม่ถูกต้อง"
+
+#: src/features/auth/result.ts
+msgid "Invalid email"
+msgstr "อีเมลไม่ถูกต้อง"
+
+#: src/features/auth/result.ts
+msgid "Invalid email or password"
+msgstr "อีเมลหรือรหัสผ่านไม่ถูกต้อง"
+
+#: src/features/auth/result.ts
+msgid "Invalid password"
+msgstr "รหัสผ่านไม่ถูกต้อง"
+
+#: src/features/consent/describe.ts
+msgid "Keep access after you sign out. Access continues until you revoke it, or until the app does not refresh it for 30 days."
+msgstr "เข้าถึงต่อได้หลังจากคุณออกจากระบบ จนกว่าคุณจะเพิกถอนสิทธิ์ หรือแอปไม่ได้ต่ออายุสิทธิ์นาน 30 วัน"
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Key"
+msgstr "คีย์"
+
+#: src/components/language-switcher.tsx
+msgid "Language"
+msgstr "ภาษา"
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Last used"
+msgstr "ใช้ล่าสุด"
+
+#: src/features/consent/consent.tsx
+msgid "Loading"
+msgstr "กำลังโหลด"
+
+#: src/components/query-state.tsx
+msgid "Loading..."
+msgstr "กำลังโหลด..."
+
+#: src/features/api-keys/api-keys.tsx
+#: src/features/auth/sign-up.tsx
+msgid "Name"
+msgstr "ชื่อ"
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Never"
+msgstr "ไม่เคย"
+
+#: src/features/api-keys/api-keys.tsx
+msgid "No API keys yet."
+msgstr "ยังไม่มีคีย์ API"
+
+#: src/features/security/connected-apps.tsx
+msgid "No apps have access to your account."
+msgstr "ไม่มีแอปที่เข้าถึงบัญชีของคุณ"
+
+#: src/features/webhooks/deliveries.tsx
+msgid "No attempt yet."
+msgstr "ยังไม่ได้ลองส่ง"
+
+#: src/features/webhooks/deliveries.tsx
+msgid "No deliveries yet. Send a test."
+msgstr "ยังไม่มีรายการส่ง ลองส่งทดสอบได้"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "No endpoints yet."
+msgstr "ยังไม่มี endpoint"
+
+#: src/examples/tasks/tasks.tsx
+msgid "No open tasks."
+msgstr "ไม่มีงานค้าง"
+
+#: src/features/webhooks/deliveries.tsx
+msgid "no response"
+msgstr "ไม่มีการตอบกลับ"
+
+#: src/examples/tasks/tasks.tsx
+msgid "No tasks yet. Add your first task above."
+msgstr "ยังไม่มีงาน เพิ่มงานแรกได้ที่ด้านบน"
+
+#: src/features/security/two-factor.tsx
+msgid "Off"
+msgstr "ปิด"
+
+#: src/features/security/two-factor.tsx
+msgid "On"
+msgstr "เปิด"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Open tasks"
+msgstr "งานที่ยังไม่เสร็จ"
+
+#: src/features/auth/sign-in.tsx
+msgid "or"
+msgstr "หรือ"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Overdue"
+msgstr "เลยกำหนด"
+
+#: src/features/security/passkeys.tsx
+msgid "Passkey"
+msgstr "พาสคีย์"
+
+#: src/features/security/passkeys.tsx
+msgid "Passkey added."
+msgstr "เพิ่มพาสคีย์แล้ว"
+
+#: src/features/auth/result.ts
+msgid "Passkey not found"
+msgstr "ไม่พบพาสคีย์"
+
+#: src/features/security/passkeys.tsx
+msgid "Passkey removed."
+msgstr "นำพาสคีย์ออกแล้ว"
+
+#: src/features/security/passkeys.tsx
+msgid "Passkeys"
+msgstr "พาสคีย์"
+
+#: src/features/auth/sign-in.tsx
+#: src/features/auth/sign-up.tsx
+#: src/features/security/two-factor.tsx
+msgid "Password"
+msgstr "รหัสผ่าน"
+
+#: src/features/auth/result.ts
+msgid "Password too long"
+msgstr "รหัสผ่านยาวเกินไป"
+
+#: src/features/auth/result.ts
+msgid "Password too short"
+msgstr "รหัสผ่านสั้นเกินไป"
+
+#: src/features/webhooks/deliveries.tsx
+msgid "Pending"
+msgstr "รอส่ง"
+
+#: src/features/security/two-factor.tsx
+msgid "QR code for your authenticator app"
+msgstr "คิวอาร์โค้ดสำหรับแอปยืนยันตัวตน"
+
+#: src/features/webhooks/deliveries.tsx
+msgid "Recent deliveries"
+msgstr "รายการส่งล่าสุด"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Reminder: {title} is due {date}."
+msgstr "เตือนความจำ: {title} ครบกำหนด {date}"
+
+#: src/features/security/passkeys.tsx
+msgid "Remove"
+msgstr "นำออก"
+
+#: src/features/security/passkeys.tsx
+msgid "Remove {name}? You can no longer sign in with it."
+msgstr "นำ {name} ออกไหม คุณจะใช้เข้าสู่ระบบไม่ได้อีก"
+
+#: src/features/security/passkeys.tsx
+msgid "Remove this passkey? You can no longer sign in with it."
+msgstr "นำพาสคีย์นี้ออกไหม คุณจะใช้เข้าสู่ระบบไม่ได้อีก"
+
+#: src/features/api-keys/api-keys.tsx
+#: src/features/security/connected-apps.tsx
+msgid "Revoke"
+msgstr "เพิกถอน"
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Revoke {name}? Apps that use this key stop working at once."
+msgstr "เพิกถอน {name} ไหม แอปที่ใช้คีย์นี้จะหยุดทำงานทันที"
+
+#: src/features/security/connected-apps.tsx
+msgid "Revoke access for {name}? It can no longer get new tokens. A token it already has can work for up to 15 more minutes."
+msgstr "เพิกถอนสิทธิ์ของ {name} ไหม แอปจะขอโทเค็นใหม่ไม่ได้อีก แต่โทเค็นที่มีอยู่แล้วอาจใช้ได้ต่ออีกไม่เกิน 15 นาที"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Save"
+msgstr "บันทึก"
+
+#: src/features/security/two-factor.tsx
+msgid "Scan the QR code with your authenticator app, or type the setup key."
+msgstr "สแกนคิวอาร์โค้ดด้วยแอปยืนยันตัวตน หรือพิมพ์คีย์ตั้งค่า"
+
+#: src/features/security/connected-apps.tsx
+msgid "Scopes: {scopes}. Granted {date}."
+msgstr "ขอบเขตสิทธิ์: {scopes} · อนุญาตเมื่อ {date}"
+
+#: src/features/layout/layout.tsx
+#: src/routes/_authed/settings/security.tsx
+msgid "Security"
+msgstr "ความปลอดภัย"
+
+#: src/features/consent/describe.ts
+msgid "See your email address."
+msgstr "ดูอีเมลของคุณ"
+
+#: src/features/consent/describe.ts
+msgid "See your name and profile picture."
+msgstr "ดูชื่อและรูปโปรไฟล์ของคุณ"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Send test"
+msgstr "ส่งทดสอบ"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Send test to {url}"
+msgstr "ส่งทดสอบไปที่ {url}"
+
+#: src/features/security/two-factor.tsx
+msgid "Set up two-factor authentication"
+msgstr "ตั้งค่าการยืนยันตัวตนแบบสองปัจจัย"
+
+#: src/features/security/two-factor.tsx
+msgid "Setup key:"
+msgstr "คีย์ตั้งค่า:"
+
+#: src/features/auth/auth-form.tsx
+msgid "Show"
+msgstr "แสดง"
+
+#: src/features/auth/auth-form.tsx
+msgid "Show password"
+msgstr "แสดงรหัสผ่าน"
+
+#: src/features/auth/sign-in.tsx
+msgid "Sign in"
+msgstr "เข้าสู่ระบบ"
+
+#: src/features/auth/sign-in.tsx
+msgid "Sign in with a passkey"
+msgstr "เข้าสู่ระบบด้วยพาสคีย์"
+
+#: src/features/auth/sign-in.tsx
+msgid "Sign in with OIDC"
+msgstr "เข้าสู่ระบบด้วย OIDC"
+
+#: src/features/layout/layout.tsx
+msgid "Sign out"
+msgstr "ออกจากระบบ"
+
+#: src/features/auth/result.ts
+msgid "Sign out and sign in again, then retry."
+msgstr "ออกจากระบบแล้วเข้าสู่ระบบใหม่ จากนั้นลองอีกครั้ง"
+
+#: src/features/auth/sign-up.tsx
+msgid "Sign up"
+msgstr "สมัครสมาชิก"
+
+#: src/features/auth/sign-in.tsx
+msgid "Sign-in failed ({failed})."
+msgstr "เข้าสู่ระบบไม่สำเร็จ ({failed})"
+
+#: src/features/layout/layout.tsx
+msgid "Sign-out failed. Try again."
+msgstr "ออกจากระบบไม่สำเร็จ ลองอีกครั้ง"
+
+#: src/features/consent/consent.tsx
+msgid "Signed in as {email}"
+msgstr "เข้าสู่ระบบในชื่อ {email}"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Signing secret"
+msgstr "ซีเคร็ตสำหรับลงลายเซ็น"
+
+#: src/main.tsx
+msgid "Something went wrong. Reload the page."
+msgstr "เกิดข้อผิดพลาด โหลดหน้านี้ใหม่"
+
+#: src/features/auth/result.ts
+msgid "Something went wrong. Try again."
+msgstr "เกิดข้อผิดพลาด ลองอีกครั้ง"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Status of {title}"
+msgstr "สถานะของ {title}"
+
+#: src/examples.ts
+#: src/examples/tasks/tasks.tsx
+msgid "Tasks"
+msgstr "งาน"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Test deliveries only"
+msgstr "รับเฉพาะการส่งทดสอบ"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Test delivery queued."
+msgstr "เพิ่มการส่งทดสอบเข้าคิวแล้ว"
+
+#: src/features/auth/result.ts
+msgid "The name length is either too large or too small."
+msgstr "ชื่อยาวหรือสั้นเกินไป"
+
+#: src/features/auth/result.ts
+msgid "The passkey request did not finish. Try again."
+msgstr "คำขอพาสคีย์ไม่เสร็จสมบูรณ์ ลองอีกครั้ง"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "There are no events to choose yet. The endpoint gets test deliveries."
+msgstr "ยังไม่มีเหตุการณ์ให้เลือก endpoint นี้จะได้รับเฉพาะการส่งทดสอบ"
+
+#: src/features/auth/auth-form.tsx
+msgid "There is a problem"
+msgstr "พบปัญหา"
+
+#: src/features/consent/consent.tsx
+msgid "This app will be able to:"
+msgstr "แอปนี้จะทำสิ่งต่อไปนี้ได้:"
+
+#: src/features/auth/result.ts
+msgid "This code was already used. Wait for the next code."
+msgstr "รหัสนี้ใช้ไปแล้ว รอรหัสถัดไป"
+
+#: src/features/auth/result.ts
+msgid "This passkey is already registered."
+msgstr "พาสคีย์นี้ลงทะเบียนไว้แล้ว"
+
+#: src/features/auth/result.ts
+msgid "This sign-in link is not valid or has expired. Start again from your app."
+msgstr "ลิงก์เข้าสู่ระบบนี้ไม่ถูกต้องหรือหมดอายุ เริ่มใหม่จากแอปของคุณ"
+
+#: src/examples/tasks/tasks.tsx
+msgid "This task no longer exists. It was deleted elsewhere."
+msgstr "ไม่มีงานนี้แล้ว งานถูกลบจากที่อื่น"
+
+#: src/examples/tasks/task-form.tsx
+msgid "Time zone: {zone}"
+msgstr "เขตเวลา: {zone}"
+
+#: src/examples/tasks/task-form.tsx
+msgid "Title"
+msgstr "ชื่องาน"
+
+#: src/examples/tasks/tasks.tsx
+msgid "To do"
+msgstr "ต้องทำ"
+
+#: src/features/auth/result.ts
+msgid "Too many failed verification attempts. Your account is temporarily locked. Please try again later."
+msgstr "ยืนยันไม่สำเร็จหลายครั้งเกินไป บัญชีของคุณถูกล็อกชั่วคราว ลองอีกครั้งภายหลัง"
+
+#: src/features/auth/result.ts
+msgid "Too many wrong codes. Sign in again."
+msgstr "กรอกรหัสผิดหลายครั้งเกินไป เข้าสู่ระบบอีกครั้ง"
+
+#: src/features/security/two-factor.tsx
+msgid "Turn off"
+msgstr "ปิดใช้งาน"
+
+#: src/features/security/two-factor.tsx
+msgid "Turn off two-factor authentication? Password sign-in will need no code."
+msgstr "ปิดการยืนยันตัวตนแบบสองปัจจัยไหม การเข้าสู่ระบบด้วยรหัสผ่านจะไม่ต้องใช้รหัสยืนยันอีก"
+
+#: src/features/auth/sign-in.tsx
+#: src/features/security/two-factor.tsx
+msgid "Two-factor authentication"
+msgstr "การยืนยันตัวตนแบบสองปัจจัย"
+
+#: src/features/auth/sign-in.tsx
+msgid "Use a backup code"
+msgstr "ใช้รหัสสำรอง"
+
+#: src/features/consent/describe.ts
+msgid "Use the \"{scope}\" permission."
+msgstr "ใช้สิทธิ์ \"{scope}\""
+
+#: src/features/consent/consent.tsx
+msgid "Use the MCP tools as you. They may read and change your data."
+msgstr "ใช้เครื่องมือ MCP ในนามของคุณ เครื่องมือเหล่านี้อาจอ่านและแก้ไขข้อมูลของคุณ"
+
+#: src/features/auth/sign-in.tsx
+msgid "Use your authenticator app"
+msgstr "ใช้แอปยืนยันตัวตน"
+
+#: src/features/auth/result.ts
+msgid "User already exists. Use another email."
+msgstr "มีผู้ใช้นี้อยู่แล้ว ใช้อีเมลอื่น"
+
+#: src/routes/_authed/index.tsx
+msgid "User id"
+msgstr "รหัสผู้ใช้"
+
+#: src/features/auth/sign-in.tsx
+msgid "Verify"
+msgstr "ยืนยัน"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "We send signed events to your endpoints."
+msgstr "เราส่งเหตุการณ์ที่ลงลายเซ็นแล้วไปยัง endpoint ของคุณ"
+
+#: src/features/layout/layout.tsx
+#: src/features/webhooks/webhooks.tsx
+msgid "Webhooks"
+msgstr "Webhook"
+
+#: src/features/consent/consent.tsx
+msgid "You can revoke access in Settings > Security."
+msgstr "คุณเพิกถอนสิทธิ์ได้ที่หน้าความปลอดภัย"
+
+#: src/features/security/passkeys.tsx
+msgid "You have no passkeys."
+msgstr "คุณยังไม่มีพาสคีย์"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "You have the most endpoints allowed. Delete one to add another."
+msgstr "คุณมี endpoint ครบจำนวนสูงสุดแล้ว ลบออกหนึ่งรายการก่อนเพิ่มใหม่"
+
+#: src/features/consent/consent.tsx
+msgid "You will be sent to {host}."
+msgstr "ระบบจะพาคุณไปที่ {host}"
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Your API keys"
+msgstr "คีย์ API ของคุณ"
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Your new API key"
+msgstr "คีย์ API ใหม่ของคุณ"
+
+#: src/features/auth/result.ts
+msgid "Your session has ended. Sign in again."
+msgstr "เซสชันสิ้นสุดแล้ว เข้าสู่ระบบอีกครั้ง"
+
+#: src/features/auth/result.ts
+msgid "Your two-factor sign-in has expired. Sign in again."
+msgstr "การยืนยันตัวตนแบบสองปัจจัยหมดเวลา เข้าสู่ระบบอีกครั้ง"

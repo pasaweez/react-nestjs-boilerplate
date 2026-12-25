@@ -8,6 +8,7 @@ import { AuthForm, type Field } from '../auth/auth-form.tsx';
 import { authResult } from '../auth/result.ts';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
+import { formatDate, formatDateTime } from '../../lib/date.ts';
 
 const NAME: Field = {
   name: 'name',
@@ -17,7 +18,7 @@ const NAME: Field = {
 };
 
 export function ApiKeys() {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const keys = useQuery({
     queryKey: ['api-keys'],
     queryFn: async () => (await authResult(authClient.apiKey.list())).apiKeys,
@@ -95,11 +96,11 @@ export function ApiKeys() {
                     <code>{k.start}...</code>
                   </td>
                   <td className="pr-3">
-                    {new Date(k.createdAt).toLocaleDateString()}
+                    {formatDate(k.createdAt, i18n.locale)}
                   </td>
                   <td className="pr-3">
                     {k.lastRequest
-                      ? new Date(k.lastRequest).toLocaleString()
+                      ? formatDateTime(k.lastRequest, i18n.locale)
                       : t`Never`}
                   </td>
                   <td>

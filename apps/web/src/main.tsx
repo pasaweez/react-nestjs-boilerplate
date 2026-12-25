@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { loadLocale } from './i18n.ts';
+import { detectLocale, loadLocale, savedLocale } from './i18n.ts';
 import './index.css';
 import { parseSearch, stringifySearch } from './lib/search.ts';
 import { routeTree } from './routeTree.gen.ts';
@@ -34,22 +34,26 @@ declare module '@tanstack/react-router' {
 
 const root = createRoot(document.getElementById('root')!);
 
-loadLocale('en').then(
-  () =>
-    root.render(
-      <StrictMode>
-        <I18nProvider i18n={i18n}>
-          <QueryClientProvider client={queryClient}>
-            <RouterProvider router={router} />
-          </QueryClientProvider>
-        </I18nProvider>
-      </StrictMode>,
-    ),
-  // No catalog, so no Lingui here: plain text instead of a blank page.
-  () =>
-    root.render(
-      <p role="alert" className="p-4">
-        Something went wrong. Reload the page.
-      </p>,
-    ),
-);
+const locale = detectLocale(savedLocale(), navigator.languages);
+
+loadLocale(locale)
+  .catch(() => loadLocale('en'))
+  .then(
+    () =>
+      root.render(
+        <StrictMode>
+          <I18nProvider i18n={i18n}>
+            <QueryClientProvider client={queryClient}>
+              <RouterProvider router={router} />
+            </QueryClientProvider>
+          </I18nProvider>
+        </StrictMode>,
+      ),
+    // No catalog, so no Lingui here: plain text instead of a blank page.
+    () =>
+      root.render(
+        <p role="alert" className="p-4">
+          Something went wrong. Reload the page.
+        </p>,
+      ),
+  );

@@ -112,13 +112,14 @@ Each app and `packages/schemas` also has `src/examples.ts` and an `examples/` fo
 
 **Raw body.** `api` starts with `rawBody: true`. Never set `bodyParser: false`: it turns the raw body off with no error, and Better Auth needs it.
 
-**Messages** (ADR-0044). The web app has one language, English.
+**Messages** (ADR-0044). The web app has two languages, English (the source) and Thai. `src/i18n.ts` picks and loads one.
 
 - In JSX use `<Trans>`. For a string in a component use `t` from `useLingui()`.
 - A sentence with user, server or URL data uses `t`, also in JSX: `<Trans>` reads markup in a value as its own tags.
 - A constant of a module uses `msg`, and the component translates it when it renders.
 - Write one whole sentence for each message, with named values. Do not join pieces.
-- After a new or changed text run `pnpm --filter @repo/web run i18n:extract` and commit the catalog. `pnpm check` fails when you forget.
+- After a new or changed text run `pnpm --filter @repo/web run i18n:extract`, fill the empty `msgstr` in `th.po`, and commit both catalogs. `pnpm check` fails when you forget.
+- A date gets the language of the app: `src/lib/date.ts` with `i18n.locale` from `useLingui()`.
 
 ## API surfaces
 

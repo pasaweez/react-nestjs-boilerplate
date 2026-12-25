@@ -4,6 +4,7 @@ import { Badge } from '../../components/badge.tsx';
 import { QueryState } from '../../components/query-state.tsx';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
+import { formatDateTime } from '../../lib/date.ts';
 
 const STATUS = {
   pending: msg`Pending`,
@@ -19,7 +20,7 @@ export function Deliveries({
   /** A change loads the list again. */
   reload: number;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const deliveries = useListWebhookDeliveries(endpointId, {
     query: {
       // Poll only for a fresh delivery (a test, a first attempt). A retry can
@@ -58,12 +59,12 @@ export function Deliveries({
               <details>
                 <summary className="cursor-pointer">
                   <Badge>{t(STATUS[d.status])}</Badge>{' '}
-                  {t`${{ eventType: d.eventType }}, ${{ date: new Date(d.createdAt).toLocaleString() }}, attempts: ${{ attempts: d.attempts }}`}
+                  {t`${{ eventType: d.eventType }}, ${{ date: formatDateTime(d.createdAt, i18n.locale) }}, attempts: ${{ attempts: d.attempts }}`}
                 </summary>
                 {d.attemptLog.length ? (
                   <ol className="list-decimal pl-6">
                     {d.attemptLog.map(({ at, statusCode, error, ms }) => {
-                      const date = new Date(at).toLocaleString();
+                      const date = formatDateTime(at, i18n.locale);
                       const status = statusCode ?? t`no response`;
                       return (
                         <li key={at}>

@@ -6,9 +6,10 @@ import { QueryState } from '../../components/query-state.tsx';
 import { authClient } from '../../lib/auth-client.ts';
 import { authResult, errorText, unreachable } from '../auth/result.ts';
 import { Trans, useLingui } from '@lingui/react/macro';
+import { formatDate } from '../../lib/date.ts';
 
 export function Passkeys() {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const passkeys = useQuery({
     queryKey: ['passkeys'],
     queryFn: () => authResult(authClient.passkey.listUserPasskeys()),
@@ -39,7 +40,7 @@ export function Passkeys() {
         <ul className="w-full divide-y">
           {passkeys.data.map(({ id, name, createdAt }) => {
             const shownName = name || t`Passkey`;
-            const date = new Date(createdAt).toLocaleDateString();
+            const date = formatDate(createdAt, i18n.locale);
             return (
               <li key={id} className="flex items-center gap-4 py-2 text-sm">
                 <span className="flex-1 break-words">

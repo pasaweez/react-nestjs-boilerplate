@@ -8,5 +8,6 @@ export default defineConfig({
   // A TOTP test may wait for the next 30 s period.
   timeout: 90_000,
   globalSetup: COMPOSE ? './e2e/compose-setup.ts' : './e2e/setup.ts',
-  use: { baseURL: WEB },
+  // The language of the browser. e2e/language.spec.ts sets Thai.
+  use: { baseURL: WEB, locale: 'en-US' },
 });

@@ -63,11 +63,14 @@ The rules the code follows, and the test that proves each one. The ids (K1, E1) 
 
 ### K8. Web text
 
-- The text of the web app is in the message catalog `apps/web/src/locales/en.po`. English is the only language.
-- The catalog loads before the first page shows. If it cannot load, the page shows an error, not a blank page.
-- Text from the API and from `packages/schemas` shows as it is.
+- The web app has English and Thai, in the message catalogs `apps/web/src/locales/`.
+- The first language is the saved choice, else the first browser language that the app has, else English.
+- A button for each language is on the sign-in, sign-up, consent and signed-in pages. It changes the page in place and saves the choice in the browser. `<html lang>` follows it.
+- Dates and country names follow the language. Thai shows Buddhist years, except for task due dates.
+- The catalog loads before the first page shows. If it cannot load, English loads. If that fails, the page shows an error, not a blank page.
+- Common errors from Better Auth show in the language. Text from the API and from `packages/schemas` shows as it is.
 - `pnpm check` fails when the catalog does not match the code.
-- Tests: `apps/web/e2e/` reads the English text.
+- Tests: `apps/web/src/i18n.test.ts` (order of detection), `apps/web/e2e/language.spec.ts` (Thai browser, switch, failed load). The other e2e tests read the English text.
 
 ## Examples
 

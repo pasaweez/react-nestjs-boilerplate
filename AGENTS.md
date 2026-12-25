@@ -21,7 +21,7 @@ Domain-agnostic NestJS + React boilerplate. Read `docs/ARCHITECTURE.md` before y
 - Browser tests: `pnpm test:e2e`. Without Docker it skips the webhook tests. Do not run it beside `pnpm test:repo`: they share containers. Once: `pnpm --filter @repo/web exec playwright install chromium`
 - Run the stack: `cp .env.example .env && docker compose up --wait`
 - Browser tests against compose, as CI runs them: `pnpm test:e2e:compose` (ports 3000, 3001, 5173, 9090 must be free)
-- After a new or changed text in the web app: `pnpm --filter @repo/web run i18n:extract`, then commit `apps/web/src/locales/`.
+- After a new or changed text in the web app: `pnpm --filter @repo/web run i18n:extract`, translate the empty `msgstr` in `apps/web/src/locales/th.po`, then commit `apps/web/src/locales/`.
 - After a change to an api route, a shared schema or a socket event: `pnpm spec:generate`, then commit `apps/api/openapi.json` and `apps/api/asyncapi.yaml`.
 - After a change to `apps/api/prisma/schema/`: `pnpm --filter @repo/api exec prisma migrate dev --name <name>`, then `pnpm --filter @repo/api generate`. `apps/events` has no migrations: `pnpm --filter @repo/events db:push`, then `generate`.
 - Secret scan of the git history (needs Docker): `pnpm secrets:scan`
