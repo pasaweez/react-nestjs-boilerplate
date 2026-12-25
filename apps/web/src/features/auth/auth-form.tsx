@@ -8,16 +8,19 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { i18n, type MessageDescriptor } from '@lingui/core';
+import { plural, t } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 
 export type Field = {
   name: string;
-  label: string;
+  label: MessageDescriptor;
   type?: 'text' | 'email' | 'password';
   autoComplete: string;
   inputMode?: 'numeric';
   minLength?: number;
   /** Error text for an empty value. */
-  required: string;
+  required: MessageDescriptor;
 };
 
 /** An error, at a field when `field` names one. */
@@ -38,7 +41,9 @@ export function ErrorSummary({ errors }: { errors: FormError[] }) {
       tabIndex={-1}
       className="rounded-md border-2 border-destructive p-3 text-sm"
     >
-      <h2 className="font-semibold">There is a problem</h2>
+      <h2 className="font-semibold">
+        <Trans>There is a problem</Trans>
+      </h2>
       <ul>
         {errors.map(({ field, message }) => (
           <li key={`${field}:${message}`}>
@@ -57,11 +62,14 @@ export function ErrorSummary({ errors }: { errors: FormError[] }) {
 }
 
 function check(field: Field, value: string): string | undefined {
-  if (!value) return field.required;
+  if (!value) return i18n._(field.required);
   if (field.type === 'email' && !/^\S+@\S+$/.test(value))
-    return 'Enter a valid email address';
-  if (field.minLength && value.length < field.minLength)
-    return `${field.label} must be at least ${field.minLength} characters`;
+    return t`Enter a valid email address`;
+  const { minLength } = field;
+  if (minLength && value.length < minLength) {
+    const label = i18n._(field.label);
+    return t`${label} must be at least ${plural(minLength, { one: '# character', other: '# characters' })}`;
+  }
 }
 
 export function AuthForm({
@@ -82,6 +90,7 @@ export function AuthForm({
   /** Extra inputs, shown above the button. */
   children?: ReactNode;
 }) {
+  const { t } = useLingui();
   const [errors, setErrors] = useState<FormError[]>(
     initialError ? [{ message: initialError }] : [],
   );
@@ -117,7 +126,7 @@ export function AuthForm({
         const password = field.type === 'password';
         return (
           <div key={field.name} className="grid gap-2">
-            <Label htmlFor={field.name}>{field.label}</Label>
+            <Label htmlFor={field.name}>{t(field.label)}</Label>
             {error && (
               <p
                 id={`${field.name}-error`}
@@ -141,10 +150,10 @@ export function AuthForm({
                   type="button"
                   variant="outline"
                   aria-controls={field.name}
-                  aria-label={shown ? 'Hide password' : 'Show password'}
+                  aria-label={shown ? t`Hide password` : t`Show password`}
                   onClick={() => setShown(!shown)}
                 >
-                  {shown ? 'Hide' : 'Show'}
+                  {shown ? <Trans>Hide</Trans> : <Trans>Show</Trans>}
                 </Button>
               )}
             </div>

@@ -12,18 +12,21 @@ import { ConfirmButton } from '../../components/confirm-button.tsx';
 import { QueryState } from '../../components/query-state.tsx';
 import { TaskForm } from './task-form.tsx';
 import { useTaskEvents } from './use-task-events.ts';
+import { i18n, type MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 
-const STATUS: Record<TaskStatus, string> = {
-  todo: 'To do',
-  doing: 'Doing',
-  done: 'Done',
+const STATUS: Record<TaskStatus, MessageDescriptor> = {
+  todo: msg`To do`,
+  doing: msg`Doing`,
+  done: msg({ message: 'Done', context: 'task status' }),
 };
 
-const GONE = 'This task no longer exists. It was deleted elsewhere.';
+const GONE = msg`This task no longer exists. It was deleted elsewhere.`;
 const gone = (error: unknown) =>
   error instanceof ApiError && error.status === 404;
 const explain = (error: unknown) =>
-  gone(error) ? new Error(GONE) : (error as Error);
+  gone(error) ? new Error(i18n._(GONE)) : (error as Error);
 
 const formatDue = (dueAt: string) =>
   new Date(dueAt).toLocaleString(undefined, {
@@ -37,6 +40,7 @@ const formatDue = (dueAt: string) =>
 type Left = { id: string; status?: TaskStatus };
 
 export function Tasks() {
+  const { t } = useLingui();
   // A reload that a live event asked for has no user to press a button, so it tries again.
   const tasks = useListTasks({
     query: {
@@ -116,10 +120,10 @@ export function Tasks() {
   return (
     <div className="grid gap-6">
       <h1 ref={heading} tabIndex={-1} className="text-xl font-semibold">
-        Tasks
+        <Trans>Tasks</Trans>
       </h1>
       <TaskForm
-        submit="Add"
+        submit={t`Add`}
         onSave={async ({ title, dueAt }) => {
           setNotice('');
           await create.mutateAsync({ data: { title, dueAt } });
@@ -134,29 +138,31 @@ export function Tasks() {
             dueAt &&
             reminded.includes(`${id} ${dueAt}`) && (
               <span key={id} className="block wrap-anywhere">
-                Reminder: {title} is due {formatDue(dueAt)}.
+                {t`Reminder: ${title} is due ${{ date: formatDue(dueAt) }}.`}
               </span>
             ),
         )}
       </output>
       <QueryState
         query={tasks}
-        empty="No tasks yet. Add your first task above."
+        empty={t`No tasks yet. Add your first task above.`}
       />
       {!open.length && !!done.length && (
-        <p className="text-sm">No open tasks.</p>
+        <p className="text-sm">
+          <Trans>No open tasks.</Trans>
+        </p>
       )}
       {!!open.length && (
-        <ul aria-label="Open tasks" className="divide-y">
+        <ul aria-label={t`Open tasks`} className="divide-y">
           {open.map(row)}
         </ul>
       )}
       {!!done.length && (
         <details>
           <summary ref={summary} className="cursor-pointer font-semibold">
-            Done ({done.length})
+            {t`Done (${{ count: done.length }})`}
           </summary>
-          <ul aria-label="Done tasks" className="divide-y">
+          <ul aria-label={t`Done tasks`} className="divide-y">
             {done.map(row)}
           </ul>
         </details>
@@ -183,6 +189,7 @@ function Row({
   editing: boolean;
   onEditing: (on: boolean) => void;
 }) {
+  const { t } = useLingui();
   const { id, title, status, dueAt } = task;
   const save = useUpdateTask();
   // Pending until the new list is here, so the select does not flick back.
@@ -203,11 +210,12 @@ function Row({
       await move.mutateAsync({ id, data: { status: next } });
       if ((next === 'done') === (status === 'done')) return;
       onLeft({ id, status: next });
-      onNotice(`${title} moved to ${STATUS[next]}.`);
+      const nextName = t(STATUS[next]);
+      onNotice(t`${title} moved to ${nextName}.`);
     } catch (error) {
       // Any other failure shows in the row, from `move.error`.
       if (!gone(error)) return;
-      onNotice(GONE);
+      onNotice(t(GONE));
       await onChanged();
       onLeft({ id });
     }
@@ -218,7 +226,7 @@ function Row({
       <li className="py-3">
         <TaskForm
           task={task}
-          submit="Save"
+          submit={t`Save`}
           onCancel={() => onEditing(false)}
           onSave={async (data) => {
             onNotice('');
@@ -243,9 +251,11 @@ function Row({
         <p className="wrap-anywhere">{title}</p>
         {dueAt && (
           <p className="text-sm text-muted-foreground">
-            Due {formatDue(dueAt)}
+            {t`Due ${{ date: formatDue(dueAt) }}`}
             {overdue && (
-              <strong className="ml-2 text-destructive">Overdue</strong>
+              <strong className="ml-2 text-destructive">
+                <Trans>Overdue</Trans>
+              </strong>
             )}
           </p>
         )}
@@ -253,14 +263,14 @@ function Row({
       <div className="flex gap-2">
         <select
           id={`status-${id}`}
-          aria-label={`Status of ${title}`}
+          aria-label={t`Status of ${title}`}
           className="h-8 rounded-md border border-input bg-background px-2 text-sm"
           value={move.isPending ? move.variables.data.status : status}
           onChange={(event) => void setStatus(event.target.value as TaskStatus)}
         >
           {Object.entries(STATUS).map(([value, label]) => (
             <option key={value} value={value}>
-              {label}
+              {t(label)}
             </option>
           ))}
         </select>
@@ -268,15 +278,15 @@ function Row({
           ref={edit}
           variant="outline"
           size="sm"
-          aria-label={`Edit ${title}`}
+          aria-label={t`Edit ${title}`}
           onClick={() => onEditing(true)}
         >
-          Edit
+          <Trans>Edit</Trans>
         </Button>
         <ConfirmButton
-          label="Delete"
+          label={t`Delete`}
           name={title}
-          message={`Delete ${title}? This cannot be undone.`}
+          message={t`Delete ${title}? This cannot be undone.`}
           onConfirm={async () => {
             onNotice('');
             try {
@@ -284,7 +294,7 @@ function Row({
             } catch (error) {
               // Already gone: the same result, so reload the list and say why.
               if (!gone(error)) throw error;
-              onNotice(GONE);
+              onNotice(t(GONE));
             }
             await onChanged();
             onLeft({ id });

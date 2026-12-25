@@ -4,15 +4,22 @@ import {
 } from '../../api/gen/api.ts';
 import { ConfirmButton } from '../../components/confirm-button.tsx';
 import { QueryState } from '../../components/query-state.tsx';
+import { Trans, useLingui } from '@lingui/react/macro';
 
 export function ConnectedApps() {
+  const { t } = useLingui();
   const apps = useListConnectedApps();
   const revoke = useRevokeConnectedApp();
 
   return (
     <section className="grid gap-3">
-      <h2 className="font-semibold">Connected apps</h2>
-      <QueryState query={apps} empty="No apps have access to your account." />
+      <h2 className="font-semibold">
+        <Trans>Connected apps</Trans>
+      </h2>
+      <QueryState
+        query={apps}
+        empty={t`No apps have access to your account.`}
+      />
       {!!apps.data?.length && (
         <ul className="divide-y">
           {apps.data.map(({ id, name, scopes, grantedAt }) => (
@@ -20,14 +27,13 @@ export function ConnectedApps() {
               <span className="flex-1 break-words">
                 {name}
                 <span className="block text-muted-foreground">
-                  Scopes: {scopes.join(', ')}. Granted{' '}
-                  {new Date(grantedAt).toLocaleDateString()}.
+                  {t`Scopes: ${{ scopes: scopes.join(', ') }}. Granted ${{ date: new Date(grantedAt).toLocaleDateString() }}.`}
                 </span>
               </span>
               <ConfirmButton
-                label="Revoke"
+                label={t`Revoke`}
                 name={name}
-                message={`Revoke access for ${name}? It can no longer get new tokens. A token it already has can work for up to 15 more minutes.`}
+                message={t`Revoke access for ${name}? It can no longer get new tokens. A token it already has can work for up to 15 more minutes.`}
                 onConfirm={async () => {
                   await revoke.mutateAsync({ id });
                   await apps.refetch();

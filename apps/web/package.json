@@ -9,12 +9,16 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "i18n:extract": "lingui extract --clean",
+    "i18n:check": "lingui check sync --clean && lingui check missing"
   },
   "dependencies": {
     "@better-auth/api-key": "1.7.31",
     "@better-auth/oauth-provider": "1.7.31",
     "@better-auth/passkey": "1.7.31",
+    "@lingui/core": "6.13.0",
+    "@lingui/react": "6.13.0",
     "@repo/schemas": "workspace:*",
     "@tanstack/react-query": "5.108.9",
     "@tanstack/react-router": "1.171.0",
@@ -29,6 +33,9 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@lingui/cli": "6.13.0",
+    "@lingui/format-po": "6.13.0",
+    "@lingui/vite-plugin": "6.13.0",
     "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/router-plugin": "1.170.1",

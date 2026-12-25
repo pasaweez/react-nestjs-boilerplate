@@ -6,15 +6,18 @@ import { SecretOnce } from '../../components/secret-once.tsx';
 import { authClient } from '../../lib/auth-client.ts';
 import { AuthForm, type Field } from '../auth/auth-form.tsx';
 import { authResult } from '../auth/result.ts';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 
 const NAME: Field = {
   name: 'name',
-  label: 'Name',
+  label: msg`Name`,
   autoComplete: 'off',
-  required: 'Enter a name for the key',
+  required: msg`Enter a name for the key`,
 };
 
 export function ApiKeys() {
+  const { t } = useLingui();
   const keys = useQuery({
     queryKey: ['api-keys'],
     queryFn: async () => (await authResult(authClient.apiKey.list())).apiKeys,
@@ -24,22 +27,26 @@ export function ApiKeys() {
 
   return (
     <div className="grid gap-6">
-      <h1 className="text-xl font-semibold">API keys</h1>
+      <h1 className="text-xl font-semibold">
+        <Trans>API keys</Trans>
+      </h1>
       {created && shown && (
         <SecretOnce
           key={created.id}
-          title="Your new API key"
+          title={t`Your new API key`}
           value={created.key}
           onDone={() => setShown(false)}
         />
       )}
       <section className="grid gap-3">
-        <h2 className="font-semibold">Create API key</h2>
+        <h2 className="font-semibold">
+          <Trans>Create API key</Trans>
+        </h2>
         <AuthForm
           // A new form after each create.
           key={created?.id}
           fields={[NAME]}
-          submit="Create API key"
+          submit={t`Create API key`}
           onSubmit={async ({ name }) => {
             try {
               const data = await authResult(authClient.apiKey.create({ name }));
@@ -52,21 +59,31 @@ export function ApiKeys() {
           }}
         />
       </section>
-      <QueryState query={keys} empty="No API keys yet." />
+      <QueryState query={keys} empty={t`No API keys yet.`} />
       {!!keys.data?.length && (
         // Focusable, so a keyboard can scroll a narrow screen.
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         <div className="overflow-x-auto" tabIndex={0}>
           <table className="w-full text-left text-sm">
-            <caption className="sr-only">Your API keys</caption>
+            <caption className="sr-only">
+              <Trans>Your API keys</Trans>
+            </caption>
             <thead>
               <tr>
-                <th className="py-2 pr-3">Name</th>
-                <th className="pr-3">Key</th>
-                <th className="pr-3">Created</th>
-                <th className="pr-3">Last used</th>
+                <th className="py-2 pr-3">
+                  <Trans>Name</Trans>
+                </th>
+                <th className="pr-3">
+                  <Trans>Key</Trans>
+                </th>
+                <th className="pr-3">
+                  <Trans>Created</Trans>
+                </th>
+                <th className="pr-3">
+                  <Trans>Last used</Trans>
+                </th>
                 <th>
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t`Actions`}</span>
                 </th>
               </tr>
             </thead>
@@ -83,13 +100,13 @@ export function ApiKeys() {
                   <td className="pr-3">
                     {k.lastRequest
                       ? new Date(k.lastRequest).toLocaleString()
-                      : 'Never'}
+                      : t`Never`}
                   </td>
                   <td>
                     <ConfirmButton
-                      label="Revoke"
+                      label={t`Revoke`}
                       name={k.name ?? ''}
-                      message={`Revoke ${k.name}? Apps that use this key stop working at once.`}
+                      message={t`Revoke ${{ name: k.name }}? Apps that use this key stop working at once.`}
                       onConfirm={async () => {
                         await authResult(
                           authClient.apiKey.delete({ keyId: k.id }),

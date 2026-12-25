@@ -1,0 +1,687 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-25 15:39+0700\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/features/consent/consent.tsx
+msgid "{app} wants to access your account"
+msgstr "{app} wants to access your account"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "{count} of {max} endpoints."
+msgstr "{count} of {max} endpoints."
+
+#: src/features/webhooks/deliveries.tsx
+msgid "{date}: {status}, {error}, {ms} ms"
+msgstr "{date}: {status}, {error}, {ms} ms"
+
+#: src/features/webhooks/deliveries.tsx
+msgid "{date}: {status}, {ms} ms"
+msgstr "{date}: {status}, {ms} ms"
+
+#: src/features/webhooks/deliveries.tsx
+msgid "{eventType}, {date}, attempts: {attempts}"
+msgstr "{eventType}, {date}, attempts: {attempts}"
+
+#: src/examples/holidays/holiday-hint.tsx
+msgid "{holiday} is a public holiday in {country}."
+msgstr "{holiday} is a public holiday in {country}."
+
+#: src/components/confirm-button.tsx
+msgid "{label} {name}"
+msgstr "{label} {name}"
+
+#: src/features/auth/auth-form.tsx
+msgid "{label} must be at least {minLength, plural, one {# character} other {# characters}}"
+msgstr "{label} must be at least {minLength, plural, one {# character} other {# characters}}"
+
+#: src/features/security/passkeys.tsx
+msgid "{shownName}, added {date}"
+msgstr "{shownName}, added {date}"
+
+#: src/examples/tasks/tasks.tsx
+msgid "{title} moved to {nextName}."
+msgstr "{title} moved to {nextName}."
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Actions"
+msgstr "Actions"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Active"
+msgstr "Active"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Add"
+msgstr "Add"
+
+#: src/features/security/passkeys.tsx
+msgid "Add a passkey"
+msgstr "Add a passkey"
+
+#: src/examples/tasks/task-form.tsx
+msgid "Add a task"
+msgstr "Add a task"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Add endpoint"
+msgstr "Add endpoint"
+
+#: src/features/security/passkeys.tsx
+msgid "Added {date}"
+msgstr "Added {date}"
+
+#: src/features/consent/consent.tsx
+msgid "Allow"
+msgstr "Allow"
+
+#: src/features/auth/sign-up.tsx
+msgid "Already have an account? <0>Sign in</0>"
+msgstr "Already have an account? <0>Sign in</0>"
+
+#: src/features/security/two-factor.tsx
+msgid "An authenticator app code applies to password sign-in only. Your account has no password."
+msgstr "An authenticator app code applies to password sign-in only. Your account has no password."
+
+#: src/features/consent/describe.ts
+msgid "an unknown address"
+msgstr "an unknown address"
+
+#: src/features/consent/consent.tsx
+msgid "An unnamed app"
+msgstr "An unnamed app"
+
+#: src/features/api-keys/api-keys.tsx
+#: src/features/layout/layout.tsx
+msgid "API keys"
+msgstr "API keys"
+
+#: src/api/mutator.ts
+msgid "API request failed with status {status}"
+msgstr "API request failed with status {status}"
+
+#: src/features/auth/sign-in.tsx
+msgid "Authentication code"
+msgstr "Authentication code"
+
+#: src/features/auth/sign-in.tsx
+msgid "Backup code"
+msgstr "Backup code"
+
+#: src/features/security/two-factor.tsx
+msgid "Backup codes"
+msgstr "Backup codes"
+
+#: src/components/confirm-button.tsx
+#: src/examples/tasks/task-form.tsx
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/features/security/two-factor.tsx
+msgid "Cancel setup"
+msgstr "Cancel setup"
+
+#: src/features/consent/consent.tsx
+msgid "Cannot show this request"
+msgstr "Cannot show this request"
+
+#: src/features/security/two-factor.tsx
+msgid "Code from your authenticator app"
+msgstr "Code from your authenticator app"
+
+#: src/features/security/two-factor.tsx
+msgid "Confirm code"
+msgstr "Confirm code"
+
+#: src/features/consent/describe.ts
+msgid "Confirm who you are."
+msgstr "Confirm who you are."
+
+#: src/features/security/connected-apps.tsx
+msgid "Connected apps"
+msgstr "Connected apps"
+
+#: src/components/secret-once.tsx
+msgid "Copied."
+msgstr "Copied."
+
+#: src/components/secret-once.tsx
+msgid "Copy"
+msgstr "Copy"
+
+#: src/components/secret-once.tsx
+msgid "Copy it now. It will not be shown again."
+msgstr "Copy it now. It will not be shown again."
+
+#: src/components/secret-once.tsx
+msgid "Could not copy. Select the text and copy it."
+msgstr "Could not copy. Select the text and copy it."
+
+#: src/features/auth/result.ts
+msgid "Could not reach the server. Try again."
+msgstr "Could not reach the server. Try again."
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Create API key"
+msgstr "Create API key"
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Created"
+msgstr "Created"
+
+#: src/examples/tasks/tasks.tsx
+#: src/features/webhooks/webhooks.tsx
+msgid "Delete"
+msgstr "Delete"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Delete {title}? This cannot be undone."
+msgstr "Delete {title}? This cannot be undone."
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Delete {url}? Its deliveries are removed too."
+msgstr "Delete {url}? Its deliveries are removed too."
+
+#: src/features/webhooks/deliveries.tsx
+msgid "Delivered"
+msgstr "Delivered"
+
+#: src/features/consent/consent.tsx
+msgid "Deny"
+msgstr "Deny"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Disabled"
+msgstr "Disabled"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Doing"
+msgstr "Doing"
+
+#: src/features/auth/sign-in.tsx
+msgid "Don't have an account? <0>Sign up</0>"
+msgstr "Don't have an account? <0>Sign up</0>"
+
+#: src/components/secret-once.tsx
+msgid "Done"
+msgstr "Done"
+
+#: src/examples/tasks/tasks.tsx
+msgctxt "task status"
+msgid "Done"
+msgstr "Done"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Done ({count})"
+msgstr "Done ({count})"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Done tasks"
+msgstr "Done tasks"
+
+#: src/components/secret-once.tsx
+msgid "Download"
+msgstr "Download"
+
+#: src/examples/tasks/task-form.tsx
+msgid "Due (optional)"
+msgstr "Due (optional)"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Due {date}"
+msgstr "Due {date}"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Edit"
+msgstr "Edit"
+
+#: src/examples/tasks/task-form.tsx
+#: src/examples/tasks/tasks.tsx
+msgid "Edit {title}"
+msgstr "Edit {title}"
+
+#: src/features/auth/sign-in.tsx
+#: src/features/auth/sign-up.tsx
+#: src/routes/_authed/index.tsx
+msgid "Email"
+msgstr "Email"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Endpoint URL (https)"
+msgstr "Endpoint URL (https)"
+
+#: src/features/auth/sign-in.tsx
+msgid "Enter a backup code"
+msgstr "Enter a backup code"
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Enter a name for the key"
+msgstr "Enter a name for the key"
+
+#: src/features/auth/sign-up.tsx
+msgid "Enter a password"
+msgstr "Enter a password"
+
+#: src/examples/tasks/task-form.tsx
+msgid "Enter a title."
+msgstr "Enter a title."
+
+#: src/features/auth/auth-form.tsx
+msgid "Enter a valid email address"
+msgstr "Enter a valid email address"
+
+#: src/features/auth/sign-in.tsx
+#: src/features/security/two-factor.tsx
+msgid "Enter the code from your authenticator app"
+msgstr "Enter the code from your authenticator app"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Enter the URL of your endpoint"
+msgstr "Enter the URL of your endpoint"
+
+#: src/features/auth/sign-in.tsx
+#: src/features/auth/sign-up.tsx
+msgid "Enter your email address"
+msgstr "Enter your email address"
+
+#: src/features/auth/sign-up.tsx
+msgid "Enter your name"
+msgstr "Enter your name"
+
+#: src/features/auth/sign-in.tsx
+#: src/features/security/two-factor.tsx
+msgid "Enter your password"
+msgstr "Enter your password"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Events"
+msgstr "Events"
+
+#: src/features/webhooks/deliveries.tsx
+msgid "Failed"
+msgstr "Failed"
+
+#: src/features/webhooks/deliveries.tsx
+msgid "Finished deliveries are kept for 30 days by default."
+msgstr "Finished deliveries are kept for 30 days by default."
+
+#: src/features/auth/auth-form.tsx
+msgid "Hide"
+msgstr "Hide"
+
+#: src/features/auth/auth-form.tsx
+msgid "Hide password"
+msgstr "Hide password"
+
+#: src/features/layout/layout.tsx
+#: src/routes/_authed/index.tsx
+msgid "Home"
+msgstr "Home"
+
+#: src/features/consent/describe.ts
+msgid "Keep access after you sign out. Access continues until you revoke it, or until the app does not refresh it for 30 days."
+msgstr "Keep access after you sign out. Access continues until you revoke it, or until the app does not refresh it for 30 days."
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Key"
+msgstr "Key"
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Last used"
+msgstr "Last used"
+
+#: src/features/consent/consent.tsx
+msgid "Loading"
+msgstr "Loading"
+
+#: src/components/query-state.tsx
+msgid "Loading..."
+msgstr "Loading..."
+
+#: src/features/api-keys/api-keys.tsx
+#: src/features/auth/sign-up.tsx
+msgid "Name"
+msgstr "Name"
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Never"
+msgstr "Never"
+
+#: src/features/api-keys/api-keys.tsx
+msgid "No API keys yet."
+msgstr "No API keys yet."
+
+#: src/features/security/connected-apps.tsx
+msgid "No apps have access to your account."
+msgstr "No apps have access to your account."
+
+#: src/features/webhooks/deliveries.tsx
+msgid "No attempt yet."
+msgstr "No attempt yet."
+
+#: src/features/webhooks/deliveries.tsx
+msgid "No deliveries yet. Send a test."
+msgstr "No deliveries yet. Send a test."
+
+#: src/features/webhooks/webhooks.tsx
+msgid "No endpoints yet."
+msgstr "No endpoints yet."
+
+#: src/examples/tasks/tasks.tsx
+msgid "No open tasks."
+msgstr "No open tasks."
+
+#: src/features/webhooks/deliveries.tsx
+msgid "no response"
+msgstr "no response"
+
+#: src/examples/tasks/tasks.tsx
+msgid "No tasks yet. Add your first task above."
+msgstr "No tasks yet. Add your first task above."
+
+#: src/features/security/two-factor.tsx
+msgid "Off"
+msgstr "Off"
+
+#: src/features/security/two-factor.tsx
+msgid "On"
+msgstr "On"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Open tasks"
+msgstr "Open tasks"
+
+#: src/features/auth/sign-in.tsx
+msgid "or"
+msgstr "or"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Overdue"
+msgstr "Overdue"
+
+#: src/features/security/passkeys.tsx
+msgid "Passkey"
+msgstr "Passkey"
+
+#: src/features/security/passkeys.tsx
+msgid "Passkey added."
+msgstr "Passkey added."
+
+#: src/features/security/passkeys.tsx
+msgid "Passkey removed."
+msgstr "Passkey removed."
+
+#: src/features/security/passkeys.tsx
+msgid "Passkeys"
+msgstr "Passkeys"
+
+#: src/features/auth/sign-in.tsx
+#: src/features/auth/sign-up.tsx
+#: src/features/security/two-factor.tsx
+msgid "Password"
+msgstr "Password"
+
+#: src/features/webhooks/deliveries.tsx
+msgid "Pending"
+msgstr "Pending"
+
+#: src/features/security/two-factor.tsx
+msgid "QR code for your authenticator app"
+msgstr "QR code for your authenticator app"
+
+#: src/features/webhooks/deliveries.tsx
+msgid "Recent deliveries"
+msgstr "Recent deliveries"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Reminder: {title} is due {date}."
+msgstr "Reminder: {title} is due {date}."
+
+#: src/features/security/passkeys.tsx
+msgid "Remove"
+msgstr "Remove"
+
+#: src/features/security/passkeys.tsx
+msgid "Remove {name}? You can no longer sign in with it."
+msgstr "Remove {name}? You can no longer sign in with it."
+
+#: src/features/security/passkeys.tsx
+msgid "Remove this passkey? You can no longer sign in with it."
+msgstr "Remove this passkey? You can no longer sign in with it."
+
+#: src/features/api-keys/api-keys.tsx
+#: src/features/security/connected-apps.tsx
+msgid "Revoke"
+msgstr "Revoke"
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Revoke {name}? Apps that use this key stop working at once."
+msgstr "Revoke {name}? Apps that use this key stop working at once."
+
+#: src/features/security/connected-apps.tsx
+msgid "Revoke access for {name}? It can no longer get new tokens. A token it already has can work for up to 15 more minutes."
+msgstr "Revoke access for {name}? It can no longer get new tokens. A token it already has can work for up to 15 more minutes."
+
+#: src/examples/tasks/tasks.tsx
+msgid "Save"
+msgstr "Save"
+
+#: src/features/security/two-factor.tsx
+msgid "Scan the QR code with your authenticator app, or type the setup key."
+msgstr "Scan the QR code with your authenticator app, or type the setup key."
+
+#: src/features/security/connected-apps.tsx
+msgid "Scopes: {scopes}. Granted {date}."
+msgstr "Scopes: {scopes}. Granted {date}."
+
+#: src/features/layout/layout.tsx
+#: src/routes/_authed/settings/security.tsx
+msgid "Security"
+msgstr "Security"
+
+#: src/features/consent/describe.ts
+msgid "See your email address."
+msgstr "See your email address."
+
+#: src/features/consent/describe.ts
+msgid "See your name and profile picture."
+msgstr "See your name and profile picture."
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Send test"
+msgstr "Send test"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Send test to {url}"
+msgstr "Send test to {url}"
+
+#: src/features/security/two-factor.tsx
+msgid "Set up two-factor authentication"
+msgstr "Set up two-factor authentication"
+
+#: src/features/security/two-factor.tsx
+msgid "Setup key:"
+msgstr "Setup key:"
+
+#: src/features/auth/auth-form.tsx
+msgid "Show"
+msgstr "Show"
+
+#: src/features/auth/auth-form.tsx
+msgid "Show password"
+msgstr "Show password"
+
+#: src/features/auth/sign-in.tsx
+msgid "Sign in"
+msgstr "Sign in"
+
+#: src/features/auth/sign-in.tsx
+msgid "Sign in with a passkey"
+msgstr "Sign in with a passkey"
+
+#: src/features/auth/sign-in.tsx
+msgid "Sign in with OIDC"
+msgstr "Sign in with OIDC"
+
+#: src/features/layout/layout.tsx
+msgid "Sign out"
+msgstr "Sign out"
+
+#: src/features/auth/result.ts
+msgid "Sign out and sign in again, then retry."
+msgstr "Sign out and sign in again, then retry."
+
+#: src/features/auth/sign-up.tsx
+msgid "Sign up"
+msgstr "Sign up"
+
+#: src/features/auth/sign-in.tsx
+msgid "Sign-in failed ({failed})."
+msgstr "Sign-in failed ({failed})."
+
+#: src/features/layout/layout.tsx
+msgid "Sign-out failed. Try again."
+msgstr "Sign-out failed. Try again."
+
+#: src/features/consent/consent.tsx
+msgid "Signed in as {email}"
+msgstr "Signed in as {email}"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Signing secret"
+msgstr "Signing secret"
+
+#: src/main.tsx
+msgid "Something went wrong. Reload the page."
+msgstr "Something went wrong. Reload the page."
+
+#: src/features/auth/result.ts
+msgid "Something went wrong. Try again."
+msgstr "Something went wrong. Try again."
+
+#: src/examples/tasks/tasks.tsx
+msgid "Status of {title}"
+msgstr "Status of {title}"
+
+#: src/examples.ts
+#: src/examples/tasks/tasks.tsx
+msgid "Tasks"
+msgstr "Tasks"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Test deliveries only"
+msgstr "Test deliveries only"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "Test delivery queued."
+msgstr "Test delivery queued."
+
+#: src/features/webhooks/webhooks.tsx
+msgid "There are no events to choose yet. The endpoint gets test deliveries."
+msgstr "There are no events to choose yet. The endpoint gets test deliveries."
+
+#: src/features/auth/auth-form.tsx
+msgid "There is a problem"
+msgstr "There is a problem"
+
+#: src/features/consent/consent.tsx
+msgid "This app will be able to:"
+msgstr "This app will be able to:"
+
+#: src/features/auth/result.ts
+msgid "This code was already used. Wait for the next code."
+msgstr "This code was already used. Wait for the next code."
+
+#: src/features/auth/result.ts
+msgid "This sign-in link is not valid or has expired. Start again from your app."
+msgstr "This sign-in link is not valid or has expired. Start again from your app."
+
+#: src/examples/tasks/tasks.tsx
+msgid "This task no longer exists. It was deleted elsewhere."
+msgstr "This task no longer exists. It was deleted elsewhere."
+
+#: src/examples/tasks/task-form.tsx
+msgid "Time zone: {zone}"
+msgstr "Time zone: {zone}"
+
+#: src/examples/tasks/task-form.tsx
+msgid "Title"
+msgstr "Title"
+
+#: src/examples/tasks/tasks.tsx
+msgid "To do"
+msgstr "To do"
+
+#: src/features/security/two-factor.tsx
+msgid "Turn off"
+msgstr "Turn off"
+
+#: src/features/security/two-factor.tsx
+msgid "Turn off two-factor authentication? Password sign-in will need no code."
+msgstr "Turn off two-factor authentication? Password sign-in will need no code."
+
+#: src/features/auth/sign-in.tsx
+#: src/features/security/two-factor.tsx
+msgid "Two-factor authentication"
+msgstr "Two-factor authentication"
+
+#: src/features/auth/sign-in.tsx
+msgid "Use a backup code"
+msgstr "Use a backup code"
+
+#: src/features/consent/describe.ts
+msgid "Use the \"{scope}\" permission."
+msgstr "Use the \"{scope}\" permission."
+
+#: src/features/consent/consent.tsx
+msgid "Use the MCP tools as you. They may read and change your data."
+msgstr "Use the MCP tools as you. They may read and change your data."
+
+#: src/features/auth/sign-in.tsx
+msgid "Use your authenticator app"
+msgstr "Use your authenticator app"
+
+#: src/routes/_authed/index.tsx
+msgid "User id"
+msgstr "User id"
+
+#: src/features/auth/sign-in.tsx
+msgid "Verify"
+msgstr "Verify"
+
+#: src/features/webhooks/webhooks.tsx
+msgid "We send signed events to your endpoints."
+msgstr "We send signed events to your endpoints."
+
+#: src/features/layout/layout.tsx
+#: src/features/webhooks/webhooks.tsx
+msgid "Webhooks"
+msgstr "Webhooks"
+
+#: src/features/consent/consent.tsx
+msgid "You can revoke access in Settings > Security."
+msgstr "You can revoke access in Settings > Security."
+
+#: src/features/security/passkeys.tsx
+msgid "You have no passkeys."
+msgstr "You have no passkeys."
+
+#: src/features/webhooks/webhooks.tsx
+msgid "You have the most endpoints allowed. Delete one to add another."
+msgstr "You have the most endpoints allowed. Delete one to add another."
+
+#: src/features/consent/consent.tsx
+msgid "You will be sent to {host}."
+msgstr "You will be sent to {host}."
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Your API keys"
+msgstr "Your API keys"
+
+#: src/features/api-keys/api-keys.tsx
+msgid "Your new API key"
+msgstr "Your new API key"

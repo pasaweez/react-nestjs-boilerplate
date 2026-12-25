@@ -4,6 +4,7 @@ import {
   MIN_HOLIDAY_YEAR,
 } from '@repo/schemas';
 import { useListHolidays } from '../../api/gen/api.ts';
+import { useLingui } from '@lingui/react/macro';
 
 const countryName = (code: string) =>
   new Intl.DisplayNames(['en'], { type: 'region' }).of(code) ?? code;
@@ -13,6 +14,7 @@ const countryName = (code: string) =>
  * days. Only a hint: while the list is loading or unavailable it shows nothing.
  */
 export function HolidayHint({ date }: { date: string }) {
+  const { t } = useLingui();
   const year = Number(date.slice(0, 4));
   const { data } = useListHolidays(
     { year },
@@ -32,7 +34,7 @@ export function HolidayHint({ date }: { date: string }) {
       {data && holiday && (
         <>
           <span className="text-sm">
-            {holiday.name} is a public holiday in {countryName(data.country)}.
+            {t`${{ holiday: holiday.name }} is a public holiday in ${{ country: countryName(data.country) }}.`}
           </span>
           <span className="text-muted-foreground">
             {HOLIDAYS_NOTICE}{' '}

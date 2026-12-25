@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { Trans, useLingui } from '@lingui/react/macro';
 
 /** A button that asks first, in a native modal dialog. An error stays in the dialog. */
 export function ConfirmButton({
@@ -18,6 +19,7 @@ export function ConfirmButton({
   children?: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const { t } = useLingui();
   const id = useId();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -39,7 +41,7 @@ export function ConfirmButton({
       <Button
         variant="outline"
         size="sm"
-        aria-label={name && `${label} ${name}`}
+        aria-label={name && t`${label} ${name}`}
         onClick={() => dialog.current?.showModal()}
       >
         {label}
@@ -75,7 +77,7 @@ export function ConfirmButton({
               autoFocus
               onClick={() => dialog.current?.close()}
             >
-              Cancel
+              <Trans>Cancel</Trans>
             </Button>
             <Button type="submit" variant="destructive" disabled={busy}>
               {label}

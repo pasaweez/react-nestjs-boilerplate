@@ -2,11 +2,13 @@ import { useEffect } from 'react';
 import { useListWebhookDeliveries } from '../../api/gen/api.ts';
 import { Badge } from '../../components/badge.tsx';
 import { QueryState } from '../../components/query-state.tsx';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 
 const STATUS = {
-  pending: 'Pending',
-  delivered: 'Delivered',
-  dead: 'Failed',
+  pending: msg`Pending`,
+  delivered: msg`Delivered`,
+  dead: msg`Failed`,
 } as const;
 
 export function Deliveries({
@@ -17,6 +19,7 @@ export function Deliveries({
   /** A change loads the list again. */
   reload: number;
 }) {
+  const { t } = useLingui();
   const deliveries = useListWebhookDeliveries(endpointId, {
     query: {
       // Poll only for a fresh delivery (a test, a first attempt). A retry can
@@ -38,33 +41,43 @@ export function Deliveries({
 
   return (
     <div className="grid gap-2">
-      <h3 className="text-sm font-semibold">Recent deliveries</h3>
+      <h3 className="text-sm font-semibold">
+        <Trans>Recent deliveries</Trans>
+      </h3>
       <p className="text-sm text-muted-foreground">
-        Finished deliveries are kept for 30 days by default.
+        <Trans>Finished deliveries are kept for 30 days by default.</Trans>
       </p>
-      <QueryState query={deliveries} empty="No deliveries yet. Send a test." />
+      <QueryState
+        query={deliveries}
+        empty={t`No deliveries yet. Send a test.`}
+      />
       {!!deliveries.data?.length && (
         <ul className="divide-y text-sm">
           {deliveries.data.map((d) => (
             <li key={d.id} className="py-2">
               <details>
                 <summary className="cursor-pointer">
-                  <Badge>{STATUS[d.status]}</Badge> {d.eventType},{' '}
-                  {new Date(d.createdAt).toLocaleString()}, attempts:{' '}
-                  {d.attempts}
+                  <Badge>{t(STATUS[d.status])}</Badge>{' '}
+                  {t`${{ eventType: d.eventType }}, ${{ date: new Date(d.createdAt).toLocaleString() }}, attempts: ${{ attempts: d.attempts }}`}
                 </summary>
                 {d.attemptLog.length ? (
                   <ol className="list-decimal pl-6">
-                    {d.attemptLog.map((a) => (
-                      <li key={a.at}>
-                        {new Date(a.at).toLocaleString()}:{' '}
-                        {a.statusCode ?? 'no response'}
-                        {a.error && `, ${a.error}`}, {a.ms} ms
-                      </li>
-                    ))}
+                    {d.attemptLog.map(({ at, statusCode, error, ms }) => {
+                      const date = new Date(at).toLocaleString();
+                      const status = statusCode ?? t`no response`;
+                      return (
+                        <li key={at}>
+                          {error
+                            ? t`${date}: ${status}, ${error}, ${ms} ms`
+                            : t`${date}: ${status}, ${ms} ms`}
+                        </li>
+                      );
+                    })}
                   </ol>
                 ) : (
-                  <p>No attempt yet.</p>
+                  <p>
+                    <Trans>No attempt yet.</Trans>
+                  </p>
                 )}
               </details>
             </li>
