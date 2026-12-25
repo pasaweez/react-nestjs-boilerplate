@@ -54,7 +54,9 @@
       }
     ],
     "preserve-caught-error": "error",
-    "typescript/consistent-type-imports": "off"
+    "typescript/consistent-type-imports": "off",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error"
   },
   "overrides": [
     {
