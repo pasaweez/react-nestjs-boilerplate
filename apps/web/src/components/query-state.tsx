@@ -1,3 +1,5 @@
+import { Trans } from '@lingui/react/macro';
+
 /** What a list shows while it has no rows to show. */
 export function QueryState({
   query,
@@ -12,7 +14,12 @@ export function QueryState({
         {(query.error as Error).message}
       </p>
     );
-  if (query.isPending) return <p className="text-sm">Loading...</p>;
+  if (query.isPending)
+    return (
+      <p className="text-sm">
+        <Trans>Loading...</Trans>
+      </p>
+    );
   if (Array.isArray(query.data) && !query.data.length)
     return <p className="text-sm">{empty}</p>;
   return null;

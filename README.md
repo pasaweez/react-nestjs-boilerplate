@@ -23,6 +23,7 @@ A full-stack TypeScript monorepo with sign-in, webhooks, background jobs, live u
 - **Shared types.** The API and the web app use the same zod schemas. The build generates TanStack Query hooks from the OpenAPI document, and CI fails when that document is out of date.
 - **Outgoing webhooks.** A worker signs each event with [Standard Webhooks](https://www.standardwebhooks.com), retries failed deliveries and keeps a log. An outbox saves the event in the same transaction as the data.
 - **Background jobs.** BullMQ runs queues and timed jobs on Redis.
+- **Ready for more languages.** The text of the web app is in a [Lingui](https://lingui.dev) message catalog. The template has English only.
 - **Live updates.** Socket.IO sends each event only to the user it belongs to.
 - **MCP server.** AI agents sign in with OAuth or an API key and call your tools.
 - **Tests.** CI runs unit, cross-service and browser tests on every pull request.
@@ -32,15 +33,15 @@ The core has no business domain. [Small examples](#examples) show the features i
 
 ## Tech stack
 
-| Layer    | Tools                                                                     |
-| -------- | ------------------------------------------------------------------------- |
-| Web      | React 19, Vite 8, TanStack Router and Query, Tailwind CSS 4, shadcn/ui    |
-| API      | NestJS 12 on Fastify, zod 4, Better Auth, Socket.IO, OpenAPI 3.1 (Scalar) |
-| Data     | Prisma, with SQLite for `api` and MongoDB for `events`                    |
-| Jobs     | BullMQ, Redis 7                                                           |
-| Agents   | Official MCP TypeScript SDK                                               |
-| Tooling  | TypeScript 5, pnpm 11, Turborepo, Vitest, Playwright, Oxlint, Prettier    |
-| Delivery | Docker Compose, GitHub Actions, images on ghcr.io for amd64 and arm64     |
+| Layer    | Tools                                                                          |
+| -------- | ------------------------------------------------------------------------------ |
+| Web      | React 19, Vite 8, TanStack Router and Query, Tailwind CSS 4, shadcn/ui, Lingui |
+| API      | NestJS 12 on Fastify, zod 4, Better Auth, Socket.IO, OpenAPI 3.1 (Scalar)      |
+| Data     | Prisma, with SQLite for `api` and MongoDB for `events`                         |
+| Jobs     | BullMQ, Redis 7                                                                |
+| Agents   | Official MCP TypeScript SDK                                                    |
+| Tooling  | TypeScript 5, pnpm 11, Turborepo, Vitest, Playwright, Oxlint, Prettier         |
+| Delivery | Docker Compose, GitHub Actions, images on ghcr.io for amd64 and arm64          |
 
 The [decision records](docs/adr/README.md) say why each one was picked.
 
@@ -144,17 +145,17 @@ docs/             architecture, spec and decisions
 
 You need Node 24 and pnpm 11. Run `pnpm install` first. Run `pnpm build` before the first `pnpm lint`, because lint reads generated files.
 
-| Command                            | What it does                                             |
-| ---------------------------------- | -------------------------------------------------------- |
-| `pnpm check`                       | Runs types, unit tests, API document check, lint, format |
-| `pnpm build`                       | Builds every app                                         |
-| `pnpm test`                        | Runs the unit tests                                      |
-| `pnpm test:repo`                   | Runs the tests across services (needs Docker)            |
-| `pnpm test:e2e`                    | Runs the browser tests (webhook tests need Docker)       |
-| `pnpm typecheck`                   | Checks types                                             |
-| `pnpm lint` and `pnpm format`      | Lints and formats the code                               |
-| `pnpm spec:generate`               | Updates the API documents after a route or schema change |
-| `docker compose up --wait --build` | Rebuilds and runs the stack with your changes            |
+| Command                            | What it does                                                                  |
+| ---------------------------------- | ----------------------------------------------------------------------------- |
+| `pnpm check`                       | Runs types, unit tests, API document and message catalog checks, lint, format |
+| `pnpm build`                       | Builds every app                                                              |
+| `pnpm test`                        | Runs the unit tests                                                           |
+| `pnpm test:repo`                   | Runs the tests across services (needs Docker)                                 |
+| `pnpm test:e2e`                    | Runs the browser tests (webhook tests need Docker)                            |
+| `pnpm typecheck`                   | Checks types                                                                  |
+| `pnpm lint` and `pnpm format`      | Lints and formats the code                                                    |
+| `pnpm spec:generate`               | Updates the API documents after a route or schema change                      |
+| `docker compose up --wait --build` | Rebuilds and runs the stack with your changes                                 |
 
 Before the first browser test, run `pnpm --filter @repo/web exec playwright install chromium`. Do not run `test:e2e` and `test:repo` at the same time, because they share containers.
 
@@ -164,6 +165,12 @@ Before the first browser test, run `pnpm --filter @repo/web exec playwright inst
 2. Change `APP_NAME` in `apps/api/src/auth/auth.ts`. Users see it in their authenticator app and passkey prompt.
 3. Change the links in `README.md` and `.github/ISSUE_TEMPLATE/config.yml`, and the name in `LICENSE`.
 4. [Remove the examples](#remove-the-examples) when you no longer need them.
+
+### Add a language
+
+1. Add its code to `locales` in `apps/web/lingui.config.ts`.
+2. Run `pnpm --filter @repo/web run i18n:extract`, then translate the new file in `apps/web/src/locales/`.
+3. Choose which catalog to load: `apps/web/src/i18n.ts` and its call in `apps/web/src/main.tsx` load `en` only. The app does not detect the browser language and has no language switch. Set `lang` in `apps/web/index.html` to match.
 
 ## Examples
 
@@ -194,9 +201,9 @@ The [tasks](apps/api/src/examples/tasks/README.md) and [holidays](apps/api/src/e
 2. Empty the four lists that name them:
    - `apps/api/src/examples.ts`: delete the three example imports and set `modules: []` and `jobs: []`.
    - `apps/mcp/src/examples.ts`: delete the `taskTools` import and set `tools: []`.
-   - `apps/web/src/examples.ts`: set `nav: []`.
+   - `apps/web/src/examples.ts`: delete the `msg` import and set `nav: []`.
    - `packages/schemas/src/examples.ts`: delete every line that names `./examples/` and set `exampleEvents = {}` and `exampleSocketEvents = {}`.
-3. Regenerate the API spec, the web client and the route tree: `pnpm spec:generate && pnpm build && pnpm format`
+3. Regenerate the API spec, the web client and the route tree, and drop the example texts from the message catalog: `pnpm spec:generate && pnpm build && pnpm --filter @repo/web run i18n:extract && pnpm format`
 4. Remove the example packages and settings: `pnpm --filter @repo/api remove @nestjs/http-client @nestjs/throttler`, `pnpm --filter @repo/web remove socket.io-client`, and `HOLIDAY_COUNTRY` in `.env.example` (with its comment) and `compose.yaml`.
 5. Drop the example table, and the tasks in it, with a new migration: `pnpm --filter @repo/api exec prisma migrate dev --name remove-examples`
 6. In `AGENTS.md`, "How to work", name one of your own features in place of `apps/api/src/examples/tasks/`.

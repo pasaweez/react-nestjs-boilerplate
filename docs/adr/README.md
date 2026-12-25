@@ -53,9 +53,10 @@ Sources: a record may name `DESIGN.md`, `SPEC.md` with a section number, `spikes
 | 0041 | [Service roles: api on SQLite, events on MongoDB](0041-service-roles-api-on-sqlite-events-on-mongodb.md) | accepted |
 | 0042 | [Event outbox in api (SQLite), handed to events through BullMQ](0042-event-outbox-in-api-sqlite-handed-to-events-through-bullmq.md) | accepted |
 | 0043 | [Experiments and research live outside the template](0043-experiments-and-research-live-outside-the-template.md) | accepted |
+| 0044 | [Lingui for the text of the web app](0044-lingui-for-web-i18n.md) | accepted |
 
 Amended on 2026-12-24 for one api process, see the last lines of each: 0010, 0017, 0032 and 0036.
 
 Accepted but not built (2026-12-24): the adapter of 0010, 0032, and the receiver half of 0018.
 
-Count: 40 accepted, 3 superseded (43 records).
+Count: 41 accepted, 3 superseded (44 records).

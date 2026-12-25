@@ -2,41 +2,44 @@ import { Link } from '@tanstack/react-router';
 import { authClient } from '../../lib/auth-client.ts';
 import { AuthForm, type Field } from './auth-form.tsx';
 import { AuthPage } from './auth-page.tsx';
-import { errorText, UNREACHABLE } from './result.ts';
+import { errorText, unreachable } from './result.ts';
 import { useSignedIn } from './use-signed-in.ts';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 
 const FIELDS: Field[] = [
   {
     name: 'name',
-    label: 'Name',
+    label: msg`Name`,
     autoComplete: 'name',
-    required: 'Enter your name',
+    required: msg`Enter your name`,
   },
   {
     name: 'email',
-    label: 'Email',
+    label: msg`Email`,
     type: 'email',
     autoComplete: 'email',
-    required: 'Enter your email address',
+    required: msg`Enter your email address`,
   },
   {
     name: 'password',
-    label: 'Password',
+    label: msg`Password`,
     type: 'password',
     autoComplete: 'new-password',
     // Better Auth's default minimum. The server checks it too.
     minLength: 8,
-    required: 'Enter a password',
+    required: msg`Enter a password`,
   },
 ];
 
 export function SignUp() {
+  const { t } = useLingui();
   const signedIn = useSignedIn();
   return (
-    <AuthPage title="Sign up">
+    <AuthPage title={t`Sign up`}>
       <AuthForm
         fields={FIELDS}
-        submit="Sign up"
+        submit={t`Sign up`}
         onSubmit={async ({ name, email, password }) => {
           try {
             const { data, error } = await authClient.signUp.email({
@@ -52,15 +55,17 @@ export function SignUp() {
             }
             await signedIn(data);
           } catch {
-            return { message: UNREACHABLE };
+            return { message: unreachable() };
           }
         }}
       />
       <p className="text-sm">
-        Already have an account?{' '}
-        <Link className="underline" to="/sign-in" search={true}>
-          Sign in
-        </Link>
+        <Trans>
+          Already have an account?{' '}
+          <Link className="underline" to="/sign-in" search={true}>
+            Sign in
+          </Link>
+        </Trans>
       </p>
     </AuthPage>
   );

@@ -1,5 +1,6 @@
+import { t } from '@lingui/core/macro';
 import { API_URL } from '../config.ts';
-import { UNREACHABLE } from '../features/auth/result.ts';
+import { unreachable } from '../features/auth/result.ts';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -11,7 +12,7 @@ export class ApiError extends Error {
     super(
       typeof text === 'string' && text
         ? text
-        : `API request failed with status ${status}`,
+        : t`API request failed with status ${status}`,
     );
     this.status = status;
     this.body = body;
@@ -33,7 +34,7 @@ export async function apiFetch<T>(
       credentials: 'include',
     });
   } catch (error) {
-    throw new Error(UNREACHABLE, { cause: error });
+    throw new Error(unreachable(), { cause: error });
   }
   const text = await response.text();
   const json = response.headers.get('content-type')?.includes('json');

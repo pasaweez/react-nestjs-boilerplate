@@ -1,3 +1,6 @@
+import { i18n, type MessageDescriptor } from '@lingui/core';
+import { msg, t } from '@lingui/core/macro';
+
 /** What a sign-in answer asks the page to do next. */
 export function nextStep(data: unknown): 'two-factor' | 'redirect' | 'home' {
   const answer = (data ?? {}) as {
@@ -13,29 +16,26 @@ export function nextStep(data: unknown): 'two-factor' | 'redirect' | 'home' {
 
 export type AuthError = { code?: string; message?: string; status?: number };
 
-const MESSAGES: Record<string, string> = {
-  TOTP_CODE_ALREADY_USED: 'This code was already used. Wait for the next code.',
-  SESSION_NOT_FRESH: 'Sign out and sign in again, then retry.',
-  invalid_signature:
-    'This sign-in link is not valid or has expired. Start again from your app.',
+const MESSAGES: Record<string, MessageDescriptor> = {
+  TOTP_CODE_ALREADY_USED: msg`This code was already used. Wait for the next code.`,
+  SESSION_NOT_FRESH: msg`Sign out and sign in again, then retry.`,
+  invalid_signature: msg`This sign-in link is not valid or has expired. Start again from your app.`,
 };
 
 export function errorText(error: AuthError): string {
-  return (
-    MESSAGES[error.code ?? ''] ??
-    error.message ??
-    'Something went wrong. Try again.'
-  );
+  const known = MESSAGES[error.code ?? ''];
+  if (known) return i18n._(known);
+  return error.message ?? t`Something went wrong. Try again.`;
 }
 
-export const UNREACHABLE = 'Could not reach the server. Try again.';
+export const unreachable = () => t`Could not reach the server. Try again.`;
 
 /** A Better Auth client call as a promise that rejects with the text to show. */
 export async function authResult<T>(
   call: Promise<{ data: T; error: AuthError | null }>,
 ): Promise<NonNullable<T>> {
   const { data, error } = await call.catch(() => {
-    throw new Error(UNREACHABLE);
+    throw new Error(unreachable());
   });
   if (error) throw new Error(errorText(error));
   return data as NonNullable<T>;

@@ -4,9 +4,11 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { webExamples } from '../../examples.ts';
 import { authClient } from '../../lib/auth-client.ts';
-import { UNREACHABLE } from '../auth/result.ts';
+import { unreachable } from '../auth/result.ts';
+import { Trans, useLingui } from '@lingui/react/macro';
 
 export function Layout() {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [error, setError] = useState('');
@@ -16,9 +18,9 @@ export function Layout() {
     try {
       const result = await authClient.signOut();
       // Stay: the session is still alive.
-      if (result.error) return setError('Sign-out failed. Try again.');
+      if (result.error) return setError(t`Sign-out failed. Try again.`);
     } catch {
-      return setError(UNREACHABLE);
+      return setError(unreachable());
     }
     queryClient.clear();
     await navigate({ to: '/sign-in' });
@@ -28,19 +30,27 @@ export function Layout() {
     <>
       <header className="flex flex-wrap items-center gap-4 border-b px-4 py-3">
         <nav className="flex flex-1 flex-wrap gap-4 text-sm">
-          <Link to="/">Home</Link>
-          <Link to="/settings/security">Security</Link>
-          <Link to="/settings/webhooks">Webhooks</Link>
-          <Link to="/settings/api-keys">API keys</Link>
+          <Link to="/">
+            <Trans>Home</Trans>
+          </Link>
+          <Link to="/settings/security">
+            <Trans>Security</Trans>
+          </Link>
+          <Link to="/settings/webhooks">
+            <Trans>Webhooks</Trans>
+          </Link>
+          <Link to="/settings/api-keys">
+            <Trans>API keys</Trans>
+          </Link>
           {webExamples.nav.map(({ href, label }) => (
             <a key={href} href={href}>
-              {label}
+              {t(label)}
             </a>
           ))}
         </nav>
         <output className="text-sm text-destructive">{error}</output>
         <Button variant="outline" size="sm" onClick={() => void signOut()}>
-          Sign out
+          <Trans>Sign out</Trans>
         </Button>
       </header>
       <main className="mx-auto w-full max-w-2xl px-4 py-8">

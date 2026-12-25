@@ -1,7 +1,11 @@
+import { i18n } from '@lingui/core';
+import { I18nProvider } from '@lingui/react';
+import { Trans } from '@lingui/react/macro';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { loadLocale } from './i18n.ts';
 import './index.css';
 import { parseSearch, stringifySearch } from './lib/search.ts';
 import { routeTree } from './routeTree.gen.ts';
@@ -17,7 +21,7 @@ const router = createRouter({
   stringifySearch,
   defaultErrorComponent: () => (
     <p role="alert" className="p-4">
-      Something went wrong. Reload the page.
+      <Trans>Something went wrong. Reload the page.</Trans>
     </p>
   ),
 });
@@ -28,10 +32,24 @@ declare module '@tanstack/react-router' {
   }
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  </StrictMode>,
+const root = createRoot(document.getElementById('root')!);
+
+loadLocale('en').then(
+  () =>
+    root.render(
+      <StrictMode>
+        <I18nProvider i18n={i18n}>
+          <QueryClientProvider client={queryClient}>
+            <RouterProvider router={router} />
+          </QueryClientProvider>
+        </I18nProvider>
+      </StrictMode>,
+    ),
+  // No catalog, so no Lingui here: plain text instead of a blank page.
+  () =>
+    root.render(
+      <p role="alert" className="p-4">
+        Something went wrong. Reload the page.
+      </p>,
+    ),
 );

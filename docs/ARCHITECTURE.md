@@ -6,7 +6,7 @@ How the services fit together, where new code goes, and what the design does not
 
 | Service | Stack | Owns |
 |---|---|---|
-| `web` | React, Vite, TanStack Router and Query, served by nginx | Nothing. It calls `api` only. |
+| `web` | React, Vite, TanStack Router and Query, Lingui, served by nginx | Nothing. It calls `api` only. |
 | `api` | NestJS on Fastify, Prisma 7, SQLite | Users, sessions, API keys, OAuth clients, the event outbox, timed jobs, Socket.IO |
 | `events` | NestJS on Fastify, Prisma 6, MongoDB | Webhook endpoints, deliveries and their attempt log. Internal HTTP only. |
 | `worker` | Second entry point of `events` (`src/worker.ts`) | Nothing of its own. It fans events out and sends webhooks. |
@@ -48,6 +48,8 @@ apps/
     src/features/<feature>/     components and hooks of one feature
     src/api/gen/                orval output; generated, not in git
     src/api/mutator.ts          the fetch behind every hook; throws on a failed call
+    src/i18n.ts                 loads the message catalog before the first render
+    src/locales/                one message catalog for each language (.po)
     e2e/                        browser tests
   api/
     prisma/schema/, migrations/
@@ -90,7 +92,7 @@ Each app and `packages/schemas` also has `src/examples.ts` and an `examples/` fo
 8. **External API**: a service in the feature folder with its own `HttpClient`: set `timeout` and `retry.attempts` (example: `examples/holidays/holidays.service.ts`).
 9. **MCP tool**: a `ToolDef` in `apps/mcp/src/tools.ts` (core) or `apps/mcp/src/examples/<example>/`, with a zod input schema (in `packages/schemas` when api uses it too). It calls api `/internal/*` only, with all input in the body, never in the path.
 10. **Internal route in api**: under `/internal/`, with `@Public()`, the internal token guard and `@ApiExcludeController()`. `@Public()` turns off the session check, so the route is open without the guard.
-11. **Page**: `apps/web/src/routes/_authed/<path>.tsx` for a signed-in page with the normal layout, else `routes/<path>.tsx`. `pnpm build` updates `routeTree.gen.ts`; commit it. The link goes in `src/features/layout/layout.tsx` (an example: in `src/examples.ts`). Feature parts go in `src/features/<feature>/`. Data comes through the orval hooks in `src/api/gen/`. A failed call throws an `Error`; an `ApiError` has the status and the body (`src/api/mutator.ts`).
+11. **Page**: `apps/web/src/routes/_authed/<path>.tsx` for a signed-in page with the normal layout, else `routes/<path>.tsx`. `pnpm build` updates `routeTree.gen.ts`; commit it. The link goes in `src/features/layout/layout.tsx` (an example: in `src/examples.ts`). Feature parts go in `src/features/<feature>/`. Data comes through the orval hooks in `src/api/gen/`. A failed call throws an `Error`; an `ApiError` has the status and the body (`src/api/mutator.ts`). Every text the user reads goes through Lingui (see **Messages** below).
 12. **Environment variable**: `.env.example`, that service in `compose.yaml` (without it the container never gets the value), and that app's `src/config.ts`. An example reads its own in `src/examples/<example>/*.config.ts`. A variable for the web page is read at build time: it goes in `build.args` in `compose.yaml` and in an `ARG` in the `Dockerfile`.
 13. **Tests**: unit tests beside the file as `<name>.test.ts`; tests over several services in `scripts/test/cross/`; browser tests in `apps/web/e2e/`.
 14. **Shared code**: in a package only when a second app needs it.
@@ -109,6 +111,14 @@ Each app and `packages/schemas` also has `src/examples.ts` and an `examples/` fo
 **Queues.** The code uses BullMQ directly, not `@nestjs/bullmq`. With Redis down, that module never finished its start, so the app could not serve requests. Also, two processors on one queue shared the jobs at random. Now `api` starts and answers without Redis.
 
 **Raw body.** `api` starts with `rawBody: true`. Never set `bodyParser: false`: it turns the raw body off with no error, and Better Auth needs it.
+
+**Messages** (ADR-0044). The web app has one language, English.
+
+- In JSX use `<Trans>`. For a string in a component use `t` from `useLingui()`.
+- A sentence with user, server or URL data uses `t`, also in JSX: `<Trans>` reads markup in a value as its own tags.
+- A constant of a module uses `msg`, and the component translates it when it renders.
+- Write one whole sentence for each message, with named values. Do not join pieces.
+- After a new or changed text run `pnpm --filter @repo/web run i18n:extract` and commit the catalog. `pnpm check` fails when you forget.
 
 ## API surfaces
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Trans, useLingui } from '@lingui/react/macro';
 
 /** A secret the server sends one time only. */
 export function SecretOnce({
@@ -14,27 +15,30 @@ export function SecretOnce({
   filename?: string;
   onDone: () => void;
 }) {
+  const { t } = useLingui();
   const [status, setStatus] = useState('');
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(value);
-      setStatus('Copied.');
+      setStatus(t`Copied.`);
     } catch {
-      setStatus('Could not copy. Select the text and copy it.');
+      setStatus(t`Could not copy. Select the text and copy it.`);
     }
   }
 
   return (
     <section className="grid gap-2 rounded-md border-2 p-3">
       <h3 className="font-semibold">{title}</h3>
-      <p className="text-sm">Copy it now. It will not be shown again.</p>
+      <p className="text-sm">
+        <Trans>Copy it now. It will not be shown again.</Trans>
+      </p>
       <pre className="rounded-md bg-muted p-2 text-sm break-all whitespace-pre-wrap">
         {value}
       </pre>
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" size="sm" onClick={() => void copy()}>
-          Copy
+          <Trans>Copy</Trans>
         </Button>
         {filename && (
           <Button variant="outline" size="sm" asChild>
@@ -42,12 +46,12 @@ export function SecretOnce({
               href={`data:text/plain;charset=utf-8,${encodeURIComponent(value)}`}
               download={filename}
             >
-              Download
+              <Trans>Download</Trans>
             </a>
           </Button>
         )}
         <Button size="sm" onClick={onDone}>
-          Done
+          <Trans>Done</Trans>
         </Button>
         <output className="text-sm">{status}</output>
       </div>

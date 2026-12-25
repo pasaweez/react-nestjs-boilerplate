@@ -1,13 +1,17 @@
-const SCOPES: Record<string, string> = {
-  openid: 'Confirm who you are.',
-  profile: 'See your name and profile picture.',
-  email: 'See your email address.',
-  offline_access:
-    'Keep access after you sign out. Access continues until you revoke it, or until the app does not refresh it for 30 days.',
+import { i18n, type MessageDescriptor } from '@lingui/core';
+import { msg, t } from '@lingui/core/macro';
+
+const SCOPES: Record<string, MessageDescriptor> = {
+  openid: msg`Confirm who you are.`,
+  profile: msg`See your name and profile picture.`,
+  email: msg`See your email address.`,
+  offline_access: msg`Keep access after you sign out. Access continues until you revoke it, or until the app does not refresh it for 30 days.`,
 };
 
-export const scopeText = (scope: string) =>
-  SCOPES[scope] ?? `Use the "${scope}" permission.`;
+export const scopeText = (scope: string) => {
+  const known = SCOPES[scope];
+  return known ? i18n._(known) : t`Use the "${scope}" permission.`;
+};
 
 /** The host the user goes to next. A native app's custom scheme has none, so show the scheme. */
 export function redirectHost(redirectUri: string): string {
@@ -15,6 +19,6 @@ export function redirectHost(redirectUri: string): string {
     const url = new URL(redirectUri);
     return url.host || url.protocol;
   } catch {
-    return 'an unknown address';
+    return t`an unknown address`;
   }
 }

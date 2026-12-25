@@ -2,7 +2,7 @@
 
 The rules the code follows, and the test that proves each one. The ids (K1, E1) are used in code comments and test names. How the parts fit together is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-- **Core** (K1 to K7) stays in every project. It has no business domain.
+- **Core** (K1 to K8) stays in every project. It has no business domain.
 - **Examples** (E1 to E5, E7) live in `examples/` folders and can be removed. Five of them use one `tasks` resource.
 
 ## Core
@@ -60,6 +60,14 @@ The rules the code follows, and the test that proves each one. The ids (K1, E1) 
 ### K7. Example removal
 
 - By hand, with the steps in the [README](../README.md#remove-the-examples). There is no script (ADR-0040).
+
+### K8. Web text
+
+- The text of the web app is in the message catalog `apps/web/src/locales/en.po`. English is the only language.
+- The catalog loads before the first page shows. If it cannot load, the page shows an error, not a blank page.
+- Text from the API and from `packages/schemas` shows as it is.
+- `pnpm check` fails when the catalog does not match the code.
+- Tests: `apps/web/e2e/` reads the English text.
 
 ## Examples
 

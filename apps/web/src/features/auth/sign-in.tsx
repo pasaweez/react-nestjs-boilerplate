@@ -5,38 +5,41 @@ import { authClient } from '../../lib/auth-client.ts';
 import { nextFromLocation } from '../../lib/next.ts';
 import { AuthForm, ErrorSummary, type Field } from './auth-form.tsx';
 import { AuthPage } from './auth-page.tsx';
-import { errorReturnUrl, errorText, nextStep, UNREACHABLE } from './result.ts';
+import { errorReturnUrl, errorText, nextStep, unreachable } from './result.ts';
 import { useSignedIn } from './use-signed-in.ts';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 
 const EMAIL: Field = {
   name: 'email',
-  label: 'Email',
+  label: msg`Email`,
   type: 'email',
   autoComplete: 'email webauthn',
-  required: 'Enter your email address',
+  required: msg`Enter your email address`,
 };
 const PASSWORD: Field = {
   name: 'password',
-  label: 'Password',
+  label: msg`Password`,
   type: 'password',
   autoComplete: 'current-password',
-  required: 'Enter your password',
+  required: msg`Enter your password`,
 };
 const TOTP: Field = {
   name: 'code',
-  label: 'Authentication code',
+  label: msg`Authentication code`,
   autoComplete: 'one-time-code',
   inputMode: 'numeric',
-  required: 'Enter the code from your authenticator app',
+  required: msg`Enter the code from your authenticator app`,
 };
 const BACKUP: Field = {
   name: 'code',
-  label: 'Backup code',
+  label: msg`Backup code`,
   autoComplete: 'one-time-code',
-  required: 'Enter a backup code',
+  required: msg`Enter a backup code`,
 };
 
 export function SignIn() {
+  const { t } = useLingui();
   const signedIn = useSignedIn();
   const [step, setStep] = useState<'password' | 'totp' | 'backup'>('password');
   const [error, setError] = useState<string>();
@@ -50,18 +53,18 @@ export function SignIn() {
       if (result.error) setError(errorText(result.error));
       else await signedIn(result.data);
     } catch {
-      setError(UNREACHABLE);
+      setError(unreachable());
     }
   }
 
   if (step !== 'password') {
     const totp = step === 'totp';
     return (
-      <AuthPage title="Two-factor authentication">
+      <AuthPage title={t`Two-factor authentication`}>
         <AuthForm
           key={step}
           fields={[totp ? TOTP : BACKUP]}
-          submit="Verify"
+          submit={t`Verify`}
           onSubmit={async ({ code }) => {
             try {
               const { data, error } = totp
@@ -70,7 +73,7 @@ export function SignIn() {
               if (error) return { field: 'code', message: errorText(error) };
               await signedIn(data);
             } catch {
-              return { message: UNREACHABLE };
+              return { message: unreachable() };
             }
           }}
         />
@@ -78,7 +81,11 @@ export function SignIn() {
           variant="link"
           onClick={() => setStep(totp ? 'backup' : 'totp')}
         >
-          {totp ? 'Use a backup code' : 'Use your authenticator app'}
+          {totp ? (
+            <Trans>Use a backup code</Trans>
+          ) : (
+            <Trans>Use your authenticator app</Trans>
+          )}
         </Button>
       </AuthPage>
     );
@@ -87,11 +94,11 @@ export function SignIn() {
   // Set by Better Auth on the OIDC error callback.
   const failed = new URLSearchParams(window.location.search).get('error');
   return (
-    <AuthPage title="Sign in">
+    <AuthPage title={t`Sign in`}>
       <AuthForm
         fields={[EMAIL, PASSWORD]}
-        submit="Sign in"
-        initialError={failed ? `Sign-in failed (${failed}).` : undefined}
+        submit={t`Sign in`}
+        initialError={failed ? t`Sign-in failed (${failed}).` : undefined}
         onSubmit={async ({ email, password }) => {
           setError(undefined);
           try {
@@ -103,17 +110,19 @@ export function SignIn() {
             if (nextStep(data) === 'two-factor') setStep('totp');
             else await signedIn(data);
           } catch {
-            return { message: UNREACHABLE };
+            return { message: unreachable() };
           }
         }}
       />
-      <p className="text-center text-sm text-muted-foreground">or</p>
+      <p className="text-center text-sm text-muted-foreground">
+        <Trans>or</Trans>
+      </p>
       <ErrorSummary errors={error ? [{ message: error }] : []} />
       <Button
         variant="outline"
         onClick={() => void other(() => authClient.signIn.passkey())}
       >
-        Sign in with a passkey
+        <Trans>Sign in with a passkey</Trans>
       </Button>
       <Button
         variant="outline"
@@ -127,13 +136,15 @@ export function SignIn() {
           )
         }
       >
-        Sign in with OIDC
+        <Trans>Sign in with OIDC</Trans>
       </Button>
       <p className="text-sm">
-        Don't have an account?{' '}
-        <Link className="underline" to="/sign-up" search={true}>
-          Sign up
-        </Link>
+        <Trans>
+          Don't have an account?{' '}
+          <Link className="underline" to="/sign-up" search={true}>
+            Sign up
+          </Link>
+        </Trans>
       </p>
     </AuthPage>
   );
