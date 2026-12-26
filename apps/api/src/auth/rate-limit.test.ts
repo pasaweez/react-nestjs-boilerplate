@@ -20,3 +20,19 @@ it('limits sign-in by socket address, whatever client IP header is sent', async 
   }
   expect(statuses).toEqual([401, 401, 401, 429]);
 });
+
+it('limits sign-in under BASE_PATH too', async () => {
+  const shop = await startTestApp({
+    env: { AUTH_RATE_LIMIT: 'true', BASE_PATH: '/shop' },
+  });
+  const statuses: number[] = [];
+  for (let i = 0; i < 4; i++) {
+    const response = await new Client(shop.app).post(
+      '/shop/api/auth/sign-in/email',
+      { email: 'nobody@example.test', password: 'wrong password!' },
+    );
+    statuses.push(response.status);
+  }
+  await shop.close();
+  expect(statuses).toEqual([401, 401, 401, 429]);
+}, 60_000);
