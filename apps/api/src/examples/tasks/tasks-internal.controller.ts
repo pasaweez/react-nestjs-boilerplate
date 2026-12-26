@@ -44,7 +44,9 @@ export class TasksInternalController {
   ) {
     const { status, dueBefore } = input;
     // Filtered here: the task limit bounds the list.
-    return (await this.tasks.list(userId, MAX_TASKS_PER_USER)).items.filter(
+    return (
+      await this.tasks.list(userId, { limit: MAX_TASKS_PER_USER })
+    ).items.filter(
       (task) =>
         (!status || task.status === status) &&
         (!dueBefore ||

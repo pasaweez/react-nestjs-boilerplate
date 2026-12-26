@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Req,
   StandardSchemaValidationPipe,
   UsePipes,
@@ -43,8 +44,8 @@ export class TasksController {
     response: taskPageSchema,
     errors: [401],
   })
-  list(@Req() { user }: SessionRequest) {
-    return this.tasks.list(user.id, 20);
+  list(@Req() { user }: SessionRequest, @Query('cursor') cursor?: string) {
+    return this.tasks.list(user.id, { limit: 20, cursor });
   }
 
   @Post()

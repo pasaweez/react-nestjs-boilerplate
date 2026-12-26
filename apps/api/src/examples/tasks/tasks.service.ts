@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  decodeCursor,
   encodeCursor,
   MAX_TASKS_PER_USER,
   type CreateTask,
@@ -58,8 +59,14 @@ export class TasksService {
     void this.live.send(ownerId, 'task.changed', { taskId });
   }
 
-  async list(ownerId: string, limit: number): Promise<Page<Task>> {
-    const rows = await this.tasks.list(ownerId, limit);
+  async list(
+    ownerId: string,
+    { limit, cursor }: { limit: number; cursor?: string },
+  ): Promise<Page<Task>> {
+    const rows = await this.tasks.list(ownerId, {
+      after: cursor ? decodeCursor(cursor) : null,
+      take: limit,
+    });
     return {
       items: rows.map(view),
       nextCursor: rows.length === limit ? encodeCursor(rows[limit - 1]) : null,
