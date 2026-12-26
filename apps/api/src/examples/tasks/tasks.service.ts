@@ -136,7 +136,7 @@ export class TasksService {
     const attachmentIds = await this.tasks.delete(ownerId, id);
     if (!attachmentIds) throw new NotFoundException();
     for (const attachmentId of attachmentIds)
-      await this.files.remove(attachmentId);
+      await this.files.discard(attachmentId);
     this.changed(ownerId, id);
   }
 }

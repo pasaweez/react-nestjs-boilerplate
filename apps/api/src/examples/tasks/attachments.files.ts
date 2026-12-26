@@ -4,7 +4,7 @@ import { mkdir, open, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Readable } from 'node:stream';
 import { finished, pipeline } from 'node:stream/promises';
-import { UnsupportedMediaTypeException } from '@nestjs/common';
+import { Logger, UnsupportedMediaTypeException } from '@nestjs/common';
 import type { MultipartStorageEngine } from '@nestjs/platform-fastify/multipart';
 import type { AttachmentType } from '@repo/schemas';
 
@@ -85,6 +85,15 @@ export class AttachmentFiles implements MultipartStorageEngine {
   /** No error when the file is already gone. */
   async remove(id: string) {
     await rm(join(this.dir, id), { force: true });
+  }
+
+  /** After the row is gone: a file that stays is only logged, as no route serves it. */
+  async discard(id: string) {
+    try {
+      await this.remove(id);
+    } catch (error) {
+      new Logger(AttachmentFiles.name).error(`File ${id} stays`, error);
+    }
   }
 
   // The two calls of Nest's upload interceptor. It removes the file when a later part is bad or the

@@ -114,7 +114,7 @@ export class AttachmentsService implements OnModuleInit {
   async delete(ownerId: string, id: string) {
     const attachment = await this.attachments.delete(ownerId, id);
     if (!attachment) throw new NotFoundException();
-    await this.files.remove(id);
+    await this.files.discard(id);
     this.changed(ownerId, attachment.taskId);
   }
 }
