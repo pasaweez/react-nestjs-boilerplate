@@ -246,11 +246,20 @@ function TaskPage({
   list: keyof TaskCursors;
   label: string;
   cursors: TaskCursors;
-  query: { data?: Page<Task> };
+  query: { data?: Page<Task>; isPending: boolean };
   children: ReactNode[];
 }) {
+  const ul = useRef<HTMLUListElement>(null);
+  const moved = useRef(false);
   const cursor = cursors[list];
   const next = query.data?.nextCursor;
+
+  // The link that was pressed can be gone on the new page, so the focus goes to the new rows.
+  useEffect(() => {
+    if (!moved.current || query.isPending) return;
+    moved.current = false;
+    ul.current?.focus();
+  }, [cursor, query.isPending]);
 
   const link = (to: string | undefined, text: ReactNode) => (
     <Button asChild variant="outline" size="sm">
@@ -258,6 +267,7 @@ function TaskPage({
         to="/examples/tasks"
         search={{ ...cursors, [list]: to }}
         resetScroll={false}
+        onClick={() => (moved.current = true)}
       >
         {text}
       </Link>
@@ -266,7 +276,7 @@ function TaskPage({
   return (
     <>
       {!!children.length && (
-        <ul aria-label={label} className="divide-y">
+        <ul ref={ul} tabIndex={-1} aria-label={label} className="divide-y">
           {children}
         </ul>
       )}

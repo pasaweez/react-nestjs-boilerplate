@@ -55,9 +55,7 @@ test('pages of open tasks, kept in the URL', async ({ page }) => {
   };
   await secondPage();
   // The pressed link is gone, so the focus is on the new rows.
-  await expect(
-    page.getByRole('list', { name: 'Open tasks' }),
-  ).toBeFocused();
+  await expect(page.getByRole('list', { name: 'Open tasks' })).toBeFocused();
   await page.reload();
   await secondPage();
   await page.goBack();
