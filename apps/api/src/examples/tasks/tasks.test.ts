@@ -27,7 +27,10 @@ describe('Tasks', () => {
     const before = await row(id);
     expect(before.ownerId).toBe(await userId(a));
 
-    expect((await b.get('/api/v1/tasks')).body).toEqual([]);
+    expect((await b.get('/api/v1/tasks')).body).toEqual({
+      items: [],
+      nextCursor: null,
+    });
     expect((await b.get(`/api/v1/tasks/${id}`)).status).toBe(404);
     const patch = await b.send('PATCH', `/api/v1/tasks/${id}`, {
       title: 'Mine',
@@ -40,7 +43,9 @@ describe('Tasks', () => {
     expect((await b.post('/api/v1/tasks', forged)).status).toBe(400);
 
     // The same routes work for the owner.
-    expect((await a.get('/api/v1/tasks')).body).toMatchObject([{ id }]);
+    expect((await a.get('/api/v1/tasks')).body).toMatchObject({
+      items: [{ id }],
+    });
     expect((await a.get(`/api/v1/tasks/${id}`)).status).toBe(200);
     expect((await a.send('DELETE', `/api/v1/tasks/${id}`)).status).toBe(204);
     expect((await a.get(`/api/v1/tasks/${id}`)).status).toBe(404);
@@ -195,4 +200,208 @@ describe('Tasks', () => {
       MAX_TASKS_PER_USER,
     );
   }, 30_000);
+});
+
+/**
+ * `Task 1` is the newest, and each six in a row share one time. Written in a fixed shuffled order,
+ * and the ids go down as the number goes up.
+ */
+async function seed(user: Client, count: number) {
+  const ownerId = await userId(user);
+  const data = Array.from({ length: count }, (_, i) => ({
+    id: `${ownerId}-${999 - i}`,
+    ownerId,
+    title: `Task ${i + 1}`,
+    createdAt: new Date(Date.UTC(2026, 0, 1) - Math.floor(i / 6) * 60_000),
+  }));
+  let random = 37;
+  for (let i = data.length - 1; i > 0; i--) {
+    random = (random * 48_271) % 2_147_483_647;
+    const j = random % (i + 1);
+    [data[i], data[j]] = [data[j], data[i]];
+  }
+  await test.db.client.task.createMany({ data });
+}
+/** `Task 1` is the newest. The tasks that are done were finished in the opposite order. */
+async function withStatuses(user: Client, statuses: string[]) {
+  const ownerId = await userId(user);
+  await test.db.client.task.createMany({
+    data: statuses.map((status, i) => ({
+      ownerId,
+      title: `Task ${i + 1}`,
+      status,
+      createdAt: new Date(Date.UTC(2026, 0, 1) - i * 60_000),
+      completedAt: status === 'done' ? new Date(Date.UTC(2026, 1, 1, i)) : null,
+    })),
+  });
+}
+type TaskPage = { items: { title: string }[]; nextCursor: string | null };
+const list = async (user: Client, query = '') => {
+  const response = await user.get(`/api/v1/tasks${query}`);
+  expect(response.status).toBe(200);
+  return response.body as TaskPage;
+};
+/** `Task 1`, `Task 2`, ... */
+const titled = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => `Task ${from + i}`);
+const titles = (page: TaskPage) => page.items.map((task) => task.title);
+
+describe('Paged lists', () => {
+  it('gives 20 tasks and a cursor when there are more', async () => {
+    const user = await signUp(test.app, 'first@example.test');
+    await seed(user, 45);
+    const page = await list(user);
+    expect(page.items).toHaveLength(20);
+    expect(page.nextCursor).toEqual(expect.any(String));
+  });
+
+  it('follows the cursor to the end, each task once, also across equal times', async () => {
+    const user = await signUp(test.app, 'follow@example.test');
+    await seed(user, 45);
+    const first = await list(user);
+    const second = await list(user, `?cursor=${first.nextCursor}`);
+    const third = await list(user, `?cursor=${second.nextCursor}`);
+    expect(titles(first)).toEqual(titled(1, 20));
+    expect(titles(second)).toEqual(titled(21, 40));
+    expect(titles(third)).toEqual(titled(41, 45));
+    expect(third.nextCursor).toBeNull();
+  });
+
+  it('has no next cursor when the page holds the last task', async () => {
+    const user = await signUp(test.app, 'exact@example.test');
+    expect((await user.get('/api/v1/tasks')).body).toEqual({
+      items: [],
+      nextCursor: null,
+    });
+    await seed(user, 20);
+    const page = await list(user);
+    expect(page.items).toHaveLength(20);
+    expect(page.nextCursor).toBeNull();
+  });
+
+  it('takes a limit from 1 to 100 and no other query', async () => {
+    const user = await signUp(test.app, 'limits@example.test');
+    await seed(user, 101);
+    expect((await list(user, '?limit=1')).items).toHaveLength(1);
+    expect((await list(user, '?limit=100')).items).toHaveLength(100);
+    for (const query of [
+      'limit=0',
+      'limit=101',
+      'limit=1.5',
+      'limit=abc',
+      'page=2',
+      'state=todo',
+    ])
+      expect((await user.get(`/api/v1/tasks?${query}`)).status, query).toBe(
+        400,
+      );
+  });
+
+  it('refuses a cursor that it cannot have made', async () => {
+    const user = await signUp(test.app, 'cursor@example.test');
+    for (const cursor of ['not-a-cursor', ''])
+      expect((await user.get(`/api/v1/tasks?cursor=${cursor}`)).status).toBe(
+        400,
+      );
+  });
+
+  it("gives only your own rows for another user's cursor", async () => {
+    const a = await signUp(test.app, 'cursor-a@example.test');
+    const b = await signUp(test.app, 'cursor-b@example.test');
+    await seed(a, 3);
+    const ownerId = await userId(b);
+    // The cursor of A is at its `Task 2`, 2026-01-01T00:00:00.000Z.
+    await test.db.client.task.createMany({
+      data: [
+        { ownerId, title: 'newer', createdAt: new Date('2026-06-01') },
+        { ownerId, title: 'older', createdAt: new Date('2025-06-01') },
+      ],
+    });
+    const { nextCursor } = await list(a, '?limit=2');
+    const page = await list(b, `?cursor=${nextCursor}`);
+    expect(titles(page)).toEqual(['older']);
+  });
+
+  it('starts at the next older task when the row of the cursor is deleted', async () => {
+    const user = await signUp(test.app, 'deleted@example.test');
+    await seed(user, 45);
+    const { items, nextCursor } = await list(user);
+    const last = items[19] as unknown as { id: string };
+    expect((await user.send('DELETE', `/api/v1/tasks/${last.id}`)).status).toBe(
+      204,
+    );
+    const page = await list(user, `?cursor=${nextCursor}`);
+    expect(titles(page)).toEqual(titled(21, 40));
+  });
+
+  it('repeats and skips nothing when a task is added between two pages', async () => {
+    const user = await signUp(test.app, 'added@example.test');
+    await seed(user, 45);
+    const { nextCursor } = await list(user);
+    await create(user, { title: 'Added later' });
+    const page = await list(user, `?cursor=${nextCursor}`);
+    expect(titles(page)).toEqual(titled(21, 40));
+  });
+
+  it('pages the open tasks: to do and doing', async () => {
+    const user = await signUp(test.app, 'open@example.test');
+    await withStatuses(user, ['done', 'done', 'done', 'todo', 'doing', 'todo']);
+    const first = await list(user, '?state=open&limit=2');
+    expect(titles(first)).toEqual(['Task 4', 'Task 5']);
+    expect(first.nextCursor).not.toBeNull();
+    const second = await list(
+      user,
+      `?state=open&limit=2&cursor=${first.nextCursor}`,
+    );
+    expect(titles(second)).toEqual(['Task 6']);
+    expect(second.nextCursor).toBeNull();
+  });
+
+  it('pages the done tasks, newest created first', async () => {
+    const user = await signUp(test.app, 'state-done@example.test');
+    await withStatuses(user, ['done', 'todo', 'done', 'doing']);
+    const done = await list(user, '?state=done');
+    expect(titles(done)).toEqual(['Task 1', 'Task 3']);
+    expect(titles(await list(user))).toEqual(titled(1, 4));
+  });
+
+  it('filters and pages the internal list in the database', async () => {
+    const user = await signUp(test.app, 'tool@example.test');
+    const ownerId = await userId(user);
+    const task = (title: string, day: number, due: string | null) => ({
+      ownerId,
+      title,
+      createdAt: new Date(Date.UTC(2026, 0, day)),
+      dueAt: due ? new Date(due) : null,
+    });
+    await test.db.client.task.createMany({
+      data: [
+        task('older match', 1, '2027-01-01'),
+        task('newer match', 2, '2027-01-02'),
+        { ...task('not todo', 3, '2027-01-01'), status: 'doing' },
+        task('due too late', 4, '2029-01-01'),
+        task('no due date', 5, null),
+      ],
+    });
+    const call = (input: object) =>
+      test.app.inject({
+        method: 'POST',
+        url: '/internal/tasks/list',
+        headers: { 'x-internal-token': testEnv.INTERNAL_TOKEN },
+        payload: { userId: ownerId, input },
+      });
+    const input = {
+      status: 'todo',
+      dueBefore: '2028-01-01T00:00:00Z',
+      limit: 1,
+    };
+    const first = (await call(input)).json<TaskPage>();
+    expect(titles(first)).toEqual(['newer match']);
+    const second = (
+      await call({ ...input, cursor: first.nextCursor })
+    ).json<TaskPage>();
+    expect(titles(second)).toEqual(['older match']);
+    expect(second.nextCursor).toBeNull();
+    expect((await call({ limit: 101 })).statusCode).toBe(400);
+  });
 });

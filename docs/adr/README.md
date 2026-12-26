@@ -56,6 +56,7 @@ Sources: a record may name `DESIGN.md`, `SPEC.md` with a section number, `spikes
 | 0044 | [Lingui for the text of the web app](0044-lingui-for-web-i18n.md) | accepted |
 | 0045 | [One `BASE_PATH` in front of every public path](0045-one-base-path-for-every-public-path.md) | accepted |
 | 0046 | [An nginx gateway is the way in to the compose stack](0046-an-nginx-gateway-is-the-way-in-to-the-compose-stack.md) | accepted |
+| 0047 | [One cursor contract for paged lists](0047-one-cursor-contract-for-paged-lists.md) | accepted |
 
 Amended on 2026-12-24 for one api process, see the last lines of each: 0010, 0017, 0032 and 0036.
 
@@ -65,4 +66,4 @@ Amended on 2026-12-26 for the gateway, see the last lines of each: 0037 and 0045
 
 Accepted but not built (2026-12-24): the adapter of 0010, 0032, and the receiver half of 0018.
 
-Count: 43 accepted, 3 superseded (46 records).
+Count: 44 accepted, 3 superseded (47 records).

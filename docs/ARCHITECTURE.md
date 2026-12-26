@@ -83,7 +83,7 @@ Each app and `packages/schemas` also has `src/examples.ts` and an `examples/` fo
 
 ### Where new code goes
 
-1. **REST endpoint**: add the route to `<feature>.controller.ts` and the logic to `<feature>.service.ts` in `apps/<app>/src/<feature>/`. Put the request and response zod schemas in `packages/schemas/src/` and export a new file from `index.ts` (an example: from `examples.ts`). In api, run `pnpm spec:generate` at the root (it builds first) and commit `openapi.json`.
+1. **REST endpoint**: add the route to `<feature>.controller.ts` and the logic to `<feature>.service.ts` in `apps/<app>/src/<feature>/`. Put the request and response zod schemas in `packages/schemas/src/` and export a new file from `index.ts` (an example: from `examples.ts`). In api, run `pnpm spec:generate` at the root (it builds first) and commit `openapi.json`. A list: see **Paged lists** below.
 2. **Feature**: create `apps/<app>/src/<feature>/` with controller, service, repository and tests. Core api features have no module file: list the controller and providers in `src/app.ts`. An example, and a feature in events, has a `<feature>.module.ts`.
 3. **Table or collection**: in both apps, add `<feature>.repository.ts` (interface and token) and `<feature>.prisma-repository.ts` (Prisma code).
    - api: add the model to `prisma/schema/core.prisma`. When a row belongs to one user, add a relation to `User` with `onDelete: Cascade`, as `auth.prisma` does, and the list on `User` in `auth.prisma`. `OutboxEvent` has none: it is a delivery record. An example puts its model in `prisma/schema/examples/` and keeps only `ownerId`, because core must not name an example. Then run `pnpm --filter @repo/api exec prisma migrate dev --name <name>` and `pnpm --filter @repo/api generate`.
@@ -104,6 +104,14 @@ Each app and `packages/schemas` also has `src/examples.ts` and an `examples/` fo
 ## Patterns
 
 **Repository.** A service gets an interface through `@Inject(TOKEN)`, and one `*.prisma-repository.ts` implements it. The interface never shows a Prisma type. There is no base class: each interface has one implementation. No tool checks that only these files import Prisma, so check it in review (ADR-0027). The two exceptions are in `AGENTS.md`.
+
+**Paged lists** (ADR-0047). The example is `examples/tasks/`.
+
+- Spread `pageQuery` into the strict query schema of the list, and use `pageSchema(item)` as the response.
+- The repository orders by `createdAt`, then `id`, both descending, and takes `limit + 1` rows to know if there is a next page. Do not use Prisma's `cursor`: it needs the row to exist.
+- The service turns `cursor` into a position with `decodeCursor`. It answers the first `limit` rows, and when there is one more, `nextCursor` is `encodeCursor` of the last row it answers.
+- Filter on the owner in every query. A cursor is not signed. Add an index on `(ownerId, createdAt)`.
+- The web app keeps the cursor in the URL with `validateSearch` on the route.
 
 **Writes to SQLite.** The Prisma adapter for better-sqlite3 has a bug ([prisma/orm#30623](https://github.com/prisma/orm/issues/30623)): a write can join the open transaction of another request and is lost when that one rolls back. `src/db/db.ts` guards against it with a lock.
 

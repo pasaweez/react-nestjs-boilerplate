@@ -1,4 +1,4 @@
-import type { EventDraft, TaskStatus } from '@repo/schemas';
+import type { EventDraft, Position, TaskStatus } from '@repo/schemas';
 import type { Db } from '../../db/db.ts';
 import type { Task } from '../../generated/client.ts';
 import type { Decision } from '../../outbox/decision.ts';
@@ -6,6 +6,7 @@ import { appendEvents } from '../../outbox/outbox.prisma-repository.ts';
 import type {
   DueTask,
   TaskData,
+  TaskFilter,
   TaskRow,
   TasksRepository,
 } from './tasks.repository.ts';
@@ -29,11 +30,26 @@ export class TasksPrismaRepository implements TasksRepository {
     this.db = db;
   }
 
-  async list(ownerId: string) {
-    // ponytail: no pagination, the per-user task limit bounds the list.
+  async list(
+    ownerId: string,
+    { statuses, dueBefore }: TaskFilter,
+    { after, take }: { after: Position | null; take: number },
+  ) {
     const tasks = await this.db.client.task.findMany({
-      where: { ownerId },
-      orderBy: { createdAt: 'desc' },
+      where: {
+        ownerId,
+        status: { in: statuses },
+        dueAt: { lt: dueBefore },
+        // Not Prisma's `cursor`: that one needs the row to exist.
+        ...(after && {
+          OR: [
+            { createdAt: { lt: after.createdAt } },
+            { createdAt: after.createdAt, id: { lt: after.id } },
+          ],
+        }),
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take,
     });
     return tasks.map(row);
   }

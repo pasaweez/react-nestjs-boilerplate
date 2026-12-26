@@ -5,8 +5,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  decodeCursor,
+  encodeCursor,
   MAX_TASKS_PER_USER,
   type CreateTask,
+  type Page,
   type Task,
   type TaskStatus,
   type UpdateTask,
@@ -15,6 +18,7 @@ import { LiveGateway } from '../../live/live.gateway.ts';
 import { raise } from '../../outbox/decision.ts';
 import {
   TASKS_REPOSITORY,
+  type TaskFilter,
   type TaskRow,
   type TasksRepository,
 } from './tasks.repository.ts';
@@ -56,8 +60,21 @@ export class TasksService {
     void this.live.send(ownerId, 'task.changed', { taskId });
   }
 
-  async list(ownerId: string) {
-    return (await this.tasks.list(ownerId)).map(view);
+  async list(
+    ownerId: string,
+    filter: TaskFilter,
+    { limit, cursor }: { limit: number; cursor?: string },
+  ): Promise<Page<Task>> {
+    // One row more than the page tells if there is a next one.
+    const rows = await this.tasks.list(ownerId, filter, {
+      after: cursor ? decodeCursor(cursor) : null,
+      take: limit + 1,
+    });
+    const items = rows.slice(0, limit);
+    return {
+      items: items.map(view),
+      nextCursor: rows.length > limit ? encodeCursor(items[limit - 1]) : null,
+    };
   }
 
   async get(ownerId: string, id: string) {

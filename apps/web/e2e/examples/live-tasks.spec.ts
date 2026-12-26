@@ -89,13 +89,9 @@ test('live tasks: another tab, a row being edited, a lost connection, a new sess
   await expect(open).toContainText('Fix the bike');
 
   // The scan runs every 60 s and needs Redis, so the event is put in here.
-  const tasks = (await (
+  const { items: tasks } = (await (
     await page.request.get(`${API_BASE}/v1/tasks`)
-  ).json()) as {
-    id: string;
-    title: string;
-    dueAt: string;
-  }[];
+  ).json()) as { items: { id: string; title: string; dueAt: string }[] };
   const { id, dueAt } = tasks.find((task) => task.title === 'Water plants')!;
   socket!.send(`42${JSON.stringify(['task.reminder', { taskId: id, dueAt }])}`);
   const reminder = page.getByText(/Reminder: Water plants is due .*2030/);

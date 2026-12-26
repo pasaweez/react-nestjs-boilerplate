@@ -220,10 +220,6 @@ msgid "Done"
 msgstr "เสร็จแล้ว"
 
 #: src/examples/tasks/tasks.tsx
-msgid "Done ({count})"
-msgstr "เสร็จแล้ว ({count})"
-
-#: src/examples/tasks/tasks.tsx
 msgid "Done tasks"
 msgstr "งานที่เสร็จแล้ว"
 
@@ -379,6 +375,14 @@ msgstr "ชื่อ"
 msgid "Never"
 msgstr "ไม่เคย"
 
+#: src/examples/tasks/tasks.tsx
+msgid "Newest"
+msgstr "ใหม่สุด"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Next"
+msgstr "ถัดไป"
+
 #: src/features/api-keys/api-keys.tsx
 msgid "No API keys yet."
 msgstr "ยังไม่มีคีย์ API"
@@ -406,6 +410,10 @@ msgstr "ไม่มีงานค้าง"
 #: src/features/webhooks/deliveries.tsx
 msgid "no response"
 msgstr "ไม่มีการตอบกลับ"
+
+#: src/examples/tasks/tasks.tsx
+msgid "No tasks on this page."
+msgstr "ไม่มีงานในหน้านี้"
 
 #: src/examples/tasks/tasks.tsx
 msgid "No tasks yet. Add your first task above."

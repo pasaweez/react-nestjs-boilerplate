@@ -89,6 +89,10 @@ A user has at most 500 tasks.
 ### E1. Tasks
 
 - Create, list, change and delete at `B/api/v1/tasks`. The task of another user answers 404.
+- The list answers `{ items, nextCursor }`, newest first by `createdAt`, then by `id`. `nextCursor` is `null` on the last page.
+- Query: `state` (`open` is `todo` and `doing`, or `done`; absent is all), `limit` 1 to 100 (default 20) and `cursor`. A bad value or an unknown field is a 400.
+- A cursor holds a position and no user data. It still works when its row is deleted, and with another user's cursor you see only your own tasks.
+- The page shows two lists, open and done. Each keeps its cursor in the URL.
 - Proof: `tasks.test.ts`, "Tasks are private to their owner"
 
 ### E2. Public holidays
@@ -109,8 +113,8 @@ A user has at most 500 tasks.
 
 ### E4. Live tasks
 
-- A change, also one through MCP, sends `task.changed` to the open pages of the owner. A reminder sends `task.reminder`, which marks the row.
-- The page loads the list again on each `task.changed` and on each connect, because signals are lost while it is offline.
+- A change, also one through MCP, sends `task.changed` to the open pages of the owner. A reminder sends `task.reminder`, which shows a line, also for a task on another page.
+- The page loads both lists again on each `task.changed` and on each connect, because signals are lost while it is offline.
 - A row in edit mode stays as it is until the edit ends.
 - A reminder shows only in a page that is open at that time, and a reload clears it. The webhook is the lasting one.
 - Proof: `live-tasks.test.ts`, "Changes and reminders reach the open pages of the owner only"
@@ -123,6 +127,7 @@ A user has at most 500 tasks.
 ### E7. Task tools
 
 - MCP tools `list_tasks`, `create_task` and `complete_task`. Every app that the user allows can use all three, and the consent page says so.
+- `list_tasks` answers a page like E1. It takes `status`, `dueBefore`, `limit` and `cursor`.
 - Proof: `scripts/test/cross/examples/task-tools.test.ts`, "Inspector lists and calls every task tool"
 
 ## Not built

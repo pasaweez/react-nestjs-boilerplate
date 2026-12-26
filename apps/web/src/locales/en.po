@@ -220,10 +220,6 @@ msgid "Done"
 msgstr "Done"
 
 #: src/examples/tasks/tasks.tsx
-msgid "Done ({count})"
-msgstr "Done ({count})"
-
-#: src/examples/tasks/tasks.tsx
 msgid "Done tasks"
 msgstr "Done tasks"
 
@@ -379,6 +375,14 @@ msgstr "Name"
 msgid "Never"
 msgstr "Never"
 
+#: src/examples/tasks/tasks.tsx
+msgid "Newest"
+msgstr "Newest"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Next"
+msgstr "Next"
+
 #: src/features/api-keys/api-keys.tsx
 msgid "No API keys yet."
 msgstr "No API keys yet."
@@ -406,6 +410,10 @@ msgstr "No open tasks."
 #: src/features/webhooks/deliveries.tsx
 msgid "no response"
 msgstr "no response"
+
+#: src/examples/tasks/tasks.tsx
+msgid "No tasks on this page."
+msgstr "No tasks on this page."
 
 #: src/examples/tasks/tasks.tsx
 msgid "No tasks yet. Add your first task above."
