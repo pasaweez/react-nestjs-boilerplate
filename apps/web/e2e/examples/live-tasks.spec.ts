@@ -1,6 +1,6 @@
 // Example E4: the open page follows changes from elsewhere.
 import { expect, test, type WebSocketRoute } from '@playwright/test';
-import { API, PASSWORD, WEB } from '../env.ts';
+import { API, API_BASE, PASSWORD, WEB } from '../env.ts';
 import { noSeriousAxeIssue, signUp } from '../helpers.ts';
 
 test('live tasks: another tab, a row being edited, a lost connection, a new session, a reminder', async ({
@@ -9,7 +9,7 @@ test('live tasks: another tab, a row being edited, a lost connection, a new sess
   // Due dates ask for holidays (E2). No test calls the real holiday API.
   await page
     .context()
-    .route(`${API}/api/v1/public/holidays?*`, (route) => route.abort());
+    .route(`${API_BASE}/v1/public/holidays?*`, (route) => route.abort());
   // The real server. A new connection waits for `up`. Closing it here instead would leave the
   // client in its 20 s connect timeout.
   let up = Promise.resolve();
@@ -74,7 +74,7 @@ test('live tasks: another tab, a row being edited, a lost connection, a new sess
   const post = async (path: string, data: object) =>
     expect(
       (
-        await page.request.post(`${API}/api/auth/${path}`, {
+        await page.request.post(`${API_BASE}/auth/${path}`, {
           headers: { origin: WEB },
           data,
         })
@@ -90,7 +90,7 @@ test('live tasks: another tab, a row being edited, a lost connection, a new sess
 
   // The scan runs every 60 s and needs Redis, so the event is put in here.
   const tasks = (await (
-    await page.request.get(`${API}/api/v1/tasks`)
+    await page.request.get(`${API_BASE}/v1/tasks`)
   ).json()) as {
     id: string;
     title: string;

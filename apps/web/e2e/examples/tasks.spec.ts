@@ -1,11 +1,11 @@
 // Example E1: the tasks page.
 import { expect, test, type Route } from '@playwright/test';
-import { API, noEvents } from '../env.ts';
+import { API, API_BASE, noEvents } from '../env.ts';
 import { noSeriousAxeIssue, signUp } from '../helpers.ts';
 
 // Due dates ask for holidays (E2). No test calls the real holiday API.
 test.beforeEach(({ page }) =>
-  page.route(`${API}/api/v1/public/holidays?*`, (route) => route.abort()),
+  page.route(`${API_BASE}/v1/public/holidays?*`, (route) => route.abort()),
 );
 
 test('tasks: add, finish, edit and delete, and keep it after a reload', async ({
@@ -38,7 +38,7 @@ test('tasks: add, finish, edit and delete, and keep it after a reload', async ({
     });
 
   // A refusal by the API shows as text and keeps what was typed.
-  await page.route(`${API}/api/v1/tasks`, (route) =>
+  await page.route(`${API_BASE}/v1/tasks`, (route) =>
     route.request().method() === 'POST'
       ? refuse(route, 'At most 500 tasks')
       : route.continue(),
@@ -48,7 +48,7 @@ test('tasks: add, finish, edit and delete, and keep it after a reload', async ({
   await title.press('Enter');
   await expect(add.getByRole('alert')).toHaveText('At most 500 tasks');
   await expect(title).toHaveValue('Call mum');
-  await page.unroute(`${API}/api/v1/tasks`);
+  await page.unroute(`${API_BASE}/v1/tasks`);
   await title.press('Enter');
   await expect(open.getByRole('listitem')).toHaveCount(2);
 
@@ -64,7 +64,7 @@ test('tasks: add, finish, edit and delete, and keep it after a reload', async ({
   await noSeriousAxeIssue(page);
 
   // A refused status change shows in its own row, and the select goes back.
-  await page.route(`${API}/api/v1/tasks/*`, (route) =>
+  await page.route(`${API_BASE}/v1/tasks/*`, (route) =>
     refuse(route, 'Not possible now'),
   );
   await page.getByLabel('Status of Pay rent').selectOption({ label: 'Done' });
@@ -72,7 +72,7 @@ test('tasks: add, finish, edit and delete, and keep it after a reload', async ({
     'Not possible now',
   );
   await expect(page.getByLabel('Status of Pay rent')).toHaveValue('todo');
-  await page.unroute(`${API}/api/v1/tasks/*`);
+  await page.unroute(`${API_BASE}/v1/tasks/*`);
 
   // selectOption does not move the focus, a person does.
   await page.getByLabel('Status of Pay rent').focus();
@@ -86,7 +86,7 @@ test('tasks: add, finish, edit and delete, and keep it after a reload', async ({
   // The focus stays where the user went while the change was being saved.
   let finish = () => {};
   const slow = new Promise<void>((resolve) => (finish = resolve));
-  await page.route(`${API}/api/v1/tasks/*`, async (route) => {
+  await page.route(`${API_BASE}/v1/tasks/*`, async (route) => {
     await slow;
     await route.continue();
   });
@@ -101,7 +101,7 @@ test('tasks: add, finish, edit and delete, and keep it after a reload', async ({
     'Pay rent',
   ]);
   await expect(title).toBeFocused();
-  await page.unroute(`${API}/api/v1/tasks/*`);
+  await page.unroute(`${API_BASE}/v1/tasks/*`);
 
   // Escape cancels, Save keeps. Both give the focus back to Edit.
   const edit = page.getByRole('button', { name: 'Edit Call mum' });
@@ -147,7 +147,7 @@ test('tasks: add, finish, edit and delete, and keep it after a reload', async ({
   // While a save is in flight the fields take no text, so the reset erases nothing.
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
-  await page.route(`${API}/api/v1/tasks`, async (route) => {
+  await page.route(`${API_BASE}/v1/tasks`, async (route) => {
     if (route.request().method() === 'POST') await held;
     await route.continue();
   });
@@ -160,7 +160,7 @@ test('tasks: add, finish, edit and delete, and keep it after a reload', async ({
   release();
   await expect(title).toBeEditable();
   await expect(title).toHaveValue('');
-  await page.unroute(`${API}/api/v1/tasks`);
+  await page.unroute(`${API_BASE}/v1/tasks`);
 
   // Deleted in another tab while it is being edited: say so, and keep the text.
   await page.getByRole('button', { name: 'Edit Old news' }).click();

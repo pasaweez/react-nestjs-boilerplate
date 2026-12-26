@@ -1,7 +1,7 @@
 // K1 and K5 in a real browser.
 import { expect, test, type Page } from '@playwright/test';
 import { generate } from 'otplib';
-import { API, PASSWORD, REDIRECT, WEB } from './env.ts';
+import { API_BASE, PASSWORD, REDIRECT, WEB } from './env.ts';
 import {
   authorize,
   home,
@@ -251,7 +251,7 @@ test('MCP OAuth: sign in, consent, back to the client', async ({ page }) => {
 });
 
 test('/docs lists the public and private route groups', async ({ page }) => {
-  await page.goto(`${API}/api/docs`);
+  await page.goto(`${API_BASE}/docs`);
   for (const group of ['public', 'private']) {
     // The sidebar: the page itself renders a group only when it scrolls into view.
     await expect(

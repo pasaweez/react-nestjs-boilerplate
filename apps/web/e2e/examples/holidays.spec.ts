@@ -1,6 +1,6 @@
 // Example E2: the holiday hint. The API answer is faked: no test calls the real holiday API.
 import { expect, test } from '@playwright/test';
-import { API } from '../env.ts';
+import { API, API_BASE } from '../env.ts';
 import { noSeriousAxeIssue, signUp } from '../helpers.ts';
 
 test('holidays: the due date says when it is a public holiday', async ({
@@ -8,7 +8,7 @@ test('holidays: the due date says when it is a public holiday', async ({
 }) => {
   const years: (string | null)[] = [];
   let status = 200;
-  await page.route(`${API}/api/v1/public/holidays?*`, (route) => {
+  await page.route(`${API_BASE}/v1/public/holidays?*`, (route) => {
     const year = new URL(route.request().url()).searchParams.get('year');
     years.push(year);
     return route.fulfill({
