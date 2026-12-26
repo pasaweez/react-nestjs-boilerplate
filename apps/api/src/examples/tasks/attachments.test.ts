@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { signUp, startTestApp, type Client } from '../../testing.ts';
-import { pdf } from './attachments.fixtures.ts';
+import { pdf, png } from './attachments.fixtures.ts';
 
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/;
 
@@ -15,6 +15,11 @@ beforeAll(async () => {
 afterAll(() => test.close());
 
 const files = () => readdirSync(dir).sort();
+/** The files and the rows: a refused request must change neither. */
+const stored = async () => ({
+  files: files(),
+  rows: await test.db.client.attachment.findMany({ orderBy: { id: 'asc' } }),
+});
 
 /** A signed-in user with one task. */
 const setup = async (email: string) => {
@@ -60,5 +65,21 @@ describe('Attachments', () => {
     expect(id).toMatch(UUID);
     expect(files()).toEqual([id]);
     expect(readFileSync(join(dir, id))).toEqual(pdf());
+  });
+
+  it('the content decides the type, not the name or the header', async () => {
+    const { user, path } = await setup('type@example.test');
+    const png1 = await upload(user, path, ['file', png(), 'x.txt', 'text/html']);
+    expect(png1.status).toBe(201);
+    expect(png1.body!.type).toBe('image/png');
+    const before = await stored();
+    for (const [data, name] of [
+      [Buffer.from('GIF89a\x01\x00\x01\x00'), 'photo.png'],
+      [Buffer.alloc(0), 'a.pdf'],
+    ] as const) {
+      const part: Part = ['file', data, name, 'image/png'];
+      expect((await upload(user, path, part)).status).toBe(415);
+      expect(await stored()).toEqual(before);
+    }
   });
 });
