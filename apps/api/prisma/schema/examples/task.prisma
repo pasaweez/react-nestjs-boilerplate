@@ -9,6 +9,7 @@ model Task {
   remindedDueAt DateTime? // the due date that already had its reminder (E3)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+  attachments   Attachment[]
 
   @@index([ownerId, createdAt])
   @@index([dueAt])

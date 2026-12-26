@@ -57,6 +57,7 @@ export default async function setup() {
   const env = {
     ...process.env,
     DATABASE_URL: `file:${join(dir, 'e2e.db')}`,
+    ATTACHMENTS_DIR: join(dir, 'attachments'),
     REDIS_URL: 'redis://127.0.0.1:1',
     HOST: 'localhost',
     PORT: `${API_PORT}`,

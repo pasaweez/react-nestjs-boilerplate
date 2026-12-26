@@ -12,6 +12,8 @@ scratch/
 apps/*/src/generated/
 # Local SQLite files.
 apps/*/*.db*
+# Files of the attachments example.
+apps/api/attachments/
 # orval output and Playwright reports.
 apps/web/src/api/gen/
 apps/web/test-results/

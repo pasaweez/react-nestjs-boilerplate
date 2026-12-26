@@ -3,7 +3,7 @@
 The rules the code follows, and the test that proves each one. The ids (K1, E1) are used in code comments and test names. How the parts fit together is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 - **Core** (K1 to K8) stays in every project. It has no business domain.
-- **Examples** (E1 to E5, E7) live in `examples/` folders and can be removed. Five of them use one `tasks` resource.
+- **Examples** (E1 to E5, E7, E8) live in `examples/` folders and can be removed. Six of them use one `tasks` resource.
 
 ## Core
 
@@ -89,6 +89,10 @@ A user has at most 500 tasks.
 ### E1. Tasks
 
 - Create, list, change and delete at `B/api/v1/tasks`. The task of another user answers 404.
+- The list answers `{ items, nextCursor }`, newest first by `createdAt`, then by `id`. `nextCursor` is `null` on the last page.
+- Query: `state` (`open` is `todo` and `doing`, or `done`; absent is all), `limit` 1 to 100 (default 20) and `cursor`. A bad value or an unknown field is a 400.
+- A cursor holds a position and no user data. It still works when its row is deleted, and with another user's cursor you see only your own tasks.
+- The page shows two lists, open and done. Each keeps its cursor in the URL.
 - Proof: `tasks.test.ts`, "Tasks are private to their owner"
 
 ### E2. Public holidays
@@ -109,8 +113,8 @@ A user has at most 500 tasks.
 
 ### E4. Live tasks
 
-- A change, also one through MCP, sends `task.changed` to the open pages of the owner. A reminder sends `task.reminder`, which marks the row.
-- The page loads the list again on each `task.changed` and on each connect, because signals are lost while it is offline.
+- A change, also one through MCP, sends `task.changed` to the open pages of the owner. A reminder sends `task.reminder`, which shows a line, also for a task on another page.
+- The page loads both lists again on each `task.changed` and on each connect, because signals are lost while it is offline.
 - A row in edit mode stays as it is until the edit ends.
 - A reminder shows only in a page that is open at that time, and a reload clears it. The webhook is the lasting one.
 - Proof: `live-tasks.test.ts`, "Changes and reminders reach the open pages of the owner only"
@@ -123,7 +127,21 @@ A user has at most 500 tasks.
 ### E7. Task tools
 
 - MCP tools `list_tasks`, `create_task` and `complete_task`. Every app that the user allows can use all three, and the consent page says so.
+- `list_tasks` answers a page like E1. It takes `status`, `dueBefore`, `limit` and `cursor`.
 - Proof: `scripts/test/cross/examples/task-tools.test.ts`, "Inspector lists and calls every task tool"
+
+### E8. Attachments
+
+- A task can have files: PNG, JPEG or PDF, at most 5 MB each. A user has at most 20 files.
+- The first bytes of the content decide the type. The file name and the `Content-Type` of the client are never used for it.
+- `POST /v1/tasks/:id/attachments` takes one file in the field `file`. `GET` on the same path lists the files of the task. `GET /v1/attachments/:id/file` downloads one and `DELETE /v1/attachments/:id` removes it.
+- Errors: 400 when the request is not one file in `file`, 409 at the limit of 20, 413 over 5 MB, 415 for another type. A `Content-Type` that `api` cannot read at all is also 415.
+- The task or file of another user is a 404. It and the 409 come before the body is read.
+- `api` names the stored file itself. The name from the client is kept for display only, at most 255 characters, with no control characters.
+- A download is an attachment with `nosniff` and `Cache-Control: private, no-store`.
+- Deleting a file or its task removes the rows first, then the files. A crash or a stop, during an upload or between the two steps, can leave a file with no row. No route serves it, and nothing removes it. A file that cannot be removed is logged.
+- A change of the files sends `task.changed`.
+- Proof: `apps/api/src/examples/tasks/attachments.test.ts`, "a file over 5 MB is a 413 and no part of it stays"
 
 ## Not built
 

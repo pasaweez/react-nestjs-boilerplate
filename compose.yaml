@@ -93,6 +93,8 @@ services:
       # The private ranges: only containers of the stack reach api.
       TRUST_PROXY: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
       HOLIDAY_COUNTRY: ${HOLIDAY_COUNTRY:-DE}
+      # Example: the files of attachments, on the volume of the database.
+      ATTACHMENTS_DIR: /data/attachments
       OIDC_ISSUER: ${OIDC_ISSUER:-http://oidc.localhost:${OIDC_PORT:-9090}/default}
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:?set OIDC_CLIENT_ID in .env}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?set OIDC_CLIENT_SECRET in .env}

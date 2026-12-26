@@ -1,0 +1,14 @@
+// Example E8. `id` is also the name of the file in ATTACHMENTS_DIR. `ownerId` as in Task.
+model Attachment {
+  id        String   @id // a random UUID made by api
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  ownerId   String
+  name      String // from the client, for display only
+  type      String // from the content: image/png, image/jpeg, application/pdf
+  size      Int
+  createdAt DateTime @default(now())
+
+  @@index([taskId, createdAt])
+  @@index([ownerId])
+}

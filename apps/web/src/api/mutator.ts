@@ -24,13 +24,17 @@ export type ErrorType<_Body> = Error;
 
 /** Longer than the 10 s that api waits for events, so its answer comes first. */
 const TIMEOUT_MS = 15_000;
+/** A file on a slow line. 5 MB in this time is about 0.35 Mbit/s. */
+const UPLOAD_TIMEOUT_MS = 120_000;
 
 /** The fetch behind every orval hook: sends the session cookie, throws on non-2xx. */
 export async function apiFetch<T>(
   url: string,
   options?: RequestInit,
 ): Promise<T> {
-  const limit = AbortSignal.timeout(TIMEOUT_MS);
+  const limit = AbortSignal.timeout(
+    options?.body instanceof FormData ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS,
+  );
   const caller = options?.signal;
   let response: Response;
   let text: string;

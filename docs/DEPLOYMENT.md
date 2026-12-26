@@ -58,6 +58,8 @@ server {
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection $connection_upgrade;
   proxy_buffering off;
+  # For the attachments example. The default of nginx is 1 MB.
+  client_max_body_size 6m;
   location / {
     proxy_pass http://127.0.0.1:8080;
   }
@@ -69,6 +71,7 @@ Rules for your proxy:
 - **Keep the path.** Do not remove `B`. In nginx, give `proxy_pass` no URI part.
 - **In front of mcp.** Keep the original `Host` header. In nginx, use `proxy_set_header Host $http_host;`. mcp answers 403 when `Host` differs from the host of `PUBLIC_URL` (without compose, of `MCP_URL`).
 - **In front of api.** Pass WebSocket upgrades on `B/socket.io/` and keep the `Origin` header. Without them the tasks page works, but shows changes from other tabs only after a reload.
+- **Body size.** With the attachments example, allow a body of 6 MB. With a lower limit, a smaller file is refused and the page says that it is over 5 MB.
 - **Rate limits.** With compose, set `GATEWAY_TRUSTED_PROXY`, as below. Without compose, set `TRUST_PROXY` to the address of the proxy. Without it, all clients share one count. `.env.example` has the format.
 
 ### The client address
@@ -91,11 +94,17 @@ The gateway must know the address that your proxy connects from. For a proxy on 
 
 ### Limits of the gateway
 
-- It refuses a request body over 1 MB with 413. When you raise the limit of `api`, raise it in `gateway/default.conf.template` and in your proxy too.
+- It refuses a request body over 1 MB with 413. On `B/api/` the limit is 6 MB, for the [attachments](SPEC.md#e8-attachments) example: `api` itself still refuses JSON over 1 MB and a file over 5 MB. When you raise a limit of `api`, raise it in `gateway/default.conf.template` and in your proxy too.
 - It refuses a URL over 8 KB with 414, and a header line over 8 KB, such as a big cookie, with 400.
 - It reads the template only at start. After a change, run `docker compose up --wait --force-recreate gateway`.
 - Its log has no line for a 502, because that line would hold the full URL. Look at `docker compose ps` and the log of the service.
 - `api` trusts `X-Forwarded-For` from the private address ranges only. When your Docker networks use other addresses, all clients share one count. Change `TRUST_PROXY` in `compose.yaml`.
+
+## Backup of attachments
+
+With the attachments example, `api` has files beside its SQLite database, both on the `api-data` volume (`/data`). Back them up together: stop `api`, copy `/data` as a whole, and restore it as a whole. A database without its files lists files that answer 404.
+
+Keep the owner of the files: in the container they belong to `node` (uid 1000). `docker cp` changes it, and `api` then starts but answers 500. After such a restore, run `docker compose run --rm --no-deps --user root api chown -R node:node /data` before you start `api`.
 
 ## A second copy on one machine
 
@@ -117,7 +126,7 @@ Start each app with its own `dev` script, such as `pnpm --filter @repo/web dev`.
 ## Upgrade from 0.4.0
 
 1. With compose, `API_URL`, `WEB_URL`, `MCP_URL`, `VITE_API_URL` and `TRUST_PROXY` in `.env` are now ignored. Set `PUBLIC_URL`, with no path, in place of the URLs. Behind a proxy, set [`GATEWAY_TRUSTED_PROXY`](#the-client-address) in place of `TRUST_PROXY`.
-2. Without compose, remove the path from `MCP_URL`, `API_URL`, `WEB_URL`, `VITE_API_URL`, `EVENTS_URL` and `API_INTERNAL_URL`. A path in one stops the service or the web build, with the name of the setting.
+2. Without compose, remove the path from `MCP_URL`, `API_URL`, `WEB_URL`, `VITE_API_URL`, `EVENTS_URL` and `API_INTERNAL_URL`. A path in one stops the service or the web build, with the name of the setting. Also set `ATTACHMENTS_DIR` of `api` to a folder on its volume, for example `/data/attachments`: the default is not writable in the image, and `api` stops.
 3. Ports 5173, 3000 and 3001 are closed. Point your proxy and your clients at the gateway port, 8080 by default.
 4. Build and start: `docker compose up --wait --build`.
 5. The `server` image is replaced by three: `-api`, `-events` (also for the worker) and `-mcp`. Compose uses them already. Without compose, change the image names. The working folders and commands are the same.
