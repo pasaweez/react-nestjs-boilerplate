@@ -291,4 +291,33 @@ describe('Paged lists', () => {
         400,
       );
   });
+
+  it("gives only your own rows for another user's cursor", async () => {
+    const a = await signUp(test.app, 'cursor-a@example.test');
+    const b = await signUp(test.app, 'cursor-b@example.test');
+    await seed(a, 3);
+    const ownerId = await userId(b);
+    // The cursor of A is at its `Task 2`, 2026-01-01T00:00:00.000Z.
+    await test.db.client.task.createMany({
+      data: [
+        { ownerId, title: 'newer', createdAt: new Date('2026-06-01') },
+        { ownerId, title: 'older', createdAt: new Date('2025-06-01') },
+      ],
+    });
+    const { nextCursor } = await list(a, '?limit=2');
+    const page = await list(b, `?cursor=${nextCursor}`);
+    expect(titles(page)).toEqual(['older']);
+  });
+
+  it('starts at the next older task when the row of the cursor is deleted', async () => {
+    const user = await signUp(test.app, 'deleted@example.test');
+    await seed(user, 45);
+    const { items, nextCursor } = await list(user);
+    const last = items[19] as unknown as { id: string };
+    expect((await user.send('DELETE', `/api/v1/tasks/${last.id}`)).status).toBe(
+      204,
+    );
+    const page = await list(user, `?cursor=${nextCursor}`);
+    expect(titles(page)).toEqual(titled(21, 40));
+  });
 });
