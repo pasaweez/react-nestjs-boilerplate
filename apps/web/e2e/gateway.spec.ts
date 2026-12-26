@@ -1,9 +1,81 @@
 // What only the gateway can show: one port in front of web, api and mcp.
 import { expect, test } from '@playwright/test';
-import { compose } from './compose.ts';
+import { readFileSync } from 'node:fs';
+import { request as httpRequest, type IncomingHttpHeaders } from 'node:http';
+import { join } from 'node:path';
+import { parseEnv } from 'node:util';
+import { compose, ROOT } from './compose.ts';
 import { BASE, COMPOSE, GATEWAY, WEB } from './env.ts';
 
 test.skip(!COMPOSE, 'needs the compose stack: pnpm test:e2e:compose');
+
+interface Answer {
+  status: number;
+  headers: IncomingHttpHeaders;
+  body: string;
+}
+
+/** `node:http` sends the path and `Host` as given. `fetch` and Playwright clean the path first. */
+const send = (
+  path: string,
+  {
+    method = 'GET',
+    headers = {},
+    body,
+  }: {
+    method?: string;
+    headers?: Record<string, string>;
+    body?: object;
+  } = {},
+) =>
+  new Promise<Answer>((resolve, reject) => {
+    const { hostname, port } = new URL(GATEWAY);
+    const request = httpRequest(
+      {
+        hostname,
+        port,
+        path,
+        method,
+        headers: body
+          ? { 'content-type': 'application/json', ...headers }
+          : headers,
+      },
+      (response) => {
+        let text = '';
+        response.setEncoding('utf8');
+        response.on('data', (chunk) => (text += chunk));
+        response.on('end', () =>
+          resolve({
+            status: response.statusCode!,
+            headers: response.headers,
+            body: text,
+          }),
+        );
+      },
+    );
+    request.on('error', reject);
+    request.end(body && JSON.stringify(body));
+  });
+
+/** The call mcp makes to api, with the right token: a public way to it would return `userId`. */
+const verify = (path: string) => {
+  const { INTERNAL_TOKEN } = parseEnv(
+    readFileSync(join(ROOT, '.env.example'), 'utf8'),
+  );
+  return send(path, {
+    method: 'POST',
+    headers: { 'x-internal-token': INTERNAL_TOKEN! },
+    body: { key: 'x' },
+  });
+};
+
+/** The 404 of the gateway itself: `web` adds a CSP header, `api` and `mcp` answer JSON. */
+function expectGateway404(answer: Answer, path: string) {
+  expect(answer.status, path).toBe(404);
+  expect(answer.headers['content-type'], path).toBe('text/html');
+  expect(answer.body, path).toContain('<center>nginx');
+  expect(answer.headers['content-security-policy'], path).toBeUndefined();
+}
 
 test('the public paths answer on the one port', async ({ request }) => {
   const get = (path: string) =>
@@ -68,4 +140,24 @@ test('only the gateway publishes a port', () => {
   for (const service of ['web', 'api', 'mcp']) {
     expect(published(service), service).toEqual([]);
   }
+});
+
+test('a path that is not listed is a 404 of the gateway', async () => {
+  for (const prefix of new Set(['', BASE])) {
+    for (const path of ['/health', '/internal/tasks/list'])
+      expectGateway404(await send(prefix + path), prefix + path);
+    const path = `${prefix}/internal/api-keys/verify`;
+    expectGateway404(await verify(path), path);
+  }
+  const bare = '/.well-known/oauth-protected-resource';
+  expectGateway404(await send(bare), bare);
+  for (const rest of [
+    '/api',
+    '/socket.io',
+    '/apix',
+    '/appx',
+    '/mcp/',
+    '/mcpx',
+  ])
+    expectGateway404(await send(BASE + rest), BASE + rest);
 });
