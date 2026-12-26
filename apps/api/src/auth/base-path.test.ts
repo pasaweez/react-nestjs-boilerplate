@@ -120,4 +120,16 @@ describe('BASE_PATH', { timeout: 60_000 }, () => {
       provider.close();
     }
   });
+
+  it('the session cookie name carries B', async () => {
+    for (const [basePath, name] of [
+      ['', 'better-auth.session_token'],
+      ['/shop', 'shop.session_token'],
+      ['/a/b', 'a_b.session_token'],
+    ])
+      await withApp({ BASE_PATH: basePath }, async (app) => {
+        const user = await signUp(app, 'a@example.test', basePath);
+        expect([...user.cookies.keys()]).toEqual([name]);
+      });
+  });
 });
