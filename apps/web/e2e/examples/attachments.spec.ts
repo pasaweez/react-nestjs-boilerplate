@@ -80,3 +80,38 @@ test('attachments: add, keep after a reload, download and delete', async ({
   await expect(link).toHaveCount(0);
   await expect(page.getByText('No files yet.')).toBeVisible();
 });
+
+test('attachments: a clear text for each refusal', async ({ page }) => {
+  const { summary, form, input } = await start(page, 'refused@example.test');
+  await summary.click();
+  const alert = page.locator('details').getByRole('alert');
+  const send = async (name: string, buffer: Buffer) => {
+    await input.setInputFiles({ name, mimeType: 'image/png', buffer });
+    await form.getByRole('button', { name: 'Add file' }).click();
+  };
+
+  await send('a.png', Buffer.from('GIF89a'));
+  await expect(alert).toHaveText('Only PNG, JPEG and PDF files are allowed.');
+  await send('big.pdf', pdf(5_242_881));
+  await expect(alert).toHaveText('The file is larger than 5 MB.');
+
+  const refuse = (status: number, contentType: string, body: string) =>
+    page.route(`${API_BASE}/v1/tasks/*/attachments`, (route) =>
+      route.fulfill({
+        status,
+        contentType,
+        body,
+        headers: {
+          'access-control-allow-origin': new URL(page.url()).origin,
+          'access-control-allow-credentials': 'true',
+        },
+      }),
+    );
+  await refuse(409, 'application/json', '{"message":"At most 20 files"}');
+  await send('a.pdf', pdf());
+  await expect(alert).toHaveText('You have 20 files. Delete one first.');
+  // As the gateway answers, with no JSON.
+  await refuse(413, 'text/html', '<html><h1>413 Too Large</h1></html>');
+  await send('a.pdf', pdf());
+  await expect(alert).toHaveText('The file is larger than 5 MB.');
+});
