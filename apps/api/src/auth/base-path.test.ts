@@ -146,4 +146,16 @@ describe('BASE_PATH', { timeout: 60_000 }, () => {
         },
       );
   });
+
+  it('a session under the default cookie name is refused', () =>
+    shop(async (app) => {
+      const user = await signUp(app, 'a@example.test', '/shop');
+      const [token] = user.cookies.values();
+      const as = (name: string) =>
+        new Client(app).send('GET', '/shop/api/v1/me', undefined, {
+          cookie: `${name}=${token}`,
+        });
+      expect((await as('shop.session_token')).status).toBe(200);
+      expect((await as('better-auth.session_token')).status).toBe(401);
+    }));
 });
