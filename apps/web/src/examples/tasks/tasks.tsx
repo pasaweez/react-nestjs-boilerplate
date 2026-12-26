@@ -42,7 +42,7 @@ type Left = { id: string; status?: TaskStatus };
 export function Tasks() {
   const { t, i18n } = useLingui();
   // A reload that a live event asked for has no user to press a button, so it tries again.
-  const tasks = useListTasks({
+  const tasks = useListTasks(undefined, {
     query: {
       retry: (failures, error) =>
         failures < 2 && !(error instanceof ApiError && error.status < 500),
@@ -77,7 +77,7 @@ export function Tasks() {
   const [editing, setEditing] = useState<Task[]>([]);
   const isEditing = (id: string) => editing.some((task) => task.id === id);
   const all = [
-    ...(tasks.data ?? []).filter((task) => !isEditing(task.id)),
+    ...(tasks.data?.items ?? []).filter((task) => !isEditing(task.id)),
     ...editing,
   ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const open = all.filter((task) => task.status !== 'done');
@@ -88,7 +88,7 @@ export function Tasks() {
   // The focused control went away with its row. Move the focus once the new list is on screen.
   useEffect(() => {
     if (!left || focused.current === left) return;
-    if (tasks.data?.find((t) => t.id === left.id)?.status !== left.status)
+    if (tasks.data?.items.find((t) => t.id === left.id)?.status !== left.status)
       return;
     focused.current = left;
     // The user is already somewhere else: leave the focus there.
