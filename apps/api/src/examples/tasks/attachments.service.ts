@@ -82,6 +82,13 @@ export class AttachmentsService implements OnModuleInit {
   async open(ownerId: string, id: string) {
     const attachment = await this.attachments.find(ownerId, id);
     if (!attachment) throw new NotFoundException();
-    return { attachment, file: await this.files.read(id) };
+    try {
+      return { attachment, file: await this.files.read(id) };
+    } catch (error) {
+      // The row came back from a backup, the file did not.
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT')
+        throw new NotFoundException();
+      throw error;
+    }
   }
 }
