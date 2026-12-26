@@ -85,6 +85,7 @@ describe('a server that does not finish its answer', () => {
 describe('BASE_PATH', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 

@@ -7,5 +7,7 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
     setupFiles: ['src/test-setup.ts'],
+    // Node has no `location`, which an empty value needs.
+    env: { VITE_API_URL: 'http://localhost:3000' },
   },
 });

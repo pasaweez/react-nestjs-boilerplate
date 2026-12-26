@@ -79,7 +79,6 @@ services:
       context: .
       target: server
       args:
-        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
         VITE_BASE_PATH: ${BASE_PATH:-}
     working_dir: /app/apps/api
     command:
@@ -202,7 +201,6 @@ services:
       context: .
       target: web
       args:
-        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
         VITE_BASE_PATH: ${BASE_PATH:-}
     restart: unless-stopped
     depends_on:

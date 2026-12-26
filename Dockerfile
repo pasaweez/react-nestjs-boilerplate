@@ -14,7 +14,7 @@ COPY . .
 # Not --offline: pnpm may need package metadata for its supply-chain check, and `fetch` does not keep it.
 RUN pnpm install --prefer-offline --frozen-lockfile
 # Public, and built into the browser bundle.
-ARG VITE_API_URL=http://localhost:3000
+ARG VITE_API_URL=
 ARG VITE_BASE_PATH=
 # The web build refuses a bad VITE_BASE_PATH, so sed only gets a good one.
 RUN VITE_API_URL="$VITE_API_URL" VITE_BASE_PATH="$VITE_BASE_PATH" pnpm build \
