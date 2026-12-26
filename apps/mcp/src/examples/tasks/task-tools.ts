@@ -3,6 +3,7 @@ import {
   completeTaskSchema,
   createTaskSchema,
   listTasksSchema,
+  type Page,
   type Task,
 } from '@repo/schemas';
 import type { Caller } from '../../auth.ts';
@@ -39,8 +40,10 @@ export const taskTools: readonly ToolDef[] = [
     name: 'list_tasks',
     description: "Lists the user's tasks, newest first.",
     inputSchema: listTasksSchema,
-    handle: async (input, caller, api) =>
-      (await call<Task[]>(api, 'list', caller, input)).map(brief),
+    handle: async (input, caller, api) => {
+      const page = await call<Page<Task>>(api, 'list', caller, input);
+      return { ...page, items: page.items.map(brief) };
+    },
   },
   {
     name: 'create_task',
