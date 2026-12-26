@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { parseEnv } from 'node:util';
 import { sendFrom, times } from './clients.ts';
 import { compose, ROOT, shop } from './compose.ts';
+import { seedClient } from './helpers.ts';
 import {
   BASE,
   COMPOSE,
@@ -16,6 +17,7 @@ import {
   SHOP,
   SHOP_GATEWAY,
   WEB,
+  REDIRECT,
 } from './env.ts';
 
 test.skip(!COMPOSE, 'needs the compose stack: pnpm test:e2e:compose');
@@ -95,6 +97,7 @@ function expectGateway404(answer: Answer, path: string) {
 let session: Promise<string> | undefined;
 const sessionCookie = () => (session ??= newSession());
 
+const EMAIL = `gateway-${randomUUID()}@example.test`;
 /** A new account on the stack: the `Cookie` header of its session. */
 async function newSession() {
   const answer = await send(`${BASE}/api/auth/sign-up/email`, {
@@ -102,7 +105,7 @@ async function newSession() {
     headers: { origin: WEB },
     body: {
       name: 'Test',
-      email: `gateway-${randomUUID()}@example.test`,
+      email: EMAIL,
       password: PASSWORD,
     },
   });
@@ -305,6 +308,27 @@ test('the live connection upgrades, only from the origin of the app', async () =
   expect(await joins(cookie, 'http://evil.example')).toBe(false);
 });
 
+test('a long redirect of api passes the gateway', async () => {
+  await sessionCookie();
+  const { clientId } = await seedClient(EMAIL, 'e2e long state client');
+  // The redirect to sign-in holds the whole query again.
+  const query = new URLSearchParams({
+    response_type: 'code',
+    client_id: clientId,
+    redirect_uri: REDIRECT,
+    scope: 'openid offline_access',
+    state: 's'.repeat(5000),
+    code_challenge: 'c'.repeat(43),
+    code_challenge_method: 'S256',
+    resource: `${WEB}${BASE}/mcp`,
+  });
+  const answer = await send(`${BASE}/api/auth/oauth2/authorize?${query}`, {
+    headers: { accept: 'text/html', 'sec-fetch-mode': 'navigate' },
+  });
+  expect(answer.status).toBe(302);
+  expect(answer.headers.location).toContain(`${WEB}${BASE}/app/sign-in?`);
+});
+
 test('the gateway finds api again after it has a new address', async () => {
   const docker = (...args: string[]) =>
     execFileSync('docker', args, { encoding: 'utf8' }).trim();
@@ -323,6 +347,11 @@ test('the gateway finds api again after it has a new address', async () => {
 
   compose(['rm', '--stop', '--force', 'api']);
   try {
+    // While api is down: a sign-in code in a URL stays out of the log.
+    const callback = `${BASE}/api/auth/callback/oidc?code=secret-code`;
+    expect((await send(callback)).status).toBeGreaterThanOrEqual(502);
+    expect(compose(['logs', 'gateway'])).not.toContain('secret-code');
+
     // Docker may give another free address first. Fill the network until the old one is taken.
     let taken = '';
     while (taken !== before.address && holders.length < 20) {
