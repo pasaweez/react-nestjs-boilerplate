@@ -232,6 +232,12 @@ test('mcp answers on the port, and checks Host and Origin', async () => {
     result: { serverInfo: { name: 'mcp' } },
   });
 
+  const anonymous = await send(`${BASE}/mcp`, { method: 'POST', body: {} });
+  expect(anonymous.status).toBe(401);
+  expect(anonymous.headers['www-authenticate']).toContain(
+    `resource_metadata="${WEB}/.well-known/oauth-protected-resource${BASE}/mcp"`,
+  );
+
   const refused: Record<string, string>[] = [
     { host: 'evil.example' },
     { origin: 'http://evil.example' },
