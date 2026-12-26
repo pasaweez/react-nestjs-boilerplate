@@ -133,3 +133,46 @@ describe('live events', () => {
     ).resolves.toBeUndefined();
   });
 });
+
+describe('live events under BASE_PATH', () => {
+  let shop: Awaited<ReturnType<typeof startTestApp>>;
+  beforeAll(async () => {
+    shop = await startTestApp({ env: { BASE_PATH: '/shop' } });
+    await shop.app.listen(0, '127.0.0.1');
+  }, 60_000);
+  afterAll(() => shop.close());
+
+  it('listens on B/socket.io only, with the same checks', async () => {
+    const user = await signUp(shop.app, 'shop@example.test', '/shop');
+    const at = async (path: string, headers: Record<string, string>) => {
+      const socket = io(await shop.app.getUrl(), {
+        path,
+        forceNew: true,
+        reconnection: false,
+        transports: ['websocket'],
+        extraHeaders: { origin: WEB, ...headers },
+      });
+      sockets.push(socket);
+      return new Promise<Socket>((resolve, reject) => {
+        socket.on('connect', () => resolve(socket));
+        socket.on('connect_error', reject);
+      });
+    };
+    const cookie = user.cookieHeader();
+
+    const socket = await at('/shop/socket.io', { cookie });
+    const got: unknown[] = [];
+    socket.on('ping', (data) => got.push(data));
+    const me = await user.get('/shop/api/v1/me');
+    await shop.app
+      .get(LiveGateway)
+      .send(me.body!.id as string, 'ping', { n: 1 }, catalog);
+    await expect.poll(() => got).toEqual([{ n: 1 }]);
+
+    await expect(at('/socket.io', { cookie })).rejects.toThrow();
+    await expect(at('/shop/socket.io', {})).rejects.toThrow('unauthorized');
+    await expect(
+      at('/shop/socket.io', { cookie, origin: 'http://evil.web.test' }),
+    ).rejects.toThrow('websocket error');
+  });
+});
