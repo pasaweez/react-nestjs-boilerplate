@@ -6,11 +6,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-cert
 WORKDIR /app
 
 FROM base AS build
-ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 COREPACK_HOME=/opt/corepack TURBO_TELEMETRY_DISABLED=1 CHECKPOINT_DISABLE=1
+ENV TURBO_TELEMETRY_DISABLED=1 CHECKPOINT_DISABLE=1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN corepack enable && corepack install && pnpm fetch
+# The version comes from `packageManager`. Node 26 images have no corepack.
+RUN npm install -g "$(node -p 'require("./package.json").packageManager')" && pnpm fetch
 COPY . .
-RUN pnpm install --offline --frozen-lockfile
+# Not --offline: pnpm may need package metadata for its supply-chain check, and `fetch` does not keep it.
+RUN pnpm install --prefer-offline --frozen-lockfile
 # Public, and built into the browser bundle.
 ARG VITE_API_URL=http://localhost:3000
 RUN VITE_API_URL="$VITE_API_URL" pnpm build
@@ -18,7 +20,7 @@ RUN VITE_API_URL="$VITE_API_URL" pnpm build
 # Installs again without dev dependencies, web and the tests.
 FROM build AS server-files
 RUN rm -rf node_modules apps/*/node_modules packages/*/node_modules scripts/test/cross/node_modules \
-  && CI=true pnpm install --offline --frozen-lockfile --prod \
+  && CI=true pnpm install --prefer-offline --frozen-lockfile --prod \
     --filter '@repo/api...' --filter '@repo/events...' --filter '@repo/mcp...' \
   && rm -rf apps/web apps/*/.turbo
 
