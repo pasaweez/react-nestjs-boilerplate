@@ -22,3 +22,12 @@ it('accepts only a path on this origin', () => {
   ])
     expect(safeNext(bad, ORIGIN), String(bad)).toBeUndefined();
 });
+
+it('keeps next inside the app under BASE_PATH', () => {
+  const app = 'http://web.test/shop/app';
+  expect(safeNext('/settings/api-keys', app)).toBe(
+    'http://web.test/shop/app/settings/api-keys',
+  );
+  for (const bad of ['/../../other', '/%2e%2e/%2e%2e/other', '//evil.test'])
+    expect(safeNext(bad, app), bad).toBeUndefined();
+});
