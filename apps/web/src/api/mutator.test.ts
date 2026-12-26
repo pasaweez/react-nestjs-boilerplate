@@ -1,5 +1,7 @@
-import { expect, it } from 'vitest';
-import { ApiError } from './mutator.ts';
+import { createServer, type RequestListener } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ApiError, apiFetch } from './mutator.ts';
 
 it('shows the message of an API error, also a list of field errors', () => {
   expect(new ApiError(409, { message: 'At most 500 tasks' }).message).toBe(
@@ -11,4 +13,71 @@ it('shows the message of an API error, also a list of field errors', () => {
   expect(new ApiError(500, undefined).message).toBe(
     'API request failed with status 500',
   );
+});
+
+describe('a server that does not finish its answer', () => {
+  const closers: (() => void)[] = [];
+  afterEach(() => {
+    vi.restoreAllMocks();
+    for (const close of closers.splice(0)) close();
+  });
+
+  async function serve(listener: RequestListener) {
+    const server = createServer(listener);
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+    closers.push(() => {
+      server.closeAllConnections();
+      server.close();
+    });
+    return `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
+  }
+
+  /** The real limit, but short. Returns the spy, to check the real value. */
+  function shortLimit() {
+    const timeout = AbortSignal.timeout.bind(AbortSignal);
+    return vi
+      .spyOn(AbortSignal, 'timeout')
+      .mockImplementation(() => timeout(100));
+  }
+
+  it('ends a read that gets no answer, longer than api waits for events', async () => {
+    const spy = shortLimit();
+    const url = await serve(() => {});
+    await expect(apiFetch(url)).rejects.toThrow(
+      'The server took too long to answer. Try again.',
+    );
+    expect(spy.mock.calls[0]?.[0]).toBeGreaterThan(10_000);
+  });
+
+  it('ends a body that stops halfway', async () => {
+    shortLimit();
+    const url = await serve((_req, res) => {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.write('{"a":');
+    });
+    await expect(apiFetch(url)).rejects.toThrow('took too long');
+  });
+
+  it('says that a write may be saved, and sends it once', async () => {
+    shortLimit();
+    let hits = 0;
+    const url = await serve(() => hits++);
+    await expect(apiFetch(url, { method: 'POST' })).rejects.toThrow(
+      'may or may not be saved',
+    );
+    expect(hits).toBe(1);
+  });
+
+  it('keeps a cancel by the caller a cancel', async () => {
+    const url = await serve(() => {});
+    const caller = new AbortController();
+    const call = apiFetch(url, { signal: caller.signal });
+    caller.abort();
+    await expect(call).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
+  it('keeps the message for a lost connection', async () => {
+    const url = await serve((req) => req.socket.destroy());
+    await expect(apiFetch(url)).rejects.toThrow('Could not reach the server');
+  });
 });
