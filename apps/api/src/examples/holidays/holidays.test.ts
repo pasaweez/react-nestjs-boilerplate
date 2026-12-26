@@ -152,7 +152,7 @@ describe('E2 holidays: the public route', () => {
       responses.push(
         await new Client(test.app).send(
           'GET',
-          '/v1/public/holidays?year=2027',
+          '/api/v1/public/holidays?year=2027',
           undefined,
           { 'x-forwarded-for': `198.51.100.${i}` },
         ),
@@ -163,14 +163,24 @@ describe('E2 holidays: the public route', () => {
   it('needs no session, and refuses a year out of range', async () => {
     const test = await start();
     const client = new Client(test.app);
-    const ok = await client.get('/v1/public/holidays?year=2027');
+    const ok = await client.get('/api/v1/public/holidays?year=2027');
     expect(ok.status).toBe(200);
     expect(ok.body).toMatchObject({ country: 'DE', year: 2027 });
     for (const query of ['', '?year=1999', '?year=2101', '?year=x'])
       expect(
-        (await client.get(`/v1/public/holidays${query}`)).status,
+        (await client.get(`/api/v1/public/holidays${query}`)).status,
         query,
       ).toBe(400);
+    await test.close();
+  }, 60_000);
+
+  it('is under B/api/v1/public', async () => {
+    const test = await start({ BASE_PATH: '/shop' });
+    const ok = await new Client(test.app).get(
+      '/shop/api/v1/public/holidays?year=2027',
+    );
+    expect(ok.status).toBe(200);
+    expect(ok.body).toMatchObject({ country: 'DE', year: 2027 });
     await test.close();
   }, 60_000);
 

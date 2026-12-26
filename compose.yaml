@@ -80,6 +80,7 @@ services:
       target: server
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+        VITE_BASE_PATH: ${BASE_PATH:-}
     working_dir: /app/apps/api
     command:
       [
@@ -94,7 +95,8 @@ services:
       PORT: 3000
       API_URL: ${API_URL:-http://localhost:3000}
       WEB_URL: ${WEB_URL:-http://localhost:5173}
-      MCP_URL: ${MCP_URL:-http://localhost:3001/mcp}
+      BASE_PATH: ${BASE_PATH:-}
+      MCP_URL: ${MCP_URL:-http://localhost:3001}
       MCP_ACCESS_TOKEN_TTL: ${MCP_ACCESS_TOKEN_TTL:-900}
       AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
       AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-true}
@@ -174,7 +176,8 @@ services:
     working_dir: /app/apps/mcp
     command: ['node', 'dist/main.js']
     environment:
-      MCP_URL: ${MCP_URL:-http://localhost:3001/mcp}
+      BASE_PATH: ${BASE_PATH:-}
+      MCP_URL: ${MCP_URL:-http://localhost:3001}
       MCP_HOST: 0.0.0.0
       MCP_PORT: 3001
       API_URL: ${API_URL:-http://localhost:3000}
@@ -201,6 +204,7 @@ services:
       target: web
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+        VITE_BASE_PATH: ${BASE_PATH:-}
     restart: unless-stopped
     ports: ['127.0.0.1:5173:8080']
     depends_on:

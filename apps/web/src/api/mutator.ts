@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { API_URL } from '../config.ts';
+import { API_URL, BASE_PATH } from '../config.ts';
 import { unreachable } from '../features/auth/result.ts';
 
 export class ApiError extends Error {
@@ -35,7 +35,9 @@ export async function apiFetch<T>(
   let response: Response;
   let text: string;
   try {
-    response = await fetch(new URL(url, API_URL), {
+    // The generated paths have no base path.
+    const path = url.startsWith('/api/') ? BASE_PATH + url : url;
+    response = await fetch(new URL(path, API_URL), {
       ...options,
       credentials: 'include',
       signal: caller ? AbortSignal.any([caller, limit]) : limit,

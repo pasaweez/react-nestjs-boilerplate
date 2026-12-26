@@ -29,7 +29,11 @@ const openApiConfig = () =>
  */
 export async function buildSpecs(config: Config) {
   // No route runs here, and the auth routes are not documented.
-  const app = await createApp(config, { authFactory: () => ({}) as Auth });
+  // No base path: the committed documents must be the same for every deployment.
+  const app = await createApp(
+    { ...config, BASE_PATH: '' },
+    { authFactory: () => ({}) as Auth },
+  );
   try {
     const openapi = SwaggerModule.createDocument(app, {
       ...openApiConfig(),

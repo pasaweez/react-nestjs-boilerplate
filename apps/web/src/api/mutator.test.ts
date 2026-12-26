@@ -81,3 +81,25 @@ describe('a server that does not finish its answer', () => {
     await expect(apiFetch(url)).rejects.toThrow('Could not reach the server');
   });
 });
+
+describe('BASE_PATH', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ['/shop', 'http://api.test/shop/api/v1/me'],
+    ['', 'http://api.test/api/v1/me'],
+  ])('goes in front of an API path: "%s"', async (basePath, expected) => {
+    vi.stubEnv('VITE_API_URL', 'http://api.test');
+    vi.stubEnv('VITE_BASE_PATH', basePath);
+    vi.resetModules();
+    const fetch = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(''));
+    const fresh = await import('./mutator.ts');
+    await fresh.apiFetch('/api/v1/me');
+    expect(String(fetch.mock.calls[0]?.[0])).toBe(expected);
+  });
+});

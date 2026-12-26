@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { authClient } from '../../lib/auth-client.ts';
-import { nextFromLocation } from '../../lib/next.ts';
+import { returnUrl } from '../../lib/next.ts';
 import { AuthForm, ErrorSummary, type Field } from './auth-form.tsx';
 import { AuthPage } from './auth-page.tsx';
 import { errorReturnUrl, errorText, nextStep, unreachable } from './result.ts';
@@ -130,7 +130,7 @@ export function SignIn() {
           void other(() =>
             authClient.signIn.social({
               provider: 'oidc',
-              callbackURL: nextFromLocation() ?? `${window.location.origin}/`,
+              callbackURL: returnUrl(),
               errorCallbackURL: errorReturnUrl(window.location.href),
             }),
           )

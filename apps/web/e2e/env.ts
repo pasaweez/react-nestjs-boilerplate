@@ -10,3 +10,7 @@ export const API = `http://localhost:${COMPOSE ? 3000 : API_PORT}`;
 export const WEB = `http://localhost:${COMPOSE ? 5173 : 5273}`;
 export const PASSWORD = 'correct horse battery staple';
 export const REDIRECT = 'http://127.0.0.1:8090/callback';
+/** Set by `pnpm test:e2e:base-path`: the `BASE_PATH` of the stack. */
+export const BASE = process.env.E2E_BASE_PATH ?? '';
+export const APP = `${WEB}${BASE}/app`;
+export const API_BASE = `${API}${BASE}/api`;

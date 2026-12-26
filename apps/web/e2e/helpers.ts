@@ -5,7 +5,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { seedMcpClient } from '../../api/scripts/seed-mcp-client.ts';
 import { parseConfig } from '../../api/src/config.ts';
 import { compose } from './compose.ts';
-import { API, COMPOSE, PASSWORD, REDIRECT } from './env.ts';
+import { API_BASE, BASE, COMPOSE, PASSWORD, REDIRECT } from './env.ts';
 
 export async function noSeriousAxeIssue(page: Page, skip: string[] = []) {
   const { violations } = await new AxeBuilder({ page })
@@ -29,7 +29,7 @@ export const home = (page: Page, email: string) =>
 
 /** Ends on the home page, or with `goto: false` on the page `next` names. */
 export async function signUp(page: Page, email: string, { goto = true } = {}) {
-  if (goto) await page.goto('/sign-up');
+  if (goto) await page.goto('sign-up');
   await page.getByLabel('Name').fill('Test');
   await page.getByLabel('Email').fill(email);
   await password(page).fill(PASSWORD);
@@ -49,9 +49,9 @@ export function authorize(page: Page, clientId: string) {
       .update(randomBytes(32))
       .digest('base64url'),
     code_challenge_method: 'S256',
-    resource: process.env.MCP_URL!,
+    resource: `${process.env.MCP_URL}${BASE}/mcp`,
   });
-  return page.goto(`${API}/api/auth/oauth2/authorize?${query}`);
+  return page.goto(`${API_BASE}/auth/oauth2/authorize?${query}`);
 }
 
 /** Runs the seed script where the database is: here, or inside the api container. */

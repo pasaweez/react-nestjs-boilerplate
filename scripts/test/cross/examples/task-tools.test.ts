@@ -67,7 +67,7 @@ it('Inspector lists and calls every task tool', async () => {
     status: 'done',
     dueAt: '2030-01-31T02:30:00.000Z',
   });
-  expect((await alice.get(`/v1/tasks/${id}`)).body?.status).toBe('done');
+  expect((await alice.get(`/api/v1/tasks/${id}`)).body?.status).toBe('done');
   expect(await titles({ status: 'done' })).toEqual(['Call bank']);
   // The same service as the web app, so the webhook event is raised too.
   expect(
@@ -77,16 +77,18 @@ it('Inspector lists and calls every task tool', async () => {
   ).toBe(1);
 
   // The tasks belong to the owner of the key.
-  expect((await bob.get('/v1/tasks')).body).toEqual([]);
+  expect((await bob.get('/api/v1/tasks')).body).toEqual([]);
 });
 
 it("An agent cannot close another user's task", async () => {
-  const { body } = await bob.post('/v1/tasks', { title: 'Mine' });
+  const { body } = await bob.post('/api/v1/tasks', { title: 'Mine' });
   expect(await call('complete_task', { taskId: body?.id })).toEqual({
     failed: true,
     text: 'Task not found.',
   });
-  expect((await bob.get(`/v1/tasks/${body?.id as string}`)).body).toEqual(body);
+  expect((await bob.get(`/api/v1/tasks/${body?.id as string}`)).body).toEqual(
+    body,
+  );
 });
 
 it('Bad tool input never reaches api', async () => {

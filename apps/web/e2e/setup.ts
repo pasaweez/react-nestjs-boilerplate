@@ -7,7 +7,15 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import startMongo, { MONGO_URL } from '../../../scripts/test/cross/mongo.ts';
-import { API, API_PORT, EVENTS_PORT, noEvents, OIDC_PORT, WEB } from './env.ts';
+import {
+  API,
+  API_PORT,
+  BASE,
+  EVENTS_PORT,
+  noEvents,
+  OIDC_PORT,
+  WEB,
+} from './env.ts';
 
 const web = join(import.meta.dirname, '..');
 const api = join(web, '../api');
@@ -52,9 +60,12 @@ export default async function setup() {
     REDIS_URL: 'redis://127.0.0.1:1',
     HOST: 'localhost',
     PORT: `${API_PORT}`,
+    // Both, also when empty, so a local .env cannot change the run.
+    BASE_PATH: BASE,
+    VITE_BASE_PATH: BASE,
     API_URL: API,
     WEB_URL: WEB,
-    MCP_URL: 'http://localhost:3001/mcp',
+    MCP_URL: 'http://localhost:3001',
     AUTH_SECRET: 'e2e-only-secret-0123456789-abcdefghij',
     AUTH_RATE_LIMIT: 'false',
     EVENTS_URL: `http://127.0.0.1:${EVENTS_PORT}`,

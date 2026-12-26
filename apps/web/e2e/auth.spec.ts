@@ -1,7 +1,7 @@
 // K1 and K5 in a real browser.
 import { expect, test, type Page } from '@playwright/test';
 import { generate } from 'otplib';
-import { API, PASSWORD, REDIRECT, WEB } from './env.ts';
+import { API_BASE, APP, PASSWORD, REDIRECT } from './env.ts';
 import {
   authorize,
   home,
@@ -25,7 +25,7 @@ async function signOut(page: Page) {
 test('sign up, sign out, then sign in', async ({ page }) => {
   const email = 'password@example.test';
   await page.goto('/');
-  await expect(page).toHaveURL(`${WEB}/sign-in`);
+  await expect(page).toHaveURL(`${APP}/sign-in`);
   await noSeriousAxeIssue(page);
 
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -38,8 +38,8 @@ test('sign up, sign out, then sign in', async ({ page }) => {
   await noSeriousAxeIssue(page);
   await signUp(page, email);
   await signOut(page);
-  await page.goto('/');
-  await expect(page).toHaveURL(`${WEB}/sign-in`);
+  await page.goto('./');
+  await expect(page).toHaveURL(`${APP}/sign-in`);
 
   await page.getByLabel('Email').fill(email);
   await password(page).fill('wrong password');
@@ -112,7 +112,7 @@ test('sign in with 2FA: a used code is refused, the next one works', async ({
   ).toBeVisible();
 
   // Turning it off asks for the password in the confirm dialog.
-  await page.goto('/settings/security');
+  await page.goto('settings/security');
   await page.getByRole('button', { name: 'Turn off' }).click();
   const dialog = page.getByRole('dialog');
   await noSeriousAxeIssue(page);
@@ -162,7 +162,7 @@ test('register a passkey, then sign in with it', async ({ page }) => {
     page.getByRole('heading', { name: /wants to access your account/ }),
   ).toBeVisible();
 
-  await page.goto('/settings/security');
+  await page.goto('settings/security');
   await page.getByRole('button', { name: /^Remove Passkey, added / }).click();
   await page
     .getByRole('dialog')
@@ -237,7 +237,7 @@ test('MCP OAuth: sign in, consent, back to the client', async ({ page }) => {
   expect(allowed.get('code')).toBeTruthy();
   expect(allowed.get('state')).toBe('12345');
 
-  await page.goto('/settings/security');
+  await page.goto('settings/security');
   await page.getByRole('button', { name: 'Revoke e2e client' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText(
@@ -251,7 +251,7 @@ test('MCP OAuth: sign in, consent, back to the client', async ({ page }) => {
 });
 
 test('/docs lists the public and private route groups', async ({ page }) => {
-  await page.goto(`${API}/docs`);
+  await page.goto(`${API_BASE}/docs`);
   for (const group of ['public', 'private']) {
     // The sidebar: the page itself renders a group only when it scrolls into view.
     await expect(

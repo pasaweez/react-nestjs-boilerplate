@@ -50,7 +50,7 @@ const cleanups: (() => unknown)[] = [];
 beforeAll(async () => {
   stack = await startStack();
   alice = await signUp(stack.api, 'path@example.test');
-  const me = (await alice.get('/v1/me')).body as { id: string };
+  const me = (await alice.get('/api/v1/me')).body as { id: string };
   aliceId = me.id;
 }, 60_000);
 afterEach(async () => {
@@ -215,7 +215,7 @@ describe('K3 event path', () => {
     const { url, seen } = await receiver();
     const { id } = await endpoint(url);
     const bob = await signUp(stack.api, 'other@example.test');
-    const path = `/v1/webhook-endpoints/${id}/test`;
+    const path = `/api/v1/webhook-endpoints/${id}/test`;
     expect((await bob.post(path)).status).toBe(404);
     worker({ allowIps });
     const response = await alice.post(path);
@@ -254,7 +254,7 @@ describe('K3 event path', () => {
   it('refuses a second webhook.test while one is pending', async () => {
     const { url, seen } = await receiver();
     const { id } = await endpoint(url);
-    const path = `/v1/webhook-endpoints/${id}/test`;
+    const path = `/api/v1/webhook-endpoints/${id}/test`;
     const first = await alice.post(path);
     expect(first.status).toBe(202);
     expect((await alice.post(path)).status).toBe(409);
@@ -294,7 +294,7 @@ describe('K3 event path', () => {
     const { url, seen } = await receiver(() => 500);
     const { id } = await endpoint(url);
     worker({ allowIps, schedule: [0, 100, 100] });
-    const path = `/v1/webhook-endpoints/${id}/test`;
+    const path = `/api/v1/webhook-endpoints/${id}/test`;
     const webhookId = (await alice.post(path)).body?.webhookId as string;
     await until(
       async () =>
@@ -382,9 +382,9 @@ describe('K3 event path', () => {
     const after = await mongo.webhookEndpoint.findUnique({ where: { id } });
     expect(after?.active).toBe(false);
     expect(after?.disabledAt).toBeInstanceOf(Date);
-    expect((await alice.post(`/v1/webhook-endpoints/${id}/test`)).status).toBe(
-      409,
-    );
+    expect(
+      (await alice.post(`/api/v1/webhook-endpoints/${id}/test`)).status,
+    ).toBe(409);
   });
 
   it('refuses the 16 attack URLs when they are forced into a send', async () => {

@@ -93,7 +93,7 @@ Each app and `packages/schemas` also has `src/examples.ts` and an `examples/` fo
 9. **MCP tool**: a `ToolDef` in `apps/mcp/src/tools.ts` (core) or `apps/mcp/src/examples/<example>/`, with a zod input schema (in `packages/schemas` when api uses it too). It calls api `/internal/*` only, with all input in the body, never in the path.
 10. **Internal route in api**: under `/internal/`, with `@Public()`, the internal token guard and `@ApiExcludeController()`. `@Public()` turns off the session check, so the route is open without the guard.
 11. **Page**: `apps/web/src/routes/_authed/<path>.tsx` for a signed-in page with the normal layout, else `routes/<path>.tsx`. `pnpm build` updates `routeTree.gen.ts`; commit it. The link goes in `src/features/layout/layout.tsx` (an example: in `src/examples.ts`). Feature parts go in `src/features/<feature>/`. Data comes through the orval hooks in `src/api/gen/`. A failed call throws an `Error`; an `ApiError` has the status and the body (`src/api/mutator.ts`). A call with no full answer after 15 s fails too, and a write may still be saved. Every text the user reads goes through Lingui (see **Messages** below).
-12. **Environment variable**: `.env.example`, that service in `compose.yaml` (without it the container never gets the value), and that app's `src/config.ts`. An example reads its own in `src/examples/<example>/*.config.ts`. A variable for the web page is read at build time: it goes in `build.args` in `compose.yaml` and in an `ARG` in the `Dockerfile`.
+12. **Environment variable**: `.env.example`, that service in `compose.yaml` (without it the container never gets the value), and that app's `src/config.ts`. An example reads its own in `src/examples/<example>/*.config.ts`. A variable for the web page is read at build time: it goes in `build.args` in `compose.yaml` and in an `ARG` in the `Dockerfile`. A public URL is an origin (`originSchema`): paths come from `BASE_PATH`.
 13. **Tests**: unit tests beside the file as `<name>.test.ts`; tests over several services in `scripts/test/cross/`; browser tests in `apps/web/e2e/`.
 14. **Shared code**: in a package only when a second app needs it.
 15. **Example code**: only under an `examples/` folder, registered only in `src/examples.ts`. Core code never imports from `examples/` (ADR-0040). Oxlint checks this.
@@ -131,14 +131,16 @@ Each app and `packages/schemas` also has `src/examples.ts` and an `examples/` fo
 
 ## API surfaces
 
+`B` is `BASE_PATH`, empty by default (ADR-0045). The global prefix of `api` is `B/api`, so a controller names its route from `v1` on. The web pages are under `B/app`.
+
 | Surface | Path | Who can call it |
 |---|---|---|
-| Public | `/v1/public/*` | Anyone. Marked `@Public()`, read only. Give each route a rate limit, as the holidays example does. |
-| Private | `/v1/*` | A browser with a session cookie. The service checks the owner. |
-| Auth | `/api/auth/*`, `/.well-known/oauth-authorization-server/*` | Better Auth, with its own origin check and rate limit |
-| Live | `/socket.io/` | WebSocket only, with a session and the `Origin` of the web app |
+| Public | `B/api/v1/public/*` | Anyone. Marked `@Public()`, read only. Give each route a rate limit, as the holidays example does. |
+| Private | `B/api/v1/*` | A browser with a session cookie. The service checks the owner. |
+| Auth | `B/api/auth/*`, `/.well-known/oauth-authorization-serverB/api/auth` | Better Auth, with its own origin check and rate limit |
+| Live | `B/socket.io/` | WebSocket only, with a session and the `Origin` of the web app |
 | Internal | `/internal/*` on `api`, all of `events` | Other services with `INTERNAL_TOKEN`. Not in `openapi.json`. |
-| MCP | `/mcp` on `mcp` | An OAuth access token or an API key. Cookies are never read. `/.well-known/oauth-protected-resource` tells a client where to sign in. |
+| MCP | `B/mcp` on `mcp` | An OAuth access token or an API key. Cookies are never read. `/.well-known/oauth-protected-resourceB/mcp` tells a client where to sign in. |
 
 One global guard asks for a session on every route that is not `@Public()`.
 
@@ -156,7 +158,7 @@ What the code does:
 What you must know before you go live:
 
 - **OIDC sign-in skips TOTP.** The app does not check `acr` or `amr`. Two-factor for those users is the job of the identity provider.
-- **CSRF on `/v1` rests on `SameSite=Lax`** and on CORS for one origin. Better Auth checks the origin of its own routes; our routes do not, and no test sends a write from another site. If you set `SameSite=None`, add an origin check.
+- **CSRF on `B/api/v1` rests on `SameSite=Lax`** and on CORS for one origin. Neither stops another product on the same origin (see [Deployment](DEPLOYMENT.md#several-products-on-one-domain)). Better Auth checks the origin of its own routes; our routes do not, and no test sends a write from another site. If you set `SameSite=None`, add an origin check.
 - **No account lockout.** The sign-in limit is per IP address and path.
 - **Tokens after sign-out.** An access token works until it expires (`MCP_ACCESS_TOKEN_TTL`, 900 s). A refresh token lives 30 days, each use starts a new 30 days, and it survives sign-out. Revoke is the control. After Revoke, a code that was issued but not used yet still works for up to 600 s.
 - **Webhook secrets are plain text in MongoDB**, because the worker signs with them. There is no route to change a secret. The sender can sign with several.

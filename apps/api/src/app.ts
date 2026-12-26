@@ -20,12 +20,13 @@ import { ConnectedAppsController } from './connected-apps/connected-apps.control
 import { ConnectedAppsPrismaRepository } from './connected-apps/connected-apps.prisma-repository.ts';
 import { CONNECTED_APPS_REPOSITORY } from './connected-apps/connected-apps.repository.ts';
 import { createDb, DB, type Db } from './db/db.ts';
-import { DocsController } from './docs/docs.controller.ts';
+import { BASE_PATH, DocsController } from './docs/docs.controller.ts';
 import { apiExamples } from './examples.ts';
 import { HealthController } from './health/health.controller.ts';
 import { ApiKeysInternalController } from './internal/api-keys.controller.ts';
 import { INTERNAL_TOKEN } from './internal/internal-token.guard.ts';
 import { Jobs } from './jobs/jobs.ts';
+import { LiveAdapter } from './live/live.adapter.ts';
 import { LiveGateway, WEB_URL } from './live/live.gateway.ts';
 import { OutboxPrismaRepository } from './outbox/outbox.prisma-repository.ts';
 import { OUTBOX_REPOSITORY } from './outbox/outbox.repository.ts';
@@ -73,6 +74,7 @@ export class AppModule implements OnApplicationShutdown {
         { provide: APP_GUARD, useClass: SessionGuard },
         LiveGateway,
         { provide: WEB_URL, useValue: config.WEB_URL },
+        { provide: BASE_PATH, useValue: config.BASE_PATH },
         { provide: INTERNAL_TOKEN, useValue: config.INTERNAL_TOKEN },
         {
           provide: OUTBOX_REPOSITORY,
@@ -117,6 +119,12 @@ export async function createApp(
     adapter,
     // abortOnError: false makes a failed start reject instead of aborting the process.
     { rawBody: true, abortOnError: false },
+  );
+  app.setGlobalPrefix(`${config.BASE_PATH}/api`, {
+    exclude: ['health', 'internal/{*path}', '.well-known/{*path}'],
+  });
+  app.useWebSocketAdapter(
+    new LiveAdapter(app, `${config.BASE_PATH}/socket.io`),
   );
   // The web app is another origin and sends the session cookie. No other origin may.
   app.enableCors({

@@ -10,11 +10,11 @@ beforeAll(async () => {
 afterAll(() => test.close());
 
 const userId = async (user: Client) =>
-  (await user.get('/v1/me')).body!.id as string;
+  (await user.get('/api/v1/me')).body!.id as string;
 const row = (id: string) =>
   test.db.client.task.findUniqueOrThrow({ where: { id } });
 const create = async (user: Client, task: object) => {
-  const response = await user.post('/v1/tasks', task);
+  const response = await user.post('/api/v1/tasks', task);
   expect(response.status).toBe(201);
   return response.body!.id as string;
 };
@@ -27,21 +27,23 @@ describe('Tasks', () => {
     const before = await row(id);
     expect(before.ownerId).toBe(await userId(a));
 
-    expect((await b.get('/v1/tasks')).body).toEqual([]);
-    expect((await b.get(`/v1/tasks/${id}`)).status).toBe(404);
-    const patch = await b.send('PATCH', `/v1/tasks/${id}`, { title: 'Mine' });
+    expect((await b.get('/api/v1/tasks')).body).toEqual([]);
+    expect((await b.get(`/api/v1/tasks/${id}`)).status).toBe(404);
+    const patch = await b.send('PATCH', `/api/v1/tasks/${id}`, {
+      title: 'Mine',
+    });
     expect(patch.status).toBe(404);
-    expect((await b.send('DELETE', `/v1/tasks/${id}`)).status).toBe(404);
+    expect((await b.send('DELETE', `/api/v1/tasks/${id}`)).status).toBe(404);
     expect(await row(id)).toEqual(before);
     // The owner comes from the session: a client cannot name one.
     const forged = { title: 'x', ownerId: before.ownerId };
-    expect((await b.post('/v1/tasks', forged)).status).toBe(400);
+    expect((await b.post('/api/v1/tasks', forged)).status).toBe(400);
 
     // The same routes work for the owner.
-    expect((await a.get('/v1/tasks')).body).toMatchObject([{ id }]);
-    expect((await a.get(`/v1/tasks/${id}`)).status).toBe(200);
-    expect((await a.send('DELETE', `/v1/tasks/${id}`)).status).toBe(204);
-    expect((await a.get(`/v1/tasks/${id}`)).status).toBe(404);
+    expect((await a.get('/api/v1/tasks')).body).toMatchObject([{ id }]);
+    expect((await a.get(`/api/v1/tasks/${id}`)).status).toBe(200);
+    expect((await a.send('DELETE', `/api/v1/tasks/${id}`)).status).toBe(204);
+    expect((await a.get(`/api/v1/tasks/${id}`)).status).toBe(404);
   });
 
   it('Bad input', async () => {
@@ -54,7 +56,7 @@ describe('Tasks', () => {
       ['dueAt', { title: 'x', dueAt: '9999-12-31T23:59:59-14:00' }],
     ] as const;
     for (const [field, body] of cases) {
-      const response = await user.post('/v1/tasks', body);
+      const response = await user.post('/api/v1/tasks', body);
       expect(response.status).toBe(400);
       expect(response.body!.message).toEqual([
         expect.stringMatching(`^${field}: `),
@@ -72,7 +74,7 @@ describe('Tasks', () => {
       dueAt: '2030-01-01T09:00:00+07:00',
     });
     const patch = async (body: object) => {
-      const response = await user.send('PATCH', `/v1/tasks/${id}`, body);
+      const response = await user.send('PATCH', `/api/v1/tasks/${id}`, body);
       expect(response.status).toBe(200);
       return row(id);
     };
@@ -103,7 +105,7 @@ describe('Tasks', () => {
     const ownerId = await userId(user);
     const id = await create(user, { title: 'x', status: 'doing' });
     const patch = async (body: object) =>
-      (await user.send('PATCH', `/v1/tasks/${id}`, body)).status;
+      (await user.send('PATCH', `/api/v1/tasks/${id}`, body)).status;
     const events = async () =>
       (
         await test.db.client.outboxEvent.findMany({
@@ -188,7 +190,7 @@ describe('Tasks', () => {
       ),
     );
     expect(created.filter(Boolean)).toHaveLength(1);
-    expect((await user.post('/v1/tasks', { title: 'x' })).status).toBe(409);
+    expect((await user.post('/api/v1/tasks', { title: 'x' })).status).toBe(409);
     expect(await test.db.client.task.count({ where: { ownerId } })).toBe(
       MAX_TASKS_PER_USER,
     );

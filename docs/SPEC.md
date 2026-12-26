@@ -47,7 +47,7 @@ The rules the code follows, and the test that proves each one. The ids (K1, E1) 
 ### K5. API documents
 
 - `openapi.json` holds the public and private routes and the webhook events. `asyncapi.yaml` holds the socket events. Both come from the code, and `pnpm spec:check` fails when they are old.
-- `/docs` on `api` shows the reference.
+- `B/api/docs` on `api` shows the reference. `B` is `BASE_PATH`.
 - Tests: `apps/api/src/docs/spec.test.ts`
 
 ### K6. Run and ship
@@ -88,12 +88,12 @@ A user has at most 500 tasks.
 
 ### E1. Tasks
 
-- Create, list, change and delete at `/v1/tasks`. The task of another user answers 404.
+- Create, list, change and delete at `B/api/v1/tasks`. The task of another user answers 404.
 - Proof: `tasks.test.ts`, "Tasks are private to their owner"
 
 ### E2. Public holidays
 
-- `GET /v1/public/holidays?year=<yyyy>` is open to anyone, with a limit per client IP. The task form shows a hint when the due date is a holiday.
+- `GET B/api/v1/public/holidays?year=<yyyy>` is open to anyone, with a limit per client IP. The task form shows a hint when the due date is a holiday.
 - The data comes from the OpenHolidays API for the country in `HOLIDAY_COUNTRY`. Only nationwide holidays count.
 - One call at a time for each year: 2 s per attempt, 3 attempts, then no new call for 30 s. A year stays fresh for 24 h. After that the old list is served, marked `stale`, while a refresh runs. With no list at all the answer is 503.
 - An empty list does not say whether the country is covered. `api` logs a warning.

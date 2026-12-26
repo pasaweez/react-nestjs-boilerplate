@@ -6,6 +6,7 @@ import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { detectLocale, loadLocale, savedLocale } from './i18n.ts';
+import { APP_PATH } from './config.ts';
 import './index.css';
 import { parseSearch, stringifySearch } from './lib/search.ts';
 import { routeTree } from './routeTree.gen.ts';
@@ -16,6 +17,7 @@ const queryClient = new QueryClient({
 });
 const router = createRouter({
   routeTree,
+  basepath: APP_PATH,
   context: { queryClient },
   parseSearch,
   stringifySearch,

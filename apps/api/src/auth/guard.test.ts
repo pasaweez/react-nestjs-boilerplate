@@ -13,6 +13,6 @@ it('looks up the session on private routes only', async () => {
   const lookup = vi.spyOn(test.app.get<Auth>(AUTH).api, 'getSession');
   expect((await browser.get('/health')).status).toBe(200);
   expect(lookup).toHaveBeenCalledTimes(0);
-  expect((await browser.get('/v1/me')).status).toBe(200);
+  expect((await browser.get('/api/v1/me')).status).toBe(200);
   expect(lookup).toHaveBeenCalledTimes(1);
 });

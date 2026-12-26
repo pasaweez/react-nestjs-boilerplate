@@ -10,7 +10,7 @@ import { attacks, startCanary } from './attacks.ts';
 import { startStack } from './harness.ts';
 import { MONGO_URL } from './mongo.ts';
 
-const BASE = '/v1/webhook-endpoints';
+const BASE = '/api/v1/webhook-endpoints';
 // A literal public address: no DNS needed, and nothing is ever sent to it in these tests.
 const PUBLIC_URL = 'https://93.184.216.34/hook';
 

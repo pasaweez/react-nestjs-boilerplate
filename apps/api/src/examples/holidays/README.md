@@ -6,7 +6,7 @@ A public route with a rate limit, and a call to an external API with retries and
 
 ## Key files
 
-- `holidays.controller.ts`: `GET /v1/public/holidays?year=2027`, open to anyone, limited per client IP.
+- `holidays.controller.ts`: `GET /api/v1/public/holidays?year=2027`, open to anyone, limited per client IP.
 - `holidays.service.ts`: the call to the OpenHolidays API, with a time limit, retries and a cache. An old list is served while a refresh runs or fails.
 - `holidays.config.ts`: `HOLIDAY_COUNTRY` and `HOLIDAYS_API_URL`.
 - `holidays.module.ts`: the Nest module that `src/examples.ts` lists, and the limit.

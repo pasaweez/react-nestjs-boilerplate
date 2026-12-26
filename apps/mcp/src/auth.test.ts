@@ -15,7 +15,7 @@ beforeAll(async () => {
     new SignJWT({
       sub: 'user-1',
       iss: `${testEnv.API_URL}/api/auth`,
-      aud: testEnv.MCP_URL,
+      aud: `${testEnv.MCP_URL}/mcp`,
       ...claims,
     })
       .setProtectedHeader({ alg: 'EdDSA' })
@@ -57,6 +57,33 @@ describe('JWT checks', () => {
       status: 503,
     });
   });
+});
+
+it('accepts only tokens of this resource and issuer under BASE_PATH', async () => {
+  const { privateKey, publicKey } = await generateKeyPair('EdDSA');
+  const jwks = createLocalJWKSet({ keys: [await exportJWK(publicKey)] });
+  const check = createAuthenticator(testConfig({ BASE_PATH: '/shop' }), jwks);
+  const issuer = 'http://api.test/shop/api/auth';
+  const resource = 'http://localhost:3001/shop/mcp';
+  const bearer = async (iss: string, aud: string) => {
+    const token = await new SignJWT({ sub: 'user-1', iss, aud })
+      .setProtectedHeader({ alg: 'EdDSA' })
+      .setExpirationTime('5m')
+      .sign(privateKey);
+    return `Bearer ${token}`;
+  };
+
+  await expect(check(await bearer(issuer, resource))).resolves.toMatchObject({
+    userId: 'user-1',
+  });
+  for (const [iss, aud] of [
+    [issuer, 'http://localhost:3001/mcp'],
+    [issuer, 'http://localhost:3001'],
+    ['http://api.test/api/auth', resource],
+  ])
+    await expect(check(await bearer(iss, aud))).rejects.toMatchObject({
+      status: 401,
+    });
 });
 
 describe('Origin and Host', () => {

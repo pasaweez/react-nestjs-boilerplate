@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test';
-import { COMPOSE, WEB } from './e2e/env.ts';
+import { APP, COMPOSE } from './e2e/env.ts';
 
 export default defineConfig({
   testDir: './e2e',
@@ -9,5 +9,5 @@ export default defineConfig({
   timeout: 90_000,
   globalSetup: COMPOSE ? './e2e/compose-setup.ts' : './e2e/setup.ts',
   // The language of the browser. e2e/language.spec.ts sets Thai.
-  use: { baseURL: WEB, locale: 'en-US' },
+  use: { baseURL: `${APP}/`, locale: 'en-US' },
 });

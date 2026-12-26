@@ -3,6 +3,7 @@ import { Link, Outlet, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { LanguageSwitcher } from '../../components/language-switcher.tsx';
+import { APP_PATH } from '../../config.ts';
 import { webExamples } from '../../examples.ts';
 import { authClient } from '../../lib/auth-client.ts';
 import { unreachable } from '../auth/result.ts';
@@ -44,7 +45,7 @@ export function Layout() {
             <Trans>API keys</Trans>
           </Link>
           {webExamples.nav.map(({ href, label }) => (
-            <a key={href} href={href}>
+            <a key={href} href={APP_PATH + href}>
               {t(label)}
             </a>
           ))}

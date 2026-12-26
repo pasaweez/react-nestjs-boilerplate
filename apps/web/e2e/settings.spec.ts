@@ -11,7 +11,7 @@ const confirm = (page: Page, button: string) =>
 test('a signed-out settings visit returns there after sign-up and sign-in', async ({
   page,
 }) => {
-  await page.goto('/settings/api-keys');
+  await page.goto('settings/api-keys');
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fsettings%2Fapi-keys$/);
   await page.getByRole('link', { name: 'Sign up' }).click();
   await signUp(page, 'next@example.test', { goto: false });
@@ -20,7 +20,7 @@ test('a signed-out settings visit returns there after sign-up and sign-in', asyn
 
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
-  await page.goto('/settings/api-keys');
+  await page.goto('settings/api-keys');
   await page.getByLabel('Email').fill('next@example.test');
   await page
     .getByRole('textbox', { name: 'Password', exact: true })

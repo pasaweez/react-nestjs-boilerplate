@@ -32,7 +32,7 @@ it('Changes and reminders reach the open pages of the owner only', async () => {
   };
 
   const dueAt = new Date(Date.now() + 30 * 60_000).toISOString();
-  const { body } = await a.user.post('/v1/tasks', { title: 'x', dueAt });
+  const { body } = await a.user.post('/api/v1/tasks', { title: 'x', dueAt });
   const taskId = body!.id as string;
   await next('task.changed', { taskId });
 
@@ -44,7 +44,7 @@ it('Changes and reminders reach the open pages of the owner only', async () => {
   });
   await next('task.reminder', { taskId, dueAt });
 
-  await a.user.send('PATCH', `/v1/tasks/${taskId}`, { title: 'y' });
+  await a.user.send('PATCH', `/api/v1/tasks/${taskId}`, { title: 'y' });
   await next('task.changed', { taskId });
 
   // The route that the MCP tools use.
@@ -57,12 +57,40 @@ it('Changes and reminders reach the open pages of the owner only', async () => {
   await next('task.changed', { taskId });
 
   // 404: no event.
-  await b.user.send('PATCH', `/v1/tasks/${taskId}`, { title: 'z' });
-  await b.user.send('DELETE', `/v1/tasks/${taskId}`);
-  await a.user.send('DELETE', `/v1/tasks/${taskId}`);
+  await b.user.send('PATCH', `/api/v1/tasks/${taskId}`, { title: 'z' });
+  await b.user.send('DELETE', `/api/v1/tasks/${taskId}`);
+  await a.user.send('DELETE', `/api/v1/tasks/${taskId}`);
   await next('task.changed', { taskId });
   await new Promise((done) => setTimeout(done, 200));
   expect([a.got, b.got]).toEqual([[], []]);
   a.socket.disconnect();
   b.socket.disconnect();
 }, 20_000);
+
+it('Task changes reach a page under BASE_PATH', async () => {
+  const shop = await startTestApp({ env: { BASE_PATH: '/shop' } });
+  await shop.app.listen(0, '127.0.0.1');
+  const user = await signUp(shop.app, 'shop@example.test', '/shop');
+  const socket = io(await shop.app.getUrl(), {
+    path: '/shop/socket.io',
+    forceNew: true,
+    reconnection: false,
+    transports: ['websocket'],
+    extraHeaders: { origin: WEB, cookie: user.cookieHeader() },
+  });
+  try {
+    const got: unknown[][] = [];
+    socket.onAny((...event) => got.push(event));
+    await new Promise<void>((done, fail) => {
+      socket.on('connect', done);
+      socket.on('connect_error', fail);
+    });
+    const { body } = await user.post('/shop/api/v1/tasks', { title: 'x' });
+    await expect
+      .poll(() => got)
+      .toEqual([['task.changed', { taskId: body!.id }]]);
+  } finally {
+    socket.disconnect();
+    await shop.close();
+  }
+}, 60_000);

@@ -17,9 +17,11 @@ const REDIRECT = 'http://127.0.0.1:8090/callback';
 
 async function startStack(apiEnv: Record<string, string> = {}) {
   const { api, env, mcpUrl, close } = await startMcpStack(apiEnv);
+  const basePath = apiEnv.BASE_PATH ?? '';
   const email = 'mcp@example.test';
-  const browser = await signUp(api.app, email);
-  const userId = (await browser.get('/v1/me')).body?.id as string;
+  const browser = await signUp(api.app, email, basePath);
+  const userId = (await browser.get(`${basePath}/api/v1/me`)).body
+    ?.id as string;
   const config = parseApiConfig({ ...testEnv, ...env, DATABASE_URL: api.url });
   const seed = () =>
     seedMcpClient(config, {
@@ -32,6 +34,7 @@ async function startStack(apiEnv: Record<string, string> = {}) {
 
   return {
     api,
+    basePath,
     mcpUrl,
     browser,
     userId,
@@ -45,7 +48,7 @@ type Stack = Awaited<ReturnType<typeof startStack>>;
 async function token(stack: Stack, form: Record<string, string>) {
   const response = await stack.api.app.inject({
     method: 'POST',
-    url: '/api/auth/oauth2/token',
+    url: `${stack.basePath}/api/auth/oauth2/token`,
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     payload: new URLSearchParams({
       client_id: stack.clientId,
@@ -89,15 +92,20 @@ async function authorize(stack: Stack, resource: string) {
     resource,
   });
   let url = target(
-    await stack.browser.get(`/api/auth/oauth2/authorize?${query}`),
+    await stack.browser.get(
+      `${stack.basePath}/api/auth/oauth2/authorize?${query}`,
+    ),
   );
-  if (url.pathname === '/consent')
+  if (url.origin === testEnv.WEB_URL && url.pathname.endsWith('/consent'))
     url = target(
-      await stack.browser.post('/api/auth/oauth2/consent', {
+      await stack.browser.post(`${stack.basePath}/api/auth/oauth2/consent`, {
         accept: true,
         oauth_query: url.search.slice(1),
       }),
     );
+  // Anything else means a step was skipped with no error.
+  if (url.origin + url.pathname !== REDIRECT)
+    throw new Error(`unexpected redirect ${url.origin}${url.pathname}`);
   return { url, verifier };
 }
 
@@ -215,7 +223,7 @@ describe('K4 MCP auth', () => {
   it('keeps the offline_access refresh token after sign-out', async () => {
     const { refresh_token } = await signIn(stack);
     expect((await stack.browser.post('/api/auth/sign-out')).status).toBe(200);
-    expect((await stack.browser.get('/v1/me')).status).toBe(401);
+    expect((await stack.browser.get('/api/v1/me')).status).toBe(401);
     expect((await refresh(stack, refresh_token)).status).toBe(200);
     // The other tests share this browser: sign in again.
     const signedIn = await stack.browser.post('/api/auth/sign-in/email', {
@@ -351,15 +359,15 @@ describe('K4 revoke a connected app (ASVS 10.4.9)', () => {
 
   it('stops the refresh grant for the owner only', async () => {
     const first = await signIn(stack);
-    const listed = await stack.browser.get('/v1/connected-apps');
+    const listed = await stack.browser.get('/api/v1/connected-apps');
     const apps = listed.body as unknown as { id: string; scopes: string[] }[];
     expect(apps).toEqual([
       expect.objectContaining({ scopes: ['openid', 'offline_access'] }),
     ]);
-    const url = `/v1/connected-apps/${apps[0].id}`;
+    const url = `/api/v1/connected-apps/${apps[0].id}`;
 
     const other = await signUp(stack.api.app, 'other@example.test');
-    expect((await other.get('/v1/connected-apps')).body).toEqual([]);
+    expect((await other.get('/api/v1/connected-apps')).body).toEqual([]);
     expect((await other.send('DELETE', url)).status).toBe(404);
     const next = await refresh(stack, first.refresh_token);
     expect(next.status).toBe(200);
@@ -368,7 +376,9 @@ describe('K4 revoke a connected app (ASVS 10.4.9)', () => {
     const refused = await refresh(stack, next.body.refresh_token);
     expect(refused.status).toBe(400);
     expect(refused.body.error).toBe('invalid_grant');
-    expect((await stack.browser.get('/v1/connected-apps')).body).toEqual([]);
+    expect((await stack.browser.get('/api/v1/connected-apps')).body).toEqual(
+      [],
+    );
   });
 });
 
@@ -401,4 +411,118 @@ describe('K4 access token life', () => {
       (await post(stack.mcpUrl, bearer(next.body.access_token))).status,
     ).toBe(200);
   }, 90_000);
+});
+
+describe('K4 MCP under BASE_PATH', () => {
+  let stack: Awaited<ReturnType<typeof startMcpStack>>;
+  beforeAll(async () => {
+    stack = await startMcpStack({ BASE_PATH: '/shop' });
+  }, 60_000);
+  afterAll(() => stack.close());
+
+  it('has the authorization server metadata after the well-known part', async () => {
+    const get = (url: string) => stack.api.app.inject({ url });
+    const issuer = 'http://api.test/shop/api/auth';
+    const rfc8414 = await get(
+      '/.well-known/oauth-authorization-server/shop/api/auth',
+    );
+    expect(rfc8414.statusCode).toBe(200);
+    expect(rfc8414.json()).toMatchObject({ issuer });
+    expect(
+      (await get('/shop/api/auth/.well-known/openid-configuration')).statusCode,
+    ).toBe(200);
+    expect(
+      (await get('/.well-known/oauth-authorization-server/api/auth'))
+        .statusCode,
+    ).toBe(404);
+  });
+
+  it('serves mcp and its metadata under the prefix only', async () => {
+    const origin = new URL(stack.mcpUrl).origin;
+    const metadataUrl = `${origin}/.well-known/oauth-protected-resource/shop/mcp`;
+
+    const none = await post(`${origin}/shop/mcp`);
+    expect(none.status).toBe(401);
+    expect(none.headers.get('www-authenticate')).toBe(
+      `Bearer resource_metadata="${metadataUrl}"`,
+    );
+    expect((await post(`${origin}/mcp`)).status).toBe(404);
+
+    await expect((await fetch(metadataUrl)).json()).resolves.toMatchObject({
+      resource: `${origin}/shop/mcp`,
+      authorization_servers: ['http://api.test/shop/api/auth'],
+    });
+  });
+});
+
+describe('K4 OAuth and API keys under BASE_PATH', () => {
+  let stack: Stack;
+  beforeAll(async () => {
+    stack = await startStack({ BASE_PATH: '/shop' });
+  }, 60_000);
+  afterAll(() => stack.close());
+
+  it('gives a token for the resource under B, and for no other', async () => {
+    const origin = new URL(stack.mcpUrl).origin;
+    const { access_token } = await signIn(stack);
+    expect([decodeJwt(access_token).aud].flat()).toContain(
+      `${origin}/shop/mcp`,
+    );
+    await expect(whoami(stack, access_token)).resolves.toEqual({
+      userId: stack.userId,
+    });
+
+    const { url } = await authorize(stack, `${origin}/mcp`);
+    expect(url.searchParams.get('error')).toBe('invalid_target');
+    expect(url.searchParams.get('code')).toBeNull();
+  });
+
+  it('sends a client to the sign-in and consent pages under B/app', async () => {
+    const origin = new URL(stack.mcpUrl).origin;
+    const query = new URLSearchParams({
+      response_type: 'code',
+      client_id: stack.clientId,
+      redirect_uri: REDIRECT,
+      scope: 'openid offline_access',
+      state: 's',
+      code_challenge: createHash('sha256')
+        .update('verifier')
+        .digest('base64url'),
+      code_challenge_method: 'S256',
+      resource: `${origin}/shop/mcp`,
+    });
+    const authorizeUrl = `/shop/api/auth/oauth2/authorize?${query}`;
+    const signInPage = new URL(
+      (await stack.api.app.inject({ url: authorizeUrl })).headers
+        .location as string,
+    );
+    expect(signInPage.origin + signInPage.pathname).toBe(
+      'http://web.test/shop/app/sign-in',
+    );
+    expect(signInPage.searchParams.get('sig')).toBeTruthy();
+
+    // A new user, so no consent is saved yet.
+    const user = await signUp(stack.api.app, 'consent@example.test', '/shop');
+    const consentPage = target(await user.get(authorizeUrl));
+    expect(consentPage.origin + consentPage.pathname).toBe(
+      'http://web.test/shop/app/consent',
+    );
+    const done = target(
+      await user.post('/shop/api/auth/oauth2/consent', {
+        accept: true,
+        oauth_query: consentPage.search.slice(1),
+      }),
+    );
+    expect(done.origin + done.pathname).toBe(REDIRECT);
+    expect(done.searchParams.get('code')).toBeTruthy();
+  });
+
+  it('takes an API key made under B', async () => {
+    const created = await stack.browser.post('/shop/api/auth/api-key/create', {
+      name: 'mcp',
+    });
+    await expect(whoami(stack, created.body?.key as string)).resolves.toEqual({
+      userId: stack.userId,
+    });
+  });
 });
