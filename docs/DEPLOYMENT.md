@@ -123,6 +123,31 @@ Set `PUBLIC_URL` too when the copy is behind a proxy. To use both copies in one 
 
 Start each app with its own `dev` script, such as `pnpm --filter @repo/web dev`. The Vite server sends the paths above on to the local `api` and `mcp`. To use one origin, set `API_URL`, `WEB_URL`, `MCP_URL` and `VITE_API_URL` to `http://localhost:5173`, and `API_INTERNAL_URL` to `http://localhost:3000`. Without the last one, mcp asks the Vite server for `/internal/*`, which it does not send on.
 
+## External MongoDB
+
+`compose.external-mongo.yaml` gives `events` and `worker` your MongoDB replica set and starts no `mongo` container. It needs Docker Compose 2.24 or later. Set `MONGO_URL` in `.env`, then:
+
+```sh
+docker compose -f compose.yaml -f compose.external-mongo.yaml up --wait
+```
+
+With published images, set `VERSION` and use `-f compose.yaml -f compose.images.yaml -f compose.external-mongo.yaml`. A release that has no `compose.external-mongo.yaml` needs the file from a newer checkout.
+
+To keep the setting, put `COMPOSE_FILE=compose.yaml:compose.external-mongo.yaml` in `.env`. Then `docker compose up --wait` is enough. An `-f` on the command line replaces it.
+
+> [!WARNING]
+> `events` runs `prisma db push` on that database at every start. Never point it at a database with other data.
+
+The URL:
+
+- The cluster must be a replica set, also with one node.
+- Each product needs its own database name in the path, such as `/shop_events`.
+- Percent-encode special characters in the password: `p@ss` is `p%40ss`.
+- A `mongodb://` URL with a user of the `admin` database needs `authSource=admin`.
+- Containers must reach every member address in the replica set config. For one node, `directConnection=true` skips that. `127.0.0.1` is the container itself.
+
+A stack that already runs: add `--remove-orphans` once, to remove the old `mongo` container. The new database starts empty, so copy your data first. The old volumes stay, and `down --volumes` with this file does not remove them.
+
 ## Upgrade from 0.4.0
 
 1. With compose, `API_URL`, `WEB_URL`, `MCP_URL`, `VITE_API_URL` and `TRUST_PROXY` in `.env` are now ignored. Set `PUBLIC_URL`, with no path, in place of the URLs. Behind a proxy, set [`GATEWAY_TRUSTED_PROXY`](#the-client-address) in place of `TRUST_PROXY`.
