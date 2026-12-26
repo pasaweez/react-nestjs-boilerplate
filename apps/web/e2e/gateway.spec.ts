@@ -194,6 +194,11 @@ test('a path cannot be written so that it reaches an internal route', async () =
     expect(answer.headers['content-type'], path).toContain('application/json');
     expect(answer.body, path).not.toContain('userId');
   }
+  // A gateway that cleans the path would send this to /api/v1/me: 401.
+  const path = `/internal/api-keys/verify/../../..${BASE}/api/v1/me`;
+  const answer = await send(path);
+  expect(answer.status, path).toBe(404);
+  expect(answer.headers['content-type'], path).toContain('application/json');
 });
 
 test('mcp answers on the port, and checks Host and Origin', async () => {
