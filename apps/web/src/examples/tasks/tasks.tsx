@@ -146,6 +146,8 @@ export function Tasks() {
     />
   );
 
+  const noTasks =
+    !cursors.open && !cursors.done && donePage.data && !done.length;
   return (
     <div className="grid gap-6">
       <h1 ref={heading} tabIndex={-1} className="text-xl font-semibold">
@@ -180,17 +182,18 @@ export function Tasks() {
       </output>
       <QueryState
         query={{
-          isPending: openPage.isPending || donePage.isPending,
+          isPending: openPage.isPending || (!open.length && donePage.isPending),
           error: openPage.error,
           data: open,
         }}
-        empty={t`No tasks yet. Add your first task above.`}
+        empty={
+          cursors.open
+            ? t`No tasks on this page.`
+            : noTasks
+              ? t`No tasks yet. Add your first task above.`
+              : t`No open tasks.`
+        }
       />
-      {!open.length && !!done.length && (
-        <p className="text-sm">
-          <Trans>No open tasks.</Trans>
-        </p>
-      )}
       <TaskPage
         list="open"
         label={t`Open tasks`}
