@@ -240,9 +240,10 @@ The [tasks](apps/api/src/examples/tasks/README.md) and [holidays](apps/api/src/e
 6. In `AGENTS.md`, "How to work", name one of your own features in place of `apps/api/src/examples/tasks/`.
 7. Step 1 deleted `apps/web/e2e/examples/base-path.spec.ts`, which used the tasks example. `apps/web/e2e/gateway.spec.ts` stays: remove only `examples/base-path` from the `test:e2e:base-path` script in `package.json`.
 8. In `docs/`, delete what describes the examples:
-   - `SPEC.md`: the section `## Examples` and the **Examples** line at the top.
-   - `CONTEXT.md`: the section `### Tasks`. Change the title and the first paragraph to your domain.
-   - `ARCHITECTURE.md`: the holidays example in "Where new code goes" and "API surfaces", and in "Limits" the holiday cache, the example tasks and the 500 tasks.
+   - `SPEC.md`: the section `## Examples`, the **Examples** line at the top, and in K8 the words about task due dates.
+   - `CONTEXT.md`: the section `### Tasks` and the `task.completed` examples. Change the title and the first paragraph to your domain.
+   - `ARCHITECTURE.md`: in "Where new code goes", the `tasks.prisma-repository.ts` and holidays examples. In "API surfaces", the holidays example. In "Limits", the holiday cache, the example tasks and the 500 tasks.
+   - `DEPLOYMENT.md`: in "In front of api", say "the page" in place of "the tasks page".
    - `images/`: the pictures show the examples. Replace them, and the table at the top of `README.md`.
 
    Then run `pnpm docs:build`.
