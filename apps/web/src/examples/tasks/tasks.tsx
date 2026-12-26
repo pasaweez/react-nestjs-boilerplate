@@ -1,6 +1,6 @@
 import type { Page, Task, TaskStatus } from '@repo/schemas';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, useSearch } from '@tanstack/react-router';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ApiError } from '../../api/mutator.ts';
 import {
@@ -58,6 +58,7 @@ const newestFirst = (a: Task, b: Task) =>
 export function Tasks() {
   const { t, i18n } = useLingui();
   const cursors = useSearch({ from: '/_authed/examples/tasks' });
+  const navigate = useNavigate();
   const client = useQueryClient();
   const openPage = useListTasks(
     { state: 'open', cursor: cursors.open },
@@ -73,6 +74,7 @@ export function Tasks() {
   const focused = useRef<Left>(undefined);
   const heading = useRef<HTMLHeadingElement>(null);
   const summary = useRef<HTMLElement>(null);
+  const [doneOpen, setDoneOpen] = useState(!!cursors.done);
 
   // Changes from elsewhere. They wait while the list loads: that answer can be older than the
   // change, and a second load would end the wait of the row that asked for the first.
@@ -154,6 +156,12 @@ export function Tasks() {
         onSave={async ({ title, dueAt }) => {
           setNotice('');
           await create.mutateAsync({ data: { title, dueAt } });
+          // The new task is on the newest page.
+          if (cursors.open)
+            await navigate({
+              to: '/examples/tasks',
+              search: { ...cursors, open: undefined },
+            });
           await reload();
         }}
       />
@@ -193,10 +201,14 @@ export function Tasks() {
           {open.map(row(openPage.dataUpdatedAt))}
         </TaskPage>
       )}
-      {!!done.length && (
-        <details>
+      {/* An open list stays while a page loads, so the focus can go to its new rows. */}
+      {(!!done.length || cursors.done || (doneOpen && donePage.isPending)) && (
+        <details
+          open={doneOpen}
+          onToggle={(event) => setDoneOpen(event.currentTarget.open)}
+        >
           <summary ref={summary} className="cursor-pointer font-semibold">
-            {t`Done (${{ count: done.length }})`}
+            {t(STATUS.done)}
           </summary>
           <TaskPage
             list="done"

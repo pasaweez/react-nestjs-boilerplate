@@ -220,10 +220,6 @@ msgid "Done"
 msgstr "Done"
 
 #: src/examples/tasks/tasks.tsx
-msgid "Done ({count})"
-msgstr "Done ({count})"
-
-#: src/examples/tasks/tasks.tsx
 msgid "Done tasks"
 msgstr "Done tasks"
 

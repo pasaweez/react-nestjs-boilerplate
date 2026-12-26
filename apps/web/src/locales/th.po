@@ -220,10 +220,6 @@ msgid "Done"
 msgstr "เสร็จแล้ว"
 
 #: src/examples/tasks/tasks.tsx
-msgid "Done ({count})"
-msgstr "เสร็จแล้ว ({count})"
-
-#: src/examples/tasks/tasks.tsx
 msgid "Done tasks"
 msgstr "งานที่เสร็จแล้ว"
 

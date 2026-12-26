@@ -77,7 +77,7 @@ test('tasks: add, finish, edit and delete, and keep it after a reload', async ({
   // selectOption does not move the focus, a person does.
   await page.getByLabel('Status of Pay rent').focus();
   await page.getByLabel('Status of Pay rent').selectOption({ label: 'Done' });
-  const summary = page.getByText('Done (1)');
+  const summary = page.locator('summary');
   await expect(summary).toBeFocused();
   await summary.click();
   const done = page.getByRole('list', { name: 'Done tasks' });
@@ -95,7 +95,7 @@ test('tasks: add, finish, edit and delete, and keep it after a reload', async ({
     .selectOption({ label: 'Done' });
   await title.focus();
   finish();
-  // The newest finished task comes first.
+  // The newest created task comes first.
   await expect(done.getByRole('listitem')).toContainText([
     'Renew the domain',
     'Pay rent',
@@ -181,7 +181,7 @@ test('tasks: add, finish, edit and delete, and keep it after a reload', async ({
 
   await page.reload();
   await expect(page.getByText('No open tasks.')).toBeVisible();
-  await page.getByText('Done (2)').click();
+  await page.locator('summary').click();
   await expect(done).toContainText('Pay rent');
 });
 
