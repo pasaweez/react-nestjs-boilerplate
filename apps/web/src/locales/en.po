@@ -7,6 +7,11 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#. placeholder {0}: file.name
+#: src/examples/tasks/attachments.tsx
+msgid "{0} added."
+msgstr "{0} added."
+
 #: src/features/consent/consent.tsx
 msgid "{app} wants to access your account"
 msgstr "{app} wants to access your account"
@@ -39,6 +44,10 @@ msgstr "{label} {name}"
 msgid "{label} must be at least {minLength, plural, one {# character} other {# characters}}"
 msgstr "{label} must be at least {minLength, plural, one {# character} other {# characters}}"
 
+#: src/examples/tasks/attachments.tsx
+msgid "{name} deleted."
+msgstr "{name} deleted."
+
 #: src/features/security/passkeys.tsx
 msgid "{shownName}, added {date}"
 msgstr "{shownName}, added {date}"
@@ -59,6 +68,10 @@ msgstr "Active"
 msgid "Add"
 msgstr "Add"
 
+#: src/examples/tasks/attachments.tsx
+msgid "Add a file to {title}"
+msgstr "Add a file to {title}"
+
 #: src/features/security/passkeys.tsx
 msgid "Add a passkey"
 msgstr "Add a passkey"
@@ -70,6 +83,10 @@ msgstr "Add a task"
 #: src/features/webhooks/webhooks.tsx
 msgid "Add endpoint"
 msgstr "Add endpoint"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Add file"
+msgstr "Add file"
 
 #: src/features/security/passkeys.tsx
 msgid "Added {date}"
@@ -103,6 +120,14 @@ msgstr "API keys"
 #: src/api/mutator.ts
 msgid "API request failed with status {status}"
 msgstr "API request failed with status {status}"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Attachments"
+msgstr "Attachments"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Attachments of {title}"
+msgstr "Attachments of {title}"
 
 #: src/features/auth/sign-in.tsx
 msgid "Authentication code"
@@ -177,10 +202,15 @@ msgstr "Create API key"
 msgid "Created"
 msgstr "Created"
 
+#: src/examples/tasks/attachments.tsx
 #: src/examples/tasks/tasks.tsx
 #: src/features/webhooks/webhooks.tsx
 msgid "Delete"
 msgstr "Delete"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Delete {name}? This cannot be undone."
+msgstr "Delete {name}? This cannot be undone."
 
 #: src/examples/tasks/tasks.tsx
 msgid "Delete {title}? This cannot be undone."
@@ -218,10 +248,6 @@ msgstr "Done"
 msgctxt "task status"
 msgid "Done"
 msgstr "Done"
-
-#: src/examples/tasks/tasks.tsx
-msgid "Done ({count})"
-msgstr "Done ({count})"
 
 #: src/examples/tasks/tasks.tsx
 msgid "Done tasks"
@@ -309,6 +335,14 @@ msgstr "Events"
 msgid "Failed"
 msgstr "Failed"
 
+#: src/examples/tasks/attachments.tsx
+msgid "File, PNG, JPEG or PDF, at most 5 MB"
+msgstr "File, PNG, JPEG or PDF, at most 5 MB"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Files of {title}"
+msgstr "Files of {title}"
+
 #: src/features/webhooks/deliveries.tsx
 msgid "Finished deliveries are kept for 30 days by default."
 msgstr "Finished deliveries are kept for 30 days by default."
@@ -379,6 +413,14 @@ msgstr "Name"
 msgid "Never"
 msgstr "Never"
 
+#: src/examples/tasks/tasks.tsx
+msgid "Newest"
+msgstr "Newest"
+
+#: src/examples/tasks/tasks.tsx
+msgid "Next"
+msgstr "Next"
+
 #: src/features/api-keys/api-keys.tsx
 msgid "No API keys yet."
 msgstr "No API keys yet."
@@ -399,6 +441,10 @@ msgstr "No deliveries yet. Send a test."
 msgid "No endpoints yet."
 msgstr "No endpoints yet."
 
+#: src/examples/tasks/attachments.tsx
+msgid "No files yet."
+msgstr "No files yet."
+
 #: src/examples/tasks/tasks.tsx
 msgid "No open tasks."
 msgstr "No open tasks."
@@ -406,6 +452,10 @@ msgstr "No open tasks."
 #: src/features/webhooks/deliveries.tsx
 msgid "no response"
 msgstr "no response"
+
+#: src/examples/tasks/tasks.tsx
+msgid "No tasks on this page."
+msgstr "No tasks on this page."
 
 #: src/examples/tasks/tasks.tsx
 msgid "No tasks yet. Add your first task above."
@@ -418,6 +468,10 @@ msgstr "Off"
 #: src/features/security/two-factor.tsx
 msgid "On"
 msgstr "On"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Only PNG, JPEG and PDF files are allowed."
+msgstr "Only PNG, JPEG and PDF files are allowed."
 
 #: src/examples/tasks/tasks.tsx
 msgid "Open tasks"
@@ -620,6 +674,10 @@ msgstr "Test deliveries only"
 msgid "Test delivery queued."
 msgstr "Test delivery queued."
 
+#: src/examples/tasks/attachments.tsx
+msgid "The file is larger than 5 MB."
+msgstr "The file is larger than 5 MB."
+
 #: src/features/auth/result.ts
 msgid "The name length is either too large or too small."
 msgstr "The name length is either too large or too small."
@@ -660,6 +718,7 @@ msgstr "This passkey is already registered."
 msgid "This sign-in link is not valid or has expired. Start again from your app."
 msgstr "This sign-in link is not valid or has expired. Start again from your app."
 
+#: src/examples/tasks/attachments.tsx
 #: src/examples/tasks/tasks.tsx
 msgid "This task no longer exists. It was deleted elsewhere."
 msgstr "This task no longer exists. It was deleted elsewhere."
@@ -696,6 +755,10 @@ msgstr "Turn off two-factor authentication? Password sign-in will need no code."
 #: src/features/security/two-factor.tsx
 msgid "Two-factor authentication"
 msgstr "Two-factor authentication"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Uploading..."
+msgstr "Uploading..."
 
 #: src/features/auth/sign-in.tsx
 msgid "Use a backup code"
@@ -737,6 +800,10 @@ msgstr "Webhooks"
 #: src/features/consent/consent.tsx
 msgid "You can revoke access in Settings > Security."
 msgstr "You can revoke access in Settings > Security."
+
+#: src/examples/tasks/attachments.tsx
+msgid "You have 20 files. Delete one first."
+msgstr "You have 20 files. Delete one first."
 
 #: src/features/security/passkeys.tsx
 msgid "You have no passkeys."

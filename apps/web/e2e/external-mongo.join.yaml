@@ -1,0 +1,14 @@
+# Test only: events and worker reach the outside network, and worker trusts the receiver.
+services:
+  events:
+    networks: [default, outside]
+  worker:
+    networks: [default, outside]
+    environment:
+      NODE_EXTRA_CA_CERTS: /certs/receiver.crt
+    volumes: ['${CERT_DIR:?}/receiver.crt:/certs/receiver.crt:ro']
+
+networks:
+  outside:
+    external: true
+    name: rnb-e2e-outside

@@ -68,6 +68,14 @@ describe('a server that does not finish its answer', () => {
     expect(hits).toBe(1);
   });
 
+  it('gives an upload more time', async () => {
+    const spy = shortLimit();
+    const url = await serve(() => {});
+    const upload = { method: 'POST', body: new FormData() };
+    await expect(apiFetch(url, upload)).rejects.toThrow('may or may not');
+    expect(spy).toHaveBeenCalledWith(120_000);
+  });
+
   it('keeps a cancel by the caller a cancel', async () => {
     const url = await serve(() => {});
     const caller = new AbortController();

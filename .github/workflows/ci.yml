@@ -83,7 +83,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @repo/web exec playwright install --with-deps chromium
       - run: pnpm test:e2e:compose
-      # The only check of nginx and the Dockerfile with a base path.
+      # The only check of nginx and the web Dockerfile with a base path.
       - run: pnpm test:e2e:base-path
 
   secrets:

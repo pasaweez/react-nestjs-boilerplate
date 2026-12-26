@@ -4,6 +4,7 @@
 **/dist
 **/src/generated
 **/*.db*
+apps/api/attachments
 **/.turbo
 **/test-results
 **/playwright-report

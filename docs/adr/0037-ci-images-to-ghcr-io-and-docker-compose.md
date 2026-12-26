@@ -72,3 +72,5 @@ The rules and steps are in `docs/RELEASING.md`.
 Survey and sources: `spikes/release-prior-art/README.md`. Replaces the proposal of 2026-12-20 (one image per app, `turbo prune`), which was measured in `docs/research/tooling.md` 3.5 but never run on GitHub.
 
 2026-12-26, amended ([ADR-0046](0046-an-nginx-gateway-is-the-way-in-to-the-compose-stack.md)): the API address is no longer built into the release `web` image. The web app calls the origin of the page, so the image works on any origin with an empty `BASE_PATH`.
+
+2026-12-26, amended ([ADR-0049](0049-one-image-for-each-app.md)): there is no `server` image any more. Each app has its own image and Dockerfile, and `worker` uses the one of `events`. Names, tags, build workflow and notes stay.
