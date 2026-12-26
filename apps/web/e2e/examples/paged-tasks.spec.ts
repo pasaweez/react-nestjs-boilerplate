@@ -1,5 +1,5 @@
 // ADR-0047: the tasks page shows two paged lists, and the URL keeps the place.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
 import { API_BASE, WEB } from '../env.ts';
 import { signUp } from '../helpers.ts';
 
@@ -129,7 +129,10 @@ test('a page that became empty shows the way back', async ({ page }) => {
   await expect(open.rows).toHaveCount(1);
 
   await page.getByRole('button', { name: 'Delete Task 01' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Delete' })
+    .click();
 
   await expect(page.getByText('No tasks on this page.')).toBeVisible();
   await expect(page.getByText('No tasks yet.')).toHaveCount(0);
@@ -192,4 +195,36 @@ test('a row in edit mode stays when it moves to the next page', async ({
   await expect(open.rows).toHaveCount(20);
   await expect(open.rows).not.toContainText(['Task 01']);
   await expect(page.getByRole('heading', { name: 'Tasks' })).toBeFocused();
+});
+
+test('a reminder shows for a task on another page', async ({ page }) => {
+  let socket: WebSocketRoute | undefined;
+  await page.routeWebSocket(/\/socket\.io\//, (ws) => {
+    ws.connectToServer();
+    socket = ws;
+  });
+  await signUp(page, 'reminded@example.test');
+  const headers = { origin: WEB };
+  const created = await page.request.post(`${API_BASE}/v1/tasks`, {
+    headers,
+    data: { title: 'Water plants', dueAt: '2030-01-31T09:30:00Z' },
+  });
+  const { id, dueAt } = (await created.json()) as { id: string; dueAt: string };
+  await addTasks(page, numbered(1, 20));
+  await page.goto('examples/tasks');
+  const { open } = lists(page);
+  await expect(open.rows).toHaveCount(20);
+  await expect.poll(() => socket).toBeDefined();
+
+  // The scan that sends it needs Redis, so the event is put in here.
+  socket!.send(`42${JSON.stringify(['task.reminder', { taskId: id, dueAt }])}`);
+  const reminder = page.getByText(/Reminder: Water plants is due .*2030/);
+  await expect(reminder).toBeVisible();
+
+  const done = await page.request.patch(`${API_BASE}/v1/tasks/${id}`, {
+    headers,
+    data: { status: 'done' },
+  });
+  expect(done.status()).toBe(200);
+  await expect(reminder).toBeHidden();
 });
