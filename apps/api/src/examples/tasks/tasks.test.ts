@@ -320,4 +320,13 @@ describe('Paged lists', () => {
     const page = await list(user, `?cursor=${nextCursor}`);
     expect(titles(page)).toEqual(titled(21, 40));
   });
+
+  it('repeats and skips nothing when a task is added between two pages', async () => {
+    const user = await signUp(test.app, 'added@example.test');
+    await seed(user, 45);
+    const { nextCursor } = await list(user);
+    await create(user, { title: 'Added later' });
+    const page = await list(user, `?cursor=${nextCursor}`);
+    expect(titles(page)).toEqual(titled(21, 40));
+  });
 });
