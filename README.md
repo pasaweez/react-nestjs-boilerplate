@@ -200,7 +200,7 @@ The Markdown files in `docs/` stay.
 
 1. `git rm -r apps/docs`, then delete what is left of the folder: `rm -rf apps/docs`.
 2. Remove `docs:dev` and `docs:build` from `package.json`, `core-js` from `pnpm-workspace.yaml`, the `pnpm docs:build` step and its comment from `.github/workflows/ci.yml`, `.docusaurus` from `.gitignore` (with its comment) and `.dockerignore`, and `!apps/docs/` from `.prettierignore`.
-3. Remove the lines about the site: in `README.md` the `docs/` line of the tree, the two `docs:` commands, the `title` in "Make it yours", step 8 of "Remove the examples" from "Then run" on, and this section. In `AGENTS.md` the "Docs site" line. In `docs/README.md` the sentences about the site, its search and `pnpm docs:build`. In `docs/ARCHITECTURE.md` the `docs/` line of the folder tree.
+3. Remove the lines about the site: in `README.md` the `docs/` line of the tree, the two `docs:` commands, the `title` in "Make it yours", `&& pnpm docs:build` at the end of "Remove the examples", and this section. In `AGENTS.md` the "Docs site" line. In `docs/README.md` the sentences about the site, its search and `pnpm docs:build`. In `docs/ARCHITECTURE.md` the `docs/` line of the folder tree.
 4. Run `pnpm install`, then `pnpm check`.
 
 ## Examples
@@ -246,7 +246,7 @@ The [tasks](apps/api/src/examples/tasks/README.md) and [holidays](apps/api/src/e
    - `DEPLOYMENT.md`: in "In front of api", say "the page" in place of "the tasks page".
    - `images/`: the pictures show the examples. Replace them, and the table at the top of `README.md`.
 
-   Then run `pnpm docs:build`.
+   Then run `pnpm format && pnpm docs:build`.
 
 ## Project status
 
