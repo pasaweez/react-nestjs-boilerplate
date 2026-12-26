@@ -126,8 +126,8 @@ A user has at most 500 tasks.
 
 ### E7. Task tools
 
-- `list_tasks` answers a page like E1. It takes `status`, `dueBefore`, `limit` and `cursor`.
 - MCP tools `list_tasks`, `create_task` and `complete_task`. Every app that the user allows can use all three, and the consent page says so.
+- `list_tasks` answers a page like E1. It takes `status`, `dueBefore`, `limit` and `cursor`.
 - Proof: `scripts/test/cross/examples/task-tools.test.ts`, "Inspector lists and calls every task tool"
 
 ## Not built
