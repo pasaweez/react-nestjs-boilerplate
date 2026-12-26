@@ -61,14 +61,8 @@ export function Tasks() {
   const cursors = useSearch({ from: '/_authed/examples/tasks' });
   const navigate = useNavigate();
   const client = useQueryClient();
-  const openPage = useListTasks(
-    { state: 'open', cursor: cursors.open },
-    { query },
-  );
-  const donePage = useListTasks(
-    { state: 'done', cursor: cursors.done },
-    { query },
-  );
+  const open = useListTasks({ state: 'open', cursor: cursors.open }, { query });
+  const done = useListTasks({ state: 'done', cursor: cursors.done }, { query });
   const create = useCreateTask();
   const [notice, setNotice] = useState('');
   const [left, setLeft] = useState<Left>();
@@ -77,20 +71,22 @@ export function Tasks() {
   const summary = useRef<HTMLElement>(null);
   const [doneOpen, setDoneOpen] = useState(!!cursors.done);
 
-  // Changes from elsewhere. They wait while the list loads: that answer can be older than the
+  // Both lists and the reminders on screen. Pages that are not on screen load again when they are
+  // shown. Ends when every answer is here, and does not throw.
+  const reload = () =>
+    client.invalidateQueries({
+      predicate: ({ queryKey }) =>
+        String(queryKey[0]).startsWith(getListTasksUrl()),
+    });
+
+  // Changes from elsewhere. They wait while a list loads: that answer can be older than the
   // change, and a second load would end the wait of the row that asked for the first.
   const [changes, setChanges] = useState(0);
   const [reminded, setReminded] = useState<{ taskId: string; dueAt: string }[]>(
     [],
   );
   const loaded = useRef(0);
-  const isFetching = openPage.isFetching || donePage.isFetching;
-  // Both lists. Ends when every answer is here, and does not throw.
-  const reload = () =>
-    client.invalidateQueries({
-      predicate: ({ queryKey }) =>
-        String(queryKey[0]).startsWith(getListTasksUrl()),
-    });
+  const isFetching = open.isFetching || done.isFetching;
   useTaskEvents({
     change: () => setChanges((n) => n + 1),
     reminder: ({ taskId, dueAt }) =>
@@ -105,8 +101,8 @@ export function Tasks() {
     void reload();
   });
 
-  // A row in edit mode stays as it was, and where it was, until the edit ends. Otherwise a task
-  // that is deleted or finished elsewhere would take the typed text with it.
+  // A row in edit mode stays as it was, also on another page, until the edit ends. Otherwise a
+  // task that is deleted or finished elsewhere would take the typed text with it.
   const [editing, setEditing] = useState<Task[]>([]);
   const isEditing = (id: string) => editing.some((task) => task.id === id);
   const rows = (page: Page<Task> | undefined, isDone: boolean) =>
@@ -114,8 +110,8 @@ export function Tasks() {
       ...(page?.items ?? []).filter((task) => !isEditing(task.id)),
       ...editing.filter((task) => (task.status === 'done') === isDone),
     ].sort(newestFirst);
-  const open = rows(openPage.data, false);
-  const done = rows(donePage.data, true);
+  const openRows = rows(open.data, false);
+  const doneRows = rows(done.data, true);
 
   // The focused control went away with its row. Move the focus once both new lists are on screen.
   useEffect(() => {
@@ -153,7 +149,7 @@ export function Tasks() {
   );
 
   const noTasks =
-    !cursors.open && !cursors.done && donePage.data && !done.length;
+    !cursors.open && !cursors.done && done.data && !doneRows.length;
   return (
     <div className="grid gap-6">
       <h1 ref={heading} tabIndex={-1} className="text-xl font-semibold">
@@ -181,9 +177,9 @@ export function Tasks() {
       </output>
       <QueryState
         query={{
-          isPending: openPage.isPending || (!open.length && donePage.isPending),
-          error: openPage.error,
-          data: open,
+          isPending: open.isPending || (!openRows.length && done.isPending),
+          error: open.error,
+          data: openRows,
         }}
         empty={
           cursors.open
@@ -197,23 +193,23 @@ export function Tasks() {
         list="open"
         label={t`Open tasks`}
         cursors={cursors}
-        query={openPage}
+        query={open}
       >
-        {open.map(row(openPage.dataUpdatedAt))}
+        {openRows.map(row(open.dataUpdatedAt))}
       </TaskPage>
       {/* One message when both lists fail. */}
-      {!openPage.error && (donePage.error || cursors.done) && (
+      {!open.error && (done.error || cursors.done) && (
         <QueryState
           query={{
-            isPending: donePage.isPending,
-            error: donePage.error,
-            data: done,
+            isPending: done.isPending,
+            error: done.error,
+            data: doneRows,
           }}
           empty={t`No tasks on this page.`}
         />
       )}
       {/* An open list stays while a page loads, so the focus can go to its new rows. */}
-      {(!!done.length || cursors.done || (doneOpen && donePage.isPending)) && (
+      {(!!doneRows.length || cursors.done || (doneOpen && done.isPending)) && (
         <details
           open={doneOpen}
           onToggle={(event) => setDoneOpen(event.currentTarget.open)}
@@ -225,9 +221,9 @@ export function Tasks() {
             list="done"
             label={t`Done tasks`}
             cursors={cursors}
-            query={donePage}
+            query={done}
           >
-            {done.map(row(donePage.dataUpdatedAt))}
+            {doneRows.map(row(done.dataUpdatedAt))}
           </TaskPage>
         </details>
       )}
