@@ -283,4 +283,12 @@ describe('Paged lists', () => {
         400,
       );
   });
+
+  it('refuses a cursor that it cannot have made', async () => {
+    const user = await signUp(test.app, 'cursor@example.test');
+    for (const cursor of ['not-a-cursor', ''])
+      expect((await user.get(`/api/v1/tasks?cursor=${cursor}`)).status).toBe(
+        400,
+      );
+  });
 });
