@@ -94,4 +94,23 @@ describe('Attachments', () => {
       expect(await stored()).toEqual(before);
     }
   });
+
+  it('anything but one file in "file" is a 400 and nothing stays', async () => {
+    const { user, path } = await setup('shape@example.test');
+    const before = await stored();
+    const cases: [string, () => ReturnType<Client['send']>][] = [
+      ['a text field', () => upload(user, path, ['x', 'y'])],
+      ['another field', () => upload(user, path, ['other', pdf()])],
+      ['two files', () => upload(user, path, ['file', pdf()], ['file', pdf()])],
+      [
+        'a field after',
+        () => upload(user, path, ['file', pdf()], ['x', 'y']),
+      ],
+      ['JSON', () => user.send('POST', path, {})],
+    ];
+    for (const [name, request] of cases) {
+      expect([name, (await request()).status]).toEqual([name, 400]);
+      expect(await stored()).toEqual(before);
+    }
+  });
 });
