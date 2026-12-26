@@ -222,6 +222,19 @@ async function seed(user: Client, count: number) {
   }
   await test.db.client.task.createMany({ data });
 }
+/** `Task 1` is the newest. The tasks that are done were finished in the opposite order. */
+async function withStatuses(user: Client, statuses: string[]) {
+  const ownerId = await userId(user);
+  await test.db.client.task.createMany({
+    data: statuses.map((status, i) => ({
+      ownerId,
+      title: `Task ${i + 1}`,
+      status,
+      createdAt: new Date(Date.UTC(2026, 0, 1) - i * 60_000),
+      completedAt: status === 'done' ? new Date(Date.UTC(2026, 1, 1, i)) : null,
+    })),
+  });
+}
 type TaskPage = { items: { title: string }[]; nextCursor: string | null };
 const list = async (user: Client, query = '') => {
   const response = await user.get(`/api/v1/tasks${query}`);
@@ -328,5 +341,26 @@ describe('Paged lists', () => {
     await create(user, { title: 'Added later' });
     const page = await list(user, `?cursor=${nextCursor}`);
     expect(titles(page)).toEqual(titled(21, 40));
+  });
+
+  it('pages the open tasks: to do and doing', async () => {
+    const user = await signUp(test.app, 'open@example.test');
+    await withStatuses(user, [
+      'done',
+      'done',
+      'done',
+      'todo',
+      'doing',
+      'todo',
+    ]);
+    const first = await list(user, '?state=open&limit=2');
+    expect(titles(first)).toEqual(['Task 4', 'Task 5']);
+    expect(first.nextCursor).not.toBeNull();
+    const second = await list(
+      user,
+      `?state=open&limit=2&cursor=${first.nextCursor}`,
+    );
+    expect(titles(second)).toEqual(['Task 6']);
+    expect(second.nextCursor).toBeNull();
   });
 });
