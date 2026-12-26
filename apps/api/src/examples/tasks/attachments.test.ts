@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { signUp, startTestApp, type Client } from '../../testing.ts';
@@ -111,6 +111,20 @@ describe('Attachments', () => {
     for (const [name, request] of cases) {
       expect([name, (await request()).status]).toEqual([name, 400]);
       expect(await stored()).toEqual(before);
+    }
+  });
+
+  it('a file name cannot change the storage path', async () => {
+    const { user, path } = await setup('path@example.test');
+    for (const name of ['../../x', '..\\..\\x', '/etc/passwd']) {
+      const before = files();
+      const response = await upload(user, path, ['file', pdf(), name]);
+      expect(response.status).toBe(201);
+      const id = response.body!.id as string;
+      expect(id).toMatch(UUID);
+      expect(files()).toEqual([...before, id].sort());
+      expect(existsSync(join(dir, '..', 'x'))).toBe(false);
+      expect(existsSync(join(dir, '..', '..', 'x'))).toBe(false);
     }
   });
 });
