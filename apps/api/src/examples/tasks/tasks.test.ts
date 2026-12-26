@@ -345,14 +345,7 @@ describe('Paged lists', () => {
 
   it('pages the open tasks: to do and doing', async () => {
     const user = await signUp(test.app, 'open@example.test');
-    await withStatuses(user, [
-      'done',
-      'done',
-      'done',
-      'todo',
-      'doing',
-      'todo',
-    ]);
+    await withStatuses(user, ['done', 'done', 'done', 'todo', 'doing', 'todo']);
     const first = await list(user, '?state=open&limit=2');
     expect(titles(first)).toEqual(['Task 4', 'Task 5']);
     expect(first.nextCursor).not.toBeNull();

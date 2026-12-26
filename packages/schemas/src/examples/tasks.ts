@@ -47,5 +47,8 @@ export type Task = z.infer<typeof taskSchema>;
 
 export const taskPageSchema = pageSchema(taskSchema);
 
-export const taskQuerySchema = z.strictObject(pageQuery);
+export const taskQuerySchema = z.strictObject({
+  state: z.enum(['open']).optional().describe('`open` is to do and doing.'),
+  ...pageQuery,
+});
 export type TaskQuery = z.infer<typeof taskQuerySchema>;

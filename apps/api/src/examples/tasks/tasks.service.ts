@@ -18,6 +18,7 @@ import { LiveGateway } from '../../live/live.gateway.ts';
 import { raise } from '../../outbox/decision.ts';
 import {
   TASKS_REPOSITORY,
+  type TaskFilter,
   type TaskRow,
   type TasksRepository,
 } from './tasks.repository.ts';
@@ -61,9 +62,10 @@ export class TasksService {
 
   async list(
     ownerId: string,
+    filter: TaskFilter,
     { limit, cursor }: { limit: number; cursor?: string },
   ): Promise<Page<Task>> {
-    const rows = await this.tasks.list(ownerId, {
+    const rows = await this.tasks.list(ownerId, filter, {
       after: cursor ? decodeCursor(cursor) : null,
       take: limit + 1,
     });

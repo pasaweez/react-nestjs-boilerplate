@@ -6,6 +6,7 @@ import { appendEvents } from '../../outbox/outbox.prisma-repository.ts';
 import type {
   DueTask,
   TaskData,
+  TaskFilter,
   TaskRow,
   TasksRepository,
 } from './tasks.repository.ts';
@@ -31,11 +32,13 @@ export class TasksPrismaRepository implements TasksRepository {
 
   async list(
     ownerId: string,
+    { statuses }: TaskFilter,
     { after, take }: { after: Position | null; take: number },
   ) {
     const tasks = await this.db.client.task.findMany({
       where: {
         ownerId,
+        status: { in: statuses },
         // Not Prisma's `cursor`: that one needs the row to exist.
         ...(after && {
           OR: [

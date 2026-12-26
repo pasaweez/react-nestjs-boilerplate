@@ -22,11 +22,16 @@ import {
   updateTaskSchema,
   type CreateTask,
   type TaskQuery,
+  type TaskStatus,
   type UpdateTask,
 } from '@repo/schemas';
 import type { SessionRequest } from '../../auth/session.guard.ts';
 import { ApiDoc, openApiSchema } from '../../docs/api-doc.ts';
 import { TasksService } from './tasks.service.ts';
+
+const STATUSES: Record<NonNullable<TaskQuery['state']>, TaskStatus[]> = {
+  open: ['todo', 'doing'],
+};
 
 @ApiTags('private')
 @ApiCookieAuth()
@@ -47,6 +52,11 @@ export class TasksController {
     errors: [400, 401],
   })
   @ApiQuery({
+    name: 'state',
+    required: false,
+    schema: openApiSchema(taskQuerySchema.shape.state, 'input'),
+  })
+  @ApiQuery({
     name: 'limit',
     required: false,
     schema: openApiSchema(taskQuerySchema.shape.limit, 'input'),
@@ -58,9 +68,13 @@ export class TasksController {
   })
   list(
     @Req() { user }: SessionRequest,
-    @Query({ schema: taskQuerySchema }) page: TaskQuery,
+    @Query({ schema: taskQuerySchema }) { state, ...page }: TaskQuery,
   ) {
-    return this.tasks.list(user.id, page);
+    return this.tasks.list(
+      user.id,
+      { statuses: state && STATUSES[state] },
+      page,
+    );
   }
 
   @Post()

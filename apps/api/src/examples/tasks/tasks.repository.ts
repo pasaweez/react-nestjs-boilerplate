@@ -22,11 +22,16 @@ export interface DueTask {
   dueAt: Date;
 }
 
+export interface TaskFilter {
+  statuses?: TaskStatus[];
+}
+
 /** Scoped to one owner, except `remindDue`: another user's task does not exist here. */
 export interface TasksRepository {
   /** Newest first, at most `take` rows after the position. */
   list(
     ownerId: string,
+    filter: TaskFilter,
     page: { after: Position | null; take: number },
   ): Promise<TaskRow[]>;
   find(ownerId: string, id: string): Promise<TaskRow | null>;
