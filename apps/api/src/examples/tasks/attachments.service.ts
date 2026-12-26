@@ -82,18 +82,20 @@ export class AttachmentsService implements OnModuleInit {
     taskId: string,
     { id, type, size, originalname }: StoredFile & { originalname: string },
   ) {
-    const name = displayName(originalname);
-    const row = await this.attachments.create(
-      { id, taskId, ownerId, name, type, size },
-      MAX_ATTACHMENTS_PER_USER,
-    );
-    if (row === 'no-task') throw new NotFoundException();
-    if (row === 'full') {
+    try {
+      const name = displayName(originalname);
+      const row = await this.attachments.create(
+        { id, taskId, ownerId, name, type, size },
+        MAX_ATTACHMENTS_PER_USER,
+      );
+      if (row === 'no-task') throw new NotFoundException();
+      if (row === 'full') throw full();
+      this.changed(ownerId, taskId);
+      return view(row);
+    } catch (error) {
       await this.files.remove(id);
-      throw full();
+      throw error;
     }
-    this.changed(ownerId, taskId);
-    return view(row);
   }
 
   async open(ownerId: string, id: string) {
