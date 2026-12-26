@@ -30,7 +30,7 @@ Make an rc first when the release changes the images, the release workflow or a 
 
 ## Steps
 
-1. Open a pull request that sets the new version in the `VERSION=` commands of `README.md` and `compose.images.yaml`. Merge it, and check that CI is green on that `main` commit.
+1. Open a pull request that sets the new version in the `VERSION=` commands of `README.md` (and in the `git checkout` line above it) and `compose.images.yaml`. Merge it, and check that CI is green on that `main` commit.
 2. Tag it and push that one tag:
 
    ```sh

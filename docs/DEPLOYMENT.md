@@ -48,13 +48,13 @@ Give each product its own `BASE_PATH`, such as `/shop`. One proxy sends the path
 - **In front of api.** Pass WebSocket upgrades on `B/socket.io/` and keep the `Origin` header. Without them the tasks page works, but shows changes from other tabs only after a reload.
 - **Rate limits.** Set `TRUST_PROXY` to the address of the proxy. Without it, all clients share one count. `.env.example` has the format.
 
-## One origin with `pnpm dev`
+## One origin in development
 
-The Vite server sends the paths above on to the local `api` and `mcp`. To use one origin, set `API_URL`, `WEB_URL`, `MCP_URL` and `VITE_API_URL` to `http://localhost:5173`, and `API_INTERNAL_URL` to `http://localhost:3000`. Without the last one, mcp asks the Vite server for `/internal/*`, which it does not send on.
+Start each app with its own `dev` script, such as `pnpm --filter @repo/web dev`. The Vite server sends the paths above on to the local `api` and `mcp`. To use one origin, set `API_URL`, `WEB_URL`, `MCP_URL` and `VITE_API_URL` to `http://localhost:5173`, and `API_INTERNAL_URL` to `http://localhost:3000`. Without the last one, mcp asks the Vite server for `/internal/*`, which it does not send on.
 
 ## Upgrade from 0.4.0
 
-1. Remove `/mcp` from `MCP_URL`. api and mcp stop with an error until you do.
+1. Remove the path from `MCP_URL`, `API_URL`, `WEB_URL`, `VITE_API_URL`, `EVENTS_URL` and `API_INTERNAL_URL`. A path in one stops the service or the web build, with the name of the setting. mcp is now always at `/mcp`.
 2. Move callers of `/v1` and `/docs` to `/api/v1` and `/api/docs`. `/api/auth` and `/socket.io` stay while `BASE_PATH` is empty.
 3. Pages are now under `/app`. Old links such as `/settings/security` are 404. Only `/` redirects.
 4. When you set `BASE_PATH`:

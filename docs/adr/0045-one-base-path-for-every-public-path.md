@@ -13,7 +13,7 @@ Several products could not share one domain. `web`, `api` and Socket.IO each exp
 ## Decision Drivers
 
 * Two products on one domain must not overwrite each other's paths or cookies
-* `pnpm dev`, compose and a reverse proxy serve the same paths
+* The development servers, compose and a reverse proxy serve the same paths
 * The committed API documents are the same for every deployment
 
 ## Considered Options

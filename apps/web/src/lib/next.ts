@@ -13,7 +13,9 @@ export function safeNext(next: unknown, appUrl: string): string | undefined {
   if (URL.parse(next, appUrl)?.origin !== new URL(appUrl).origin) return;
   // `/..` must not leave the app: another product can be on this origin.
   const url = URL.parse(appUrl + next);
-  if (url?.href.startsWith(`${appUrl}/`)) return url.href;
+  // nginx decodes an escaped slash, so `/..%2f` leaves the app there.
+  if (!url || /%2f|%5c/i.test(url.pathname)) return;
+  if (url.href.startsWith(`${appUrl}/`)) return url.href;
 }
 
 export const nextFromLocation = () =>

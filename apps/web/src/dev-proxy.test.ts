@@ -1,4 +1,4 @@
-// `pnpm dev` serves the same public paths as a deployment.
+// The Vite dev server serves the same public paths as a deployment.
 import {
   createServer as createHttpServer,
   request,
