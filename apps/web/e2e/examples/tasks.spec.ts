@@ -1,6 +1,6 @@
 // Example E1: the tasks page.
 import { expect, test, type Route } from '@playwright/test';
-import { API, API_BASE, noEvents } from '../env.ts';
+import { API_BASE, noEvents } from '../env.ts';
 import { noSeriousAxeIssue, signUp } from '../helpers.ts';
 
 // Due dates ask for holidays (E2). No test calls the real holiday API.
