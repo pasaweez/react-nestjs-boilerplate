@@ -1,7 +1,8 @@
-import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import http from 'node:http';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { Logger } from '@nestjs/common';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { LiveGateway } from '../../live/live.gateway.ts';
 import { Client, signUp, startTestApp, WEB } from '../../testing.ts';
@@ -413,5 +414,32 @@ describe('Attachments', () => {
     const deleted = await user.send('DELETE', `/api/v1/tasks/${task}`);
     expect(deleted.status).toBe(204);
     expect(await stored()).toEqual(kept);
+  });
+
+  it('a file that cannot be removed is logged, and the delete still works', async () => {
+    const { user, task, path } = await setup('stuck@example.test');
+    const log = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    const add = async () =>
+      (await upload(user, path, ['file', pdf()])).body!.id as string;
+    // A folder in place of a file: `rm` cannot remove it.
+    const block = (id: string) => {
+      rmSync(join(dir, id));
+      mkdirSync(join(dir, id));
+    };
+    const one = await add();
+    block(one);
+    const gone = await user.send('DELETE', `/api/v1/attachments/${one}`);
+    expect(gone.status).toBe(204);
+    expect(log).toHaveBeenCalledTimes(1);
+
+    const [two, three] = [await add(), await add()];
+    block(two);
+    const deleted = await user.send('DELETE', `/api/v1/tasks/${task}`);
+    expect(deleted.status).toBe(204);
+    expect(log).toHaveBeenCalledTimes(2);
+    // The other file of the task is gone all the same.
+    expect(existsSync(join(dir, three))).toBe(false);
+    for (const id of [one, two]) rmSync(join(dir, id), { recursive: true });
+    log.mockRestore();
   });
 });
