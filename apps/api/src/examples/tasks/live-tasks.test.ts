@@ -66,3 +66,31 @@ it('Changes and reminders reach the open pages of the owner only', async () => {
   a.socket.disconnect();
   b.socket.disconnect();
 }, 20_000);
+
+it('Task changes reach a page under BASE_PATH', async () => {
+  const shop = await startTestApp({ env: { BASE_PATH: '/shop' } });
+  await shop.app.listen(0, '127.0.0.1');
+  const user = await signUp(shop.app, 'shop@example.test', '/shop');
+  const socket = io(await shop.app.getUrl(), {
+    path: '/shop/socket.io',
+    forceNew: true,
+    reconnection: false,
+    transports: ['websocket'],
+    extraHeaders: { origin: WEB, cookie: user.cookieHeader() },
+  });
+  try {
+    const got: unknown[][] = [];
+    socket.onAny((...event) => got.push(event));
+    await new Promise<void>((done, fail) => {
+      socket.on('connect', done);
+      socket.on('connect_error', fail);
+    });
+    const { body } = await user.post('/shop/api/v1/tasks', { title: 'x' });
+    await expect
+      .poll(() => got)
+      .toEqual([['task.changed', { taskId: body!.id }]]);
+  } finally {
+    socket.disconnect();
+    await shop.close();
+  }
+}, 60_000);
