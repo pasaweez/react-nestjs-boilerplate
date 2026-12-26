@@ -120,6 +120,19 @@ it('list_tasks tells the agent how to get the next page', async () => {
   );
 });
 
+it('list_tasks names a bad cursor or limit', async () => {
+  expect((await call('list_tasks', { limit: 1 })).failed).toBe(false);
+  for (const [field, input] of [
+    ['cursor', { cursor: 'not-a-cursor' }],
+    ['limit', { limit: 101 }],
+  ] as const) {
+    const { failed, text } = await call('list_tasks', input);
+    expect(failed).toBe(true);
+    expect(text).toContain(field);
+    expect(text).not.toContain('may or may not be saved');
+  }
+});
+
 it("An agent cannot close another user's task", async () => {
   const { body } = await bob.post('/api/v1/tasks', { title: 'Mine' });
   expect(await call('complete_task', { taskId: body?.id })).toEqual({
