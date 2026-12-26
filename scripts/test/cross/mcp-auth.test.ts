@@ -477,6 +477,46 @@ describe('K4 OAuth and API keys under BASE_PATH', () => {
     expect(url.searchParams.get('code')).toBeNull();
   });
 
+  it('sends a client to the sign-in and consent pages under B/app', async () => {
+    const origin = new URL(stack.mcpUrl).origin;
+    const query = new URLSearchParams({
+      response_type: 'code',
+      client_id: stack.clientId,
+      redirect_uri: REDIRECT,
+      scope: 'openid offline_access',
+      state: 's',
+      code_challenge: createHash('sha256')
+        .update('verifier')
+        .digest('base64url'),
+      code_challenge_method: 'S256',
+      resource: `${origin}/shop/mcp`,
+    });
+    const authorizeUrl = `/shop/api/auth/oauth2/authorize?${query}`;
+    const signInPage = new URL(
+      (await stack.api.app.inject({ url: authorizeUrl })).headers
+        .location as string,
+    );
+    expect(signInPage.origin + signInPage.pathname).toBe(
+      'http://web.test/shop/app/sign-in',
+    );
+    expect(signInPage.searchParams.get('sig')).toBeTruthy();
+
+    // A new user, so no consent is saved yet.
+    const user = await signUp(stack.api.app, 'consent@example.test', '/shop');
+    const consentPage = target(await user.get(authorizeUrl));
+    expect(consentPage.origin + consentPage.pathname).toBe(
+      'http://web.test/shop/app/consent',
+    );
+    const done = target(
+      await user.post('/shop/api/auth/oauth2/consent', {
+        accept: true,
+        oauth_query: consentPage.search.slice(1),
+      }),
+    );
+    expect(done.origin + done.pathname).toBe(REDIRECT);
+    expect(done.searchParams.get('code')).toBeTruthy();
+  });
+
   it('takes an API key made under B', async () => {
     const created = await stack.browser.post('/shop/api/auth/api-key/create', {
       name: 'mcp',
