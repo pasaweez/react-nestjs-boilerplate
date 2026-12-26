@@ -1,4 +1,11 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from 'node:fs';
 import http from 'node:http';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -80,15 +87,19 @@ const startUpload = (user: Client, path: string, data: Buffer) => {
   };
 };
 
-type Part = [field: string, data: Buffer | string, name?: string, type?: string];
+type Part = [
+  field: string,
+  data: Buffer | string,
+  name?: string,
+  type?: string,
+];
 
 /** A multipart body, as a browser sends it. A string is a text field. */
 const multipart = async (...parts: Part[]) => {
   const form = new FormData();
   for (const [field, data, name = 'a.pdf', type = 'application/pdf'] of parts)
     if (typeof data === 'string') form.append(field, data);
-    else
-      form.append(field, new Blob([new Uint8Array(data)], { type }), name);
+    else form.append(field, new Blob([new Uint8Array(data)], { type }), name);
   const response = new Response(form);
   return {
     body: Buffer.from(await response.arrayBuffer()),
@@ -119,7 +130,12 @@ describe('Attachments', () => {
 
   it('the content decides the type, not the name or the header', async () => {
     const { user, path } = await setup('type@example.test');
-    const png1 = await upload(user, path, ['file', png(), 'x.txt', 'text/html']);
+    const png1 = await upload(user, path, [
+      'file',
+      png(),
+      'x.txt',
+      'text/html',
+    ]);
     expect(png1.status).toBe(201);
     expect(png1.body!.type).toBe('image/png');
     const before = await stored();
@@ -152,10 +168,7 @@ describe('Attachments', () => {
       ['a text field', () => upload(user, path, ['x', 'y'])],
       ['another field', () => upload(user, path, ['other', pdf()])],
       ['two files', () => upload(user, path, ['file', pdf()], ['file', pdf()])],
-      [
-        'a field after',
-        () => upload(user, path, ['file', pdf()], ['x', 'y']),
-      ],
+      ['a field after', () => upload(user, path, ['file', pdf()], ['x', 'y'])],
       ['JSON', () => user.send('POST', path, {})],
     ];
     for (const [name, request] of cases) {
@@ -418,7 +431,9 @@ describe('Attachments', () => {
 
   it('a file that cannot be removed is logged, and the delete still works', async () => {
     const { user, task, path } = await setup('stuck@example.test');
-    const log = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    const log = vi
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => {});
     const add = async () =>
       (await upload(user, path, ['file', pdf()])).body!.id as string;
     // A folder in place of a file: `rm` cannot remove it.
