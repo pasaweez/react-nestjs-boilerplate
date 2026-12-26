@@ -1,11 +1,12 @@
 // What only the gateway can show: one port in front of web, api and mcp.
 import { expect, test } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { request as httpRequest, type IncomingHttpHeaders } from 'node:http';
 import { join } from 'node:path';
 import { parseEnv } from 'node:util';
 import { compose, ROOT } from './compose.ts';
-import { BASE, COMPOSE, GATEWAY, WEB } from './env.ts';
+import { BASE, COMPOSE, GATEWAY, PASSWORD, WEB } from './env.ts';
 
 test.skip(!COMPOSE, 'needs the compose stack: pnpm test:e2e:compose');
 
@@ -75,6 +76,21 @@ function expectGateway404(answer: Answer, path: string) {
   expect(answer.headers['content-type'], path).toBe('text/html');
   expect(answer.body, path).toContain('<center>nginx');
   expect(answer.headers['content-security-policy'], path).toBeUndefined();
+}
+
+/** A new account on the stack: the `Cookie` header of its session. */
+async function newSession() {
+  const answer = await send(`${BASE}/api/auth/sign-up/email`, {
+    method: 'POST',
+    headers: { origin: WEB },
+    body: {
+      name: 'Test',
+      email: `gateway-${randomUUID()}@example.test`,
+      password: PASSWORD,
+    },
+  });
+  expect(answer.status, answer.body).toBe(200);
+  return answer.headers['set-cookie']!.map((c) => c.split(';')[0]).join('; ');
 }
 
 test('the public paths answer on the one port', async ({ request }) => {
@@ -183,5 +199,54 @@ test('a path cannot be written so that it reaches an internal route', async () =
     expect(answer.status, path).toBe(404);
     expect(answer.headers['content-type'], path).toContain('application/json');
     expect(answer.body, path).not.toContain('userId');
+  }
+});
+
+test('mcp answers on the port, and checks Host and Origin', async () => {
+  const created = await send(`${BASE}/api/auth/api-key/create`, {
+    method: 'POST',
+    headers: { origin: WEB, cookie: await newSession() },
+    body: { name: 'e2e gateway' },
+  });
+  expect(created.status, created.body).toBe(200);
+  const { key } = JSON.parse(created.body) as { key: string };
+  const initialize = (headers: Record<string, string> = {}) =>
+    send(`${BASE}/mcp`, {
+      method: 'POST',
+      headers: {
+        accept: 'application/json, text/event-stream',
+        authorization: `Bearer ${key}`,
+        ...headers,
+      },
+      body: {
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2025-06-18',
+          capabilities: {},
+          clientInfo: { name: 'e2e', version: '0' },
+        },
+      },
+    });
+
+  const ok = await initialize();
+  expect(ok.status, ok.body).toBe(200);
+  // The answer is JSON, or one server-sent event with that JSON.
+  const json = /^data: (.*)$/m.exec(ok.body)?.[1] ?? ok.body;
+  expect(JSON.parse(json)).toMatchObject({
+    result: { serverInfo: { name: 'mcp' } },
+  });
+
+  const refused: Record<string, string>[] = [
+    { host: 'evil.example' },
+    { origin: 'http://evil.example' },
+  ];
+  for (const headers of refused) {
+    const answer = await initialize(headers);
+    expect(answer.status, JSON.stringify(headers)).toBe(403);
+    expect(JSON.parse(answer.body)).toEqual({
+      error: 'forbidden_origin_or_host',
+    });
   }
 });
