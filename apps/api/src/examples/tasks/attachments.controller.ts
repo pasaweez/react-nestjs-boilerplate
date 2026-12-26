@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Controller,
   Inject,
   Injectable,
@@ -71,8 +72,9 @@ export class AttachmentsController {
   create(
     @Req() { user }: SessionRequest,
     @Param('id') id: string,
-    @UploadedFile() file: UploadedMultipartFile & StoredFile,
+    @UploadedFile() file?: UploadedMultipartFile & StoredFile,
   ) {
+    if (!file) throw new BadRequestException('Send one file in "file"');
     return this.attachments.create(user.id, id, file);
   }
 }

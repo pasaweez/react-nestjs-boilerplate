@@ -23,7 +23,7 @@ import { TasksService } from './tasks.service.ts';
     MultipartModule.registerAsync({
       useFactory: () => ({
         storage: new AttachmentFiles(attachmentsDir()),
-        limits: { fileSize: MAX_ATTACHMENT_BYTES },
+        limits: { fileSize: MAX_ATTACHMENT_BYTES, fields: 0 },
       }),
     }),
   ],
