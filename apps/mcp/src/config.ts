@@ -1,3 +1,4 @@
+import { basePathSchema } from '@repo/schemas';
 import { z } from 'zod';
 
 const url = z.url({ protocol: /^https?$/ });
@@ -6,6 +7,7 @@ const origin = url.transform((value) => new URL(value).origin);
 const schema = z
   .object({
     /** The public resource URL. The same value as api's: the `aud` of access tokens. */
+    BASE_PATH: basePathSchema,
     MCP_URL: url,
     MCP_HOST: z.string().min(1).default('127.0.0.1'),
     MCP_PORT: z.coerce.number().int().min(0).max(65535).default(3001),

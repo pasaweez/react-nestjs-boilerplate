@@ -1,3 +1,4 @@
+import { basePathSchema } from '@repo/schemas';
 import { z } from 'zod';
 
 /** An http(s) URL, reduced to its origin, so a trailing slash cannot break origin checks. */
@@ -10,6 +11,8 @@ const schema = z.object({
   REDIS_URL: z.url({ protocol: /^rediss?$/ }),
   HOST: z.string().min(1).default('127.0.0.1'),
   PORT: z.coerce.number().int().min(0).max(65535).default(3000),
+  /** In front of every public path. */
+  BASE_PATH: basePathSchema,
   API_URL: origin,
   WEB_URL: origin,
   /** The MCP resource URL: the `aud` of MCP access tokens. */
