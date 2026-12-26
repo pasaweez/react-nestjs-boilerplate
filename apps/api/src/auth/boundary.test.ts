@@ -19,16 +19,51 @@ class ProbeController {
 @Module({ controllers: [ProbeController] })
 class ProbeModule {}
 
-const routes: RouteOptions[] = [];
-let test: Awaited<ReturnType<typeof startTestApp>>;
-beforeAll(async () => {
-  const adapter = new FastifyAdapter();
-  adapter.getInstance().addHook('onRoute', (route) => void routes.push(route));
-  test = await startTestApp({ adapter, imports: [ProbeModule] });
-}, 60_000);
-afterAll(() => test.close());
+describe.each([
+  {
+    basePath: '',
+    publicPrefix: '/api/v1/public/',
+    openRoutes: [
+      '/.well-known/oauth-authorization-server/*',
+      '/api/auth/*',
+      '/api/docs',
+      '/api/docs/openapi.json',
+      '/health',
+    ],
+    deniedRoutes: ['GET /api/v1/me', 'GET /api/probe/:id', 'POST /api/probe'],
+  },
+  {
+    basePath: '/shop',
+    publicPrefix: '/shop/api/v1/public/',
+    openRoutes: [
+      '/.well-known/oauth-authorization-server/*',
+      '/health',
+      '/shop/api/auth/*',
+      '/shop/api/docs',
+      '/shop/api/docs/openapi.json',
+    ],
+    deniedRoutes: [
+      'GET /shop/api/v1/me',
+      'GET /shop/api/probe/:id',
+      'POST /shop/api/probe',
+    ],
+  },
+])('K2 default deny, BASE_PATH "$basePath"', (expected) => {
+  const routes: RouteOptions[] = [];
+  let test: Awaited<ReturnType<typeof startTestApp>>;
+  beforeAll(async () => {
+    const adapter = new FastifyAdapter();
+    adapter
+      .getInstance()
+      .addHook('onRoute', (route) => void routes.push(route));
+    test = await startTestApp({
+      env: { BASE_PATH: expected.basePath },
+      adapter,
+      imports: [ProbeModule],
+    });
+  }, 60_000);
+  afterAll(() => test.close());
 
-describe('K2 default deny', () => {
   it('answers 401 with no data on every route that is not @Public', async () => {
     const open = new Set<string>();
     const denied = new Set<string>();
@@ -58,16 +93,8 @@ describe('K2 default deny', () => {
     }
     // The only @Public routes. A new one must be added here on purpose, or say so in its path.
     expect(
-      [...open].filter((url) => !url.startsWith('/v1/public/')).sort(),
-    ).toEqual([
-      '/.well-known/oauth-authorization-server/api/auth',
-      '/api/auth/*',
-      '/docs',
-      '/docs/openapi.json',
-      '/health',
-    ]);
-    expect([...denied]).toEqual(
-      expect.arrayContaining(['GET /v1/me', 'GET /probe/:id', 'POST /probe']),
-    );
+      [...open].filter((url) => !url.startsWith(expected.publicPrefix)).sort(),
+    ).toEqual(expected.openRoutes);
+    expect([...denied]).toEqual(expect.arrayContaining(expected.deniedRoutes));
   });
 });
