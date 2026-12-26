@@ -363,4 +363,28 @@ describe('Attachments', () => {
     expect(await stored()).toEqual(before);
     expect((await upload(user, path, ['file', pdf()])).status).toBe(201);
   });
+
+  it('a failed insert and a cut-off body leave no file', async () => {
+    const { user, path } = await setup('fail@example.test');
+    const before = await stored();
+    const body = Buffer.concat([
+      Buffer.from(
+        '--b\r\nContent-Disposition: form-data; name="file"; filename="a.pdf"\r\n\r\n',
+      ),
+      pdf(),
+    ]);
+    const headers = { 'content-type': 'multipart/form-data; boundary=b' };
+    expect((await user.send('POST', path, body, headers)).status).toBe(400);
+    expect(await stored()).toEqual(before);
+
+    await test.db.client.$executeRawUnsafe(
+      `CREATE TRIGGER no_insert BEFORE INSERT ON "Attachment" BEGIN SELECT RAISE(ABORT, 'no'); END`,
+    );
+    try {
+      expect((await upload(user, path, ['file', pdf()])).status).toBe(500);
+    } finally {
+      await test.db.client.$executeRawUnsafe('DROP TRIGGER no_insert');
+    }
+    expect(await stored()).toEqual(before);
+  });
 });
