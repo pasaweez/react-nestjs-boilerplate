@@ -1,3 +1,27 @@
+import {
+  Inject,
+  Injectable,
+  NotFoundException,
+  type OnModuleInit,
+} from '@nestjs/common';
+import type { Attachment } from '@repo/schemas';
+import { AttachmentFiles, type StoredFile } from './attachments.files.ts';
+import {
+  ATTACHMENTS_REPOSITORY,
+  type AttachmentRow,
+  type AttachmentsRepository,
+} from './attachments.repository.ts';
+import { TASKS_REPOSITORY, type TasksRepository } from './tasks.repository.ts';
+
+const view = (row: AttachmentRow): Attachment => ({
+  id: row.id,
+  taskId: row.taskId,
+  name: row.name,
+  type: row.type,
+  size: row.size,
+  createdAt: row.createdAt.toISOString(),
+});
+
 /** For display: no control characters, at most 255 characters, never empty. */
 export const displayName = (name: string) =>
   name
@@ -5,3 +29,49 @@ export const displayName = (name: string) =>
     .slice(0, 255)
     // The cut can split a character in two: drop the first half.
     .replace(/[\uD800-\uDBFF]$/, '') || 'file';
+
+@Injectable()
+export class AttachmentsService implements OnModuleInit {
+  private readonly attachments: AttachmentsRepository;
+  private readonly tasks: TasksRepository;
+  private readonly files: AttachmentFiles;
+  constructor(
+    @Inject(ATTACHMENTS_REPOSITORY) attachments: AttachmentsRepository,
+    @Inject(TASKS_REPOSITORY) tasks: TasksRepository,
+    @Inject(AttachmentFiles) files: AttachmentFiles,
+  ) {
+    this.attachments = attachments;
+    this.tasks = tasks;
+    this.files = files;
+  }
+
+  /** Before api listens: the folder must be there for the first upload. */
+  async onModuleInit() {
+    await this.files.prepare();
+  }
+
+  /** Before the body is read. `create` checks both again. */
+  async assertCanAdd(ownerId: string, taskId: string) {
+    if (!(await this.tasks.find(ownerId, taskId)))
+      throw new NotFoundException();
+  }
+
+  /** The file is complete on disk. Without a row it must go away again. */
+  async create(
+    ownerId: string,
+    taskId: string,
+    { id, type, size, originalname }: StoredFile & { originalname: string },
+  ) {
+    const name = displayName(originalname);
+    const row = await this.attachments.create({
+      id,
+      taskId,
+      ownerId,
+      name,
+      type,
+      size,
+    });
+    if (row === 'no-task') throw new NotFoundException();
+    return view(row);
+  }
+}

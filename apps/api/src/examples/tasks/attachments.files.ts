@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
-import { rm } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Readable } from 'node:stream';
 import { finished, pipeline } from 'node:stream/promises';
 import { UnsupportedMediaTypeException } from '@nestjs/common';
+import type { MultipartStorageEngine } from '@nestjs/platform-fastify/multipart';
 import type { AttachmentType } from '@repo/schemas';
 
 /** What `AttachmentFiles` stored: the file is complete and its type is known. */
@@ -23,10 +24,15 @@ const SIGNATURES: [AttachmentType, Buffer][] = [
 const HEAD_BYTES = 8;
 
 /** The files of the attachments, in one flat folder. A file is named by the id of its row. */
-export class AttachmentFiles {
+export class AttachmentFiles implements MultipartStorageEngine {
   private readonly dir: string;
   constructor(dir: string) {
     this.dir = dir;
+  }
+
+  /** Not in the constructor: building the API documents must not touch the disk. */
+  async prepare() {
+    await mkdir(this.dir, { recursive: true });
   }
 
   /** Streams to disk. On any failure, also a client that goes away, no file stays. */
@@ -76,6 +82,16 @@ export class AttachmentFiles {
   async remove(id: string) {
     await rm(join(this.dir, id), { force: true });
   }
+
+  // The two calls of Nest's upload interceptor. It removes the file when a later part is bad or the
+  // file is over the size limit.
+  _handleFile: MultipartStorageEngine['_handleFile'] = (_req, file, done) => {
+    this.save(file.stream).then((stored) => done(null, stored), done);
+  };
+  _removeFile: MultipartStorageEngine['_removeFile'] = (_req, file, done) => {
+    const { id } = file as Partial<StoredFile>;
+    (id ? this.remove(id) : Promise.resolve()).then(() => done(null), done);
+  };
 }
 
 function typeOf(head: Buffer): AttachmentType {

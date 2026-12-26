@@ -1,0 +1,25 @@
+import type { AttachmentType } from '@repo/schemas';
+
+export interface NewAttachment {
+  /** Also the name of the file. */
+  id: string;
+  taskId: string;
+  ownerId: string;
+  name: string;
+  type: AttachmentType;
+  size: number;
+}
+
+export interface AttachmentRow extends NewAttachment {
+  createdAt: Date;
+}
+
+/** Scoped to one owner. */
+export interface AttachmentsRepository {
+  /**
+   * Checks the task and inserts in one transaction: the task can go away while its file uploads.
+   */
+  create(data: NewAttachment): Promise<AttachmentRow | 'no-task'>;
+}
+
+export const ATTACHMENTS_REPOSITORY = Symbol('ATTACHMENTS_REPOSITORY');

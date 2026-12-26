@@ -1,0 +1,31 @@
+import type { AttachmentType } from '@repo/schemas';
+import type { Db } from '../../db/db.ts';
+import type { Attachment } from '../../generated/client.ts';
+import type {
+  AttachmentRow,
+  AttachmentsRepository,
+  NewAttachment,
+} from './attachments.repository.ts';
+
+// SQLite stores the type as text. Only `AttachmentFiles` sets it.
+const row = (attachment: Attachment): AttachmentRow => ({
+  ...attachment,
+  type: attachment.type as AttachmentType,
+});
+
+export class AttachmentsPrismaRepository implements AttachmentsRepository {
+  private readonly db: Db;
+  constructor(db: Db) {
+    this.db = db;
+  }
+
+  create(data: NewAttachment) {
+    const { ownerId, taskId } = data;
+    // The transaction holds the write lock, as in TasksPrismaRepository.create.
+    return this.db.transaction(async (tx) => {
+      if (!(await tx.task.count({ where: { id: taskId, ownerId } })))
+        return 'no-task';
+      return row(await tx.attachment.create({ data }));
+    });
+  }
+}
