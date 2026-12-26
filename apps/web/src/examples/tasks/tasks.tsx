@@ -1,7 +1,10 @@
-import type { Task, TaskStatus } from '@repo/schemas';
-import { useEffect, useRef, useState } from 'react';
+import type { Page, Task, TaskStatus } from '@repo/schemas';
+import { useQueryClient } from '@tanstack/react-query';
+import { Link, useSearch } from '@tanstack/react-router';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ApiError } from '../../api/mutator.ts';
 import {
+  getListTasksUrl,
   useCreateTask,
   useDeleteTask,
   useListTasks,
@@ -36,18 +39,34 @@ const formatDue = (dueAt: string, locale: string) =>
     calendar: 'gregory',
   });
 
+/** The cursor of each list, in the URL. Absent: the newest page. */
+export type TaskCursors = { open?: string; done?: string };
+
 /** A row that left its place: moved to `status`, or deleted when there is none. */
 type Left = { id: string; status?: TaskStatus };
 
+// A reload that a live event asked for has no user to press a button, so it tries again.
+const query = {
+  retry: (failures: number, error: Error) =>
+    failures < 2 && !(error instanceof ApiError && error.status < 500),
+};
+
+// The order of the api.
+const newestFirst = (a: Task, b: Task) =>
+  b.createdAt.localeCompare(a.createdAt) || (a.id < b.id ? 1 : -1);
+
 export function Tasks() {
   const { t, i18n } = useLingui();
-  // A reload that a live event asked for has no user to press a button, so it tries again.
-  const tasks = useListTasks(undefined, {
-    query: {
-      retry: (failures, error) =>
-        failures < 2 && !(error instanceof ApiError && error.status < 500),
-    },
-  });
+  const cursors = useSearch({ from: '/_authed/examples/tasks' });
+  const client = useQueryClient();
+  const openPage = useListTasks(
+    { state: 'open', cursor: cursors.open },
+    { query },
+  );
+  const donePage = useListTasks(
+    { state: 'done', cursor: cursors.done },
+    { query },
+  );
   const create = useCreateTask();
   const [notice, setNotice] = useState('');
   const [left, setLeft] = useState<Left>();
@@ -60,7 +79,13 @@ export function Tasks() {
   const [changes, setChanges] = useState(0);
   const [reminded, setReminded] = useState<string[]>([]);
   const loaded = useRef(0);
-  const { isFetching, refetch } = tasks;
+  const isFetching = openPage.isFetching || donePage.isFetching;
+  // Both lists. Ends when every answer is here, and does not throw.
+  const reload = () =>
+    client.invalidateQueries({
+      predicate: ({ queryKey }) =>
+        String(queryKey[0]).startsWith(getListTasksUrl()),
+    });
   useTaskEvents({
     change: () => setChanges((n) => n + 1),
     reminder: ({ taskId, dueAt }) =>
@@ -69,27 +94,29 @@ export function Tasks() {
   useEffect(() => {
     if (loaded.current === changes || isFetching) return;
     loaded.current = changes;
-    void refetch();
-  }, [changes, isFetching, refetch]);
+    void reload();
+  });
 
   // A row in edit mode stays as it was, and where it was, until the edit ends. Otherwise a task
   // that is deleted or finished elsewhere would take the typed text with it.
   const [editing, setEditing] = useState<Task[]>([]);
   const isEditing = (id: string) => editing.some((task) => task.id === id);
-  const all = [
-    ...(tasks.data?.items ?? []).filter((task) => !isEditing(task.id)),
-    ...editing,
-  ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const open = all.filter((task) => task.status !== 'done');
-  const done = all
-    .filter((task) => task.status === 'done')
-    .sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? ''));
+  const rows = (page: Page<Task> | undefined, isDone: boolean) =>
+    [
+      ...(page?.items ?? []).filter((task) => !isEditing(task.id)),
+      ...editing.filter((task) => (task.status === 'done') === isDone),
+    ].sort(newestFirst);
+  const open = rows(openPage.data, false);
+  const done = rows(donePage.data, true);
+  const items = [
+    ...(openPage.data?.items ?? []),
+    ...(donePage.data?.items ?? []),
+  ];
 
   // The focused control went away with its row. Move the focus once the new list is on screen.
   useEffect(() => {
-    if (!left || focused.current === left) return;
-    if (tasks.data?.items.find((t) => t.id === left.id)?.status !== left.status)
-      return;
+    if (!left || focused.current === left || isFetching) return;
+    if (items.find((t) => t.id === left.id)?.status !== left.status) return;
     focused.current = left;
     // The user is already somewhere else: leave the focus there.
     if (document.activeElement && document.activeElement !== document.body)
@@ -97,14 +124,14 @@ export function Tasks() {
     if (left.status === 'done') summary.current?.focus();
     else if (left.status) document.getElementById(`status-${left.id}`)?.focus();
     else heading.current?.focus();
-  }, [left, tasks.data]);
+  }, [left, isFetching]);
 
-  const row = (task: Task) => (
+  const row = (now: number) => (task: Task) => (
     <Row
       key={task.id}
       task={task}
-      now={tasks.dataUpdatedAt}
-      onChanged={() => tasks.refetch()}
+      now={now}
+      onChanged={reload}
       onLeft={setLeft}
       onNotice={setNotice}
       editing={isEditing(task.id)}
@@ -127,7 +154,7 @@ export function Tasks() {
         onSave={async ({ title, dueAt }) => {
           setNotice('');
           await create.mutateAsync({ data: { title, dueAt } });
-          await tasks.refetch();
+          await reload();
         }}
       />
       <output className="text-sm empty:sr-only">{notice}</output>
@@ -144,7 +171,11 @@ export function Tasks() {
         )}
       </output>
       <QueryState
-        query={tasks}
+        query={{
+          isPending: openPage.isPending || donePage.isPending,
+          error: openPage.error,
+          data: open,
+        }}
         empty={t`No tasks yet. Add your first task above.`}
       />
       {!open.length && !!done.length && (
@@ -153,21 +184,76 @@ export function Tasks() {
         </p>
       )}
       {!!open.length && (
-        <ul aria-label={t`Open tasks`} className="divide-y">
-          {open.map(row)}
-        </ul>
+        <TaskPage
+          list="open"
+          label={t`Open tasks`}
+          cursors={cursors}
+          query={openPage}
+        >
+          {open.map(row(openPage.dataUpdatedAt))}
+        </TaskPage>
       )}
       {!!done.length && (
         <details>
           <summary ref={summary} className="cursor-pointer font-semibold">
             {t`Done (${{ count: done.length }})`}
           </summary>
-          <ul aria-label={t`Done tasks`} className="divide-y">
-            {done.map(row)}
-          </ul>
+          <TaskPage
+            list="done"
+            label={t`Done tasks`}
+            cursors={cursors}
+            query={donePage}
+          >
+            {done.map(row(donePage.dataUpdatedAt))}
+          </TaskPage>
         </details>
       )}
     </div>
+  );
+}
+
+/** One page of a list, and the links to the next and the newest page. Back is the page before. */
+function TaskPage({
+  list,
+  label,
+  cursors,
+  query,
+  children,
+}: {
+  list: keyof TaskCursors;
+  label: string;
+  cursors: TaskCursors;
+  query: { data?: Page<Task> };
+  children: ReactNode[];
+}) {
+  const cursor = cursors[list];
+  const next = query.data?.nextCursor;
+
+  const link = (to: string | undefined, text: ReactNode) => (
+    <Button asChild variant="outline" size="sm">
+      <Link
+        to="/examples/tasks"
+        search={{ ...cursors, [list]: to }}
+        resetScroll={false}
+      >
+        {text}
+      </Link>
+    </Button>
+  );
+  return (
+    <>
+      {!!children.length && (
+        <ul aria-label={label} className="divide-y">
+          {children}
+        </ul>
+      )}
+      {(cursor || next) && (
+        <nav aria-label={label} className="flex gap-2">
+          {cursor && link(undefined, <Trans>Newest</Trans>)}
+          {next && link(next, <Trans>Next</Trans>)}
+        </nav>
+      )}
+    </>
   );
 }
 
