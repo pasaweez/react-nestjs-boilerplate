@@ -35,4 +35,28 @@ describe('BASE_PATH', { timeout: 60_000 }, () => {
       expect((await user.get('/api/v1/me')).status).toBe(200);
       expect((await user.get('/v1/me')).status).toBe(404);
     }));
+
+  it('health and internal routes stay outside B', () =>
+    shop(async (app) => {
+      const user = await signUp(app, 'a@example.test', '/shop');
+      const userId = (await user.get('/shop/api/v1/me')).body!.id;
+      const { body } = await user.post('/shop/api/auth/api-key/create', {
+        name: 'k',
+      });
+      const verify = (url: string) =>
+        app.inject({
+          method: 'POST',
+          url,
+          headers: { 'x-internal-token': testEnv.INTERNAL_TOKEN },
+          payload: { key: body!.key as string },
+        });
+      expect((await app.inject({ url: '/health' })).statusCode).toBe(200);
+      const found = await verify('/internal/api-keys/verify');
+      expect(found.statusCode).toBe(200);
+      expect(found.json()).toEqual({ userId });
+      expect((await app.inject({ url: '/shop/health' })).statusCode).toBe(404);
+      expect((await verify('/shop/internal/api-keys/verify')).statusCode).toBe(
+        404,
+      );
+    }));
 });
