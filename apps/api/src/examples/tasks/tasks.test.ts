@@ -364,4 +364,44 @@ describe('Paged lists', () => {
     expect(titles(done)).toEqual(['Task 1', 'Task 3']);
     expect(titles(await list(user))).toEqual(titled(1, 4));
   });
+
+  it('filters and pages the internal list in the database', async () => {
+    const user = await signUp(test.app, 'tool@example.test');
+    const ownerId = await userId(user);
+    const task = (title: string, day: number, due: string | null) => ({
+      ownerId,
+      title,
+      createdAt: new Date(Date.UTC(2026, 0, day)),
+      dueAt: due ? new Date(due) : null,
+    });
+    await test.db.client.task.createMany({
+      data: [
+        task('older match', 1, '2027-01-01'),
+        task('newer match', 2, '2027-01-02'),
+        { ...task('not todo', 3, '2027-01-01'), status: 'doing' },
+        task('due too late', 4, '2029-01-01'),
+        task('no due date', 5, null),
+      ],
+    });
+    const call = (input: object) =>
+      test.app.inject({
+        method: 'POST',
+        url: '/internal/tasks/list',
+        headers: { 'x-internal-token': testEnv.INTERNAL_TOKEN },
+        payload: { userId: ownerId, input },
+      });
+    const input = {
+      status: 'todo',
+      dueBefore: '2028-01-01T00:00:00Z',
+      limit: 1,
+    };
+    const first = (await call(input)).json() as TaskPage;
+    expect(titles(first)).toEqual(['newer match']);
+    const second = (
+      await call({ ...input, cursor: first.nextCursor })
+    ).json() as TaskPage;
+    expect(titles(second)).toEqual(['older match']);
+    expect(second.nextCursor).toBeNull();
+    expect((await call({ limit: 101 })).statusCode).toBe(400);
+  });
 });
