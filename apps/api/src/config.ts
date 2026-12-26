@@ -34,8 +34,12 @@ const schema = z.object({
 
 const withDerived = schema.transform((env) => ({
   ...env,
+  /** Where Better Auth is served. */
+  AUTH_PATH: `${env.BASE_PATH}/api/auth`,
   /** The MCP resource URL: the `aud` of MCP access tokens. */
-  MCP_RESOURCE: `${env.MCP_URL}/mcp`,
+  MCP_RESOURCE: `${env.MCP_URL}${env.BASE_PATH}/mcp`,
+  /** Keeps the cookies of two products on one domain apart. Unset: the default, `better-auth`. */
+  COOKIE_PREFIX: env.BASE_PATH.slice(1).replaceAll('/', '_') || undefined,
 }));
 
 export type Config = z.infer<typeof withDerived>;

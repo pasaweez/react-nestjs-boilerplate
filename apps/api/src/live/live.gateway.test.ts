@@ -58,7 +58,7 @@ const open = async (user: Client) => {
   return { socket, got };
 };
 const userId = async (user: Client) =>
-  (await user.get('/v1/me')).body!.id as string;
+  (await user.get('/api/v1/me')).body!.id as string;
 const send = (to: string, data: object) =>
   test.app.get(LiveGateway).send(to, 'ping', data, catalog);
 const quiet = () => new Promise((done) => setTimeout(done, 200));

@@ -22,7 +22,9 @@ describe('K1 account and sign-in', () => {
     const browser = await signUp(test.app, 'out@example.test');
     const saved = browser.cookieHeader();
     const replay = () =>
-      new Client(test.app).send('GET', '/v1/me', undefined, { cookie: saved });
+      new Client(test.app).send('GET', '/api/v1/me', undefined, {
+        cookie: saved,
+      });
 
     const before = await replay();
     expect(before.status).toBe(200);
@@ -47,7 +49,7 @@ describe('K1 account and sign-in', () => {
       });
     expect((await signIn('wrong password!')).status).toBe(401);
     expect((await signIn(PASSWORD)).status).toBe(200);
-    expect((await browser.get('/v1/me')).status).toBe(200);
+    expect((await browser.get('/api/v1/me')).status).toBe(200);
   });
 
   it('serves passkey register options and verifies an API key past the default limit', async () => {
@@ -84,7 +86,7 @@ describe('K1 account and sign-in', () => {
 describe('K2 OAuth clients', () => {
   it('refuses client creation by a signed-in user and dynamic registration', async () => {
     const browser = await signUp(test.app, 'oauth@example.test');
-    expect((await browser.get('/v1/me')).status).toBe(200);
+    expect((await browser.get('/api/v1/me')).status).toBe(200);
     const client = {
       client_name: 'x',
       redirect_uris: ['http://127.0.0.1:8090/callback'],

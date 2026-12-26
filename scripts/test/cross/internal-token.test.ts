@@ -25,7 +25,7 @@ afterAll(() => stack.close());
 describe('K2 events needs the internal token', () => {
   it('answers 401 on every route: no token, a wrong token, or an api session cookie', async () => {
     const browser = await signUp(stack.api, 'k2@example.test');
-    expect((await browser.get('/v1/me')).status).toBe(200); // the cookie is valid
+    expect((await browser.get('/api/v1/me')).status).toBe(200); // the cookie is valid
     expect(routes.map((r) => `${r.method} ${r.url}`)).toEqual(
       expect.arrayContaining([
         'GET /health',

@@ -48,7 +48,7 @@ const lines = () => out.map((l) => JSON.parse(l) as Record<string, unknown>);
 it('writes one line with the id of the response, and ignores the id of the caller', async () => {
   const client = new Client(test.app);
   const mine = '00000000-0000-4000-8000-000000000000';
-  const response = await client.send('GET', '/v1/me', undefined, {
+  const response = await client.send('GET', '/api/v1/me', undefined, {
     'x-request-id': mine,
   });
   await vi.waitFor(() => expect(out).toHaveLength(1));
@@ -56,7 +56,7 @@ it('writes one line with the id of the response, and ignores the id of the calle
   expect(lines()[0]).toMatchObject({
     requestId: response.headers['x-request-id'],
     method: 'GET',
-    path: '/v1/me',
+    path: '/api/v1/me',
     status: 401,
   });
   await client.get('/nope');
@@ -97,7 +97,7 @@ it('is quiet for a health check that passes', async () => {
 
 it('sends the id to events, also for a request with a body, and logs a client that leaves', async () => {
   const client = await signUp(test.app, 'log@example.test');
-  const listed = await client.get('/v1/webhook-endpoints');
+  const listed = await client.get('/api/v1/webhook-endpoints');
   expect(seen).toEqual([{ id: listed.headers['x-request-id'], method: 'GET' }]);
 
   const body = JSON.stringify({
@@ -107,7 +107,7 @@ it('sends the id to events, also for a request with a body, and logs a client th
   const { port } = test.app.getHttpServer().address() as AddressInfo;
   const socket = connect(port, '127.0.0.1');
   socket.write(
-    `POST /v1/webhook-endpoints HTTP/1.1\r\nHost: api.test\r\nCookie: ${client.cookieHeader()}\r\n` +
+    `POST /api/v1/webhook-endpoints HTTP/1.1\r\nHost: api.test\r\nCookie: ${client.cookieHeader()}\r\n` +
       `Content-Type: application/json\r\nContent-Length: ${body.length}\r\n\r\n${body}`,
   );
   await vi.waitFor(() => expect(seen).toHaveLength(2));
@@ -116,7 +116,7 @@ it('sends the id to events, also for a request with a body, and logs a client th
     expect(lines().at(-1)).toMatchObject({
       requestId: seen[1].id,
       method: 'POST',
-      path: '/v1/webhook-endpoints',
+      path: '/api/v1/webhook-endpoints',
       status: null,
       aborted: true,
     }),

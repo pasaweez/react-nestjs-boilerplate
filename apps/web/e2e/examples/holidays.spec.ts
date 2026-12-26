@@ -8,7 +8,7 @@ test('holidays: the due date says when it is a public holiday', async ({
 }) => {
   const years: (string | null)[] = [];
   let status = 200;
-  await page.route(`${API}/v1/public/holidays?*`, (route) => {
+  await page.route(`${API}/api/v1/public/holidays?*`, (route) => {
     const year = new URL(route.request().url()).searchParams.get('year');
     years.push(year);
     return route.fulfill({

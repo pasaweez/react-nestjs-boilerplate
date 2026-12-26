@@ -38,10 +38,10 @@ async function forward(
   return reply.send(Buffer.from(await response.arrayBuffer()));
 }
 
-/** Passes /api/auth/* to Better Auth. */
+/** Passes B/api/auth/* to Better Auth. The global prefix gives `B/api`. */
 @Public()
 @ApiExcludeController()
-@Controller('api/auth')
+@Controller('auth')
 export class AuthController {
   private readonly auth: Auth;
   constructor(@Inject(AUTH) auth: Auth) {
@@ -59,7 +59,8 @@ export class AuthController {
 
 /**
  * Authorization server metadata at the root, where RFC 8414 puts it for an issuer with a path.
- * No wildcard: protected resource metadata belongs to mcp.
+ * The wildcard stops at this name: protected resource metadata belongs to mcp.
+ * Better Auth answers 404 to any path but its own.
  */
 @Public()
 @ApiExcludeController()
@@ -70,7 +71,7 @@ export class WellKnownController {
     this.auth = auth;
   }
 
-  @Get('oauth-authorization-server/api/auth')
+  @Get('oauth-authorization-server/*')
   handle(
     @Req() req: RawBodyRequest<FastifyRequest>,
     @Res() reply: FastifyReply,

@@ -20,7 +20,7 @@ import { ConnectedAppsController } from './connected-apps/connected-apps.control
 import { ConnectedAppsPrismaRepository } from './connected-apps/connected-apps.prisma-repository.ts';
 import { CONNECTED_APPS_REPOSITORY } from './connected-apps/connected-apps.repository.ts';
 import { createDb, DB, type Db } from './db/db.ts';
-import { DocsController } from './docs/docs.controller.ts';
+import { BASE_PATH, DocsController } from './docs/docs.controller.ts';
 import { apiExamples } from './examples.ts';
 import { HealthController } from './health/health.controller.ts';
 import { ApiKeysInternalController } from './internal/api-keys.controller.ts';
@@ -73,6 +73,7 @@ export class AppModule implements OnApplicationShutdown {
         { provide: APP_GUARD, useClass: SessionGuard },
         LiveGateway,
         { provide: WEB_URL, useValue: config.WEB_URL },
+        { provide: BASE_PATH, useValue: config.BASE_PATH },
         { provide: INTERNAL_TOKEN, useValue: config.INTERNAL_TOKEN },
         {
           provide: OUTBOX_REPOSITORY,
@@ -118,6 +119,9 @@ export async function createApp(
     // abortOnError: false makes a failed start reject instead of aborting the process.
     { rawBody: true, abortOnError: false },
   );
+  app.setGlobalPrefix(`${config.BASE_PATH}/api`, {
+    exclude: ['health', 'internal/{*path}', '.well-known/{*path}'],
+  });
   // The web app is another origin and sends the session cookie. No other origin may.
   app.enableCors({
     origin: config.WEB_URL,

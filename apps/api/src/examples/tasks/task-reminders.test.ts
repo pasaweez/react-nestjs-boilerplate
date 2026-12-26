@@ -11,7 +11,7 @@ let user: Awaited<ReturnType<typeof signUp>>;
 beforeAll(async () => {
   test = await startTestApp();
   user = await signUp(test.app, 'a@example.test');
-  ownerId = (await user.get('/v1/me')).body!.id as string;
+  ownerId = (await user.get('/api/v1/me')).body!.id as string;
 }, 60_000);
 afterAll(() => test.close());
 
@@ -25,10 +25,12 @@ const scan = () =>
     now,
   );
 const create = async (dueAt: string | null, status = 'todo') =>
-  (await user.post('/v1/tasks', { title: 'Pay rent', status, dueAt })).body!
+  (await user.post('/api/v1/tasks', { title: 'Pay rent', status, dueAt })).body!
     .id as string;
 const patch = async (id: string, body: object) =>
-  expect((await user.send('PATCH', `/v1/tasks/${id}`, body)).status).toBe(200);
+  expect((await user.send('PATCH', `/api/v1/tasks/${id}`, body)).status).toBe(
+    200,
+  );
 const reminders = async (taskId: string) =>
   (
     await test.db.client.outboxEvent.findMany({
@@ -43,14 +45,14 @@ describe('Due-date reminders', () => {
   it('One reminder per due date', async () => {
     const dueAt = inMinutes(30);
     const id = await create(dueAt);
-    const before = (await user.get(`/v1/tasks/${id}`)).body;
+    const before = (await user.get(`/api/v1/tasks/${id}`)).body;
     // Two overlapping scans in one process, then three more.
     await Promise.all([scan(), scan()]);
     for (let i = 0; i < 3; i++) await scan();
     const first = { taskId: id, title: 'Pay rent', dueAt, ownerId };
     expect(await reminders(id)).toEqual([first]);
     // The mark is internal: the task the user sees is the same, `updatedAt` too.
-    expect((await user.get(`/v1/tasks/${id}`)).body).toEqual(before);
+    expect((await user.get(`/api/v1/tasks/${id}`)).body).toEqual(before);
 
     // An edit that keeps the due date, also one that sends it again, is not a new due date.
     await patch(id, { title: 'Pay the rent', dueAt });

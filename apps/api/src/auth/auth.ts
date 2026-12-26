@@ -22,7 +22,9 @@ export function createAuth(
 ) {
   return betterAuth({
     appName: APP_NAME,
+    // An origin only: with a path here, `basePath` is ignored with no error.
     baseURL: config.API_URL,
+    basePath: config.AUTH_PATH,
     secret: config.AUTH_SECRET,
     // `db.client.$transaction` is undefined, so Better Auth takes its non-transaction path.
     database: prismaAdapter(db.client, {
@@ -38,7 +40,10 @@ export function createAuth(
     // Off: a cached cookie kept a signed-out session alive (ADR-0039).
     session: { cookieCache: { enabled: false } },
     rateLimit: { enabled: config.AUTH_RATE_LIMIT },
-    advanced: { ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] } },
+    advanced: {
+      cookiePrefix: config.COOKIE_PREFIX,
+      ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
+    },
     // Required with mcp(): session JWTs share the signing key with access tokens.
     disabledPaths: ['/token'],
     plugins: [

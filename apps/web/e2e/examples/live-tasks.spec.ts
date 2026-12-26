@@ -9,7 +9,7 @@ test('live tasks: another tab, a row being edited, a lost connection, a new sess
   // Due dates ask for holidays (E2). No test calls the real holiday API.
   await page
     .context()
-    .route(`${API}/v1/public/holidays?*`, (route) => route.abort());
+    .route(`${API}/api/v1/public/holidays?*`, (route) => route.abort());
   // The real server. A new connection waits for `up`. Closing it here instead would leave the
   // client in its 20 s connect timeout.
   let up = Promise.resolve();
@@ -89,7 +89,9 @@ test('live tasks: another tab, a row being edited, a lost connection, a new sess
   await expect(open).toContainText('Fix the bike');
 
   // The scan runs every 60 s and needs Redis, so the event is put in here.
-  const tasks = (await (await page.request.get(`${API}/v1/tasks`)).json()) as {
+  const tasks = (await (
+    await page.request.get(`${API}/api/v1/tasks`)
+  ).json()) as {
     id: string;
     title: string;
     dueAt: string;

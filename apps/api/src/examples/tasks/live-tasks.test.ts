@@ -32,7 +32,7 @@ it('Changes and reminders reach the open pages of the owner only', async () => {
   };
 
   const dueAt = new Date(Date.now() + 30 * 60_000).toISOString();
-  const { body } = await a.user.post('/v1/tasks', { title: 'x', dueAt });
+  const { body } = await a.user.post('/api/v1/tasks', { title: 'x', dueAt });
   const taskId = body!.id as string;
   await next('task.changed', { taskId });
 
@@ -44,7 +44,7 @@ it('Changes and reminders reach the open pages of the owner only', async () => {
   });
   await next('task.reminder', { taskId, dueAt });
 
-  await a.user.send('PATCH', `/v1/tasks/${taskId}`, { title: 'y' });
+  await a.user.send('PATCH', `/api/v1/tasks/${taskId}`, { title: 'y' });
   await next('task.changed', { taskId });
 
   // The route that the MCP tools use.
@@ -57,9 +57,9 @@ it('Changes and reminders reach the open pages of the owner only', async () => {
   await next('task.changed', { taskId });
 
   // 404: no event.
-  await b.user.send('PATCH', `/v1/tasks/${taskId}`, { title: 'z' });
-  await b.user.send('DELETE', `/v1/tasks/${taskId}`);
-  await a.user.send('DELETE', `/v1/tasks/${taskId}`);
+  await b.user.send('PATCH', `/api/v1/tasks/${taskId}`, { title: 'z' });
+  await b.user.send('DELETE', `/api/v1/tasks/${taskId}`);
+  await a.user.send('DELETE', `/api/v1/tasks/${taskId}`);
   await next('task.changed', { taskId });
   await new Promise((done) => setTimeout(done, 200));
   expect([a.got, b.got]).toEqual([[], []]);

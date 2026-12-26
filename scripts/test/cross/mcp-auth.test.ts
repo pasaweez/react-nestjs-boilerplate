@@ -223,7 +223,7 @@ describe('K4 MCP auth', () => {
   it('keeps the offline_access refresh token after sign-out', async () => {
     const { refresh_token } = await signIn(stack);
     expect((await stack.browser.post('/api/auth/sign-out')).status).toBe(200);
-    expect((await stack.browser.get('/v1/me')).status).toBe(401);
+    expect((await stack.browser.get('/api/v1/me')).status).toBe(401);
     expect((await refresh(stack, refresh_token)).status).toBe(200);
     // The other tests share this browser: sign in again.
     const signedIn = await stack.browser.post('/api/auth/sign-in/email', {
@@ -359,15 +359,15 @@ describe('K4 revoke a connected app (ASVS 10.4.9)', () => {
 
   it('stops the refresh grant for the owner only', async () => {
     const first = await signIn(stack);
-    const listed = await stack.browser.get('/v1/connected-apps');
+    const listed = await stack.browser.get('/api/v1/connected-apps');
     const apps = listed.body as unknown as { id: string; scopes: string[] }[];
     expect(apps).toEqual([
       expect.objectContaining({ scopes: ['openid', 'offline_access'] }),
     ]);
-    const url = `/v1/connected-apps/${apps[0].id}`;
+    const url = `/api/v1/connected-apps/${apps[0].id}`;
 
     const other = await signUp(stack.api.app, 'other@example.test');
-    expect((await other.get('/v1/connected-apps')).body).toEqual([]);
+    expect((await other.get('/api/v1/connected-apps')).body).toEqual([]);
     expect((await other.send('DELETE', url)).status).toBe(404);
     const next = await refresh(stack, first.refresh_token);
     expect(next.status).toBe(200);
@@ -376,7 +376,9 @@ describe('K4 revoke a connected app (ASVS 10.4.9)', () => {
     const refused = await refresh(stack, next.body.refresh_token);
     expect(refused.status).toBe(400);
     expect(refused.body.error).toBe('invalid_grant');
-    expect((await stack.browser.get('/v1/connected-apps')).body).toEqual([]);
+    expect((await stack.browser.get('/api/v1/connected-apps')).body).toEqual(
+      [],
+    );
   });
 });
 

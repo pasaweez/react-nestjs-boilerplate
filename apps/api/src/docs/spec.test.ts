@@ -87,7 +87,7 @@ describe('K5 API docs', () => {
     cpSync(join(root, 'asyncapi.yaml'), join(stale, 'asyncapi.yaml'));
     const document = committed();
     const { properties } =
-      document.paths['/v1/me'].get.responses['200'].content['application/json']
+      document.paths['/api/v1/me'].get.responses['200'].content['application/json']
         .schema;
     properties.mail = properties.email;
     delete properties.email;
@@ -96,7 +96,7 @@ describe('K5 API docs', () => {
     const result = check(['--dir', stale]);
     expect(result.status).toBe(1);
     const path =
-      'paths./v1/me.get.responses.200.content.application/json.schema.properties';
+      'paths./api/v1/me.get.responses.200.content.application/json.schema.properties';
     expect(result.stderr).toContain(`${path}.mail`);
     expect(result.stderr).toContain(`${path}.email`);
     expect(result.stderr).not.toContain('asyncapi.yaml');
@@ -158,7 +158,7 @@ describe('K5 API docs', () => {
   it('Spectral does apply both rulesets', () => {
     // Negative control: each file breaks one rule of its own format.
     const openapi = committed();
-    delete openapi.paths['/v1/me'].get.operationId;
+    delete openapi.paths['/api/v1/me'].get.operationId;
     const asyncapi = asyncApiDocument() as { info: object };
     asyncapi.info = { title: 'x', version: '1' };
     writeFileSync(join(dir, 'bad-openapi.json'), JSON.stringify(openapi));
@@ -193,7 +193,7 @@ describe('K5 API docs', () => {
               `${method.toLowerCase()} ${route.url.replace(/:(\w+)/g, '{$1}')}`,
           ),
       );
-      const hidden = /^\S+ \/(internal|api\/auth|docs|\.well-known)(\/|$)/;
+      const hidden = /^\S+ \/(internal|api\/auth|api\/docs|\.well-known)(\/|$)/;
       const documented = Object.entries(committed().paths).flatMap(([path, item]) =>
         Object.keys(item).map((method) => `${method} ${path}`),
       );
@@ -201,12 +201,12 @@ describe('K5 API docs', () => {
         live.filter((route) => !hidden.test(route)).sort(),
       );
 
-      const page = await test.app.inject({ url: '/docs' });
+      const page = await test.app.inject({ url: '/api/docs' });
       expect(page.statusCode).toBe(200);
       expect(page.headers['content-type']).toContain('text/html');
-      expect(page.body).toContain('data-url="/docs/openapi.json"');
+      expect(page.body).toContain('data-url="/api/docs/openapi.json"');
       expect(page.body).toMatch(/api-reference@\d+\.\d+\.\d+\/.*integrity="sha384-/);
-      const document = await test.app.inject({ url: '/docs/openapi.json' });
+      const document = await test.app.inject({ url: '/api/docs/openapi.json' });
       expect(document.json()).toEqual(committed());
     } finally {
       await test.close();

@@ -51,7 +51,7 @@ it('Completing a task writes one delivery per endpoint', async () => {
   const alice = await signUp(stack.api, 'alice@example.test');
   const bob = await signUp(stack.api, 'bob@example.test');
   const id = async (user: typeof alice) =>
-    (await user.get('/v1/me')).body?.id as string;
+    (await user.get('/api/v1/me')).body?.id as string;
   const aliceId = await id(alice);
   // A loopback URL: the worker refuses to send it, so nothing leaves this machine.
   const endpoint = async (ownerId: string, eventTypes: string[]) =>
@@ -67,8 +67,8 @@ it('Completing a task writes one delivery per endpoint', async () => {
   await endpoint(aliceId, []);
   await endpoint(await id(bob), ['task.completed']);
 
-  const task = await alice.post('/v1/tasks', { title: 'Pay rent' });
-  const path = `/v1/tasks/${task.body?.id as string}`;
+  const task = await alice.post('/api/v1/tasks', { title: 'Pay rent' });
+  const path = `/api/v1/tasks/${task.body?.id as string}`;
   const complete = async () =>
     (await alice.send('PATCH', path, { status: 'done' })).body?.completedAt;
   const deliveries = () => mongo.delivery.findMany();
@@ -120,7 +120,7 @@ it('Completing a task writes one delivery per endpoint', async () => {
 
 it('A task due soon writes one reminder delivery', async () => {
   const carol = await signUp(stack.api, 'carol@example.test');
-  const ownerId = (await carol.get('/v1/me')).body?.id as string;
+  const ownerId = (await carol.get('/api/v1/me')).body?.id as string;
   await mongo.webhookEndpoint.create({
     data: {
       ownerId,
@@ -130,7 +130,7 @@ it('A task due soon writes one reminder delivery', async () => {
     },
   });
   const dueAt = new Date(Date.now() + 30 * 60_000).toISOString();
-  const task = await carol.post('/v1/tasks', { title: 'Pay rent', dueAt });
+  const task = await carol.post('/api/v1/tasks', { title: 'Pay rent', dueAt });
   const reminders = () =>
     mongo.delivery.findMany({ where: { eventType: 'task.reminder' } });
   await expect

@@ -75,7 +75,7 @@ describe.skipIf(!hasDocker)('K1 social sign-in (mock OIDC)', () => {
     const callback = await toCallback(browser, 'alice');
     const done = await browser.get(callback.pathname + callback.search);
     expect(done.headers.location).toBe(`${WEB}/`);
-    const me = await browser.get('/v1/me');
+    const me = await browser.get('/api/v1/me');
     expect(me.body).toMatchObject({ email: 'alice@example.test' });
     expect(
       await test.db.client.account.findMany({
@@ -118,7 +118,7 @@ describe.skipIf(!hasDocker)('K1 social sign-in (mock OIDC)', () => {
     const done = await browser.get(callback.pathname + callback.search);
     expect(done.status).toBe(302);
     expect(done.headers.location).toMatch(/error/);
-    expect((await browser.get('/v1/me')).status).toBe(401);
+    expect((await browser.get('/api/v1/me')).status).toBe(401);
     expect(await test.db.client.user.count()).toBe(users);
   });
 });
