@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { LiveGateway } from '../../live/live.gateway.ts';
-import { signUp, startTestApp, type Client } from '../../testing.ts';
+import { Client, signUp, startTestApp } from '../../testing.ts';
 import { pdf, png } from './attachments.fixtures.ts';
 
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/;
@@ -198,5 +198,30 @@ describe('Attachments', () => {
     expect((await user.send('DELETE', url)).status).toBe(404);
     expect((await user.get(`${url}/file`)).status).toBe(404);
     send.mockRestore();
+  });
+
+  it('the files of another user are a 404', async () => {
+    const a = await setup('owner@example.test');
+    const b = await setup('other@example.test');
+    const id = (await upload(a.user, a.path, ['file', pdf()])).body!.id;
+    const before = await stored();
+    const requests = async (user: Client, path: string, file: string) => [
+      (await upload(user, path, ['file', pdf()])).status,
+      (await user.get(path)).status,
+      (await user.get(`/api/v1/attachments/${file}/file`)).status,
+      (await user.send('DELETE', `/api/v1/attachments/${file}`)).status,
+    ];
+    expect(await requests(b.user, a.path, id as string)).toEqual([
+      404, 404, 404, 404,
+    ]);
+    const unknown = '/api/v1/tasks/nope/attachments';
+    expect(await requests(a.user, unknown, 'nope')).toEqual([
+      404, 404, 404, 404,
+    ]);
+    const nobody = new Client(test.app);
+    expect(await requests(nobody, a.path, id as string)).toEqual([
+      401, 401, 401, 401,
+    ]);
+    expect(await stored()).toEqual(before);
   });
 });
