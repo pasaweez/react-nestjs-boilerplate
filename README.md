@@ -143,7 +143,7 @@ docs/             architecture, spec and decisions
 
 ## Development
 
-You need Node 24 and pnpm 11. Run `pnpm install` first. Run `pnpm build` before the first `pnpm lint`, because lint reads generated files.
+You need Node 26 and pnpm 11. Node 26 has no corepack, so install pnpm with `npm install -g pnpm@11`. Run `pnpm install` first. Run `pnpm build` before the first `pnpm lint`, because lint reads generated files.
 
 | Command                            | What it does                                                                  |
 | ---------------------------------- | ----------------------------------------------------------------------------- |
