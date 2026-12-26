@@ -72,7 +72,7 @@ apps/
     src/tools.ts                the core tool
 packages/
   schemas/                      zod schemas and types for all apps; no Nest imports
-  nest-common/                  internal token guard, webhook sender
+  nest-common/                  internal token guard, request log, webhook sender
 scripts/test/cross/             tests over several services, with Docker
 ```
 
@@ -111,6 +111,14 @@ Each app and `packages/schemas` also has `src/examples.ts` and an `examples/` fo
 **Queues.** The code uses BullMQ directly, not `@nestjs/bullmq`. With Redis down, that module never finished its start, so the app could not serve requests. Also, two processors on one queue shared the jobs at random. Now `api` starts and answers without Redis.
 
 **Raw body.** `api` starts with `rawBody: true`. Never set `bodyParser: false`: it turns the raw body off with no error, and Better Auth needs it.
+
+**Request log.** `api` and `events` write one JSON line to stdout for each request, when it ends or when the client leaves early (`aborted`). The code is `logRequests` in `packages/nest-common`.
+
+- A line has the time, request id, method, path, status and duration. It never has the query string, headers, cookies, body or client IP address.
+- The path can hold an id, such as the user id in `/owners/<id>` on `events`. Never put a secret in a path.
+- `api` makes the id, returns it as `x-request-id` and sends it to `events`. It ignores an id from the caller. `mcp` logs the id that `api` returns for each `/internal/*` call.
+- `/health` leaves a line only when it fails. Socket.IO traffic does not go through Fastify, so it has no line.
+- Error lines are still plain text, without the id.
 
 **Messages** (ADR-0044). The web app has two languages, English (the source) and Thai. `src/i18n.ts` picks and loads one.
 

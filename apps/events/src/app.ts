@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { Module, type DynamicModule } from '@nestjs/common';
 import { APP_GUARD, NestFactory } from '@nestjs/core';
-import { InternalTokenGuard } from '@repo/nest-common';
+import { InternalTokenGuard, logRequests } from '@repo/nest-common';
 import {
   FastifyAdapter,
   type NestFastifyApplication,
@@ -31,6 +31,7 @@ export function createApp(
   config: Config,
   adapter = new FastifyAdapter(),
 ): Promise<NestFastifyApplication> {
+  logRequests(adapter.getInstance(), { trustId: true });
   return NestFactory.create<NestFastifyApplication>(
     AppModule.forRoot(config),
     adapter,

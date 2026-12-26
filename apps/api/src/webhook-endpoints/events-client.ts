@@ -1,4 +1,5 @@
 import { BadGatewayException, HttpException } from '@nestjs/common';
+import { currentRequestId, REQUEST_ID_HEADER } from '@repo/nest-common';
 
 /** Client errors that the caller caused. Anything else from events is our fault. */
 const PASSED_ON = new Set([400, 404, 409]);
@@ -19,6 +20,7 @@ export class EventsClient {
     path = '',
     body?: object,
   ): Promise<T> {
+    const requestId = currentRequestId();
     let response: Response;
     let json: unknown;
     try {
@@ -28,6 +30,7 @@ export class EventsClient {
           method,
           headers: {
             'x-internal-token': this.token,
+            ...(requestId && { [REQUEST_ID_HEADER]: requestId }),
             ...(body && { 'content-type': 'application/json' }),
           },
           // GET and DELETE callers pass no body.

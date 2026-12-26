@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   signUp,
   startTestApp,
@@ -149,6 +149,17 @@ describe('endpoint CRUD through api', () => {
     });
     expect(rows[0]).not.toHaveProperty('payload');
     expect((await bob.get(url)).status).toBe(404);
+  });
+
+  it('logs one request with the same id in api and events', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const response = await alice.get(BASE);
+    const id = response.headers['x-request-id'] as string;
+    await vi.waitFor(() => {
+      const lines = log.mock.calls.map(([line]) => String(line));
+      expect(lines.filter((line) => line.includes(id))).toHaveLength(2);
+    });
+    log.mockRestore();
   });
 
   it('needs a session on api', async () => {

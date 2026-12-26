@@ -10,6 +10,7 @@ import {
   FastifyAdapter,
   type NestFastifyApplication,
 } from '@nestjs/platform-fastify';
+import { logRequests } from '@repo/nest-common';
 import { AuthController, WellKnownController } from './auth/auth.controller.ts';
 import { AUTH, createAuth } from './auth/auth.ts';
 import { MeController } from './auth/me.controller.ts';
@@ -108,6 +109,7 @@ export async function createApp(
     authFactory = createAuth,
   } = {},
 ): Promise<NestFastifyApplication> {
+  logRequests(adapter.getInstance());
   // rawBody: Better Auth needs the exact bytes. Never set bodyParser: false,
   // it turns rawBody off with no error.
   const app = await NestFactory.create<NestFastifyApplication>(
