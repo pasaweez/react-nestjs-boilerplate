@@ -191,16 +191,14 @@ export function Tasks() {
           <Trans>No open tasks.</Trans>
         </p>
       )}
-      {!!open.length && (
-        <TaskPage
-          list="open"
-          label={t`Open tasks`}
-          cursors={cursors}
-          query={openPage}
-        >
-          {open.map(row(openPage.dataUpdatedAt))}
-        </TaskPage>
-      )}
+      <TaskPage
+        list="open"
+        label={t`Open tasks`}
+        cursors={cursors}
+        query={openPage}
+      >
+        {open.map(row(openPage.dataUpdatedAt))}
+      </TaskPage>
       {/* An open list stays while a page loads, so the focus can go to its new rows. */}
       {(!!done.length || cursors.done || (doneOpen && donePage.isPending)) && (
         <details
