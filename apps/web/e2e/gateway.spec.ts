@@ -250,3 +250,31 @@ test('mcp answers on the port, and checks Host and Origin', async () => {
     });
   }
 });
+
+/** Connects as socket.io does. True when the server accepts the Socket.IO connection. */
+const joins = (cookie: string, origin: string) =>
+  new Promise<boolean>((resolve) => {
+    const url = `${GATEWAY.replace('http', 'ws')}${BASE}/socket.io/?EIO=4&transport=websocket`;
+    // Node takes headers here. The DOM type does not know them.
+    const socket = new WebSocket(url, {
+      headers: { cookie, origin },
+    } as unknown as string[]);
+    const done = (joined: boolean) => {
+      resolve(joined);
+      socket.close();
+    };
+    socket.onmessage = ({ data }) => {
+      // `0` opens the transport, `40` is the Socket.IO connect, `44` its refusal.
+      const frame = String(data);
+      if (frame.startsWith('0')) socket.send('40');
+      else done(frame.startsWith('40{'));
+    };
+    socket.onerror = () => done(false);
+    socket.onclose = () => done(false);
+  });
+
+test('the live connection upgrades, only from the origin of the app', async () => {
+  const cookie = await newSession();
+  expect(await joins(cookie, WEB)).toBe(true);
+  expect(await joins(cookie, 'http://evil.example')).toBe(false);
+});
