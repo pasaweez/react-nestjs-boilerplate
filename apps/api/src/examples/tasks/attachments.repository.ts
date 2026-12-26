@@ -16,6 +16,8 @@ export interface AttachmentRow extends NewAttachment {
 
 /** Scoped to one owner. */
 export interface AttachmentsRepository {
+  /** Oldest first. The limit for each user bounds the list. */
+  list(ownerId: string, taskId: string): Promise<AttachmentRow[]>;
   /**
    * Checks the task and inserts in one transaction: the task can go away while its file uploads.
    */

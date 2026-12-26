@@ -19,6 +19,14 @@ export class AttachmentsPrismaRepository implements AttachmentsRepository {
     this.db = db;
   }
 
+  async list(ownerId: string, taskId: string) {
+    const attachments = await this.db.client.attachment.findMany({
+      where: { ownerId, taskId },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+    return attachments.map(row);
+  }
+
   create(data: NewAttachment) {
     const { ownerId, taskId } = data;
     // The transaction holds the write lock, as in TasksPrismaRepository.create.

@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Controller,
+  Get,
   Inject,
   Injectable,
   Param,
@@ -18,6 +19,7 @@ import {
 } from '@nestjs/platform-fastify/multipart';
 import { ApiBody, ApiConsumes, ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { attachmentSchema } from '@repo/schemas';
+import { z } from 'zod';
 import type { SessionRequest } from '../../auth/session.guard.ts';
 import { ApiDoc } from '../../docs/api-doc.ts';
 import type { StoredFile } from './attachments.files.ts';
@@ -47,6 +49,18 @@ export class AttachmentsController {
   private readonly attachments: AttachmentsService;
   constructor(@Inject(AttachmentsService) attachments: AttachmentsService) {
     this.attachments = attachments;
+  }
+
+  @Get('tasks/:id/attachments')
+  @ApiDoc({
+    id: 'listAttachments',
+    summary: 'List the files of a task',
+    description: 'Oldest first. All of them: the file limit bounds the list.',
+    response: z.array(attachmentSchema),
+    errors: [401, 404],
+  })
+  list(@Req() { user }: SessionRequest, @Param('id') id: string) {
+    return this.attachments.list(user.id, id);
   }
 
   @Post('tasks/:id/attachments')

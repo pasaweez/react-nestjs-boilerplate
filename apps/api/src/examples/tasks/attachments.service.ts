@@ -56,6 +56,10 @@ export class AttachmentsService implements OnModuleInit {
       throw new NotFoundException();
   }
 
+  async list(ownerId: string, taskId: string) {
+    return (await this.attachments.list(ownerId, taskId)).map(view);
+  }
+
   /** The file is complete on disk. Without a row it must go away again. */
   async create(
     ownerId: string,
