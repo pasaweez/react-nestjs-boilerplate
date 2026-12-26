@@ -410,6 +410,23 @@ describe('K4 MCP under BASE_PATH', () => {
   }, 60_000);
   afterAll(() => stack.close());
 
+  it('has the authorization server metadata after the well-known part', async () => {
+    const get = (url: string) => stack.api.app.inject({ url });
+    const issuer = 'http://api.test/shop/api/auth';
+    const rfc8414 = await get(
+      '/.well-known/oauth-authorization-server/shop/api/auth',
+    );
+    expect(rfc8414.statusCode).toBe(200);
+    expect(rfc8414.json()).toMatchObject({ issuer });
+    expect(
+      (await get('/shop/api/auth/.well-known/openid-configuration')).statusCode,
+    ).toBe(200);
+    expect(
+      (await get('/.well-known/oauth-authorization-server/api/auth'))
+        .statusCode,
+    ).toBe(404);
+  });
+
   it('serves mcp and its metadata under the prefix only', async () => {
     const origin = new URL(stack.mcpUrl).origin;
     const metadataUrl = `${origin}/.well-known/oauth-protected-resource/shop/mcp`;
