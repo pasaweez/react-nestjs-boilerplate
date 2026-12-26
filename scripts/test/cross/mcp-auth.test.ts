@@ -474,4 +474,13 @@ describe('K4 OAuth and API keys under BASE_PATH', () => {
     expect(url.searchParams.get('error')).toBe('invalid_target');
     expect(url.searchParams.get('code')).toBeNull();
   });
+
+  it('takes an API key made under B', async () => {
+    const created = await stack.browser.post('/shop/api/auth/api-key/create', {
+      name: 'mcp',
+    });
+    await expect(whoami(stack, created.body?.key as string)).resolves.toEqual({
+      userId: stack.userId,
+    });
+  });
 });
