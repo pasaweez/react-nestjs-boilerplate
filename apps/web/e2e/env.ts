@@ -2,12 +2,14 @@
 export const API_PORT = 3100;
 export const OIDC_PORT = 3101;
 export const EVENTS_PORT = 3102;
-/** Set by `pnpm test:e2e:compose`: the stack of compose.yaml, on its own ports. */
+/** Set by `pnpm test:e2e:compose`: the stack of compose.yaml, behind its own port. */
 export const COMPOSE = Boolean(process.env.E2E_COMPOSE);
 /** Set by `setup.ts` when Docker is not running: no MongoDB, so no events service. */
 export const noEvents = () => Boolean(process.env.E2E_NO_EVENTS);
-export const API = `http://localhost:${COMPOSE ? 3000 : API_PORT}`;
-export const WEB = `http://localhost:${COMPOSE ? 5173 : 5273}`;
+/** The one port of the compose stack. */
+export const GATEWAY = 'http://localhost:8180';
+export const API = COMPOSE ? GATEWAY : `http://localhost:${API_PORT}`;
+export const WEB = COMPOSE ? GATEWAY : 'http://localhost:5273';
 export const PASSWORD = 'correct horse battery staple';
 export const REDIRECT = 'http://127.0.0.1:8090/callback';
 /** Set by `pnpm test:e2e:base-path`: the `BASE_PATH` of the stack. */

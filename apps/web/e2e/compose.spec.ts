@@ -1,7 +1,7 @@
 // What only the compose stack can show: the mock OIDC provider (K1) and a Redis restart (K6).
 import { expect, test, type Page } from '@playwright/test';
 import { compose } from './compose.ts';
-import { API, COMPOSE } from './env.ts';
+import { API_BASE, COMPOSE } from './env.ts';
 import {
   authorize,
   home,
@@ -64,7 +64,7 @@ test('after a Redis restart, api answers and the outbox relay resumes', async ({
     ]).trim();
   compose(['restart', 'redis']);
   await expect
-    .poll(async () => (await request.get(`${API}/health`)).status(), {
+    .poll(async () => (await request.get(`${API_BASE}/auth/ok`)).status(), {
       timeout: 30_000,
     })
     .toBe(200);
