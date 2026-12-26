@@ -193,7 +193,7 @@ Before the first browser test, run `pnpm --filter @repo/web exec playwright inst
 
 ## Examples
 
-Five examples use one small `tasks` resource. The sixth reads public holidays from an external API.
+Six examples use one small `tasks` resource. The seventh reads public holidays from an external API.
 
 | Example         | What it shows                                                                       |
 | --------------- | ----------------------------------------------------------------------------------- |
@@ -202,6 +202,7 @@ Five examples use one small `tasks` resource. The sixth reads public holidays fr
 | Task webhooks   | A `task.completed` event, from the outbox to the delivery                           |
 | Live tasks      | Changes from other tabs over Socket.IO                                              |
 | Task tools      | MCP tools that list, create and complete tasks                                      |
+| Attachments     | File upload with a type and size check, private download, and clean removal         |
 | Public holidays | Public route with a rate limit, and an external API client with retries and a cache |
 
 The [tasks](apps/api/src/examples/tasks/README.md) and [holidays](apps/api/src/examples/holidays/README.md) READMEs list the key files.
@@ -223,8 +224,8 @@ The [tasks](apps/api/src/examples/tasks/README.md) and [holidays](apps/api/src/e
    - `apps/web/src/examples.ts`: delete the `msg` import and set `nav: []`.
    - `packages/schemas/src/examples.ts`: delete every line that names `./examples/` and set `exampleEvents = {}` and `exampleSocketEvents = {}`.
 3. Regenerate the API spec, the web client and the route tree, and drop the example texts from the message catalog: `pnpm spec:generate && pnpm build && pnpm --filter @repo/web run i18n:extract && pnpm format`
-4. Remove the example packages and settings: `pnpm --filter @repo/api remove @nestjs/http-client @nestjs/throttler`, `pnpm --filter @repo/web remove socket.io-client`, and `HOLIDAY_COUNTRY` in `.env.example` (with its comment) and `compose.yaml`.
-5. Drop the example table, and the tasks in it, with a new migration: `pnpm --filter @repo/api exec prisma migrate dev --name remove-examples`
+4. Remove the example packages and settings: `pnpm --filter @repo/api remove @nestjs/http-client @nestjs/throttler`, `pnpm --filter @repo/api remove @fastify/multipart`, `pnpm --filter @repo/web remove socket.io-client`, and `HOLIDAY_COUNTRY` and `ATTACHMENTS_DIR` in `.env.example` and `compose.yaml`. Also remove the `ATTACHMENTS_DIR` line in `apps/api/src/testing.ts` and `apps/web/e2e/setup.ts`, `apps/api/attachments` in `.gitignore` and `.dockerignore`, and `client_max_body_size` in `gateway/default.conf.template`, each line with its comment.
+5. Drop the example tables, and the data in them, with a new migration: `pnpm --filter @repo/api exec prisma migrate dev --name remove-examples`. Also delete the files of the attachments: `apps/api/attachments` here, and `/data/attachments` on the volume of each deployment.
 6. In `AGENTS.md`, "How to work", name one of your own features in place of `apps/api/src/examples/tasks/`.
 7. Step 1 deleted `apps/web/e2e/examples/base-path.spec.ts`, which used the tasks example. `apps/web/e2e/gateway.spec.ts` stays: remove only `examples/base-path` from the `test:e2e:base-path` script in `package.json`.
 

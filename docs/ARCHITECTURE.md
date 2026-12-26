@@ -95,7 +95,7 @@ Each app and `packages/schemas` also has `src/examples.ts` and an `examples/` fo
 8. **External API**: a service in the feature folder with its own `HttpClient`: set `timeout` and `retry.attempts` (example: `examples/holidays/holidays.service.ts`).
 9. **MCP tool**: a `ToolDef` in `apps/mcp/src/tools.ts` (core) or `apps/mcp/src/examples/<example>/`, with a zod input schema (in `packages/schemas` when api uses it too). It calls api `/internal/*` only, with all input in the body, never in the path.
 10. **Internal route in api**: under `/internal/`, with `@Public()`, the internal token guard and `@ApiExcludeController()`. `@Public()` turns off the session check, so the route is open without the guard.
-11. **Page**: `apps/web/src/routes/_authed/<path>.tsx` for a signed-in page with the normal layout, else `routes/<path>.tsx`. `pnpm build` updates `routeTree.gen.ts`; commit it. The link goes in `src/features/layout/layout.tsx` (an example: in `src/examples.ts`). Feature parts go in `src/features/<feature>/`. Data comes through the orval hooks in `src/api/gen/`. A failed call throws an `Error`; an `ApiError` has the status and the body (`src/api/mutator.ts`). A call with no full answer after 15 s fails too, and a write may still be saved. Every text the user reads goes through Lingui (see **Messages** below).
+11. **Page**: `apps/web/src/routes/_authed/<path>.tsx` for a signed-in page with the normal layout, else `routes/<path>.tsx`. `pnpm build` updates `routeTree.gen.ts`; commit it. The link goes in `src/features/layout/layout.tsx` (an example: in `src/examples.ts`). Feature parts go in `src/features/<feature>/`. Data comes through the orval hooks in `src/api/gen/`. A failed call throws an `Error`; an `ApiError` has the status and the body (`src/api/mutator.ts`). A call with no full answer after 15 s, or 120 s for a `FormData` body (an upload), fails too, and a write may still be saved. Every text the user reads goes through Lingui (see **Messages** below).
 12. **Environment variable**: `.env.example`, that service in `compose.yaml` (without it the container never gets the value), and that app's `src/config.ts`. An example reads its own in `src/examples/<example>/*.config.ts`. A variable for the web page is read at build time: it goes in `build.args` in `compose.yaml` and in an `ARG` in the `Dockerfile`. A public URL is an origin (`originSchema`): paths come from `BASE_PATH`.
 13. **Tests**: unit tests beside the file as `<name>.test.ts`; tests over several services in `scripts/test/cross/`; browser tests in `apps/web/e2e/`.
 14. **Shared code**: in a package only when a second app needs it.
@@ -172,6 +172,7 @@ What you must know before you go live:
 - **CSRF on `B/api/v1` rests on `SameSite=Lax`** and on CORS for one origin. Neither stops another product on the same origin (see [Deployment](DEPLOYMENT.md#several-products-on-one-domain)). Better Auth checks the origin of its own routes; our routes do not, and no test sends a write from another site. If you set `SameSite=None`, add an origin check.
 - **No account lockout.** The sign-in limit is per IP address and path.
 - **Tokens after sign-out.** An access token works until it expires (`MCP_ACCESS_TOKEN_TTL`, 900 s). A refresh token lives 30 days, each use starts a new 30 days, and it survives sign-out. Revoke is the control. After Revoke, a code that was issued but not used yet still works for up to 600 s.
+- **Attachments (example) are checked by their first bytes only.** A file that starts as a PDF can hold anything after that. There is no virus scan. A download is always an attachment with `nosniff`.
 - **Webhook secrets are plain text in MongoDB**, because the worker signs with them. There is no route to change a secret. The sender can sign with several.
 - **An endpoint is turned off only by a 410 answer**, not after many failures.
 
@@ -188,7 +189,8 @@ Run **one `api` process**. Five things depend on it:
 More limits:
 
 - Timed jobs run in the `api` process, so a slow job slows requests.
-- Users cannot be deleted yet. When you add it, also delete what has no relation to `User`: their API keys (a key would keep working), their endpoints and deliveries in MongoDB, and their example tasks.
+- Users cannot be deleted yet. When you add it, also delete what has no relation to `User`: their API keys (a key would keep working), their endpoints and deliveries in MongoDB, and their example tasks, attachments and attachment files.
+- The limit of 20 attachments counts finished uploads. One user can keep many open at once, and they use disk until they end.
 - A job that fails its last attempt logs `failed for good`. Set an alert on that text.
 - There is no load test, and no test that kills `api` between "add the job" and "mark the row".
 - Limits and intervals, such as 500 tasks or a scan every 60 s, are design choices, not measured. Change them when you need to.

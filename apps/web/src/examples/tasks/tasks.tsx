@@ -20,6 +20,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { ConfirmButton } from '../../components/confirm-button.tsx';
 import { QueryState } from '../../components/query-state.tsx';
+import { Attachments } from './attachments.tsx';
 import { TaskForm } from './task-form.tsx';
 import { useTaskEvents } from './use-task-events.ts';
 import { i18n, type MessageDescriptor } from '@lingui/core';
@@ -469,6 +470,7 @@ function Row({
       >
         {move.error && !gone(move.error) && explain(move.error).message}
       </p>
+      <Attachments taskId={id} title={title} onNotice={onNotice} />
     </li>
   );
 }

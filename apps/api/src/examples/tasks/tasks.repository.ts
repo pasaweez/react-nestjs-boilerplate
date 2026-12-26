@@ -46,7 +46,8 @@ export interface TasksRepository {
     id: string,
     decide: (current: TaskRow) => Decision<Partial<TaskData>>,
   ): Promise<TaskRow | null>;
-  delete(ownerId: string, id: string): Promise<boolean>;
+  /** The ids of its attachments, deleted with it. Null when the owner has no such task. */
+  delete(ownerId: string, id: string): Promise<string[] | null>;
   /**
    * For the timed job, all owners. Marks at most `limit` open tasks due in the window that had no
    * reminder for their due date, and raises the events in the same transaction.
