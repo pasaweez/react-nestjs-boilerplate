@@ -110,4 +110,12 @@ test('a cursor that the api refuses shows the way back', async ({ page }) => {
   await open.newest.click();
   await expect(open.rows).toHaveCount(1);
   await expect(refused).toHaveCount(0);
+
+  // The same for the done list, which starts open.
+  await page.goto('examples/tasks?done=not-a-cursor');
+  const { done } = lists(page);
+  await expect(refused).toBeVisible();
+  await done.newest.click();
+  await expect(done.rows).toHaveCount(1);
+  await expect(refused).toHaveCount(0);
 });
