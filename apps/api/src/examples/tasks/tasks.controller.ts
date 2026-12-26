@@ -31,6 +31,7 @@ import { TasksService } from './tasks.service.ts';
 
 const STATUSES: Record<NonNullable<TaskQuery['state']>, TaskStatus[]> = {
   open: ['todo', 'doing'],
+  done: ['done'],
 };
 
 @ApiTags('private')
