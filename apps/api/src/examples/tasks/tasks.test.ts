@@ -253,4 +253,16 @@ describe('Paged lists', () => {
     expect(titles(third)).toEqual(titled(41, 45));
     expect(third.nextCursor).toBeNull();
   });
+
+  it('has no next cursor when the page holds the last task', async () => {
+    const user = await signUp(test.app, 'exact@example.test');
+    expect((await user.get('/api/v1/tasks')).body).toEqual({
+      items: [],
+      nextCursor: null,
+    });
+    await seed(user, 20);
+    const page = await list(user);
+    expect(page.items).toHaveLength(20);
+    expect(page.nextCursor).toBeNull();
+  });
 });
