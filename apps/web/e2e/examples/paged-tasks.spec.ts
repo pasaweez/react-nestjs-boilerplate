@@ -137,3 +137,33 @@ test('a page that became empty shows the way back', async ({ page }) => {
   await open.newest.click();
   await expect(open.rows).toHaveCount(20);
 });
+
+test('the focus follows a row that leaves its page', async ({ page }) => {
+  await signUp(page, 'focus@example.test');
+  await addTasks(page, numbered(1, 22));
+  await addTasks(page, numbered(1, 20, 'Finished'), 'done');
+  await page.goto('examples/tasks');
+  const { open, done } = lists(page);
+  const status = (title: string) => page.getByLabel(`Status of ${title}`);
+  const move = async (title: string, label: string) => {
+    await status(title).focus();
+    await status(title).selectOption({ label });
+  };
+
+  // Older than 20 done tasks, so it goes to the second done page.
+  await move('Task 22', 'Done');
+  await expect(page.locator('summary')).toBeFocused();
+
+  await open.next.click();
+  await move('Task 01', 'Doing');
+  await expect(open.rows).toContainText(['Task 01']);
+  await expect(status('Task 01')).toHaveValue('doing');
+  await expect(status('Task 01')).toBeFocused();
+
+  // Reopened, it is on the newest open page, which is not on screen.
+  await page.locator('summary').click();
+  await done.next.click();
+  await move('Task 22', 'Doing');
+  await expect(done.rows).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Tasks' })).toBeFocused();
+});
