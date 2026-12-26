@@ -1,6 +1,8 @@
 // The public paths and cookie names under BASE_PATH.
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { describe, expect, it } from 'vitest';
 import { Client, PASSWORD, signUp, startTestApp, testEnv } from '../testing.ts';
 
@@ -82,4 +84,40 @@ describe('BASE_PATH', { timeout: 60_000 }, () => {
       expect((await user.get('/shop/api/auth/get-session')).status).toBe(200);
       expect((await user.get('/shop/api/auth/token')).status).toBe(404);
     }));
+
+  it('the OIDC callback is under B', async () => {
+    let issuer = '';
+    const provider = createServer((_req, res) => {
+      res.setHeader('content-type', 'application/json');
+      res.end(
+        JSON.stringify({
+          issuer,
+          authorization_endpoint: `${issuer}/authorize`,
+          token_endpoint: `${issuer}/token`,
+          userinfo_endpoint: `${issuer}/userinfo`,
+          jwks_uri: `${issuer}/jwks`,
+        }),
+      );
+    });
+    await new Promise<void>((done) => provider.listen(0, '127.0.0.1', done));
+    issuer = `http://127.0.0.1:${(provider.address() as AddressInfo).port}`;
+    try {
+      await withApp(
+        { BASE_PATH: '/shop', OIDC_ISSUER: issuer },
+        async (app) => {
+          const start = await new Client(app).post(
+            '/shop/api/auth/sign-in/social',
+            { provider: 'oidc', callbackURL: 'http://web.test/shop/app/' },
+          );
+          expect(start.status).toBe(200);
+          const url = new URL(start.body!.url as string);
+          expect(url.searchParams.get('redirect_uri')).toBe(
+            'http://api.test/shop/api/auth/callback/oidc',
+          );
+        },
+      );
+    } finally {
+      provider.close();
+    }
+  });
 });
