@@ -174,6 +174,16 @@ describe('E2 holidays: the public route', () => {
     await test.close();
   }, 60_000);
 
+  it('is under B/api/v1/public', async () => {
+    const test = await start({ BASE_PATH: '/shop' });
+    const ok = await new Client(test.app).get(
+      '/shop/api/v1/public/holidays?year=2027',
+    );
+    expect(ok.status).toBe(200);
+    expect(ok.body).toMatchObject({ country: 'DE', year: 2027 });
+    await test.close();
+  }, 60_000);
+
   it('limits by socket address: X-Forwarded-For does not bypass it', async () => {
     const test = await start();
     const responses = await send(test, LIMIT + 5);
