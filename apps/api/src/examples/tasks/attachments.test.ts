@@ -159,4 +159,17 @@ describe('Attachments', () => {
     });
     expect(response.headers['content-disposition']).toMatch(/^attachment;/);
   });
+
+  it('the name is kept for display, also in the download', async () => {
+    const { user, path } = await setup('name@example.test');
+    const name = 'ใบเสร็จ "1".pdf';
+    const { body } = await upload(user, path, ['file', pdf(), name]);
+    expect((await user.get(path)).body).toMatchObject([{ name }]);
+    const response = await user.get(
+      `/api/v1/attachments/${body!.id as string}/file`,
+    );
+    expect(response.headers['content-disposition']).toBe(
+      "attachment; filename*=UTF-8''%E0%B9%83%E0%B8%9A%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B9%87%E0%B8%88%20%221%22.pdf",
+    );
+  });
 });
