@@ -29,11 +29,11 @@ export class TasksPrismaRepository implements TasksRepository {
     this.db = db;
   }
 
-  async list(ownerId: string) {
-    // ponytail: no pagination, the per-user task limit bounds the list.
+  async list(ownerId: string, take: number) {
     const tasks = await this.db.client.task.findMany({
       where: { ownerId },
       orderBy: { createdAt: 'desc' },
+      take,
     });
     return tasks.map(row);
   }

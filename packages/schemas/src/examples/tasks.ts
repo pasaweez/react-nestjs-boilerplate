@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { pageSchema } from '../page.ts';
 
 export const MAX_TASKS_PER_USER = 500;
 
@@ -43,3 +44,5 @@ export const taskSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 export type Task = z.infer<typeof taskSchema>;
+
+export const taskPageSchema = pageSchema(taskSchema);

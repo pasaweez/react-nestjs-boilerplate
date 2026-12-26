@@ -15,3 +15,8 @@ export function decodeCursor(cursor: string): Position | null {
   const position = { createdAt: new Date(time), id };
   return encodeCursor(position) === cursor ? position : null;
 }
+
+export type Page<T> = { items: T[]; nextCursor: string | null };
+
+export const pageSchema = <T extends z.ZodType>(item: T) =>
+  z.object({ items: z.array(item), nextCursor: z.string().nullable() });

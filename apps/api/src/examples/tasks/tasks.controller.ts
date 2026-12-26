@@ -15,12 +15,12 @@ import {
 import { ApiBody, ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import {
   createTaskSchema,
+  taskPageSchema,
   taskSchema,
   updateTaskSchema,
   type CreateTask,
   type UpdateTask,
 } from '@repo/schemas';
-import { z } from 'zod';
 import type { SessionRequest } from '../../auth/session.guard.ts';
 import { ApiDoc, openApiSchema } from '../../docs/api-doc.ts';
 import { TasksService } from './tasks.service.ts';
@@ -39,12 +39,12 @@ export class TasksController {
   @ApiDoc({
     id: 'listTasks',
     summary: 'List your tasks',
-    description: 'Newest first. All of them: the task limit bounds the list.',
-    response: z.array(taskSchema),
+    description: 'Newest first, in pages.',
+    response: taskPageSchema,
     errors: [401],
   })
   list(@Req() { user }: SessionRequest) {
-    return this.tasks.list(user.id);
+    return this.tasks.list(user.id, 20);
   }
 
   @Post()
