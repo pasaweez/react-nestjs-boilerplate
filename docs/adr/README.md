@@ -54,6 +54,7 @@ Sources: a record may name `DESIGN.md`, `SPEC.md` with a section number, `spikes
 | 0042 | [Event outbox in api (SQLite), handed to events through BullMQ](0042-event-outbox-in-api-sqlite-handed-to-events-through-bullmq.md) | accepted |
 | 0043 | [Experiments and research live outside the template](0043-experiments-and-research-live-outside-the-template.md) | accepted |
 | 0044 | [Lingui for the text of the web app](0044-lingui-for-web-i18n.md) | accepted |
+| 0045 | [One `BASE_PATH` in front of every public path](0045-one-base-path-for-every-public-path.md) | accepted |
 
 Amended on 2026-12-24 for one api process, see the last lines of each: 0010, 0017, 0032 and 0036.
 
@@ -61,4 +62,4 @@ Corrected against the code on 2026-12-26, see the last lines of each: 0015, 0016
 
 Accepted but not built (2026-12-24): the adapter of 0010, 0032, and the receiver half of 0018.
 
-Count: 41 accepted, 3 superseded (44 records).
+Count: 42 accepted, 3 superseded (45 records).

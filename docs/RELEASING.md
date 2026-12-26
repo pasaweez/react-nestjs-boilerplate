@@ -50,4 +50,4 @@ If the workflow fails later, use "Re-run failed jobs", never "Re-run all jobs": 
 ## In your own copy
 
 - The image names follow your repo. Change the two names in `compose.images.yaml`.
-- The API address is built into the web image. Set the repository variable `VITE_API_URL` to yours before you tag.
+- The API address and the base path are built into the web image. Set the repository variables `VITE_API_URL` and `BASE_PATH` to yours before you tag.

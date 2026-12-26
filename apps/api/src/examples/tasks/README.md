@@ -10,7 +10,7 @@
 
 ## Key files
 
-- `tasks.controller.ts`: the five `/v1/tasks` routes.
+- `tasks.controller.ts`: the five `/api/v1/tasks` routes.
 - `tasks-internal.controller.ts`: the `/internal/tasks/*` routes, for mcp only.
 - `tasks.service.ts`: the `completedAt` rule, the task limit, the 404, and when `task.completed` is raised: only when a task changes to done, not when it is created as done.
 - `task-reminders.ts`: the timed job. Every 60 s it raises `task.reminder` for each open task due within 60 minutes, once per due date. A task whose due date passes before the next scan (it is under 60 s away, or api was down) gets none.

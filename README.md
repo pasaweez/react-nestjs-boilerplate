@@ -56,11 +56,13 @@ cp .env.example .env
 docker compose up --wait
 ```
 
-| URL                        | What          |
-| -------------------------- | ------------- |
-| http://localhost:5173      | Web app       |
-| http://localhost:3000/docs | API reference |
-| http://localhost:3001/mcp  | MCP server    |
+| URL                            | What          |
+| ------------------------------ | ------------- |
+| http://localhost:5173          | Web app       |
+| http://localhost:3000/api/docs | API reference |
+| http://localhost:3001/mcp      | MCP server    |
+
+To put every path under a prefix, such as `/shop/app`, set `BASE_PATH=/shop` in `.env` before the build ([Deployment](docs/DEPLOYMENT.md#public-paths)). Upgrading a copy of 0.4.0 or older breaks paths: follow the [upgrade steps](docs/DEPLOYMENT.md#upgrade-from-040).
 
 Open the web app and sign up with any email and a password of at least 8 characters.
 
@@ -152,6 +154,7 @@ You need Node 26 and pnpm 11. Node 26 has no corepack, so install pnpm with `npm
 | `pnpm test`                        | Runs the unit tests                                                           |
 | `pnpm test:repo`                   | Runs the tests across services (needs Docker)                                 |
 | `pnpm test:e2e`                    | Runs the browser tests (webhook tests need Docker)                            |
+| `pnpm test:e2e:base-path`          | Runs one browser path against compose under `/demo` (needs Docker)            |
 | `pnpm typecheck`                   | Checks types                                                                  |
 | `pnpm lint` and `pnpm format`      | Lints and formats the code                                                    |
 | `pnpm spec:generate`               | Updates the API documents after a route or schema change                      |
@@ -216,6 +219,7 @@ The [tasks](apps/api/src/examples/tasks/README.md) and [holidays](apps/api/src/e
 4. Remove the example packages and settings: `pnpm --filter @repo/api remove @nestjs/http-client @nestjs/throttler`, `pnpm --filter @repo/web remove socket.io-client`, and `HOLIDAY_COUNTRY` in `.env.example` (with its comment) and `compose.yaml`.
 5. Drop the example table, and the tasks in it, with a new migration: `pnpm --filter @repo/api exec prisma migrate dev --name remove-examples`
 6. In `AGENTS.md`, "How to work", name one of your own features in place of `apps/api/src/examples/tasks/`.
+7. The only test under a base path used the tasks example. Write one of your own in `apps/web/e2e/`, or remove the `test:e2e:base-path` script in `package.json`, its line in `.github/workflows/ci.yml`, and its rows in `README.md` and `AGENTS.md`.
 
 ## Project status
 
