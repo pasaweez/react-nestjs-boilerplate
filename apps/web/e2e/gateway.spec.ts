@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { request as httpRequest, type IncomingHttpHeaders } from 'node:http';
 import { join } from 'node:path';
 import { parseEnv } from 'node:util';
+import { sendFrom, times } from './clients.ts';
 import { compose, ROOT, shop } from './compose.ts';
 import {
   BASE,
@@ -427,5 +428,92 @@ test.describe('two products behind one front proxy', () => {
         expect(JSON.parse(answer.body)).toMatchObject(expected);
       }
     }
+  });
+
+  // Sign-in allows 3 requests in 10 s for one client address.
+  const LIMITED = [401, 401, 401, 429];
+  const signIn = (prefix: string) => ({
+    path: `${prefix}/api/auth/sign-in/email`,
+    init: {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: WEB },
+      body: JSON.stringify({
+        email: 'nobody@example.test',
+        password: 'wrong password',
+      }),
+    },
+  });
+  const forged = (n: number) => ({ 'x-forwarded-for': `198.51.100.${n}` });
+  const FRONT_INSIDE = 'http://rnb-e2e-front:8080';
+
+  test('two clients behind the front proxy have their own count', () => {
+    const { path, init } = signIn(BASE);
+    const from = (service: string, count: number) =>
+      sendFrom(compose, service, FRONT_INSIDE + path, times(count), init);
+    const a = from('events', 4);
+    const b = from('mcp', 1);
+
+    expect(b.address).not.toBe(a.address);
+    expect(a.statuses).toEqual(LIMITED);
+    expect(b.statuses).toEqual([401]);
+  });
+
+  test('a forged address does not pass the front proxy', () => {
+    const { path, init } = signIn(SHOP);
+    const c = sendFrom(
+      shop,
+      'events',
+      FRONT_INSIDE + path,
+      times(4, forged),
+      init,
+    );
+    expect(c.statuses).toEqual(LIMITED);
+  });
+
+  test('from the trusted proxy, only the last address counts', () => {
+    const docker = (...args: string[]) =>
+      execFileSync('docker', args, { encoding: 'utf8' }).trim();
+    const address = docker(
+      'inspect',
+      'rnb-e2e-front',
+      '--format',
+      '{{(index .NetworkSettings.Networks "rnb-e2e_default").IPAddress}}',
+    );
+    const { path, init } = signIn(BASE);
+    const statuses = times(4, (n) => ({
+      'x-forwarded-for': `203.0.113.${n}, ${address}`,
+    })).map((headers) =>
+      Number(
+        docker(
+          'exec',
+          'rnb-e2e-front',
+          'curl',
+          '--silent',
+          '--output',
+          '/dev/null',
+          '--write-out',
+          '%{http_code}',
+          ...Object.entries({ ...init.headers, ...headers }).flatMap(
+            ([name, value]) => ['--header', `${name}: ${value}`],
+          ),
+          '--data',
+          init.body,
+          `http://rnb-e2e-gateway-1:8080${path}`,
+        ),
+      ),
+    );
+    expect(statuses).toEqual(LIMITED);
+  });
+
+  test('from any other container, the header is ignored', () => {
+    const { path, init } = signIn(BASE);
+    const e = sendFrom(
+      compose,
+      'api',
+      `http://gateway:8080${path}`,
+      times(4, forged),
+      init,
+    );
+    expect(e.statuses).toEqual(LIMITED);
   });
 });
