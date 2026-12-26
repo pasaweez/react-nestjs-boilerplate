@@ -140,6 +140,7 @@ apps/
   api/            REST API, auth, live updates, timed jobs
   events/         webhook endpoints, deliveries and the worker
   mcp/            MCP server
+  docs/           docs site, it shows docs/
 gateway/          nginx config of the gateway
 packages/
   schemas/        zod schemas and types that all apps share
@@ -158,6 +159,8 @@ You need Node 26 and pnpm 11. Node 26 has no corepack, so install pnpm with `npm
 | ---------------------------------- | ----------------------------------------------------------------------------- |
 | `pnpm check`                       | Runs types, unit tests, API document and message catalog checks, lint, format |
 | `pnpm build`                       | Builds every app                                                              |
+| `pnpm docs:dev`                    | Runs the docs site on http://localhost:3100, without search                   |
+| `pnpm docs:build`                  | Builds the docs site with search, and fails on a broken link                  |
 | `pnpm test`                        | Runs the unit tests                                                           |
 | `pnpm test:repo`                   | Runs the tests across services (needs Docker)                                 |
 | `pnpm test:e2e`                    | Runs the browser tests (webhook tests need Docker)                            |
@@ -173,7 +176,7 @@ Before the first browser test, run `pnpm --filter @repo/web exec playwright inst
 
 ### Make it yours
 
-1. Change the project name in `package.json` and `compose.yaml`, the owner and name of the images in `compose.images.yaml`, and the page title in `apps/web/index.html`.
+1. Change the project name in `package.json` and `compose.yaml`, the owner and name of the images in `compose.images.yaml`, the page title in `apps/web/index.html`, and the `title` in `apps/docs/docusaurus.config.ts`.
 2. Change `APP_NAME` in `apps/api/src/auth/auth.ts`. Users see it in their authenticator app and passkey prompt.
 3. Change the links in `README.md` and `.github/ISSUE_TEMPLATE/config.yml`, and the name in `LICENSE`.
 4. [Remove the examples](#remove-the-examples) when you no longer need them.
@@ -190,6 +193,15 @@ Before the first browser test, run `pnpm --filter @repo/web exec playwright inst
 2. Remove `<LanguageSwitcher />` and its import from `apps/web/src/features/layout/layout.tsx` and `apps/web/src/features/auth/auth-page.tsx`.
 3. Remove `'th'` from `locales` in `apps/web/lingui.config.ts` and in `apps/web/src/i18n.ts`, and the cases with `th` from `apps/web/src/i18n.test.ts`.
 4. Run `pnpm --filter @repo/web run i18n:extract`, then `pnpm check`.
+
+### Remove the docs site
+
+The Markdown files in `docs/` stay.
+
+1. `git rm -r apps/docs`, then delete what is left of the folder: `rm -rf apps/docs`.
+2. Remove `docs:dev` and `docs:build` from `package.json`, `core-js` from `pnpm-workspace.yaml`, the `pnpm docs:build` step and its comment from `.github/workflows/ci.yml`, `.docusaurus` from `.gitignore` (with its comment) and `.dockerignore`, and `!apps/docs/` from `.prettierignore`.
+3. Remove the lines about the site: in `README.md` the `docs/` line of the tree, the two `docs:` commands, the `title` in "Make it yours", step 8 of "Remove the examples" from "Then run" on, and this section. In `AGENTS.md` the "Docs site" line. In `docs/README.md` the words about the site and `pnpm docs:build`. In `docs/ARCHITECTURE.md` the `docs/` line of the folder tree.
+4. Run `pnpm install`, then `pnpm check`.
 
 ## Examples
 
@@ -227,6 +239,13 @@ The [tasks](apps/api/src/examples/tasks/README.md) and [holidays](apps/api/src/e
 5. Drop the example table, and the tasks in it, with a new migration: `pnpm --filter @repo/api exec prisma migrate dev --name remove-examples`
 6. In `AGENTS.md`, "How to work", name one of your own features in place of `apps/api/src/examples/tasks/`.
 7. Step 1 deleted `apps/web/e2e/examples/base-path.spec.ts`, which used the tasks example. `apps/web/e2e/gateway.spec.ts` stays: remove only `examples/base-path` from the `test:e2e:base-path` script in `package.json`.
+8. In `docs/`, delete what describes the examples:
+   - `SPEC.md`: the section `## Examples` and the **Examples** line at the top.
+   - `CONTEXT.md`: the section `### Tasks`. Change the title and the first paragraph to your domain.
+   - `ARCHITECTURE.md`: the holidays example in "Where new code goes" and "API surfaces", and in "Limits" the holiday cache, the example tasks and the 500 tasks.
+   - `images/`: the pictures show the examples. Replace them, and the table at the top of `README.md`.
+
+   Then run `pnpm docs:build`.
 
 ## Project status
 
@@ -236,6 +255,7 @@ The core and the examples above work with one `api` process. Incoming webhooks a
 
 | Document                               | What is in it                                          |
 | -------------------------------------- | ------------------------------------------------------ |
+| [Documentation](docs/README.md)        | Where each document goes, and page templates           |
 | [Deployment](docs/DEPLOYMENT.md)       | What to change before you deploy, and proxy rules      |
 | [Architecture](docs/ARCHITECTURE.md)   | Services, flows, where new code goes, security, limits |
 | [Decision records](docs/adr/README.md) | One page for each decision                             |
