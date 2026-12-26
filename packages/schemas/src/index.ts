@@ -3,6 +3,7 @@ export * from './events/define.ts';
 export * from './webhook-endpoints.ts';
 export * from './connected-apps.ts';
 export * from './jobs.ts';
+export * from './page.ts';
 export * from './public-url.ts';
 export * from './responses.ts';
 export * from './events/openapi-webhooks.ts';
