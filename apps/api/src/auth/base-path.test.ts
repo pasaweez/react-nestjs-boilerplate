@@ -59,4 +59,20 @@ describe('BASE_PATH', { timeout: 60_000 }, () => {
         404,
       );
     }));
+
+  it('the API reference is under B/api/docs', () =>
+    shop(async (app) => {
+      const page = await app.inject({ url: '/shop/api/docs' });
+      expect(page.statusCode).toBe(200);
+      expect(page.body).toContain('data-url="/shop/api/docs/openapi.json"');
+      const document = await app.inject({
+        url: '/shop/api/docs/openapi.json',
+      });
+      expect(document.statusCode).toBe(200);
+      expect(document.json()).toEqual(
+        JSON.parse(
+          readFileSync(new URL('../../openapi.json', import.meta.url), 'utf8'),
+        ),
+      );
+    }));
 });
