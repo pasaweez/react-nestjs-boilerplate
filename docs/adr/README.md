@@ -4,6 +4,8 @@ Format: MADR 4 (Context and Problem Statement, Decision Drivers, Considered Opti
 
 Status: `accepted` = picked by the owner on 2026-12-20 or later. `proposed` = waiting for the owner. `superseded by N` = replaced by record N; the body is kept as history.
 
+Records 0001 to 0050 come from the template. A new project keeps them with their numbers, because code and documents cite them, and starts its own at 0051. Records 0001, 0040, 0043 and 0050 are about the template itself.
+
 The records keep their first text. What is true now is in [ARCHITECTURE.md](../ARCHITECTURE.md) and [SPEC.md](../SPEC.md).
 
 Sources: a record may name `DESIGN.md`, `SPEC.md` with a section number, `spikes/`, `results/`, or a report such as `security.md 3.3`. These are files in the archive ([ADR-0043](0043-experiments-and-research-live-outside-the-template.md)): [reports](https://github.com/pasaweez/react-nestjs-boilerplate/tree/d1bdd93b113c8db5e484ad1ee2a850dedfbc58bb/docs/research), [design](https://github.com/pasaweez/react-nestjs-boilerplate/blob/d1bdd93b113c8db5e484ad1ee2a850dedfbc58bb/docs/design/DESIGN.md), [spec](https://github.com/pasaweez/react-nestjs-boilerplate/blob/d1bdd93b113c8db5e484ad1ee2a850dedfbc58bb/docs/spec/SPEC.md), [library comparison](https://github.com/pasaweez/react-nestjs-boilerplate/blob/d1bdd93b113c8db5e484ad1ee2a850dedfbc58bb/docs/WHY.md), [spikes](https://github.com/pasaweez/react-nestjs-boilerplate/tree/d1bdd93b113c8db5e484ad1ee2a850dedfbc58bb/spikes). The timings come from one laptop and a few runs, so read them as a hint.
@@ -56,6 +58,7 @@ Sources: a record may name `DESIGN.md`, `SPEC.md` with a section number, `spikes
 | 0044 | [Lingui for the text of the web app](0044-lingui-for-web-i18n.md) | accepted |
 | 0045 | [One `BASE_PATH` in front of every public path](0045-one-base-path-for-every-public-path.md) | accepted |
 | 0046 | [An nginx gateway is the way in to the compose stack](0046-an-nginx-gateway-is-the-way-in-to-the-compose-stack.md) | accepted |
+| 0050 | [Docusaurus shows the docs folder](0050-docusaurus-shows-the-docs-folder.md) | accepted |
 
 Amended on 2026-12-24 for one api process, see the last lines of each: 0010, 0017, 0032 and 0036.
 
@@ -65,4 +68,4 @@ Amended on 2026-12-26 for the gateway, see the last lines of each: 0037 and 0045
 
 Accepted but not built (2026-12-24): the adapter of 0010, 0032, and the receiver half of 0018.
 
-Count: 43 accepted, 3 superseded (46 records).
+Count: 44 accepted, 3 superseded (47 records).
