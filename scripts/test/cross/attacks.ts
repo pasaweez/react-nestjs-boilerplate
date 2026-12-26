@@ -3,7 +3,8 @@ import { lookup } from 'node:dns/promises';
 import { createServer, type Server } from 'node:net';
 
 // The canary: loopback attack URLs carry its port, so a leak is counted.
-export const CANARY = 57520;
+// Below 32768: Linux and macOS give the ports above it to other sockets at random.
+export const CANARY = 27520;
 
 const online = async (host: string) =>
   lookup(host).then(
