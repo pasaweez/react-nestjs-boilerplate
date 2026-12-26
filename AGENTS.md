@@ -54,5 +54,5 @@ Follow "Where new code goes" in `docs/ARCHITECTURE.md`. Short form:
 
 - MongoDB must run as a replica set; standalone fails with Prisma P2031.
 - `apps/api` uses Prisma 7 and `apps/events` Prisma 6: one Prisma major per package.
-- `pnpm deploy` needs `--legacy`, then a reinstall in the output folder.
+- Do not use `pnpm deploy` for an image: the app does not start (ADR-0049).
 - Oxlint `typescript/consistent-type-imports` is off: Nest DI needs value imports.

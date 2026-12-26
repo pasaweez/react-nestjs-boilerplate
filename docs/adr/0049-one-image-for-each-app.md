@@ -14,7 +14,7 @@ One root `Dockerfile` built two images: `server` for api, events, worker and mcp
 
 * One service can be deployed and rolled back alone
 * An image holds only what its service needs
-* A new app does not touch the images of the others
+* A new app does not end up in the images of the others
 * Few parts to maintain
 
 ## Considered Options
@@ -35,11 +35,11 @@ Chosen option: "One image and one Dockerfile for each app". It replaces the "Ima
 
 ### Consequences
 
-* Good, because a service alone is smaller to pull (2026-12-26, arm64): `api` 196 MB, `events` 180 MB, `mcp` 91 MB. `server` was 277 MB
+* Good, because a service alone is smaller to pull (2026-12-26, arm64): `api` 196 MB, `events` 172 MB, `mcp` 91 MB. `server` was 277 MB
 * Good, because a new app in `apps/` does not end up in an image of another app
 * Bad, because the pinned Node image and the pnpm setup are repeated, and must be updated together
 * Bad, because a new workspace package must be added to the Dockerfile of each app that uses it
-* Bad, because a host that runs the whole stack downloads a little more in total (about 293 MB, 277 MB before), and the build installs packages four times
+* Bad, because a host that runs the whole stack downloads a little more in total (about 284 MB for the three Node images, 277 MB before), and the build installs packages four times
 
 ### Confirmation
 
