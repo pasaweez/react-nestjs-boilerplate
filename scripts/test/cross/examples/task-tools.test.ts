@@ -110,6 +110,16 @@ it('list_tasks answers one page, and the cursor gives the next', async () => {
   });
 });
 
+it('list_tasks tells the agent how to get the next page', async () => {
+  const { tools } = await agent.listTools();
+  const tool = tools.find((t) => t.name === 'list_tasks')!;
+  expect(tool.description).toContain('nextCursor');
+  expect(tool.description).toContain('cursor');
+  expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual(
+    expect.arrayContaining(['limit', 'cursor']),
+  );
+});
+
 it("An agent cannot close another user's task", async () => {
   const { body } = await bob.post('/api/v1/tasks', { title: 'Mine' });
   expect(await call('complete_task', { taskId: body?.id })).toEqual({
