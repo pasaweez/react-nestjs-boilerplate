@@ -2,13 +2,7 @@
 // of a developer's stack. It always reads .env.example, so a local .env cannot change the run.
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import {
-  BASE,
-  GATEWAY,
-  SHOP,
-  SHOP_GATEWAY,
-  WEB as PUBLIC_URL,
-} from './env.ts';
+import { BASE, GATEWAY, SHOP, SHOP_GATEWAY, WEB as PUBLIC_URL } from './env.ts';
 
 export const ROOT = join(import.meta.dirname, '../../..');
 
