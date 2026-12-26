@@ -41,9 +41,10 @@ test('attachments: add, keep after a reload, download and delete', async ({
   );
 
   // Busy while the upload is under way.
-  const held = Promise.withResolvers<void>();
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
   await page.route(`${API_BASE}/v1/tasks/*/attachments`, async (route) => {
-    if (route.request().method() === 'POST') await held.promise;
+    if (route.request().method() === 'POST') await held;
     await route.continue();
   });
   await input.setInputFiles({
@@ -55,7 +56,7 @@ test('attachments: add, keep after a reload, download and delete', async ({
   await expect(
     form.getByRole('button', { name: 'Uploading...' }),
   ).toBeDisabled();
-  held.resolve();
+  release();
   const link = page.getByRole('link', { name: 'report.pdf' });
   await expect(link).toBeVisible();
   await expect(form.getByRole('button', { name: 'Add file' })).toBeEnabled();
