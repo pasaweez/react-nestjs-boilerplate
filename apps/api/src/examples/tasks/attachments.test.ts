@@ -13,6 +13,7 @@ import { Logger } from '@nestjs/common';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { LiveGateway } from '../../live/live.gateway.ts';
 import { Client, signUp, startTestApp, WEB } from '../../testing.ts';
+import { AttachmentFiles } from './attachments.files.ts';
 import { pdf, png } from './attachments.fixtures.ts';
 
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/;
@@ -464,6 +465,31 @@ describe('Attachments', () => {
     expect(existsSync(join(dir, three))).toBe(false);
     for (const id of [one, two]) rmSync(join(dir, id), { recursive: true });
     log.mockRestore();
+  });
+
+  it('a refused file that cannot be removed is logged, and the answer stays', async () => {
+    const { user, path } = await setup('stuck@example.test');
+    const before = files();
+    const log = vi
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => {});
+    const remove = vi
+      .spyOn(AttachmentFiles.prototype, 'remove')
+      .mockRejectedValue(new Error('EIO'));
+    const stays = () =>
+      log.mock.calls.filter(([text]) => /^File .* stays$/.test(String(text)));
+
+    const gif = await upload(user, path, ['file', Buffer.from('GIF89a')]);
+    expect(gif.status).toBe(415);
+    expect(stays()).toHaveLength(1);
+    const big = await upload(user, path, ['file', pdf(5_242_881)]);
+    expect(big.status).toBe(413);
+    expect(stays()).toHaveLength(2);
+
+    remove.mockRestore();
+    log.mockRestore();
+    for (const name of files())
+      if (!before.includes(name)) rmSync(join(dir, name));
   });
 
   it('a task deleted during its upload is a 404, and nothing stays', async () => {

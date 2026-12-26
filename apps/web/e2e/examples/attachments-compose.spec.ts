@@ -31,7 +31,7 @@ const upload = (request: APIRequestContext, url: string, size: number) =>
     },
   });
 
-test('attachments through the gateway, and after a restart of api', async ({
+test('attachments through the gateway, and in a new container of api', async ({
   request,
   playwright,
 }) => {
@@ -40,8 +40,9 @@ test('attachments through the gateway, and after a restart of api', async ({
   expect(stored.status()).toBe(201);
   const { id } = (await stored.json()) as { id: string };
 
-  compose(['restart', 'api']);
-  compose(['up', '--detach', '--no-deps', '--no-build', '--wait', 'api']);
+  // A new container keeps only what is on the volume.
+  const up = ['up', '--detach', '--no-deps', '--no-build', '--wait'];
+  compose([...up, '--force-recreate', 'api']);
   const file = `${API_BASE}/v1/attachments/${id}/file`;
   await expect
     .poll(async () => (await request.get(file)).status(), { timeout: 30_000 })

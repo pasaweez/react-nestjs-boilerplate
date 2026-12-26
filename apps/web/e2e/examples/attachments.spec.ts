@@ -135,3 +135,53 @@ test('attachments: an open list shows a file added elsewhere', async ({
   await form.getByRole('button', { name: 'Add file' }).click();
   await expect(other.getByRole('link', { name: 'live.pdf' })).toBeVisible();
 });
+
+test('attachments: after a delete the old error is gone, and the focus stays in the part', async ({
+  page,
+}) => {
+  const { summary, form, input } = await start(page, 'deleted@example.test');
+  await summary.click();
+  const send = async (name: string, buffer: Buffer) => {
+    await input.setInputFiles({ name, mimeType: 'application/pdf', buffer });
+    await form.getByRole('button', { name: 'Add file' }).click();
+  };
+  await send('kept.pdf', pdf());
+  await expect(page.getByText('kept.pdf added.')).toBeVisible();
+  await send('a.png', Buffer.from('GIF89a'));
+  const alert = page.locator('details').getByRole('alert').last();
+  await expect(alert).toHaveText('Only PNG, JPEG and PDF files are allowed.');
+
+  await page.getByRole('button', { name: 'Delete kept.pdf' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Delete' })
+    .click();
+  await expect(page.getByText('kept.pdf deleted.')).toBeVisible();
+  await expect(alert).toHaveText('');
+  await expect(page.locator('summary').first()).toBeFocused();
+});
+
+test('attachments: a refusal shows also when the row moved during the upload', async ({
+  page,
+}) => {
+  const { summary, form, input } = await start(page, 'moved@example.test');
+  await summary.click();
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route(`${API_BASE}/v1/tasks/*/attachments`, async (route) => {
+    if (route.request().method() === 'POST') await held;
+    await route.continue();
+  });
+  await input.setInputFiles({
+    name: 'a.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('GIF89a'),
+  });
+  await form.getByRole('button', { name: 'Add file' }).click();
+  await page.getByLabel('Status of Pay rent').selectOption({ label: 'Done' });
+  await expect(page.getByText('Pay rent moved to Done.')).toBeVisible();
+  release();
+  await expect(
+    page.getByText('Pay rent: Only PNG, JPEG and PDF files are allowed.'),
+  ).toBeVisible();
+});
