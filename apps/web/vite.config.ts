@@ -19,8 +19,29 @@ function check(
   throw new Error(`${name}: ${result.error.issues[0].message}`);
 }
 
-export default defineConfig(({ command, mode }) => {
-  const env = loadEnv(mode, envDir, ['VITE_', 'BASE_PATH']);
+/** api and mcp on this machine, under the paths of a deployment. Targets are never public URLs. */
+function proxy(env: Record<string, string>, basePath: string) {
+  const api = `http://127.0.0.1:${env.PORT || 3000}`;
+  const mcpPort = env.MCP_PORT || 3001;
+  const mcp = {
+    target: `http://127.0.0.1:${mcpPort}`,
+    // mcp answers 403 to any other Host.
+    headers: {
+      host: new URL(env.MCP_URL || `http://localhost:${mcpPort}`).host,
+    },
+  };
+  // A key matches the start of a path.
+  return {
+    [`${basePath}/api/`]: api,
+    [`/.well-known/oauth-authorization-server${basePath}/api/auth`]: api,
+    [`${basePath}/socket.io/`]: { target: api, ws: true },
+    [`${basePath}/mcp`]: mcp,
+    [`/.well-known/oauth-protected-resource${basePath}/mcp`]: mcp,
+  };
+}
+
+export default defineConfig(({ command, mode, isPreview }) => {
+  const env = loadEnv(mode, envDir, ['VITE_', 'BASE_PATH', 'PORT', 'MCP_']);
   const basePath = check(
     'BASE_PATH',
     basePathSchema,
@@ -50,7 +71,13 @@ export default defineConfig(({ command, mode }) => {
       tailwindcss(),
     ],
     // localhost, not an IP: a passkey rpID must be a host name.
-    server: { port: 5173, strictPort: true },
+    server: {
+      port: 5173,
+      strictPort: true,
+      // Not in a build or a preview: MCP_URL may not be set there.
+      proxy:
+        command === 'serve' && !isPreview ? proxy(env, basePath) : undefined,
+    },
     preview: { port: 5173, strictPort: true },
   };
 });
