@@ -119,3 +119,21 @@ test('a cursor that the api refuses shows the way back', async ({ page }) => {
   await expect(done.rows).toHaveCount(1);
   await expect(refused).toHaveCount(0);
 });
+
+test('a page that became empty shows the way back', async ({ page }) => {
+  await signUp(page, 'emptied@example.test');
+  await addTasks(page, numbered(1, 21));
+  await page.goto('examples/tasks');
+  const { open } = lists(page);
+  await open.next.click();
+  await expect(open.rows).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Delete Task 01' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+
+  await expect(page.getByText('No tasks on this page.')).toBeVisible();
+  await expect(page.getByText('No tasks yet.')).toHaveCount(0);
+  await expect(page.getByText('No open tasks.')).toHaveCount(0);
+  await open.newest.click();
+  await expect(open.rows).toHaveCount(20);
+});
