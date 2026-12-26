@@ -29,7 +29,15 @@ it('keeps next inside the app under BASE_PATH', () => {
   expect(safeNext('/settings/api-keys', app)).toBe(
     'http://web.test/shop/app/settings/api-keys',
   );
-  for (const bad of ['/../../other', '/%2e%2e/%2e%2e/other', '//evil.test'])
+  for (const bad of [
+    '/../../other',
+    '/%2e%2e/%2e%2e/other',
+    '//evil.test',
+    // nginx reads these as `/`.
+    '/..%2f..%2fother',
+    '/x/..%2F..%2F..%2Fother',
+    '/..%5c..%5cother',
+  ])
     expect(safeNext(bad, app), bad).toBeUndefined();
 });
 

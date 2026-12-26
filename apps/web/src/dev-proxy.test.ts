@@ -23,7 +23,8 @@ async function freePort() {
 }
 
 async function dev(basePath: string) {
-  vi.stubEnv('VITE_BASE_PATH', basePath);
+  // As in `.env`. Compose sets VITE_BASE_PATH.
+  vi.stubEnv('BASE_PATH', basePath);
   const port = await freePort();
   const server = await createServer({
     root: `${import.meta.dirname}/..`,
