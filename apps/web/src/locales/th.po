@@ -460,6 +460,10 @@ msgstr "ปิด"
 msgid "On"
 msgstr "เปิด"
 
+#: src/examples/tasks/attachments.tsx
+msgid "Only PNG, JPEG and PDF files are allowed."
+msgstr "ไม่รองรับไฟล์ชนิดนี้ ใช้ไฟล์ PNG, JPEG หรือ PDF"
+
 #: src/examples/tasks/tasks.tsx
 msgid "Open tasks"
 msgstr "งานที่ยังไม่เสร็จ"
@@ -661,6 +665,10 @@ msgstr "รับเฉพาะการส่งทดสอบ"
 msgid "Test delivery queued."
 msgstr "เพิ่มการส่งทดสอบเข้าคิวแล้ว"
 
+#: src/examples/tasks/attachments.tsx
+msgid "The file is larger than 5 MB."
+msgstr "ไฟล์นี้ใหญ่เกินไป ขนาดสูงสุดคือ 5 MB"
+
 #: src/features/auth/result.ts
 msgid "The name length is either too large or too small."
 msgstr "ชื่อยาวหรือสั้นเกินไป"
@@ -701,6 +709,7 @@ msgstr "พาสคีย์นี้ลงทะเบียนไว้แล
 msgid "This sign-in link is not valid or has expired. Start again from your app."
 msgstr "ลิงก์เข้าสู่ระบบนี้ไม่ถูกต้องหรือหมดอายุ เริ่มใหม่จากแอปของคุณ"
 
+#: src/examples/tasks/attachments.tsx
 #: src/examples/tasks/tasks.tsx
 msgid "This task no longer exists. It was deleted elsewhere."
 msgstr "ไม่มีงานนี้แล้ว งานถูกลบจากที่อื่น"
@@ -782,6 +791,10 @@ msgstr "Webhook"
 #: src/features/consent/consent.tsx
 msgid "You can revoke access in Settings > Security."
 msgstr "คุณเพิกถอนสิทธิ์ได้ที่หน้าความปลอดภัย"
+
+#: src/examples/tasks/attachments.tsx
+msgid "You have 20 files. Delete one first."
+msgstr "คุณมีไฟล์ครบจำนวนสูงสุดแล้ว ลบออกหนึ่งไฟล์ก่อน"
 
 #: src/features/security/passkeys.tsx
 msgid "You have no passkeys."

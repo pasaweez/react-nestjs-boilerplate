@@ -1,4 +1,4 @@
-import { attachmentTypeSchema } from '@repo/schemas';
+import { attachmentTypeSchema, MAX_ATTACHMENT_BYTES } from '@repo/schemas';
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../../api/mutator.ts';
 import {
@@ -12,7 +12,17 @@ import { Input } from '@/components/ui/input';
 import { ConfirmButton } from '../../components/confirm-button.tsx';
 import { QueryState } from '../../components/query-state.tsx';
 import { API_URL, BASE_PATH } from '../../config.ts';
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
+
+// By status, not by the text of api: a 413 can come from the gateway, with an HTML body.
+const ERRORS: Partial<Record<number, MessageDescriptor>> = {
+  404: msg`This task no longer exists. It was deleted elsewhere.`,
+  409: msg`You have 20 files. Delete one first.`,
+  413: msg`The file is larger than 5 MB.`,
+  415: msg`Only PNG, JPEG and PDF files are allowed.`,
+};
 
 /** The files of one task. Closed at first, and the list loads when it opens. */
 export function Attachments({
@@ -27,15 +37,24 @@ export function Attachments({
   const list = useListAttachments(taskId, { query: { enabled: open } });
   const upload = useCreateAttachment();
   const remove = useDeleteAttachment();
+  const [error, setError] = useState('');
 
   async function add(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (upload.isPending) return;
     const form = event.currentTarget;
     const file = new FormData(form).get('file') as File;
-    await upload.mutateAsync({ id: taskId, data: { file } });
-    form.reset();
-    await list.refetch();
+    setError('');
+    // A large file on a slow line can lose the 413 of the gateway.
+    if (file.size > MAX_ATTACHMENT_BYTES) return setError(t(ERRORS[413]!));
+    try {
+      await upload.mutateAsync({ id: taskId, data: { file } });
+      form.reset();
+      await list.refetch();
+    } catch (failure) {
+      const known = failure instanceof ApiError && ERRORS[failure.status];
+      setError(known ? t(known) : (failure as Error).message);
+    }
   }
 
   return (
@@ -105,6 +124,9 @@ export function Attachments({
             )}
           </Button>
         </form>
+        <p role="alert" className="text-destructive empty:sr-only">
+          {error}
+        </p>
       </div>
     </details>
   );

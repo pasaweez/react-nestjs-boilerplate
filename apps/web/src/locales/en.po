@@ -460,6 +460,10 @@ msgstr "Off"
 msgid "On"
 msgstr "On"
 
+#: src/examples/tasks/attachments.tsx
+msgid "Only PNG, JPEG and PDF files are allowed."
+msgstr "Only PNG, JPEG and PDF files are allowed."
+
 #: src/examples/tasks/tasks.tsx
 msgid "Open tasks"
 msgstr "Open tasks"
@@ -661,6 +665,10 @@ msgstr "Test deliveries only"
 msgid "Test delivery queued."
 msgstr "Test delivery queued."
 
+#: src/examples/tasks/attachments.tsx
+msgid "The file is larger than 5 MB."
+msgstr "The file is larger than 5 MB."
+
 #: src/features/auth/result.ts
 msgid "The name length is either too large or too small."
 msgstr "The name length is either too large or too small."
@@ -701,6 +709,7 @@ msgstr "This passkey is already registered."
 msgid "This sign-in link is not valid or has expired. Start again from your app."
 msgstr "This sign-in link is not valid or has expired. Start again from your app."
 
+#: src/examples/tasks/attachments.tsx
 #: src/examples/tasks/tasks.tsx
 msgid "This task no longer exists. It was deleted elsewhere."
 msgstr "This task no longer exists. It was deleted elsewhere."
@@ -782,6 +791,10 @@ msgstr "Webhooks"
 #: src/features/consent/consent.tsx
 msgid "You can revoke access in Settings > Security."
 msgstr "You can revoke access in Settings > Security."
+
+#: src/examples/tasks/attachments.tsx
+msgid "You have 20 files. Delete one first."
+msgstr "You have 20 files. Delete one first."
 
 #: src/features/security/passkeys.tsx
 msgid "You have no passkeys."
