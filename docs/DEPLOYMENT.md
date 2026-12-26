@@ -120,9 +120,10 @@ Start each app with its own `dev` script, such as `pnpm --filter @repo/web dev`.
 2. Without compose, remove the path from `MCP_URL`, `API_URL`, `WEB_URL`, `VITE_API_URL`, `EVENTS_URL` and `API_INTERNAL_URL`. A path in one stops the service or the web build, with the name of the setting.
 3. Ports 5173, 3000 and 3001 are closed. Point your proxy and your clients at the gateway port, 8080 by default.
 4. Build and start: `docker compose up --wait --build`.
-5. Move callers of `/v1` and `/docs` to `/api/v1` and `/api/docs`. `/api/auth` and `/socket.io` stay while `BASE_PATH` is empty. mcp is now always at `/mcp`.
-6. Pages are now under `/app`. Old links such as `/settings/security` are 404. Only `/` redirects.
-7. When your public origin or `BASE_PATH` changes:
+5. The `server` image is replaced by three: `-api`, `-events` (also for the worker) and `-mcp`. Compose uses them already. Without compose, change the image names. The working folders and commands are the same.
+6. Move callers of `/v1` and `/docs` to `/api/v1` and `/api/docs`. `/api/auth` and `/socket.io` stay while `BASE_PATH` is empty. mcp is now always at `/mcp`.
+7. Pages are now under `/app`. Old links such as `/settings/security` are 404. Only `/` redirects.
+8. When your public origin or `BASE_PATH` changes:
    - Register the new OIDC callback, `<PUBLIC_URL>B/api/auth/callback/oidc`, at the provider. Without compose, use `API_URL`.
    - Users sign in again when the host name or `BASE_PATH` changes.
    - The passkey origin follows `PUBLIC_URL`. When the host name changes, users register their passkeys again.
