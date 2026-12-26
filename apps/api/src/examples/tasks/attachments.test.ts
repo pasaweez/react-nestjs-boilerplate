@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { signUp, startTestApp, type Client } from '../../testing.ts';
@@ -171,5 +171,13 @@ describe('Attachments', () => {
     expect(response.headers['content-disposition']).toBe(
       "attachment; filename*=UTF-8''%E0%B9%83%E0%B8%9A%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B9%87%E0%B8%88%20%221%22.pdf",
     );
+  });
+
+  it('a row with no file is a 404', async () => {
+    const { user, path } = await setup('lost@example.test');
+    const { body } = await upload(user, path, ['file', pdf()]);
+    const id = body!.id as string;
+    rmSync(join(dir, id));
+    expect((await user.get(`/api/v1/attachments/${id}/file`)).status).toBe(404);
   });
 });
