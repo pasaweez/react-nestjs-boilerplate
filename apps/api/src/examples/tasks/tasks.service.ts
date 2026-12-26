@@ -65,11 +65,13 @@ export class TasksService {
   ): Promise<Page<Task>> {
     const rows = await this.tasks.list(ownerId, {
       after: cursor ? decodeCursor(cursor) : null,
-      take: limit,
+      take: limit + 1,
     });
+    // One row more than the page tells if there is a next one.
+    const items = rows.slice(0, limit);
     return {
-      items: rows.map(view),
-      nextCursor: rows.length === limit ? encodeCursor(rows[limit - 1]) : null,
+      items: items.map(view),
+      nextCursor: rows.length > limit ? encodeCursor(items[limit - 1]) : null,
     };
   }
 
