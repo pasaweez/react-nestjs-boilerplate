@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { LiveGateway } from '../../live/live.gateway.ts';
 import { signUp, startTestApp, type Client } from '../../testing.ts';
 import { pdf, png } from './attachments.fixtures.ts';
 
@@ -179,5 +180,23 @@ describe('Attachments', () => {
     const id = body!.id as string;
     rmSync(join(dir, id));
     expect((await user.get(`/api/v1/attachments/${id}/file`)).status).toBe(404);
+  });
+
+  it('delete removes the row and the file, and signals the owner', async () => {
+    const { user, task, path } = await setup('delete@example.test');
+    const owner = (await user.get('/api/v1/me')).body!.id;
+    const before = await stored();
+    const send = vi.spyOn(test.app.get(LiveGateway), 'send');
+    const signal = [owner, 'task.changed', { taskId: task }];
+
+    const id = (await upload(user, path, ['file', pdf()])).body!.id as string;
+    expect(send.mock.calls).toEqual([signal]);
+    const url = `/api/v1/attachments/${id}`;
+    expect((await user.send('DELETE', url)).status).toBe(204);
+    expect(send.mock.calls).toEqual([signal, signal]);
+    expect(await stored()).toEqual(before);
+    expect((await user.send('DELETE', url)).status).toBe(404);
+    expect((await user.get(`${url}/file`)).status).toBe(404);
+    send.mockRestore();
   });
 });
