@@ -92,6 +92,9 @@ The gateway must know the address that your proxy connects from. For a proxy on 
 ### Limits of the gateway
 
 - It refuses a request body over 1 MB with 413. When you raise the limit of `api`, raise it in `gateway/default.conf.template` and in your proxy too.
+- It refuses a URL over 8 KB with 414, and a header line over 8 KB, such as a big cookie, with 400.
+- It reads the template only at start. After a change, run `docker compose up --wait --force-recreate gateway`.
+- Its log has no line for a 502, because that line would hold the full URL. Look at `docker compose ps` and the log of the service.
 - `api` trusts `X-Forwarded-For` from the private address ranges only. When your Docker networks use other addresses, all clients share one count. Change `TRUST_PROXY` in `compose.yaml`.
 
 ## A second copy on one machine

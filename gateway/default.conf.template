@@ -16,8 +16,9 @@ upstream mcp {
 
 server {
   listen 8080;
-  # A URL can hold a sign-in code. api writes its own request log.
+  # A URL can hold a sign-in code, and the error log writes the URL of each 502.
   access_log off;
+  error_log /dev/stderr crit;
   absolute_redirect off;
 
   # The last address that the trusted proxy wrote. From anyone else the header is ignored.
@@ -27,6 +28,11 @@ server {
 
   # No path after the name in proxy_pass: the path goes on as it came.
   proxy_http_version 1.1;
+  # A service that is gone gives an error soon, not after 60 s.
+  proxy_connect_timeout 5s;
+  # A sign-in redirect holds the whole query again, which can pass the default of 4 KB.
+  proxy_buffer_size 16k;
+  proxy_buffers 8 16k;
   proxy_set_header Host $http_host;
   proxy_set_header X-Forwarded-For $remote_addr;
   proxy_set_header Connection "";

@@ -33,18 +33,19 @@ Chosen option: "An nginx gateway in compose". The service `gateway` uses the sam
 * It replaces `X-Forwarded-For` with one address. With `GATEWAY_TRUSTED_PROXY` set, it takes the last address that this proxy wrote. `api` trusts the private address ranges.
 * Compose has one public origin, `PUBLIC_URL`. The web app calls the origin of the page.
 * It asks Docker DNS again every 5 s, so it finds a service that was created again.
-* It writes no access log: a URL can hold a sign-in code.
+* It writes no access log, and only critical errors: a URL can hold a sign-in code.
 
 ### Consequences
 
 * Good, because the browser tests on compose go through a proxy
 * Good, because one port is all that a host proxy needs
 * Bad, because it is one more container
-* Bad, because a response with big headers, such as cookies with a long redirect, can pass the nginx buffer and give 502
+* Bad, because a response with big headers, such as cookies with a long redirect, gives 502 when it passes 16 KB
 * Bad, because a request body over 1 MB gets 413. An app that raises the limit of `api` must raise it here too. No test
 * Bad, because a quiet connection is cut after 60 s, so a long, silent MCP call would be cut. Not checked
 * Bad, because for up to 5 s after a service is created again, the gateway can send to its old address
 * Bad, because a Docker network outside the private ranges makes `api` ignore the header, and all clients share one rate limit count. No test
+* Bad, because a 502 leaves no line in the gateway log
 * Bad, because the trusted address can change after `docker compose down`, and nothing warns
 
 ### Confirmation
