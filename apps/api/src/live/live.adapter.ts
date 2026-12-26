@@ -11,6 +11,9 @@ export class LiveAdapter extends IoAdapter {
   }
 
   override createIOServer(port: number, options?: ServerOptions) {
-    return super.createIOServer(port, { ...options, path: this.path });
+    return super.createIOServer(port, {
+      ...options,
+      path: this.path,
+    } as ServerOptions);
   }
 }
