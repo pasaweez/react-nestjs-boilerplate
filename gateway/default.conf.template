@@ -45,6 +45,8 @@ server {
   }
   location ~ ^${BASE_PATH}/api/ {
     proxy_pass http://api;
+    # Over the 5 MB of an attachment (example), so api answers for a file a little over it.
+    client_max_body_size 6m;
   }
   location ~ ^${BASE_PATH}/socket\.io/ {
     proxy_pass http://api;
