@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MultipartModule } from '@nestjs/platform-fastify/multipart';
+import { MAX_ATTACHMENT_BYTES } from '@repo/schemas';
 import { DB, type Db } from '../../db/db.ts';
 import { attachmentsDir } from './attachments.config.ts';
 import {
@@ -22,6 +23,7 @@ import { TasksService } from './tasks.service.ts';
     MultipartModule.registerAsync({
       useFactory: () => ({
         storage: new AttachmentFiles(attachmentsDir()),
+        limits: { fileSize: MAX_ATTACHMENT_BYTES },
       }),
     }),
   ],
