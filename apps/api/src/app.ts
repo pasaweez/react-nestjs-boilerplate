@@ -26,6 +26,7 @@ import { HealthController } from './health/health.controller.ts';
 import { ApiKeysInternalController } from './internal/api-keys.controller.ts';
 import { INTERNAL_TOKEN } from './internal/internal-token.guard.ts';
 import { Jobs } from './jobs/jobs.ts';
+import { LiveAdapter } from './live/live.adapter.ts';
 import { LiveGateway, WEB_URL } from './live/live.gateway.ts';
 import { OutboxPrismaRepository } from './outbox/outbox.prisma-repository.ts';
 import { OUTBOX_REPOSITORY } from './outbox/outbox.repository.ts';
@@ -122,6 +123,9 @@ export async function createApp(
   app.setGlobalPrefix(`${config.BASE_PATH}/api`, {
     exclude: ['health', 'internal/{*path}', '.well-known/{*path}'],
   });
+  app.useWebSocketAdapter(
+    new LiveAdapter(app, `${config.BASE_PATH}/socket.io`),
+  );
   // The web app is another origin and sends the session cookie. No other origin may.
   app.enableCors({
     origin: config.WEB_URL,
