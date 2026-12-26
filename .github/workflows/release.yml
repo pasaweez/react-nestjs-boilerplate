@@ -1,5 +1,5 @@
-# A tag `vX.Y.Z` or `vX.Y.Z-rc.N` pushes the images, then opens a draft release for a person to
-# finish and publish. Names, tags and steps: docs/RELEASING.md.
+# A tag `vX.Y.Z` or `vX.Y.Z-rc.N` on a commit of `main` runs CI, pushes the images, then opens a
+# draft release for a person to finish and publish. Names, tags and steps: docs/RELEASING.md.
 name: release
 
 on:
@@ -9,7 +9,28 @@ on:
 permissions: {}
 
 jobs:
+  on-main:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # A tag on another branch would publish code that never reached `main`.
+      - run: |
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" -q .status)
+          case "$status" in identical | behind) ;; *) echo "::error::the tag is not on main ($status)"; exit 1 ;; esac
+
+  # Again on the tagged commit: a tag can come before CI on `main` is done.
+  ci:
+    needs: on-main
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
   images:
+    needs: ci
     strategy:
       matrix:
         image: [server, web]
