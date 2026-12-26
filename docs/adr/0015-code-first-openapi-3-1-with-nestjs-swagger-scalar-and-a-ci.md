@@ -51,3 +51,5 @@ CI regenerates `openapi.json` and runs `git diff --exit-code`.
 ## More Information
 
 decisions.md, API docs and client. Evidence paths are relative to `docs/research/`.
+
+2026-12-26, corrected against the code: The drift check is `pnpm spec:check`, which runs `node dist/spec.js --check` in `apps/api`. It does not use `git diff --exit-code`, and it also checks `asyncapi.yaml`. CI and `pnpm check` run it.

@@ -51,3 +51,5 @@ CI runs `oxlint` and `prettier --check`.
 ## More Information
 
 decisions.md. Evidence paths are relative to `docs/research/`.
+
+2026-12-26, corrected against the code: `.oxlintrc.json` now has 35 rules on, not 32. The 2.5 s and 4.5 s are not lint times for this choice: they cover lint, format and `tsc` together, for Oxlint with Oxfmt against ESLint with Prettier. Lint alone took 0.70 s with Oxlint and 3.19 s with ESLint (oxlint-turbo.md).

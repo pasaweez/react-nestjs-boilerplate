@@ -48,3 +48,5 @@ web build imports `@repo/schemas`; a lint rule forbids `@nestjs/*` imports in th
 DESIGN.md section 7. Evidence paths are relative to `docs/research/`.
 
 2026-12-20: package scope renamed to `@repo/*` (owner pick, impact file C4).
+
+2026-12-26, corrected against the code: The web app imports only types and constants from `@repo/schemas`, and its forms do not run the schemas. The 27/27 and the 98.7 KB come from the spike, not from this app. No lint rule forbids `@nestjs/*` imports in the package. `AGENTS.md` has the rule, and today the package has no such import.
