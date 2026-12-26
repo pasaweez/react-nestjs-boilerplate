@@ -167,3 +167,29 @@ test('the focus follows a row that leaves its page', async ({ page }) => {
   await expect(done.rows).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Tasks' })).toBeFocused();
 });
+
+test('a row in edit mode stays when it moves to the next page', async ({
+  page,
+}) => {
+  await signUp(page, 'editing@example.test');
+  await addTasks(page, numbered(1, 20));
+  await page.goto('examples/tasks');
+  const { open } = lists(page);
+  await page.getByRole('button', { name: 'Edit Task 01' }).click();
+  const title = page
+    .getByRole('form', { name: 'Edit Task 01' })
+    .getByLabel('Title');
+  await title.fill('Typed, not saved');
+
+  // Added elsewhere: the page hears of it over the live connection.
+  await addTasks(page, ['Added elsewhere']);
+  await expect(open.rows.first()).toContainText('Added elsewhere');
+  await expect(open.next).toBeVisible();
+  await expect(open.rows).toHaveCount(21);
+  await expect(title).toHaveValue('Typed, not saved');
+
+  await title.press('Escape');
+  await expect(open.rows).toHaveCount(20);
+  await expect(open.rows).not.toContainText(['Task 01']);
+  await expect(page.getByRole('heading', { name: 'Tasks' })).toBeFocused();
+});
