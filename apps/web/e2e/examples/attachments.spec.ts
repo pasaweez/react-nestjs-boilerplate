@@ -1,0 +1,82 @@
+// Example E8: the files of a task.
+import { readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { pdf } from '../../../api/src/examples/tasks/attachments.fixtures.ts';
+import { API_BASE } from '../env.ts';
+import { noSeriousAxeIssue, signUp } from '../helpers.ts';
+
+test.beforeEach(({ page }) =>
+  page.route(`${API_BASE}/v1/public/holidays?*`, (route) => route.abort()),
+);
+
+/** A new user on the tasks page, with one task. */
+async function start(page: Page, email: string) {
+  await signUp(page, email);
+  await page.getByRole('link', { name: 'Tasks' }).click();
+  const add = page.getByRole('form', { name: 'Add a task' });
+  await add.getByLabel('Title').fill('Pay rent');
+  await add.getByRole('button', { name: 'Add' }).click();
+  const summary = page.getByText('Attachments', { exact: true });
+  await expect(summary).toBeVisible();
+  const form = page.getByRole('form', { name: 'Add a file to Pay rent' });
+  return { summary, form, input: form.locator('input[type=file]') };
+}
+
+test('attachments: add, keep after a reload, download and delete', async ({
+  page,
+}) => {
+  const listed: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/attachments')) listed.push(request.url());
+  });
+  const { summary, form, input } = await start(page, 'files@example.test');
+  await expect(form).toBeHidden();
+  expect(listed).toEqual([]);
+
+  await summary.click();
+  await expect(page.getByText('No files yet.')).toBeVisible();
+  await expect(input).toHaveAttribute(
+    'accept',
+    'image/png,image/jpeg,application/pdf',
+  );
+
+  // Busy while the upload is under way.
+  const held = Promise.withResolvers<void>();
+  await page.route(`${API_BASE}/v1/tasks/*/attachments`, async (route) => {
+    if (route.request().method() === 'POST') await held.promise;
+    await route.continue();
+  });
+  await input.setInputFiles({
+    name: 'report.pdf',
+    mimeType: 'application/pdf',
+    buffer: pdf(),
+  });
+  await form.getByRole('button', { name: 'Add file' }).click();
+  await expect(
+    form.getByRole('button', { name: 'Uploading...' }),
+  ).toBeDisabled();
+  held.resolve();
+  const link = page.getByRole('link', { name: 'report.pdf' });
+  await expect(link).toBeVisible();
+  await expect(form.getByRole('button', { name: 'Add file' })).toBeEnabled();
+
+  await page.reload();
+  await summary.click();
+  await expect(link).toBeVisible();
+  await noSeriousAxeIssue(page);
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    link.click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('report.pdf');
+  expect(readFileSync(await download.path())).toEqual(pdf());
+
+  await page.getByRole('button', { name: 'Delete report.pdf' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Delete report.pdf?');
+  await expect(link).toBeVisible();
+  await dialog.getByRole('button', { name: 'Delete' }).click();
+  await expect(link).toHaveCount(0);
+  await expect(page.getByText('No files yet.')).toBeVisible();
+});
