@@ -1,10 +1,11 @@
 import {
+  ConflictException,
   Inject,
   Injectable,
   NotFoundException,
   type OnModuleInit,
 } from '@nestjs/common';
-import type { Attachment } from '@repo/schemas';
+import { MAX_ATTACHMENTS_PER_USER, type Attachment } from '@repo/schemas';
 import { LiveGateway } from '../../live/live.gateway.ts';
 import { AttachmentFiles, type StoredFile } from './attachments.files.ts';
 import {
@@ -22,6 +23,9 @@ const view = (row: AttachmentRow): Attachment => ({
   size: row.size,
   createdAt: row.createdAt.toISOString(),
 });
+
+const full = () =>
+  new ConflictException(`At most ${MAX_ATTACHMENTS_PER_USER} files`);
 
 /** For display: no control characters, at most 255 characters, never empty. */
 export const displayName = (name: string) =>
@@ -77,15 +81,15 @@ export class AttachmentsService implements OnModuleInit {
     { id, type, size, originalname }: StoredFile & { originalname: string },
   ) {
     const name = displayName(originalname);
-    const row = await this.attachments.create({
-      id,
-      taskId,
-      ownerId,
-      name,
-      type,
-      size,
-    });
+    const row = await this.attachments.create(
+      { id, taskId, ownerId, name, type, size },
+      MAX_ATTACHMENTS_PER_USER,
+    );
     if (row === 'no-task') throw new NotFoundException();
+    if (row === 'full') {
+      await this.files.remove(id);
+      throw full();
+    }
     this.changed(ownerId, taskId);
     return view(row);
   }

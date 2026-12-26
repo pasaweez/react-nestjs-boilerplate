@@ -22,9 +22,13 @@ export interface AttachmentsRepository {
   /** The deleted row, or null when the owner has no such attachment. */
   delete(ownerId: string, id: string): Promise<AttachmentRow | null>;
   /**
-   * Checks the task and inserts in one transaction: the task can go away while its file uploads.
+   * Checks the task, counts and inserts in one transaction: the task can go away while its file
+   * uploads, and parallel uploads must not pass `max`.
    */
-  create(data: NewAttachment): Promise<AttachmentRow | 'no-task'>;
+  create(
+    data: NewAttachment,
+    max: number,
+  ): Promise<AttachmentRow | 'no-task' | 'full'>;
 }
 
 export const ATTACHMENTS_REPOSITORY = Symbol('ATTACHMENTS_REPOSITORY');

@@ -34,12 +34,14 @@ export class AttachmentsPrismaRepository implements AttachmentsRepository {
     return attachment && row(attachment);
   }
 
-  create(data: NewAttachment) {
+  create(data: NewAttachment, max: number) {
     const { ownerId, taskId } = data;
     // The transaction holds the write lock, as in TasksPrismaRepository.create.
     return this.db.transaction(async (tx) => {
       if (!(await tx.task.count({ where: { id: taskId, ownerId } })))
         return 'no-task';
+      if ((await tx.attachment.count({ where: { ownerId } })) >= max)
+        return 'full';
       return row(await tx.attachment.create({ data }));
     });
   }
