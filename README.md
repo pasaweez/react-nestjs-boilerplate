@@ -200,7 +200,7 @@ The Markdown files in `docs/` stay.
 
 1. `git rm -r apps/docs`, then delete what is left of the folder: `rm -rf apps/docs`.
 2. Remove `docs:dev` and `docs:build` from `package.json`, `core-js` from `pnpm-workspace.yaml`, the `pnpm docs:build` step and its comment from `.github/workflows/ci.yml`, `.docusaurus` from `.gitignore` (with its comment) and `.dockerignore`, and `!apps/docs/` from `.prettierignore`.
-3. Remove the lines about the site: in `README.md` the `docs/` line of the tree, the two `docs:` commands, the `title` in "Make it yours", step 8 of "Remove the examples" from "Then run" on, and this section. In `AGENTS.md` the "Docs site" line. In `docs/README.md` the words about the site and `pnpm docs:build`. In `docs/ARCHITECTURE.md` the `docs/` line of the folder tree.
+3. Remove the lines about the site: in `README.md` the `docs/` line of the tree, the two `docs:` commands, the `title` in "Make it yours", step 8 of "Remove the examples" from "Then run" on, and this section. In `AGENTS.md` the "Docs site" line. In `docs/README.md` the sentences about the site, its search and `pnpm docs:build`. In `docs/ARCHITECTURE.md` the `docs/` line of the folder tree.
 4. Run `pnpm install`, then `pnpm check`.
 
 ## Examples
