@@ -82,3 +82,5 @@ Chosen option: "One `BASE_PATH` setting". With `B` as its value:
 ## More Information
 
 [Umami](https://github.com/umami-software/umami/blob/master/next.config.ts) uses the name `BASE_PATH`, and Next.js calls it [`basePath`](https://nextjs.org/docs/app/api-reference/config/next-config-js/basePath). [Langfuse](https://github.com/langfuse/langfuse-docs/blob/main/content/self-hosting/configuration/custom-base-path.mdx) also needs a new build.
+
+2026-12-26, amended ([ADR-0046](0046-an-nginx-gateway-is-the-way-in-to-the-compose-stack.md)): two products on one origin are now tested, behind one front proxy, in `apps/web/e2e/examples/base-path.spec.ts`.

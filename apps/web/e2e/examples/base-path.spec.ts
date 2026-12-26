@@ -1,6 +1,6 @@
 // The stack under `BASE_PATH=/demo`: `pnpm test:e2e:base-path`. It uses the tasks example.
 import { expect, test, type APIRequestContext } from '@playwright/test';
-import { BASE, PASSWORD, WEB } from '../env.ts';
+import { BASE, PASSWORD, SHOP, WEB } from '../env.ts';
 import { home, password, signUp } from '../helpers.ts';
 
 test.skip(!BASE, 'needs a base path: pnpm test:e2e:base-path');
@@ -58,6 +58,36 @@ test('sign up, reload a deep link, live update, sign in and sign out under /demo
   await expect(page.getByRole('heading', { name: 'API keys' })).toBeVisible();
   await expect(page).toHaveURL(`${WEB}/demo/app/settings/api-keys`);
   await signOut();
+});
+
+test('two products on one origin have their own sessions', async ({ page }) => {
+  const email = `two-products-${Date.now()}@example.test`;
+  const me = (prefix: string, cookie?: string) =>
+    page.request
+      .get(`${WEB}${prefix}/api/v1/me`, cookie ? { headers: { cookie } } : {})
+      .then((response) => response.status());
+  const signUpAt = async (prefix: string) => {
+    await page.goto(`${WEB}${prefix}/app/sign-up`);
+    await signUp(page, email, { goto: false });
+    await home(page, email);
+  };
+
+  await signUpAt('/demo');
+  await page.goto(`${WEB}${SHOP}/app/`);
+  await expect(page).toHaveURL(`${WEB}${SHOP}/app/sign-in`);
+  const session = (await page.context().cookies()).find(
+    ({ name }) => name === 'demo.session_token',
+  )!.value;
+  for (const name of ['demo.session_token', 'shop.session_token'])
+    expect(await me(SHOP, `${name}=${session}`), name).toBe(401);
+  expect(await me('/demo')).toBe(200);
+
+  await signUpAt(SHOP);
+  expect(await me('/demo')).toBe(200);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(`${WEB}${SHOP}/app/sign-in`);
+  expect(await me(SHOP)).toBe(401);
+  expect(await me('/demo')).toBe(200);
 });
 
 /** Follows redirects by hand, to read every `Location` header. */

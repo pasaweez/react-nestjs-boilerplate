@@ -1,0 +1,70 @@
+# The only way in to the stack. The image fills in ${BASE_PATH} and ${GATEWAY_TRUSTED_PROXY}.
+# Docker keeps a DNS answer for 600 s. A service that is created again has a new address.
+resolver 127.0.0.11 valid=5s ipv6=off;
+upstream web {
+  zone web 64k;
+  server web:8080 resolve;
+}
+upstream api {
+  zone api 64k;
+  server api:3000 resolve;
+}
+upstream mcp {
+  zone mcp 64k;
+  server mcp:3001 resolve;
+}
+
+server {
+  listen 8080;
+  # A URL can hold a sign-in code, and the error log writes the URL of each 502.
+  access_log off;
+  error_log /dev/stderr crit;
+  absolute_redirect off;
+
+  # The last address that the trusted proxy wrote. From anyone else the header is ignored.
+  set_real_ip_from ${GATEWAY_TRUSTED_PROXY};
+  real_ip_header X-Forwarded-For;
+  real_ip_recursive off;
+
+  # No path after the name in proxy_pass: the path goes on as it came.
+  proxy_http_version 1.1;
+  # A service that is gone gives an error soon, not after 60 s.
+  proxy_connect_timeout 5s;
+  # A sign-in redirect holds the whole query again, which can pass the default of 4 KB.
+  proxy_buffer_size 16k;
+  proxy_buffers 8 16k;
+  proxy_set_header Host $http_host;
+  proxy_set_header X-Forwarded-For $remote_addr;
+  proxy_set_header Connection "";
+
+  location = / {
+    proxy_pass http://web;
+  }
+  location ~ ^${BASE_PATH}/app(/|$) {
+    proxy_pass http://web;
+  }
+  location ~ ^${BASE_PATH}/api/ {
+    proxy_pass http://api;
+  }
+  location ~ ^${BASE_PATH}/socket\.io/ {
+    proxy_pass http://api;
+    # A location with its own headers does not get the ones above.
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+  }
+  location = /.well-known/oauth-authorization-server${BASE_PATH}/api/auth {
+    proxy_pass http://api;
+  }
+  location = ${BASE_PATH}/mcp {
+    proxy_pass http://mcp;
+    proxy_buffering off;
+  }
+  location = /.well-known/oauth-protected-resource${BASE_PATH}/mcp {
+    proxy_pass http://mcp;
+  }
+  location / {
+    return 404;
+  }
+}

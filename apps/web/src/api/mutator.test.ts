@@ -85,6 +85,7 @@ describe('a server that does not finish its answer', () => {
 describe('BASE_PATH', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
@@ -101,5 +102,24 @@ describe('BASE_PATH', () => {
     const fresh = await import('./mutator.ts');
     await fresh.apiFetch('/api/v1/me');
     expect(String(fetch.mock.calls[0]?.[0])).toBe(expected);
+  });
+
+  // An empty or unset value is the origin of the page: the image then works behind any gateway.
+  it.each([
+    ['empty', ''],
+    ['unset', undefined],
+  ])('is on the page origin when VITE_API_URL is %s', async (_, apiUrl) => {
+    vi.stubEnv('VITE_API_URL', apiUrl);
+    vi.stubEnv('VITE_BASE_PATH', '/shop');
+    vi.stubGlobal('location', new URL('http://page.test/shop/app/'));
+    vi.resetModules();
+    const fetch = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(''));
+    const fresh = await import('./mutator.ts');
+    await fresh.apiFetch('/api/v1/me');
+    expect(String(fetch.mock.calls[0]?.[0])).toBe(
+      'http://page.test/shop/api/v1/me',
+    );
   });
 });
