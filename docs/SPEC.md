@@ -59,7 +59,7 @@ The rules the code follows, and the test that proves each one. The ids (K1, E1) 
 
 ### K7. Example removal
 
-- By hand, with the steps in the [README](../README.md#remove-the-examples). There is no script (ADR-0040).
+- By hand, with the steps under "Remove the examples" in the root `README.md`. There is no script (ADR-0040).
 
 ### K8. Web text
 

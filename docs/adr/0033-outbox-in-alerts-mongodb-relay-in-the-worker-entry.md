@@ -6,6 +6,8 @@ decision-makers: the owner
 
 # 0033. Outbox in alerts (MongoDB), relay in the worker entry
 
+**Superseded by [ADR-0042](0042-event-outbox-in-api-sqlite-handed-to-events-through-bullmq.md).**
+
 ## Context and Problem Statement
 
 Only alerts sends webhooks. The relay could live anywhere.

@@ -11,3 +11,4 @@ apps/api/attachments
 .git
 docs
 scratch
+**/.docusaurus

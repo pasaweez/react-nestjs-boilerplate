@@ -10,6 +10,7 @@ allowBuilds:
   esbuild: true
   msgpackr-extract: true
   '@scarf/scarf': false
+  core-js: false
 # Refuse package versions less than a day old, and save exact versions.
 minimumReleaseAgeStrict: true
 savePrefix: ''

@@ -1,0 +1,34 @@
+{
+  "name": "@repo/docs",
+  "private": true,
+  "scripts": {
+    "dev": "docusaurus start --port 3100 --no-open",
+    "site:build": "docusaurus build --out-dir dist && pagefind --site dist --root-selector article --force-language th",
+    "site:serve": "docusaurus serve --dir dist --port 3100 --no-open"
+  },
+  "dependencies": {
+    "@docusaurus/core": "3.10.2",
+    "@docusaurus/preset-classic": "3.10.2",
+    "@docusaurus/theme-common": "3.10.2",
+    "@docusaurus/theme-mermaid": "3.10.2",
+    "@mdx-js/react": "3.1.1",
+    "pagefind": "1.6.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@docusaurus/module-type-aliases": "3.10.2",
+    "@docusaurus/types": "3.10.2",
+    "@types/react": "19.3.4"
+  },
+  "browserslist": {
+    "production": [
+      ">0.5%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version"
+    ]
+  }
+}

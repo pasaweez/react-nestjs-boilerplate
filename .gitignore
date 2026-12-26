@@ -18,3 +18,5 @@ apps/api/attachments/
 apps/web/src/api/gen/
 apps/web/test-results/
 apps/web/playwright-report/
+# Docusaurus cache.
+.docusaurus/
