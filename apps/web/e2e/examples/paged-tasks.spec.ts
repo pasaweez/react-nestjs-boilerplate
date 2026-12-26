@@ -232,3 +232,88 @@ test('a reminder shows for a task on another page', async ({ page }) => {
   expect(done.status()).toBe(200);
   await expect(reminder).toBeHidden();
 });
+
+test('a slow Add leaves the done list where it is', async ({ page }) => {
+  await signUp(page, 'slow-add@example.test');
+  await addTasks(page, numbered(1, 21, 'Finished'), 'done');
+  await addTasks(page, numbered(1, 21));
+  await page.goto('examples/tasks');
+  const { open, done } = lists(page);
+  await page.locator('summary').click();
+  await open.next.click();
+  await expect(open.rows).toHaveCount(1);
+
+  let answer = () => {};
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  await page.route('**/api/v1/tasks', async (route) => {
+    if (route.request().method() === 'POST') await held;
+    await route.continue();
+  });
+  const form = page.getByRole('form', { name: 'Add a task' });
+  await form.getByLabel('Title').fill('Just added');
+  await form.getByRole('button', { name: 'Add' }).click();
+  await done.next.click();
+  await expect(done.rows).toHaveCount(1);
+  answer();
+
+  await expect(open.rows.first()).toContainText('Just added');
+  await expect(page).toHaveURL(/[?&]done=/);
+  await expect(done.rows).toHaveCount(1);
+});
+
+test('the focus stays on the page when Next fails, and in place for a new tab', async ({
+  page,
+}) => {
+  await signUp(page, 'next-focus@example.test');
+  await addTasks(page, numbered(1, 41));
+  await page.goto('examples/tasks');
+  const { open } = lists(page);
+  await open.next.click();
+  await expect(open.rows.first()).toContainText('Task 21');
+
+  // This tab does not move, so a later Back must not take the focus.
+  const tab = page.context().waitForEvent('page');
+  await open.next.click({ modifiers: ['ControlOrMeta'] });
+  await (await tab).close();
+  const title = page.getByLabel('Title');
+  await title.focus();
+  await page.goBack();
+  await expect(open.rows.first()).toContainText('Task 41');
+  await expect(title).toBeFocused();
+
+  await page.goForward();
+  await expect(open.rows.first()).toContainText('Task 21');
+  await page.route('**/api/v1/tasks?*cursor=*', (route) =>
+    route.fulfill({ status: 500, json: { message: 'Broken' } }),
+  );
+  await open.next.click();
+  await expect(open.rows).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Tasks' })).toBeFocused();
+});
+
+test('a reminder shows for a row on screen when its own request fails', async ({
+  page,
+}) => {
+  let socket: WebSocketRoute | undefined;
+  await page.routeWebSocket(/\/socket\.io\//, (ws) => {
+    ws.connectToServer();
+    socket = ws;
+  });
+  await signUp(page, 'reminded-row@example.test');
+  const created = await page.request.post(`${API_BASE}/v1/tasks`, {
+    headers: { origin: WEB },
+    data: { title: 'Water plants', dueAt: '2030-01-31T09:30:00Z' },
+  });
+  const { id, dueAt } = (await created.json()) as { id: string; dueAt: string };
+  await page.route(`**/api/v1/tasks/${id}`, (route) =>
+    route.fulfill({ status: 500, json: { message: 'Broken' } }),
+  );
+  await page.goto('examples/tasks');
+  await addTasks(page, ['Added elsewhere']);
+  await expect(lists(page).open.rows).toHaveCount(2);
+
+  socket!.send(`42${JSON.stringify(['task.reminder', { taskId: id, dueAt }])}`);
+  await expect(
+    page.getByText(/Reminder: Water plants is due .*2030/),
+  ).toBeVisible();
+});
