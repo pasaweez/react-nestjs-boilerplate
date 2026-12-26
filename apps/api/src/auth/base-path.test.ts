@@ -75,4 +75,11 @@ describe('BASE_PATH', { timeout: 60_000 }, () => {
         ),
       );
     }));
+
+  it('the session token route stays off', () =>
+    shop(async (app) => {
+      const user = await signUp(app, 'a@example.test', '/shop');
+      expect((await user.get('/shop/api/auth/get-session')).status).toBe(200);
+      expect((await user.get('/shop/api/auth/token')).status).toBe(404);
+    }));
 });
