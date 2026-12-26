@@ -16,6 +16,23 @@ export function decodeCursor(cursor: string): Position | null {
   return encodeCursor(position) === cursor ? position : null;
 }
 
+export const MAX_PAGE_SIZE = 100;
+
+/** Spread it into the strict query schema of a list. A query string has only text: `limit` is coerced. */
+export const pageQuery = {
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_PAGE_SIZE)
+    .default(20)
+    .describe('How many rows at most.'),
+  cursor: z
+    .string()
+    .optional()
+    .describe('`nextCursor` of the page before. Absent: the newest page.'),
+};
+
 export type Page<T> = { items: T[]; nextCursor: string | null };
 
 export const pageSchema = <T extends z.ZodType>(item: T) =>

@@ -13,13 +13,15 @@ import {
   StandardSchemaValidationPipe,
   UsePipes,
 } from '@nestjs/common';
-import { ApiBody, ApiCookieAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiCookieAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
 import {
   createTaskSchema,
   taskPageSchema,
+  taskQuerySchema,
   taskSchema,
   updateTaskSchema,
   type CreateTask,
+  type TaskQuery,
   type UpdateTask,
 } from '@repo/schemas';
 import type { SessionRequest } from '../../auth/session.guard.ts';
@@ -42,10 +44,23 @@ export class TasksController {
     summary: 'List your tasks',
     description: 'Newest first, in pages.',
     response: taskPageSchema,
-    errors: [401],
+    errors: [400, 401],
   })
-  list(@Req() { user }: SessionRequest, @Query('cursor') cursor?: string) {
-    return this.tasks.list(user.id, { limit: 20, cursor });
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    schema: openApiSchema(taskQuerySchema.shape.limit, 'input'),
+  })
+  @ApiQuery({
+    name: 'cursor',
+    required: false,
+    schema: openApiSchema(taskQuerySchema.shape.cursor, 'input'),
+  })
+  list(
+    @Req() { user }: SessionRequest,
+    @Query({ schema: taskQuerySchema }) page: TaskQuery,
+  ) {
+    return this.tasks.list(user.id, page);
   }
 
   @Post()
