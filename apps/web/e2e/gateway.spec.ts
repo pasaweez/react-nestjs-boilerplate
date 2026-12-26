@@ -1,5 +1,6 @@
 // What only the gateway can show: one port in front of web, api and mcp.
 import { expect, test } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { request as httpRequest, type IncomingHttpHeaders } from 'node:http';
@@ -167,14 +168,7 @@ test('a path that is not listed is a 404 of the gateway', async () => {
   }
   const bare = '/.well-known/oauth-protected-resource';
   expectGateway404(await send(bare), bare);
-  for (const rest of [
-    '/api',
-    '/socket.io',
-    '/apix',
-    '/appx',
-    '/mcp/',
-    '/mcpx',
-  ])
+  for (const rest of ['/api', '/socket.io', '/apix', '/appx', '/mcp/', '/mcpx'])
     expectGateway404(await send(BASE + rest), BASE + rest);
 });
 
@@ -277,4 +271,40 @@ test('the live connection upgrades, only from the origin of the app', async () =
   const cookie = await newSession();
   expect(await joins(cookie, WEB)).toBe(true);
   expect(await joins(cookie, 'http://evil.example')).toBe(false);
+});
+
+test('the gateway finds api again after it has a new address', async () => {
+  const docker = (...args: string[]) =>
+    execFileSync('docker', args, { encoding: 'utf8' }).trim();
+  const inspect = (service: string, format: string) =>
+    docker(
+      'inspect',
+      compose(['ps', '--quiet', service]).trim(),
+      '--format',
+      format,
+    );
+  const address = () =>
+    inspect('api', '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}');
+  const gateway = () => inspect('gateway', '{{.Id}} {{.State.StartedAt}}');
+  const holder = 'rnb-e2e-address-holder';
+  const before = { address: address(), gateway: gateway() };
+
+  compose(['rm', '--stop', '--force', 'api']);
+  try {
+    // Takes the free address, so the new api gets another one.
+    docker(
+      ...['run', '--detach', '--name', holder, '--network', 'rnb-e2e_default'],
+      ...['--entrypoint', 'sleep', 'rnb-e2e-web:local', '600'],
+    );
+    compose(['up', '--detach', '--no-deps', '--no-build', '--wait', 'api']);
+    expect(address()).not.toBe(before.address);
+    await expect
+      .poll(async () => (await send(`${BASE}/api/v1/me`)).status, {
+        timeout: 30_000,
+      })
+      .toBe(401);
+    expect(gateway()).toBe(before.gateway);
+  } finally {
+    docker('rm', '--force', holder);
+  }
 });
