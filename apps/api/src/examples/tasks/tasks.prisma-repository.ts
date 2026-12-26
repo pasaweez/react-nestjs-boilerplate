@@ -84,11 +84,17 @@ export class TasksPrismaRepository implements TasksRepository {
     });
   }
 
-  async delete(ownerId: string, id: string) {
-    const { count } = await this.db.client.task.deleteMany({
-      where: { id, ownerId },
+  delete(ownerId: string, id: string) {
+    return this.db.transaction(async (tx) => {
+      const task = await tx.task.findFirst({
+        where: { id, ownerId },
+        select: { attachments: { select: { id: true } } },
+      });
+      if (!task) return null;
+      // The rows of the attachments go with it (onDelete: Cascade).
+      await tx.task.delete({ where: { id } });
+      return task.attachments.map((attachment) => attachment.id);
     });
-    return count > 0;
   }
 
   remindDue(

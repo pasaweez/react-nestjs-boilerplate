@@ -16,6 +16,7 @@ import {
 } from '@repo/schemas';
 import { LiveGateway } from '../../live/live.gateway.ts';
 import { raise } from '../../outbox/decision.ts';
+import { AttachmentFiles } from './attachments.files.ts';
 import {
   TASKS_REPOSITORY,
   type TaskFilter,
@@ -47,12 +48,15 @@ const found = (task: TaskRow | null) => {
 export class TasksService {
   private readonly tasks: TasksRepository;
   private readonly live: LiveGateway;
+  private readonly files: AttachmentFiles;
   constructor(
     @Inject(TASKS_REPOSITORY) tasks: TasksRepository,
     @Inject(LiveGateway) live: LiveGateway,
+    @Inject(AttachmentFiles) files: AttachmentFiles,
   ) {
     this.tasks = tasks;
     this.live = live;
+    this.files = files;
   }
 
   /** After the commit. The response does not wait for it. */
@@ -129,7 +133,10 @@ export class TasksService {
   }
 
   async delete(ownerId: string, id: string) {
-    if (!(await this.tasks.delete(ownerId, id))) throw new NotFoundException();
+    const attachmentIds = await this.tasks.delete(ownerId, id);
+    if (!attachmentIds) throw new NotFoundException();
+    for (const attachmentId of attachmentIds)
+      await this.files.remove(attachmentId);
     this.changed(ownerId, id);
   }
 }
