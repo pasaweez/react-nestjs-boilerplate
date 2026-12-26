@@ -5,17 +5,18 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 export VERSION="${TAG#v}"
-repo="${GITHUB_REPOSITORY,,}" # image names are lowercase
-export SERVER_IMAGE="ghcr.io/$repo-server" WEB_IMAGE="ghcr.io/$repo-web"
-digest() { docker buildx imagetools inspect "$1:$VERSION" --format '{{printf "%s" .Manifest.Digest}}'; }
+export IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}" # image names are lowercase
+digest() { docker buildx imagetools inspect "$IMAGE-$1:$VERSION" --format '{{printf "%s" .Manifest.Digest}}'; }
 if [[ -n "${DRY_RUN:-}" ]]; then
   digest() { echo 'sha256:dry-run'; }
 else
   docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<<"$GH_TOKEN"
 fi
-SERVER_DIGEST="$(digest "$SERVER_IMAGE")"
-WEB_DIGEST="$(digest "$WEB_IMAGE")"
-export SERVER_DIGEST WEB_DIGEST
+API_DIGEST="$(digest api)"
+EVENTS_DIGEST="$(digest events)"
+MCP_DIGEST="$(digest mcp)"
+WEB_DIGEST="$(digest web)"
+export API_DIGEST EVENTS_DIGEST MCP_DIGEST WEB_DIGEST
 
 options=(--draft --verify-tag --title "$TAG" --generate-notes)
 template=release.md
@@ -32,7 +33,7 @@ if start="$(git describe --tags --abbrev=0 "${previous[@]}" "$TAG^" 2>/dev/null)
 fi
 
 # shellcheck disable=SC2016 # envsubst reads the names, not the values
-notes="$(envsubst '$VERSION $SERVER_IMAGE $SERVER_DIGEST $WEB_IMAGE $WEB_DIGEST' <"$template")"
+notes="$(envsubst '$VERSION $IMAGE $API_DIGEST $EVENTS_DIGEST $MCP_DIGEST $WEB_DIGEST' <"$template")"
 if [[ -n "${DRY_RUN:-}" ]]; then
   printf '%s\n' "${options[*]}" "$notes"
 else
