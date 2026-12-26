@@ -1,7 +1,13 @@
 import type { Page, Task, TaskStatus } from '@repo/schemas';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { ApiError } from '../../api/mutator.ts';
 import {
   getListTasksUrl,
@@ -164,7 +170,8 @@ export function Tasks() {
           if (cursors.open)
             await navigate({
               to: '/examples/tasks',
-              search: { ...cursors, open: undefined },
+              // Not `cursors`: the done list can have moved while this saved.
+              search: (now) => ({ ...now, open: undefined }),
             });
           await reload();
         }}
@@ -172,7 +179,15 @@ export function Tasks() {
       <output className="text-sm empty:sr-only">{notice}</output>
       <output className="text-sm font-semibold empty:sr-only">
         {reminded.map(({ taskId, dueAt }) => (
-          <Reminder key={`${taskId} ${dueAt}`} taskId={taskId} dueAt={dueAt} />
+          <Reminder
+            key={`${taskId} ${dueAt}`}
+            taskId={taskId}
+            dueAt={dueAt}
+            row={[
+              ...(open.data?.items ?? []),
+              ...(done.data?.items ?? []),
+            ].find((task) => task.id === taskId)}
+          />
         ))}
       </output>
       <QueryState
@@ -194,6 +209,7 @@ export function Tasks() {
         label={t`Open tasks`}
         cursors={cursors}
         query={open}
+        heading={heading}
       >
         {openRows.map(row(open.dataUpdatedAt))}
       </TaskPage>
@@ -222,6 +238,7 @@ export function Tasks() {
             label={t`Done tasks`}
             cursors={cursors}
             query={done}
+            heading={heading}
           >
             {doneRows.map(row(done.dataUpdatedAt))}
           </TaskPage>
@@ -237,12 +254,14 @@ function TaskPage({
   label,
   cursors,
   query,
+  heading,
   children,
 }: {
   list: keyof TaskCursors;
   label: string;
   cursors: TaskCursors;
   query: { data?: Page<Task>; isPending: boolean };
+  heading: RefObject<HTMLHeadingElement | null>;
   children: ReactNode[];
 }) {
   const ul = useRef<HTMLUListElement>(null);
@@ -251,11 +270,12 @@ function TaskPage({
   const next = query.data?.nextCursor;
 
   // The link that was pressed can be gone on the new page, so the focus goes to the new rows.
+  // An empty or failed page has none.
   useEffect(() => {
     if (!moved.current || query.isPending) return;
     moved.current = false;
-    ul.current?.focus();
-  }, [cursor, query.isPending]);
+    (ul.current ?? heading.current)?.focus();
+  }, [cursor, query.isPending, heading]);
 
   const link = (to: string | undefined, text: ReactNode) => (
     <Button asChild variant="outline" size="sm">
@@ -263,7 +283,10 @@ function TaskPage({
         to="/examples/tasks"
         search={{ ...cursors, [list]: to }}
         resetScroll={false}
-        onClick={() => (moved.current = true)}
+        onClick={(event) => {
+          // With one of these keys the page opens somewhere else.
+          moved.current = !(event.metaKey || event.ctrlKey || event.shiftKey);
+        }}
       >
         {text}
       </Link>
@@ -287,9 +310,18 @@ function TaskPage({
 }
 
 /** Loaded by id: the task can be on a page that is not on screen. */
-function Reminder({ taskId, dueAt }: { taskId: string; dueAt: string }) {
+function Reminder({
+  taskId,
+  dueAt,
+  row,
+}: {
+  taskId: string;
+  dueAt: string;
+  /** The task when it is on screen, for when the request fails. */
+  row?: Task;
+}) {
   const { t, i18n } = useLingui();
-  const { data: task, error } = useGetTask(taskId, { query });
+  const { data: task = row, error } = useGetTask(taskId, { query });
   // It goes away when its task is done, deleted or gets another due date.
   if (!task || gone(error) || task.status === 'done' || task.dueAt !== dueAt)
     return null;

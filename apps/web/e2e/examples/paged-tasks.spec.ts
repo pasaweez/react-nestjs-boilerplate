@@ -309,8 +309,11 @@ test('a reminder shows for a row on screen when its own request fails', async ({
     route.fulfill({ status: 500, json: { message: 'Broken' } }),
   );
   await page.goto('examples/tasks');
+  const { open } = lists(page);
+  await expect(open.rows).toHaveCount(1);
+  // A live change shows that the socket is connected.
   await addTasks(page, ['Added elsewhere']);
-  await expect(lists(page).open.rows).toHaveCount(2);
+  await expect(open.rows).toHaveCount(2);
 
   socket!.send(`42${JSON.stringify(['task.reminder', { taskId: id, dueAt }])}`);
   await expect(

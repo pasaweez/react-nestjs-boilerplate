@@ -109,6 +109,7 @@ Each app and `packages/schemas` also has `src/examples.ts` and an `examples/` fo
 
 - Spread `pageQuery` into the strict query schema of the list, and use `pageSchema(item)` as the response.
 - The repository orders by `createdAt`, then `id`, both descending, and takes `limit + 1` rows to know if there is a next page. Do not use Prisma's `cursor`: it needs the row to exist.
+- The service turns `cursor` into a position with `decodeCursor`. It answers the first `limit` rows, and when there is one more, `nextCursor` is `encodeCursor` of the last row it answers.
 - Filter on the owner in every query. A cursor is not signed. Add an index on `(ownerId, createdAt)`.
 - The web app keeps the cursor in the URL with `validateSearch` on the route.
 
