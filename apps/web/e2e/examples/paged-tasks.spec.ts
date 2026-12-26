@@ -214,7 +214,9 @@ test('a reminder shows for a task on another page', async ({ page }) => {
   await page.goto('examples/tasks');
   const { open } = lists(page);
   await expect(open.rows).toHaveCount(20);
-  await expect.poll(() => socket).toBeDefined();
+  // A live change shows that the socket is connected.
+  await addTasks(page, ['Added elsewhere']);
+  await expect(open.rows.first()).toContainText('Added elsewhere');
 
   // The scan that sends it needs Redis, so the event is put in here.
   socket!.send(`42${JSON.stringify(['task.reminder', { taskId: id, dueAt }])}`);
