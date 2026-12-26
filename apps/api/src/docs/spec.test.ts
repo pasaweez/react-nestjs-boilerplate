@@ -15,6 +15,7 @@ import { createServer, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 import { z } from 'zod';
 import { parseConfig } from '../config.ts';
 import { startTestApp, testEnv } from '../testing.ts';
@@ -120,6 +121,20 @@ describe('K5 API docs', () => {
     redis.close();
     expect(connections).toBe(0);
     expect(existsSync(database)).toBe(false);
+  }, 20_000);
+
+  it('builds the committed documents, with no BASE_PATH in them', async () => {
+    const built = await buildSpecs(
+      parseConfig({ ...testEnv, BASE_PATH: '/shop' }),
+    );
+    expect(built['openapi.json']).toEqual(committed());
+    expect(built['asyncapi.yaml']).toEqual(
+      parse(readFileSync(join(root, 'asyncapi.yaml'), 'utf8')),
+    );
+    expect(JSON.stringify(built)).not.toContain('shop');
+    const { paths } = built['openapi.json'] as Spec;
+    for (const path of Object.keys(paths))
+      if (path !== '/health') expect(path).toMatch(/^\/api\/v1\//);
   }, 20_000);
 
   it('Spectral reports nothing, also with a socket event', () => {
