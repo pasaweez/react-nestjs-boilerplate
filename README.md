@@ -159,6 +159,8 @@ You need Node 24 and pnpm 11. Run `pnpm install` first. Run `pnpm build` before 
 
 Before the first browser test, run `pnpm --filter @repo/web exec playwright install chromium`. Do not run `test:e2e` and `test:repo` at the same time, because they share containers.
 
+`pnpm add` saves an exact version, unless you type a range such as `cors@2`. pnpm refuses a version that is less than a day old. If you need one, run the command in a terminal and answer `y`, or add each `name@version` from the error under `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`.
+
 ### Make it yours
 
 1. Change the project name in `package.json` and `compose.yaml`, the owner and name of the images in `compose.images.yaml`, and the page title in `apps/web/index.html`.
