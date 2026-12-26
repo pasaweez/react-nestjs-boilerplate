@@ -27,6 +27,10 @@ export class AttachmentsPrismaRepository implements AttachmentsRepository {
     return attachments.map(row);
   }
 
+  count(ownerId: string) {
+    return this.db.client.attachment.count({ where: { ownerId } });
+  }
+
   async find(ownerId: string, id: string) {
     const attachment = await this.db.client.attachment.findFirst({
       where: { id, ownerId },

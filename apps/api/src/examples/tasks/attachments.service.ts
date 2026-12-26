@@ -66,6 +66,8 @@ export class AttachmentsService implements OnModuleInit {
   async assertCanAdd(ownerId: string, taskId: string) {
     if (!(await this.tasks.find(ownerId, taskId)))
       throw new NotFoundException();
+    if ((await this.attachments.count(ownerId)) >= MAX_ATTACHMENTS_PER_USER)
+      throw full();
   }
 
   async list(ownerId: string, taskId: string) {

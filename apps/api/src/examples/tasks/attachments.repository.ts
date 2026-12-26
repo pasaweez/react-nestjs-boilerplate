@@ -19,6 +19,7 @@ export interface AttachmentsRepository {
   /** Oldest first. The limit for each user bounds the list. */
   list(ownerId: string, taskId: string): Promise<AttachmentRow[]>;
   find(ownerId: string, id: string): Promise<AttachmentRow | null>;
+  count(ownerId: string): Promise<number>;
   /** The deleted row, or null when the owner has no such attachment. */
   delete(ownerId: string, id: string): Promise<AttachmentRow | null>;
   /**
