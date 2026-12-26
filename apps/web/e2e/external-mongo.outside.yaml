@@ -1,0 +1,28 @@
+# A MongoDB replica set and a webhook receiver outside the stack, for external-mongo.spec.ts.
+services:
+  cluster:
+    image: ${MONGO_IMAGE:?}
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+    healthcheck:
+      interval: 2s
+      retries: 60
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status() } catch { rs.initiate({_id:'rs0',members:[{_id:0,host:'cluster:27017'}]}) } quit(db.hello().isWritablePrimary ? 0 : 1)"
+
+  receiver:
+    image: ${NGINX_IMAGE:?}
+    volumes:
+      - ./external-mongo.receiver.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${CERT_DIR:?}:/certs:ro
+    networks:
+      default: { ipv4_address: 192.31.196.20 }
+
+# A webhook cannot go to a private address. This range is not one that the sender blocks.
+networks:
+  default:
+    name: rnb-e2e-outside
+    ipam: { config: [{ subnet: 192.31.196.0/24 }] }
