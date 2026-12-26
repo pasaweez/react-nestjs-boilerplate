@@ -50,3 +50,5 @@ A tsc test file with wrong links fails to compile.
 ## More Information
 
 router.md. Evidence paths are relative to `docs/research/`.
+
+2026-12-26, corrected against the code: The "7 of 7" is wrong. In router.md, TanStack Router failed `tsc` on 5 of 5 wrong search and route cases, and React Router gave no error in 4 of 6. The repo has no test file with wrong links: `pnpm typecheck` checks the links that the app uses.

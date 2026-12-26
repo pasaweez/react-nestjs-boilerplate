@@ -54,3 +54,5 @@ A web test asserts that a 401 makes the mutation's `isError` true.
 ## More Information
 
 decisions.md. Evidence paths are relative to `docs/research/`.
+
+2026-12-26, corrected against the code: The web forms do not run a shared zod schema. `apps/web` imports only types and constants from `@repo/schemas`, and the API validates each request. The mutator throws an `ApiError` on every 4xx and 5xx answer, but no web test asserts that a 401 sets `isError`: `mutator.test.ts` covers only the error text.

@@ -53,3 +53,5 @@ CI runs `turbo run build test --affected` on pull requests.
 decisions.md, monorepo. Evidence paths are relative to `docs/research/`.
 
 2026-12-20: `alerts` renamed `events` (ADR-0040, impact file C1).
+
+2026-12-26, corrected against the code: CI runs every task on every pull request, without `--affected`. The `Dockerfile` does not use `turbo prune`: it installs again with `pnpm install --prod --filter`. So the prune times and the `tsconfig.base.json` point above do not apply to this repo. The reason for the choice stays the same.

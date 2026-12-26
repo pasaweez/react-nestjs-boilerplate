@@ -46,3 +46,5 @@ CI counts lines (under 150, I2).
 ## More Information
 
 Not recorded in decisions.md. Evidence paths are relative to `docs/research/`.
+
+2026-12-26, corrected against the code: Only the root has `AGENTS.md` and `CLAUDE.md`. The apps have none. CI does not count lines; `AGENTS.md` has 57.

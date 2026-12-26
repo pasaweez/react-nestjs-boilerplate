@@ -57,6 +57,8 @@ Sources: a record may name `DESIGN.md`, `SPEC.md` with a section number, `spikes
 
 Amended on 2026-12-24 for one api process, see the last lines of each: 0010, 0017, 0032 and 0036.
 
+Corrected against the code on 2026-12-26, see the last lines of each: 0015, 0016, 0019, 0021, 0022, 0034 and 0038. The decisions did not change.
+
 Accepted but not built (2026-12-24): the adapter of 0010, 0032, and the receiver half of 0018.
 
 Count: 41 accepted, 3 superseded (44 records).
