@@ -104,6 +104,8 @@ The gateway must know the address that your proxy connects from. For a proxy on 
 
 With the attachments example, `api` has files beside its SQLite database, both on the `api-data` volume (`/data`). Back them up together: stop `api`, copy `/data` as a whole, and restore it as a whole. A database without its files lists files that answer 404.
 
+Keep the owner of the files: in the container they belong to `node` (uid 1000). `docker cp` changes it, and `api` then starts but answers 500. After such a restore, run `docker compose run --rm --no-deps --user root api chown -R node:node /data` before you start `api`.
+
 ## A second copy on one machine
 
 In the `.env` of the second copy, set:
@@ -124,7 +126,7 @@ Start each app with its own `dev` script, such as `pnpm --filter @repo/web dev`.
 ## Upgrade from 0.4.0
 
 1. With compose, `API_URL`, `WEB_URL`, `MCP_URL`, `VITE_API_URL` and `TRUST_PROXY` in `.env` are now ignored. Set `PUBLIC_URL`, with no path, in place of the URLs. Behind a proxy, set [`GATEWAY_TRUSTED_PROXY`](#the-client-address) in place of `TRUST_PROXY`.
-2. Without compose, remove the path from `MCP_URL`, `API_URL`, `WEB_URL`, `VITE_API_URL`, `EVENTS_URL` and `API_INTERNAL_URL`. A path in one stops the service or the web build, with the name of the setting.
+2. Without compose, remove the path from `MCP_URL`, `API_URL`, `WEB_URL`, `VITE_API_URL`, `EVENTS_URL` and `API_INTERNAL_URL`. A path in one stops the service or the web build, with the name of the setting. Also set `ATTACHMENTS_DIR` of `api` to a folder on its volume, for example `/data/attachments`: the default is not writable in the image, and `api` stops.
 3. Ports 5173, 3000 and 3001 are closed. Point your proxy and your clients at the gateway port, 8080 by default.
 4. Build and start: `docker compose up --wait --build`.
 5. Move callers of `/v1` and `/docs` to `/api/v1` and `/api/docs`. `/api/auth` and `/socket.io` stay while `BASE_PATH` is empty. mcp is now always at `/mcp`.

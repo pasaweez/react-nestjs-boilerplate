@@ -470,7 +470,7 @@ function Row({
       >
         {move.error && !gone(move.error) && explain(move.error).message}
       </p>
-      <Attachments taskId={id} title={title} />
+      <Attachments taskId={id} title={title} onNotice={onNotice} />
     </li>
   );
 }

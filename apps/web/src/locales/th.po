@@ -7,6 +7,11 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: th\n"
 
+#. placeholder {0}: file.name
+#: src/examples/tasks/attachments.tsx
+msgid "{0} added."
+msgstr "เพิ่ม {0} แล้ว"
+
 #: src/features/consent/consent.tsx
 msgid "{app} wants to access your account"
 msgstr "{app} ขอเข้าถึงบัญชีของคุณ"
@@ -38,6 +43,10 @@ msgstr "{label} {name}"
 #: src/features/auth/auth-form.tsx
 msgid "{label} must be at least {minLength, plural, one {# character} other {# characters}}"
 msgstr "{label}ต้องมีอย่างน้อย {minLength, plural, other {# ตัวอักษร}}"
+
+#: src/examples/tasks/attachments.tsx
+msgid "{name} deleted."
+msgstr "ลบ {name} แล้ว"
 
 #: src/features/security/passkeys.tsx
 msgid "{shownName}, added {date}"

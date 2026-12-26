@@ -139,7 +139,7 @@ A user has at most 500 tasks.
 - The task or file of another user is a 404. It and the 409 come before the body is read.
 - `api` names the stored file itself. The name from the client is kept for display only, at most 255 characters, with no control characters.
 - A download is an attachment with `nosniff` and `Cache-Control: private, no-store`.
-- Deleting a file or its task removes the rows first, then the files. A crash between the two steps can leave a file with no row. No route serves it. A file that cannot be removed is logged.
+- Deleting a file or its task removes the rows first, then the files. A crash or a stop, during an upload or between the two steps, can leave a file with no row. No route serves it, and nothing removes it. A file that cannot be removed is logged.
 - A change of the files sends `task.changed`.
 - Proof: `apps/api/src/examples/tasks/attachments.test.ts`, "a file over 5 MB is a 413 and no part of it stays"
 

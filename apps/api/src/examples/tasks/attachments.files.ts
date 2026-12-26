@@ -72,7 +72,7 @@ export class AttachmentFiles implements MultipartStorageEngine {
       // Closed first: a file that is still being opened would appear after the remove.
       out.destroy();
       await finished(out).catch(() => {});
-      await this.remove(id);
+      await this.discard(id);
       throw error;
     }
     return { id, type: type!, size: out.bytesWritten };
@@ -87,7 +87,7 @@ export class AttachmentFiles implements MultipartStorageEngine {
     await rm(join(this.dir, id), { force: true });
   }
 
-  /** After the row is gone: a file that stays is only logged, as no route serves it. */
+  /** For a file with no row. One that stays is only logged: no route serves it. */
   async discard(id: string) {
     try {
       await this.remove(id);
@@ -103,7 +103,7 @@ export class AttachmentFiles implements MultipartStorageEngine {
   };
   _removeFile: MultipartStorageEngine['_removeFile'] = (_req, file, done) => {
     const { id } = file as Partial<StoredFile>;
-    (id ? this.remove(id) : Promise.resolve()).then(() => done(null), done);
+    (id ? this.discard(id) : Promise.resolve()).then(() => done(null), done);
   };
 }
 

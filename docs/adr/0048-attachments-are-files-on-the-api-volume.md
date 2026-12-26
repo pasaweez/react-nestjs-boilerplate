@@ -36,7 +36,7 @@ Chosen option: "A folder on the volume of `api`". It fits the limit of one `api`
 
 * Good, because compose needs no new service
 * Bad, because a second `api` process on another host could not read the files
-* Bad, because a crash between the two steps can leave a file with no row. No route serves it, and nothing removes it
+* Bad, because a crash or a stop, during an upload or between the two steps, can leave a file with no row. No route serves it, and nothing removes it
 * Bad, because a backup must take the database and the folder together
 * Bad, because a proxy in front must allow a body of 6 MB
 

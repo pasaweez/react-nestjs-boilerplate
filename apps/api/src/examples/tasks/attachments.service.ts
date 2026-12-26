@@ -93,7 +93,7 @@ export class AttachmentsService implements OnModuleInit {
       this.changed(ownerId, taskId);
       return view(row);
     } catch (error) {
-      await this.files.remove(id);
+      await this.files.discard(id);
       throw error;
     }
   }

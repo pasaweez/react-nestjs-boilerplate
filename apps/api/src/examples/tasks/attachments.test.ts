@@ -468,7 +468,7 @@ describe('Attachments', () => {
   });
 
   it('a refused file that cannot be removed is logged, and the answer stays', async () => {
-    const { user, path } = await setup('stuck@example.test');
+    const { user, path } = await setup('refused-stuck@example.test');
     const before = files();
     const log = vi
       .spyOn(Logger.prototype, 'error')

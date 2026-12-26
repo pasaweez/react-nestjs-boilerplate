@@ -190,6 +190,7 @@ More limits:
 
 - Timed jobs run in the `api` process, so a slow job slows requests.
 - Users cannot be deleted yet. When you add it, also delete what has no relation to `User`: their API keys (a key would keep working), their endpoints and deliveries in MongoDB, and their example tasks, attachments and attachment files.
+- The limit of 20 attachments counts finished uploads. One user can keep many open at once, and they use disk until they end.
 - A job that fails its last attempt logs `failed for good`. Set an alert on that text.
 - There is no load test, and no test that kills `api` between "add the job" and "mark the row".
 - Limits and intervals, such as 500 tasks or a scan every 60 s, are design choices, not measured. Change them when you need to.

@@ -1,5 +1,5 @@
 import { attachmentTypeSchema, MAX_ATTACHMENT_BYTES } from '@repo/schemas';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ApiError } from '../../api/mutator.ts';
 import {
   getDownloadAttachmentUrl,
@@ -28,9 +28,12 @@ const ERRORS: Partial<Record<number, MessageDescriptor>> = {
 export function Attachments({
   taskId,
   title,
+  onNotice,
 }: {
   taskId: string;
   title: string;
+  /** Text for the live region of the page, which stays when this row goes away. */
+  onNotice: (notice: string) => void;
 }) {
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
@@ -38,6 +41,16 @@ export function Attachments({
   const upload = useCreateAttachment();
   const remove = useDeleteAttachment();
   const [error, setError] = useState('');
+  const summary = useRef<HTMLElement>(null);
+  const removed = useRef<string>(undefined);
+
+  // The pressed button went away with its file.
+  useEffect(() => {
+    if (!removed.current || list.data?.some((f) => f.id === removed.current))
+      return;
+    removed.current = undefined;
+    summary.current?.focus();
+  }, [list.data]);
 
   async function add(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,15 +58,20 @@ export function Attachments({
     const form = event.currentTarget;
     const file = new FormData(form).get('file') as File;
     setError('');
+    onNotice('');
     // A large file on a slow line can lose the 413 of the gateway.
     if (file.size > MAX_ATTACHMENT_BYTES) return setError(t(ERRORS[413]!));
     try {
       await upload.mutateAsync({ id: taskId, data: { file } });
       form.reset();
+      onNotice(t`${file.name} added.`);
       await list.refetch();
     } catch (failure) {
       const known = failure instanceof ApiError && ERRORS[failure.status];
-      setError(known ? t(known) : (failure as Error).message);
+      const text = known ? t(known) : (failure as Error).message;
+      setError(text);
+      // The row was edited or moved to the other list during the upload.
+      if (!form.isConnected) onNotice(`${title}: ${text}`);
     }
   }
 
@@ -62,7 +80,7 @@ export function Attachments({
       className="basis-full text-sm"
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
-      <summary aria-label={t`Attachments of ${title}`}>
+      <summary ref={summary} aria-label={t`Attachments of ${title}`}>
         <Trans>Attachments</Trans>
       </summary>
       <div className="grid gap-2 py-2">
@@ -82,6 +100,8 @@ export function Attachments({
                 name={name}
                 message={t`Delete ${name}? This cannot be undone.`}
                 onConfirm={async () => {
+                  setError('');
+                  onNotice('');
                   try {
                     await remove.mutateAsync({ id });
                   } catch (failure) {
@@ -91,6 +111,8 @@ export function Attachments({
                     ))
                       throw failure;
                   }
+                  removed.current = id;
+                  onNotice(t`${name} deleted.`);
                   await list.refetch();
                 }}
               />
