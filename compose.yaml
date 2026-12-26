@@ -10,7 +10,7 @@ x-healthcheck: &healthcheck
 
 # The same image for every Node service; `api` builds it.
 x-app: &app
-  image: react-nestjs-boilerplate-server:local
+  image: ${COMPOSE_PROJECT_NAME}-server:local
   pull_policy: never
   restart: unless-stopped
 
@@ -54,9 +54,9 @@ services:
     image: ghcr.io/navikt/mock-oauth2-server:8.1.0@sha256:67da92438a93d4a79d5b7104c3bca6c150a12c21d8f5de154269bec741a2d531
     restart: unless-stopped
     environment:
-      SERVER_PORT: 9090
+      SERVER_PORT: ${OIDC_PORT:-9090}
       JSON_CONFIG: '{"interactiveLogin": true}'
-    ports: ['127.0.0.1:9090:9090']
+    ports: ['127.0.0.1:${OIDC_PORT:-9090}:${OIDC_PORT:-9090}']
     # The browser and api must use one issuer URL. Browsers resolve *.localhost to this machine.
     networks:
       default:
@@ -69,7 +69,7 @@ services:
           'wget',
           '-qO',
           '/dev/null',
-          'http://127.0.0.1:9090/default/.well-known/openid-configuration',
+          'http://127.0.0.1:${OIDC_PORT:-9090}/default/.well-known/openid-configuration',
         ]
 
   api:
@@ -93,23 +93,23 @@ services:
       REDIS_URL: redis://redis:6379
       HOST: 0.0.0.0
       PORT: 3000
-      API_URL: ${API_URL:-http://localhost:3000}
-      WEB_URL: ${WEB_URL:-http://localhost:5173}
+      API_URL: ${PUBLIC_URL:-http://localhost:${GATEWAY_PORT:-8080}}
+      WEB_URL: ${PUBLIC_URL:-http://localhost:${GATEWAY_PORT:-8080}}
       BASE_PATH: ${BASE_PATH:-}
-      MCP_URL: ${MCP_URL:-http://localhost:3001}
+      MCP_URL: ${PUBLIC_URL:-http://localhost:${GATEWAY_PORT:-8080}}
       MCP_ACCESS_TOKEN_TTL: ${MCP_ACCESS_TOKEN_TTL:-900}
       AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
       AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-true}
-      TRUST_PROXY: ${TRUST_PROXY:-}
+      # The private ranges: only containers of the stack reach api.
+      TRUST_PROXY: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
       HOLIDAY_COUNTRY: ${HOLIDAY_COUNTRY:-DE}
-      OIDC_ISSUER: ${OIDC_ISSUER:-http://oidc.localhost:9090/default}
+      OIDC_ISSUER: ${OIDC_ISSUER:-http://oidc.localhost:${OIDC_PORT:-9090}/default}
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:?set OIDC_CLIENT_ID in .env}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?set OIDC_CLIENT_SECRET in .env}
       EVENTS_URL: http://events:3002
       INTERNAL_TOKEN: ${INTERNAL_TOKEN:?set INTERNAL_TOKEN in .env}
     # The only container that mounts the SQLite file.
     volumes: [api-data:/data]
-    ports: ['127.0.0.1:3000:3000']
     depends_on:
       redis: { condition: service_healthy }
       events: { condition: service_healthy }
@@ -177,13 +177,12 @@ services:
     command: ['node', 'dist/main.js']
     environment:
       BASE_PATH: ${BASE_PATH:-}
-      MCP_URL: ${MCP_URL:-http://localhost:3001}
+      MCP_URL: ${PUBLIC_URL:-http://localhost:${GATEWAY_PORT:-8080}}
       MCP_HOST: 0.0.0.0
       MCP_PORT: 3001
-      API_URL: ${API_URL:-http://localhost:3000}
+      API_URL: ${PUBLIC_URL:-http://localhost:${GATEWAY_PORT:-8080}}
       API_INTERNAL_URL: http://api:3000
       INTERNAL_TOKEN: ${INTERNAL_TOKEN:?set INTERNAL_TOKEN in .env}
-    ports: ['127.0.0.1:3001:3001']
     depends_on:
       api: { condition: service_healthy }
     healthcheck:
@@ -197,7 +196,7 @@ services:
         ]
 
   web:
-    image: react-nestjs-boilerplate-web:local
+    image: ${COMPOSE_PROJECT_NAME}-web:local
     pull_policy: build
     build:
       context: .
@@ -206,9 +205,30 @@ services:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
         VITE_BASE_PATH: ${BASE_PATH:-}
     restart: unless-stopped
-    ports: ['127.0.0.1:5173:8080']
     depends_on:
       api: { condition: service_healthy }
+    healthcheck:
+      {
+        <<: *healthcheck,
+        test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:8080/'],
+      }
+
+  # The only way in. It sends the public paths on and answers 404 to the rest.
+  gateway:
+    image: nginxinc/nginx-unprivileged:1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6
+    restart: unless-stopped
+    environment:
+      BASE_PATH: ${BASE_PATH:-}
+      # `unix:` matches no client here, so X-Forwarded-For is ignored.
+      GATEWAY_TRUSTED_PROXY: '${GATEWAY_TRUSTED_PROXY:-unix:}'
+      # Only these two are filled in. nginx has its own $names in the template.
+      NGINX_ENVSUBST_FILTER: ^(BASE_PATH|GATEWAY_TRUSTED_PROXY)$$
+    volumes: ['./gateway:/etc/nginx/templates:ro']
+    ports: ['127.0.0.1:${GATEWAY_PORT:-8080}:8080']
+    depends_on:
+      web: { condition: service_healthy }
+      api: { condition: service_healthy }
+      mcp: { condition: service_healthy }
     healthcheck:
       {
         <<: *healthcheck,
