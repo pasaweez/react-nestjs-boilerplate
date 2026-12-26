@@ -110,22 +110,20 @@ export function Tasks() {
     ].sort(newestFirst);
   const open = rows(openPage.data, false);
   const done = rows(donePage.data, true);
-  const items = [
-    ...(openPage.data?.items ?? []),
-    ...(donePage.data?.items ?? []),
-  ];
 
-  // The focused control went away with its row. Move the focus once the new list is on screen.
+  // The focused control went away with its row. Move the focus once both new lists are on screen.
   useEffect(() => {
     if (!left || focused.current === left || isFetching) return;
-    if (items.find((t) => t.id === left.id)?.status !== left.status) return;
     focused.current = left;
     // The user is already somewhere else: leave the focus there.
     if (document.activeElement && document.activeElement !== document.body)
       return;
-    if (left.status === 'done') summary.current?.focus();
-    else if (left.status) document.getElementById(`status-${left.id}`)?.focus();
-    else heading.current?.focus();
+    const target =
+      left.status === 'done'
+        ? summary.current
+        : left.status && document.getElementById(`status-${left.id}`);
+    // Deleted, or on a page that is not on screen.
+    (target || heading.current)?.focus();
   }, [left, isFetching]);
 
   const row = (now: number) => (task: Task) => (
