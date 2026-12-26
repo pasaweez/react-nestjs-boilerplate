@@ -12,7 +12,7 @@ Domain-agnostic NestJS + React boilerplate. Read `docs/ARCHITECTURE.md` before y
 
 ## Commands
 
-- Node 24 (`.nvmrc`), pnpm 11 (`packageManager`).
+- Node 26 (`.nvmrc`), pnpm 11 (`packageManager`).
 - Install: `pnpm install`
 - All fast checks: `pnpm check`. One at a time: `pnpm typecheck`, `pnpm test`, `pnpm spec:check`, `pnpm --filter @repo/web run i18n:check`, `pnpm lint`, `pnpm format:check`. Fix the format: `pnpm format`
 - Build: `pnpm build`

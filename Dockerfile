@@ -1,6 +1,6 @@
 # Two images: `server` for api, events, worker and mcp (compose picks the command), `web` for the
 # web files. Names and tags: docs/RELEASING.md.
-FROM node:24.20.0-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e AS base
+FROM node:26.15.1-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS base
 # Prisma 6 (events) needs OpenSSL, which the slim image does not have.
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
