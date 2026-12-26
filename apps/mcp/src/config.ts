@@ -15,12 +15,19 @@ const schema = z
     /** Shared with api (ADR-0031). */
     INTERNAL_TOKEN: z.string().min(32),
   })
-  .transform((env) => ({
-    ...env,
-    /** The `aud` of access tokens. */
-    MCP_RESOURCE: `${env.MCP_URL}/mcp`,
-    API_INTERNAL_URL: env.API_INTERNAL_URL ?? env.API_URL,
-  }));
+  .transform((env) => {
+    const authPath = `${env.BASE_PATH}/api/auth`;
+    const internalUrl = env.API_INTERNAL_URL ?? env.API_URL;
+    return {
+      ...env,
+      API_INTERNAL_URL: internalUrl,
+      /** The `aud` of access tokens. */
+      MCP_RESOURCE: `${env.MCP_URL}${env.BASE_PATH}/mcp`,
+      /** The `iss` of access tokens. */
+      ISSUER: `${env.API_URL}${authPath}`,
+      JWKS_URL: `${internalUrl}${authPath}/jwks`,
+    };
+  });
 
 export type Config = z.infer<typeof schema>;
 

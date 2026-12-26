@@ -34,7 +34,7 @@ export const metadataPaths = (mcpUrl: string) => [
 
 export const protectedResourceMetadata = (config: Config) => ({
   resource: config.MCP_RESOURCE,
-  authorization_servers: [`${config.API_URL}/api/auth`],
+  authorization_servers: [config.ISSUER],
   bearer_methods_supported: ['header'],
 });
 
@@ -69,7 +69,7 @@ const BAD_TOKEN = [
 export function createAuthenticator(
   config: Config,
   jwks: JWTVerifyGetKey = createRemoteJWKSet(
-    new URL('/api/auth/jwks', config.API_INTERNAL_URL),
+    new URL(config.JWKS_URL),
   ),
 ) {
   const internalApi = createInternalApi(config);
@@ -77,7 +77,7 @@ export function createAuthenticator(
   async function fromJwt(token: string): Promise<Caller> {
     try {
       const { payload } = await jwtVerify(token, jwks, {
-        issuer: `${config.API_URL}/api/auth`,
+        issuer: config.ISSUER,
         audience: config.MCP_RESOURCE,
         requiredClaims: ['sub', 'exp'],
       });

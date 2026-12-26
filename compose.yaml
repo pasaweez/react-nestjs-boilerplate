@@ -94,6 +94,7 @@ services:
       PORT: 3000
       API_URL: ${API_URL:-http://localhost:3000}
       WEB_URL: ${WEB_URL:-http://localhost:5173}
+      BASE_PATH: ${BASE_PATH:-}
       MCP_URL: ${MCP_URL:-http://localhost:3001}
       MCP_ACCESS_TOKEN_TTL: ${MCP_ACCESS_TOKEN_TTL:-900}
       AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
@@ -174,6 +175,7 @@ services:
     working_dir: /app/apps/mcp
     command: ['node', 'dist/main.js']
     environment:
+      BASE_PATH: ${BASE_PATH:-}
       MCP_URL: ${MCP_URL:-http://localhost:3001}
       MCP_HOST: 0.0.0.0
       MCP_PORT: 3001
