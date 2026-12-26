@@ -44,6 +44,13 @@ export class CanAddAttachmentGuard implements CanActivate {
   }
 }
 
+/** RFC 8187. `encodeURIComponent` leaves four characters that it does not allow. */
+const encodeName = (name: string) =>
+  encodeURIComponent(name).replace(
+    /['()*]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+
 @ApiTags('private')
 @ApiCookieAuth()
 @Controller('v1')
@@ -108,7 +115,7 @@ export class AttachmentsController {
     return new StreamableFile(file.createReadStream(), {
       type: attachment.type,
       length: attachment.size,
-      disposition: 'attachment',
+      disposition: `attachment; filename*=UTF-8''${encodeName(attachment.name)}`,
     });
   }
 }
