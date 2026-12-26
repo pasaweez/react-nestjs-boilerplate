@@ -35,7 +35,9 @@ async function ok<T>(name: string, input?: Record<string, unknown>) {
   return JSON.parse(text) as T;
 }
 const titles = async (input?: Record<string, unknown>) =>
-  (await ok<{ title: string }[]>('list_tasks', input)).map((t) => t.title);
+  (await ok<{ items: { title: string }[] }>('list_tasks', input)).items.map(
+    (t) => t.title,
+  );
 
 it('Inspector lists and calls every task tool', async () => {
   const { tools } = await agent.listTools();
@@ -77,7 +79,35 @@ it('Inspector lists and calls every task tool', async () => {
   ).toBe(1);
 
   // The tasks belong to the owner of the key.
-  expect((await bob.get('/api/v1/tasks')).body).toEqual([]);
+  expect((await bob.get('/api/v1/tasks')).body).toEqual({
+    items: [],
+    nextCursor: null,
+  });
+});
+
+it('list_tasks answers one page, and the cursor gives the next', async () => {
+  const input = { limit: 1 };
+  type Listed = { items: object[]; nextCursor: string | null };
+  const first = await ok<Listed>('list_tasks', input);
+  expect(first).toEqual({
+    items: [
+      {
+        id: expect.any(String),
+        title: 'No due date',
+        status: 'todo',
+        dueAt: null,
+      },
+    ],
+    nextCursor: expect.any(String),
+  });
+  const second = await ok<Listed>('list_tasks', {
+    ...input,
+    cursor: first.nextCursor,
+  });
+  expect(second).toMatchObject({
+    items: [{ title: 'Call bank' }],
+    nextCursor: null,
+  });
 });
 
 it("An agent cannot close another user's task", async () => {
