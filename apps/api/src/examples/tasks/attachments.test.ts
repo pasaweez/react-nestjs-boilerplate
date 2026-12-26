@@ -82,4 +82,16 @@ describe('Attachments', () => {
       expect(await stored()).toEqual(before);
     }
   });
+
+  it('a file over 5 MB is a 413 and no part of it stays', async () => {
+    const { user, path } = await setup('size@example.test');
+    const exact = await upload(user, path, ['file', pdf(5_242_880)]);
+    expect(exact.status).toBe(201);
+    expect(exact.body!.size).toBe(5_242_880);
+    const before = await stored();
+    for (const size of [5_242_881, 8_388_608]) {
+      expect((await upload(user, path, ['file', pdf(size)])).status).toBe(413);
+      expect(await stored()).toEqual(before);
+    }
+  });
 });
