@@ -417,8 +417,8 @@ test.describe('two products behind one front proxy', () => {
       );
     }
     expect(images).toEqual([
-      'rnb-e2e-server:local',
-      'rnb-e2e-shop-server:local',
+      'rnb-e2e-api:local',
+      'rnb-e2e-shop-api:local',
     ]);
     for (const port of [9190, 9191]) {
       const provider = `http://localhost:${port}/default`;
