@@ -387,4 +387,31 @@ describe('Attachments', () => {
     }
     expect(await stored()).toEqual(before);
   });
+
+  it('deleting a task deletes its files', async () => {
+    const { user, task, path } = await setup('cascade@example.test');
+    const second = `/api/v1/tasks/${await addTask(user)}/attachments`;
+    await upload(user, second, ['file', pdf()]);
+    const kept = await stored();
+    const ids = [];
+    for (const data of [pdf(), png()])
+      ids.push((await upload(user, path, ['file', data])).body!.id as string);
+    const before = await stored();
+
+    await test.db.client.$executeRawUnsafe(
+      `CREATE TRIGGER no_delete BEFORE DELETE ON "Attachment" BEGIN SELECT RAISE(ABORT, 'no'); END`,
+    );
+    try {
+      const failed = await user.send('DELETE', `/api/v1/tasks/${task}`);
+      expect(failed.status).toBe(500);
+    } finally {
+      await test.db.client.$executeRawUnsafe('DROP TRIGGER no_delete');
+    }
+    expect(await stored()).toEqual(before);
+
+    rmSync(join(dir, ids[0]));
+    const deleted = await user.send('DELETE', `/api/v1/tasks/${task}`);
+    expect(deleted.status).toBe(204);
+    expect(await stored()).toEqual(kept);
+  });
 });
