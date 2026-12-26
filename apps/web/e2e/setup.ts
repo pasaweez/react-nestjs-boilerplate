@@ -54,7 +54,7 @@ export default async function setup() {
     PORT: `${API_PORT}`,
     API_URL: API,
     WEB_URL: WEB,
-    MCP_URL: 'http://localhost:3001/mcp',
+    MCP_URL: 'http://localhost:3001',
     AUTH_SECRET: 'e2e-only-secret-0123456789-abcdefghij',
     AUTH_RATE_LIMIT: 'false',
     EVENTS_URL: `http://127.0.0.1:${EVENTS_PORT}`,

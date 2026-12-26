@@ -15,7 +15,7 @@ beforeAll(async () => {
     new SignJWT({
       sub: 'user-1',
       iss: `${testEnv.API_URL}/api/auth`,
-      aud: testEnv.MCP_URL,
+      aud: `${testEnv.MCP_URL}/mcp`,
       ...claims,
     })
       .setProtectedHeader({ alg: 'EdDSA' })

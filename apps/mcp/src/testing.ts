@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { parseConfig } from './config.ts';
 
 export const testEnv = {
-  MCP_URL: 'http://localhost:3001/mcp',
+  MCP_URL: 'http://localhost:3001',
   API_URL: 'http://api.test',
   // A closed port: only tests with a real api set this.
   API_INTERNAL_URL: 'http://127.0.0.1:1',

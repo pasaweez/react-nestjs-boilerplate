@@ -1,10 +1,5 @@
-import { basePathSchema } from '@repo/schemas';
+import { basePathSchema, originSchema } from '@repo/schemas';
 import { z } from 'zod';
-
-/** An http(s) URL, reduced to its origin, so a trailing slash cannot break origin checks. */
-const origin = z
-  .url({ protocol: /^https?$/ })
-  .transform((value) => new URL(value).origin);
 
 const schema = z.object({
   DATABASE_URL: z.string().startsWith('file:'),
@@ -13,14 +8,13 @@ const schema = z.object({
   PORT: z.coerce.number().int().min(0).max(65535).default(3000),
   /** In front of every public path. */
   BASE_PATH: basePathSchema,
-  API_URL: origin,
-  WEB_URL: origin,
-  /** The MCP resource URL: the `aud` of MCP access tokens. */
-  MCP_URL: z.url({ protocol: /^https?$/ }),
+  API_URL: originSchema,
+  WEB_URL: originSchema,
+  MCP_URL: originSchema,
   /** Life of an MCP access token in seconds. A token stays valid after sign-out until then. */
   MCP_ACCESS_TOKEN_TTL: z.coerce.number().int().min(60).max(3600).default(900),
   AUTH_SECRET: z.string().min(32),
-  EVENTS_URL: origin,
+  EVENTS_URL: originSchema,
   /** Shared with events (ADR-0031). */
   INTERNAL_TOKEN: z.string().min(32),
   /**
@@ -38,10 +32,16 @@ const schema = z.object({
   OIDC_CLIENT_SECRET: z.string().min(1),
 });
 
-export type Config = z.infer<typeof schema>;
+const withDerived = schema.transform((env) => ({
+  ...env,
+  /** The MCP resource URL: the `aud` of MCP access tokens. */
+  MCP_RESOURCE: `${env.MCP_URL}/mcp`,
+}));
+
+export type Config = z.infer<typeof withDerived>;
 
 export function parseConfig(env: Record<string, string | undefined>): Config {
-  const result = schema.safeParse(env);
+  const result = withDerived.safeParse(env);
   if (result.success) return result.data;
   // Names and rules only: a value here can be a secret.
   const issues = result.error.issues.map(

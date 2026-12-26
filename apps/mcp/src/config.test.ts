@@ -27,4 +27,16 @@ describe('config', () => {
         read,
       );
   });
+
+  it('refuses a path in a public URL and cuts a trailing slash', () => {
+    for (const name of ['API_URL', 'MCP_URL']) {
+      for (const bad of ['http://localhost:3001/mcp', 'https://x.test/shop'])
+        expect(() => parseConfig({ ...testEnv, [name]: bad }), bad).toThrow(
+          name,
+        );
+      expect(
+        parseConfig({ ...testEnv, [name]: 'https://x.test/' }),
+      ).toHaveProperty(name, 'https://x.test');
+    }
+  });
 });

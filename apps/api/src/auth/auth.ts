@@ -67,7 +67,7 @@ export function createAuth(
       mcp({
         loginPage: `${config.WEB_URL}/sign-in`,
         consentPage: `${config.WEB_URL}/consent`,
-        resource: config.MCP_URL,
+        resource: config.MCP_RESOURCE,
         allowDynamicClientRegistration: false,
         refreshTokenReuseInterval: 0,
         accessTokenExpiresIn: config.MCP_ACCESS_TOKEN_TTL,

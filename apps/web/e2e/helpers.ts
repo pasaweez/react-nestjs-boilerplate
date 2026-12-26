@@ -49,7 +49,7 @@ export function authorize(page: Page, clientId: string) {
       .update(randomBytes(32))
       .digest('base64url'),
     code_challenge_method: 'S256',
-    resource: process.env.MCP_URL!,
+    resource: `${process.env.MCP_URL}/mcp`,
   });
   return page.goto(`${API}/api/auth/oauth2/authorize?${query}`);
 }

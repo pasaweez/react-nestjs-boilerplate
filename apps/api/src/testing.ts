@@ -21,7 +21,7 @@ export const testEnv = {
   API_URL: 'http://api.test',
   WEB_URL: WEB,
   // Better Auth requires HTTPS here, except on a loopback host.
-  MCP_URL: 'http://localhost:3001/mcp',
+  MCP_URL: 'http://localhost:3001',
   AUTH_SECRET: 'test-only-secret-0123456789-abcdefghij',
   AUTH_RATE_LIMIT: 'false',
   EVENTS_URL: 'http://127.0.0.1:1',

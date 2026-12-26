@@ -33,7 +33,7 @@ export const metadataPaths = (mcpUrl: string) => [
 ];
 
 export const protectedResourceMetadata = (config: Config) => ({
-  resource: config.MCP_URL,
+  resource: config.MCP_RESOURCE,
   authorization_servers: [`${config.API_URL}/api/auth`],
   bearer_methods_supported: ['header'],
 });
@@ -78,7 +78,7 @@ export function createAuthenticator(
     try {
       const { payload } = await jwtVerify(token, jwks, {
         issuer: `${config.API_URL}/api/auth`,
-        audience: config.MCP_URL,
+        audience: config.MCP_RESOURCE,
         requiredClaims: ['sub', 'exp'],
       });
       return { userId: payload.sub as string };

@@ -69,8 +69,8 @@ export function createMcpHttpServer(config: Config) {
       buildServer({ userId: authInfo?.extra?.userId as string }, internalApi),
     ),
   );
-  const path = new URL(config.MCP_URL).pathname;
-  const metadata = new Set(metadataPaths(config.MCP_URL));
+  const path = new URL(config.MCP_RESOURCE).pathname;
+  const metadata = new Set(metadataPaths(config.MCP_RESOURCE));
 
   async function handle(
     req: IncomingMessage & { auth?: AuthInfo },
@@ -79,7 +79,7 @@ export function createMcpHttpServer(config: Config) {
     const url = req.url?.split('?', 1)[0] ?? '';
     // Before the Host check, so a container health check works. It returns no data.
     if (url === '/health') return send(res, 200, { status: 'ok' });
-    if (!allowedOriginHost(req.headers, config.MCP_URL))
+    if (!allowedOriginHost(req.headers, config.MCP_RESOURCE))
       return send(res, 403, { error: 'forbidden_origin_or_host' });
     if (req.method === 'GET' && metadata.has(url))
       return send(res, 200, protectedResourceMetadata(config));
@@ -95,7 +95,7 @@ export function createMcpHttpServer(config: Config) {
           res,
           401,
           { error: 'invalid_token' },
-          { 'www-authenticate': wwwAuthenticate(config.MCP_URL, true) },
+          { 'www-authenticate': wwwAuthenticate(config.MCP_RESOURCE, true) },
         );
       if (error.status === 503) console.error('auth check failed', error.cause);
       return send(res, error.status, {
@@ -107,7 +107,7 @@ export function createMcpHttpServer(config: Config) {
         res,
         401,
         { error: 'unauthorized' },
-        { 'www-authenticate': wwwAuthenticate(config.MCP_URL, false) },
+        { 'www-authenticate': wwwAuthenticate(config.MCP_RESOURCE, false) },
       );
     req.auth = {
       token: caller.token,

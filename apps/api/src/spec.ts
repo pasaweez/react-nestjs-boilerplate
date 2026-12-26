@@ -26,7 +26,7 @@ const specs = await buildSpecs(
     REDIS_URL: 'redis://127.0.0.1:1',
     API_URL: 'http://localhost:3000',
     WEB_URL: 'http://localhost:5173',
-    MCP_URL: 'http://localhost:3001/mcp',
+    MCP_URL: 'http://localhost:3001',
     AUTH_SECRET: 'spec-generation-only-not-a-secret-000',
     EVENTS_URL: 'http://127.0.0.1:1',
     INTERNAL_TOKEN: 'spec-generation-only-not-a-token-000',
