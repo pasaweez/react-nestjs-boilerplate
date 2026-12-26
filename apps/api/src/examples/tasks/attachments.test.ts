@@ -442,4 +442,16 @@ describe('Attachments', () => {
     for (const id of [one, two]) rmSync(join(dir, id), { recursive: true });
     log.mockRestore();
   });
+
+  it('a task deleted during its upload is a 404, and nothing stays', async () => {
+    const { user, task, path } = await setup('gone@example.test');
+    const before = await stored();
+    const upload = startUpload(user, path, pdf(2_000_000));
+    await expect.poll(() => files().length).toBe(before.files.length + 1);
+    const deleted = await user.send('DELETE', `/api/v1/tasks/${task}`);
+    expect(deleted.status).toBe(204);
+    upload.finish();
+    expect(await upload.status).toBe(404);
+    expect(await stored()).toEqual(before);
+  });
 });
