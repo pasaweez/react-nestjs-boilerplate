@@ -20,12 +20,14 @@ async function freePort() {
 export async function startMcpStack(apiEnv: Record<string, string> = {}) {
   const port = await freePort();
   const origin = `http://127.0.0.1:${port}`;
-  const mcpUrl = `${origin}/mcp`;
+  const basePath = apiEnv.BASE_PATH ?? '';
+  const mcpUrl = `${origin}${basePath}/mcp`;
   const env = { ...apiEnv, MCP_URL: origin };
   const api = await startTestApp({ env });
   await api.app.listen(0, '127.0.0.1');
   const mcp = createMcpHttpServer(
     testConfig({
+      BASE_PATH: basePath,
       MCP_URL: origin,
       API_URL: testEnv.API_URL,
       API_INTERNAL_URL: await api.app.getUrl(),

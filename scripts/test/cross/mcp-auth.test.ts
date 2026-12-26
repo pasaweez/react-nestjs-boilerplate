@@ -402,3 +402,28 @@ describe('K4 access token life', () => {
     ).toBe(200);
   }, 90_000);
 });
+
+describe('K4 MCP under BASE_PATH', () => {
+  let stack: Awaited<ReturnType<typeof startMcpStack>>;
+  beforeAll(async () => {
+    stack = await startMcpStack({ BASE_PATH: '/shop' });
+  }, 60_000);
+  afterAll(() => stack.close());
+
+  it('serves mcp and its metadata under the prefix only', async () => {
+    const origin = new URL(stack.mcpUrl).origin;
+    const metadataUrl = `${origin}/.well-known/oauth-protected-resource/shop/mcp`;
+
+    const none = await post(`${origin}/shop/mcp`);
+    expect(none.status).toBe(401);
+    expect(none.headers.get('www-authenticate')).toBe(
+      `Bearer resource_metadata="${metadataUrl}"`,
+    );
+    expect((await post(`${origin}/mcp`)).status).toBe(404);
+
+    await expect((await fetch(metadataUrl)).json()).resolves.toMatchObject({
+      resource: `${origin}/shop/mcp`,
+      authorization_servers: ['http://api.test/shop/api/auth'],
+    });
+  });
+});
