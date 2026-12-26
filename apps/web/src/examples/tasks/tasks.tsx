@@ -135,12 +135,14 @@ export function Tasks() {
       onLeft={setLeft}
       onNotice={setNotice}
       editing={isEditing(task.id)}
-      onEditing={(on) =>
-        setEditing((rows) => [
-          ...rows.filter((r) => r.id !== task.id),
+      onEditing={(on) => {
+        setEditing((all) => [
+          ...all.filter((r) => r.id !== task.id),
           ...(on ? [task] : []),
-        ])
-      }
+        ]);
+        // The row takes the focus back, unless it is on a page that is not on screen.
+        if (!on) setLeft({ id: task.id });
+      }}
     />
   );
 
