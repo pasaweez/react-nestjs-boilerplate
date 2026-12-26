@@ -17,9 +17,11 @@ const REDIRECT = 'http://127.0.0.1:8090/callback';
 
 async function startStack(apiEnv: Record<string, string> = {}) {
   const { api, env, mcpUrl, close } = await startMcpStack(apiEnv);
+  const basePath = apiEnv.BASE_PATH ?? '';
   const email = 'mcp@example.test';
-  const browser = await signUp(api.app, email);
-  const userId = (await browser.get('/v1/me')).body?.id as string;
+  const browser = await signUp(api.app, email, basePath);
+  const userId = (await browser.get(`${basePath}/api/v1/me`)).body
+    ?.id as string;
   const config = parseApiConfig({ ...testEnv, ...env, DATABASE_URL: api.url });
   const seed = () =>
     seedMcpClient(config, {
@@ -32,6 +34,7 @@ async function startStack(apiEnv: Record<string, string> = {}) {
 
   return {
     api,
+    basePath,
     mcpUrl,
     browser,
     userId,
@@ -45,7 +48,7 @@ type Stack = Awaited<ReturnType<typeof startStack>>;
 async function token(stack: Stack, form: Record<string, string>) {
   const response = await stack.api.app.inject({
     method: 'POST',
-    url: '/api/auth/oauth2/token',
+    url: `${stack.basePath}/api/auth/oauth2/token`,
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     payload: new URLSearchParams({
       client_id: stack.clientId,
@@ -89,15 +92,20 @@ async function authorize(stack: Stack, resource: string) {
     resource,
   });
   let url = target(
-    await stack.browser.get(`/api/auth/oauth2/authorize?${query}`),
+    await stack.browser.get(
+      `${stack.basePath}/api/auth/oauth2/authorize?${query}`,
+    ),
   );
-  if (url.pathname === '/consent')
+  if (url.origin === testEnv.WEB_URL && url.pathname.endsWith('/consent'))
     url = target(
-      await stack.browser.post('/api/auth/oauth2/consent', {
+      await stack.browser.post(`${stack.basePath}/api/auth/oauth2/consent`, {
         accept: true,
         oauth_query: url.search.slice(1),
       }),
     );
+  // Anything else means a step was skipped with no error.
+  if (url.origin + url.pathname !== REDIRECT)
+    throw new Error(`unexpected redirect ${url.origin}${url.pathname}`);
   return { url, verifier };
 }
 
@@ -442,5 +450,28 @@ describe('K4 MCP under BASE_PATH', () => {
       resource: `${origin}/shop/mcp`,
       authorization_servers: ['http://api.test/shop/api/auth'],
     });
+  });
+});
+
+describe('K4 OAuth and API keys under BASE_PATH', () => {
+  let stack: Stack;
+  beforeAll(async () => {
+    stack = await startStack({ BASE_PATH: '/shop' });
+  }, 60_000);
+  afterAll(() => stack.close());
+
+  it('gives a token for the resource under B, and for no other', async () => {
+    const origin = new URL(stack.mcpUrl).origin;
+    const { access_token } = await signIn(stack);
+    expect([decodeJwt(access_token).aud].flat()).toContain(
+      `${origin}/shop/mcp`,
+    );
+    await expect(whoami(stack, access_token)).resolves.toEqual({
+      userId: stack.userId,
+    });
+
+    const { url } = await authorize(stack, `${origin}/mcp`);
+    expect(url.searchParams.get('error')).toBe('invalid_target');
+    expect(url.searchParams.get('code')).toBeNull();
   });
 });
