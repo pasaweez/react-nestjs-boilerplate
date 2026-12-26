@@ -39,6 +39,8 @@ Chosen option: "Docusaurus". Docusaurus 3 lives in `apps/docs` and reads `docs/`
 * Good, because GitHub, editors, agents and the site read the same files
 * Good, because `pnpm build` and `pnpm test` do not run it
 * Bad, because it adds about 990 packages to the lockfile and about 240 MB to `node_modules`
+* Bad, because `pnpm audit` lists 24 more advisories, 3 of them critical (2026-12-26). They are in the tools that build and preview the site, not in the images of `api`, `events` or `mcp`
+* Bad, because about 100 packages stay in the lockfile after the site is removed
 * Bad, because English words are not stemmed: the search index is Thai
 * Bad, because `pnpm docs:dev` has no search
 * Bad, because Pagefind is not part of Docusaurus

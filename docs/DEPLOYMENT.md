@@ -35,8 +35,7 @@ The gateway sends these paths on, and `/` to `web`. It answers 404 to every othe
 
 Give each product its own `BASE_PATH`, such as `/shop`. One proxy sends the paths of each product to the gateway of that product. In nginx, one location such as `location ~ ^(/\.well-known/oauth-[a-z-]+)?/shop(/|$)` covers all of them.
 
-> [!WARNING]
-> The browser does not keep products on one origin apart. A script injected into one product can call the API of another with the user's cookie. Put only products you trust the same on one domain, or give each its own subdomain.
+> **Warning:** The browser does not keep products on one origin apart. A script injected into one product can call the API of another with the user's cookie. Put only products you trust the same on one domain, or give each its own subdomain.
 
 - Do not use `/better-auth` as a `BASE_PATH`.
 - Do not send the bare `/.well-known/oauth-protected-resource` to any product.
@@ -138,11 +137,9 @@ Start each app with its own `dev` script, such as `pnpm --filter @repo/web dev`.
 
 With published images, set `VERSION` and use `COMPOSE_FILE=compose.yaml:compose.images.yaml:compose.external-mongo.yaml`. A release that has no `compose.external-mongo.yaml` needs the file from a newer checkout.
 
-> [!WARNING]
-> Keep `COMPOSE_FILE` in `.env`. An `up` without the override moves `events` and `worker` back to a bundled `mongo`, with no message: the webhook endpoints are gone, and events of that time are not delivered. An `-f` on the command line replaces `COMPOSE_FILE`.
+> **Warning:** Keep `COMPOSE_FILE` in `.env`. An `up` without the override moves `events` and `worker` back to a bundled `mongo`, with no message: the webhook endpoints are gone, and events of that time are not delivered. An `-f` on the command line replaces `COMPOSE_FILE`.
 
-> [!WARNING]
-> `events` runs `prisma db push` on that database at every start. Never point it at a database with other data.
+> **Warning:** `events` runs `prisma db push` on that database at every start. Never point it at a database with other data.
 
 The URL:
 

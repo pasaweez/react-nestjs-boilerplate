@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "dev": "docusaurus start --port 3100 --no-open",
-    "site:build": "docusaurus build --out-dir dist && pagefind --site dist --root-selector article --force-language th"
+    "site:build": "docusaurus build --out-dir dist && pagefind --site dist --root-selector article --force-language th",
+    "site:serve": "docusaurus serve --dir dist --port 3100 --no-open"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",

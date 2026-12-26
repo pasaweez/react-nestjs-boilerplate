@@ -158,9 +158,10 @@ You need Node 26 and pnpm 11. Node 26 has no corepack, so install pnpm with `npm
 | Command                            | What it does                                                                  |
 | ---------------------------------- | ----------------------------------------------------------------------------- |
 | `pnpm check`                       | Runs types, unit tests, API document and message catalog checks, lint, format |
-| `pnpm build`                       | Builds every app                                                              |
+| `pnpm build`                       | Builds every app except the docs site                                         |
 | `pnpm docs:dev`                    | Runs the docs site on http://localhost:3100, without search                   |
 | `pnpm docs:build`                  | Builds the docs site with search, and fails on a broken link                  |
+| `pnpm docs:serve`                  | Shows the built docs site on http://localhost:3100, with search               |
 | `pnpm test`                        | Runs the unit tests                                                           |
 | `pnpm test:repo`                   | Runs the tests across services (needs Docker)                                 |
 | `pnpm test:e2e`                    | Runs the browser tests (webhook tests need Docker)                            |
@@ -199,9 +200,10 @@ Before the first browser test, run `pnpm --filter @repo/web exec playwright inst
 The Markdown files in `docs/` stay.
 
 1. `git rm -r apps/docs`, then delete what is left of the folder: `rm -rf apps/docs`.
-2. Remove `docs:dev` and `docs:build` from `package.json`, `core-js` from `pnpm-workspace.yaml`, the `pnpm docs:build` step and its comment from `.github/workflows/ci.yml`, `.docusaurus` from `.gitignore` (with its comment) and `.dockerignore`, and `!apps/docs/` from `.prettierignore`.
-3. Remove the lines about the site: in `README.md` the `docs/` line of the tree, the two `docs:` commands, the `title` in "Make it yours", `&& pnpm docs:build` at the end of "Remove the examples", and this section. In `AGENTS.md` the "Docs site" line. In `docs/README.md` the sentences about the site, its search and `pnpm docs:build`. In `docs/ARCHITECTURE.md` the `docs/` line of the folder tree.
-4. Run `pnpm install`, then `pnpm check`.
+2. Remove `docs:dev`, `docs:build` and `docs:serve` from `package.json`, `core-js` from `pnpm-workspace.yaml`, the `pnpm docs:build` step and its comment from `.github/workflows/ci.yml`, `.docusaurus` from `.gitignore` (with its comment) and `.dockerignore`, and `!apps/docs/` from `.prettierignore`.
+3. Remove the lines about the site: in `README.md` the `docs/` line of the tree, the three `docs:` commands, the `title` in "Make it yours", `&& pnpm docs:build` at the end of "Remove the examples", and this section. In `AGENTS.md` the "Docs site" line. In `docs/README.md` the sentences about the site, its search and `pnpm docs:build`. In `docs/ARCHITECTURE.md` the `docs/` line of the folder tree.
+4. In `docs/adr/`, set the status of record 0050 to `deprecated`, in the file and in the index, and correct the count in the index.
+5. Run `pnpm install`, then `pnpm check`. About 100 of the packages stay in the lockfile, such as webpack: they are optional parts of packages that `web` uses.
 
 ## Examples
 
@@ -243,8 +245,8 @@ The [tasks](apps/api/src/examples/tasks/README.md) and [holidays](apps/api/src/e
 8. In `docs/`, delete what describes the examples:
    - `SPEC.md`: the section `## Examples`, the **Examples** line at the top, and in K8 the words about task due dates.
    - `CONTEXT.md`: the section `### Tasks` and the `task.completed` examples. Change the title and the first paragraph to your domain.
-   - `ARCHITECTURE.md`: in "Where new code goes", the `tasks.prisma-repository.ts` and holidays examples. In "API surfaces", the holidays example. In "Limits", the holiday cache, the example tasks and the 500 tasks.
-   - `DEPLOYMENT.md`: in "In front of api", say "the page" in place of "the tasks page".
+   - `ARCHITECTURE.md`: in "Where new code goes", the `tasks.prisma-repository.ts` and holidays examples. In "Paged lists", the line that names `examples/tasks/`. In "API surfaces", the holidays example. In "Security", the attachments. In "Limits", the holiday cache, the example tasks, their attachments and files, the limit of 20 attachments and the 500 tasks.
+   - `DEPLOYMENT.md`: in "In front of api", say "the page" in place of "the tasks page". Delete the section "Backup of attachments", `client_max_body_size` with its comment in the nginx example, "Body size", the 6 MB limit with its link in "Limits of the gateway", and `ATTACHMENTS_DIR` in the upgrade steps.
    - `images/`: the pictures show the examples. Replace them, and the table at the top of `README.md`.
 
    Then run `pnpm format && pnpm docs:build`.

@@ -29,7 +29,7 @@ flowchart TD
 | What a feature must do | `SPEC.md` |
 | A flow, a folder, a limit | `ARCHITECTURE.md` |
 | A word with a special meaning here | `CONTEXT.md` |
-| Why we chose something | `adr/NNNN-<title>.md`, and a line in `adr/README.md` |
+| Why we chose something | `adr/NNNN-<title>.md`, with a line and the new count in `adr/README.md` |
 | Steps to do one job | `guides/<job>.md`. Make the folder with the first guide. |
 | Steps for when something breaks | `runbooks/<problem>.md`. Make the folder with the first runbook. |
 
@@ -38,7 +38,8 @@ flowchart TD
 - Plain `.md`, not `.mdx`: GitHub, editors and agents read the same file as the site.
 - Put text such as `<name>` in backticks. Without them, a reader does not see it.
 - Link to another document with its relative path: `[Spec](SPEC.md)`. A link to a page that does not exist fails `pnpm docs:build`.
-- Name a file outside `docs/` in backticks, with its path from the root: `apps/api/src/app.ts`. Do not link to it: the site does not have that file.
+- Name a file outside `docs/` in backticks, with its path from the root: `apps/api/src/app.ts`. Do not link to it: the site would publish a copy of that file, or fail.
+- Start a warning with `> **Warning:**`. The site shows `> [!WARNING]` as plain text.
 - Draw a diagram in a `mermaid` code block.
 - Write in English or Thai. เขียนเอกสารเป็นภาษาไทยได้ เพราะช่องค้นหาหาคำที่อยู่กลางประโยคเจอ
 
@@ -77,7 +78,7 @@ status: proposed
 date: YYYY-MM-DD
 ---
 
-# <The decision, in one line>
+# NNNN. <The decision, in one line>
 
 ## Context and Problem Statement
 

@@ -16,7 +16,7 @@ Domain-agnostic NestJS + React boilerplate. Read `docs/ARCHITECTURE.md` before y
 - Install: `pnpm install`
 - All fast checks: `pnpm check`. One at a time: `pnpm typecheck`, `pnpm test`, `pnpm spec:check`, `pnpm --filter @repo/web run i18n:check`, `pnpm lint`, `pnpm format:check`. Fix the format: `pnpm format`
 - Build: `pnpm build`
-- Docs site: `pnpm docs:dev`. After a change in `docs/`: `pnpm docs:build`, it fails on a broken link.
+- Docs site: `pnpm docs:dev`. With search: `pnpm docs:build`, then `pnpm docs:serve`. After a change in `docs/`: `pnpm docs:build`, it fails on a broken link.
 - One app: `pnpm --filter <app> test`
 - Cross-app tests (needs Docker): `pnpm test:repo`
 - Browser tests: `pnpm test:e2e`. Without Docker it skips the webhook tests. Do not run it beside `pnpm test:repo`: they share containers. Once: `pnpm --filter @repo/web exec playwright install chromium`

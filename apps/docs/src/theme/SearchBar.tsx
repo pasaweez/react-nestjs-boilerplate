@@ -4,7 +4,11 @@ import { createElement } from 'react';
 
 function SearchBox() {
   const { colorMode } = useColorMode();
-  return createElement('pagefind-searchbox', { 'data-pf-theme': colorMode });
+  return createElement('pagefind-searchbox', {
+    'data-pf-theme': colorMode,
+    // On a phone, the full width would cover the title of the site.
+    style: { display: 'block', maxWidth: '60vw' },
+  });
 }
 
 // Docusaurus shows this component in the navbar. Pagefind writes the code of

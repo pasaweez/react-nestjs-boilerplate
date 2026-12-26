@@ -6,6 +6,8 @@ decision-makers: the owner
 
 # 0001. Bangkok weather app as the demo
 
+**Superseded by [ADR-0040](0040-domain-agnostic-boilerplate-with-removable-examples.md).**
+
 ## Context and Problem Statement
 
 The boilerplate needs a demo app that uses all 12 capabilities in plan.md. Quake Watch was picked on 2026-12-19 and replaced on 2026-12-20.

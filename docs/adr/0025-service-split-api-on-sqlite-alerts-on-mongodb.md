@@ -6,6 +6,8 @@ decision-makers: the owner
 
 # 0025. Service split: api on SQLite, alerts on MongoDB
 
+**Superseded by [ADR-0041](0041-service-roles-api-on-sqlite-events-on-mongodb.md).**
+
 ## Context and Problem Statement
 
 The owner wants 2 services in the boilerplate, one per database (decisions.md, Data layer). The weather demo needs a role for each.
