@@ -286,16 +286,32 @@ test('the gateway finds api again after it has a new address', async () => {
   const address = () =>
     inspect('api', '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}');
   const gateway = () => inspect('gateway', '{{.Id}} {{.State.StartedAt}}');
-  const holder = 'rnb-e2e-address-holder';
+  const holders: string[] = [];
   const before = { address: address(), gateway: gateway() };
 
   compose(['rm', '--stop', '--force', 'api']);
   try {
-    // Takes the free address, so the new api gets another one.
-    docker(
-      ...['run', '--detach', '--name', holder, '--network', 'rnb-e2e_default'],
-      ...['--entrypoint', 'sleep', 'rnb-e2e-web:local', '600'],
-    );
+    // Docker may give another free address first. Fill the network until the old one is taken.
+    let taken = '';
+    while (taken !== before.address && holders.length < 20) {
+      const id = docker(
+        'run',
+        '--detach',
+        '--network',
+        'rnb-e2e_default',
+        '--entrypoint',
+        'sleep',
+        'rnb-e2e-web:local',
+        '600',
+      );
+      holders.push(id);
+      taken = docker(
+        'inspect',
+        id,
+        '--format',
+        '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}',
+      );
+    }
     compose(['up', '--detach', '--no-deps', '--no-build', '--wait', 'api']);
     expect(address()).not.toBe(before.address);
     await expect
@@ -305,6 +321,6 @@ test('the gateway finds api again after it has a new address', async () => {
       .toBe(401);
     expect(gateway()).toBe(before.gateway);
   } finally {
-    docker('rm', '--force', holder);
+    if (holders.length) docker('rm', '--force', ...holders);
   }
 });
