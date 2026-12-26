@@ -265,4 +265,22 @@ describe('Paged lists', () => {
     expect(page.items).toHaveLength(20);
     expect(page.nextCursor).toBeNull();
   });
+
+  it('takes a limit from 1 to 100 and no other query', async () => {
+    const user = await signUp(test.app, 'limits@example.test');
+    await seed(user, 101);
+    expect((await list(user, '?limit=1')).items).toHaveLength(1);
+    expect((await list(user, '?limit=100')).items).toHaveLength(100);
+    for (const query of [
+      'limit=0',
+      'limit=101',
+      'limit=1.5',
+      'limit=abc',
+      'page=2',
+      'state=todo',
+    ])
+      expect((await user.get(`/api/v1/tasks?${query}`)).status, query).toBe(
+        400,
+      );
+  });
 });
