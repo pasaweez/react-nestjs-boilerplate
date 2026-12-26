@@ -30,7 +30,7 @@ function down() {
 function startProxy() {
   const image = /image: (nginxinc\/\S+)/.exec(
     readFileSync(join(ROOT, 'compose.yaml'), 'utf8'),
-  )![1]!;
+  )![1];
   // Redis first: it makes the networks.
   compose(['up', '--detach', '--wait', 'redis']);
   shop(['up', '--detach', '--wait', 'redis']);
