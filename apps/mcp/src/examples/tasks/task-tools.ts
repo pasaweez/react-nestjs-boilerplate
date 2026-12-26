@@ -38,7 +38,8 @@ const brief = ({ id, title, status, dueAt }: Task) => ({
 export const taskTools: readonly ToolDef[] = [
   {
     name: 'list_tasks',
-    description: "Lists the user's tasks, newest first.",
+    description:
+      "Lists the user's tasks, newest first, in pages. When `nextCursor` is not null there are more: call again with the same filters and `cursor` set to it.",
     inputSchema: listTasksSchema,
     handle: async (input, caller, api) => {
       const page = await call<Page<Task>>(api, 'list', caller, input);
