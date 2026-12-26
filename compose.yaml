@@ -80,6 +80,7 @@ services:
       target: server
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+        VITE_BASE_PATH: ${BASE_PATH:-}
     working_dir: /app/apps/api
     command:
       [
@@ -203,6 +204,7 @@ services:
       target: web
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+        VITE_BASE_PATH: ${BASE_PATH:-}
     restart: unless-stopped
     ports: ['127.0.0.1:5173:8080']
     depends_on:

@@ -38,6 +38,8 @@ const withDerived = schema.transform((env) => ({
   AUTH_PATH: `${env.BASE_PATH}/api/auth`,
   /** The MCP resource URL: the `aud` of MCP access tokens. */
   MCP_RESOURCE: `${env.MCP_URL}${env.BASE_PATH}/mcp`,
+  /** Where the web pages are. */
+  WEB_APP_URL: `${env.WEB_URL}${env.BASE_PATH}/app`,
   /** Keeps the cookies of two products on one domain apart. Unset: the default, `better-auth`. */
   COOKIE_PREFIX: env.BASE_PATH.slice(1).replaceAll('/', '_') || undefined,
 }));

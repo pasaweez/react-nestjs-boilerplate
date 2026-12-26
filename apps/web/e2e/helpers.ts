@@ -29,7 +29,7 @@ export const home = (page: Page, email: string) =>
 
 /** Ends on the home page, or with `goto: false` on the page `next` names. */
 export async function signUp(page: Page, email: string, { goto = true } = {}) {
-  if (goto) await page.goto('/sign-up');
+  if (goto) await page.goto('sign-up');
   await page.getByLabel('Name').fill('Test');
   await page.getByLabel('Email').fill(email);
   await password(page).fill(PASSWORD);

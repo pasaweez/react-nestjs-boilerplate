@@ -167,7 +167,7 @@ test('tasks: add, finish, edit and delete, and keep it after a reload', async ({
   const stale = page.getByRole('form', { name: 'Edit Old news' });
   await stale.getByLabel('Title').fill('Typed, not saved');
   const other = await page.context().newPage();
-  await other.goto('/examples/tasks');
+  await other.goto('examples/tasks');
   await other.getByRole('button', { name: 'Delete Old news' }).click();
   await other
     .getByRole('dialog')

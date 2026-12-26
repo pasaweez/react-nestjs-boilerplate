@@ -12,7 +12,7 @@ const choose = (page: Page, name: string) =>
 test('a Thai browser gets Thai, and the choice of English is kept', async ({
   page,
 }) => {
-  await page.goto('/sign-in');
+  await page.goto('sign-in');
   const thai = page.getByRole('heading', { name: 'เข้าสู่ระบบ' });
   await expect(thai).toBeVisible();
   await expect(lang(page)).toHaveAttribute('lang', 'th');
@@ -42,7 +42,7 @@ test('a signed-in page changes its status and date in place', async ({
   page,
 }) => {
   test.skip(noEvents(), 'needs Docker');
-  await page.goto('/sign-in');
+  await page.goto('sign-in');
   await choose(page, 'English');
   // The catalog loads first: leave the page only when the switch is done.
   await expect(lang(page)).toHaveAttribute('lang', 'en');
@@ -73,7 +73,7 @@ test('a Thai catalog that cannot load gives English', async ({ page }) => {
     blocked++;
     return route.abort();
   });
-  await page.goto('/sign-in');
+  await page.goto('sign-in');
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
   await expect(lang(page)).toHaveAttribute('lang', 'en');
   expect(blocked).toBeGreaterThan(0);

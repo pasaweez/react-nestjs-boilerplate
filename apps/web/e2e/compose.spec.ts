@@ -24,7 +24,7 @@ async function signInAtProvider(page: Page, email: string) {
 
 test('OIDC sign-in creates an account and lands on home', async ({ page }) => {
   const email = 'provider@example.test';
-  await page.goto('/sign-in');
+  await page.goto('sign-in');
   await signInAtProvider(page, email);
   await home(page, email);
   await noSeriousAxeIssue(page);

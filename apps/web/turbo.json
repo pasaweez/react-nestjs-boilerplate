@@ -10,7 +10,7 @@
       "outputs": ["src/api/gen/**"]
     },
     "build": {
-      "env": ["VITE_*"],
+      "env": ["VITE_*", "BASE_PATH"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.env*"]
     }
   }

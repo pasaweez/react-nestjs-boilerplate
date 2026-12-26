@@ -15,7 +15,10 @@ COPY . .
 RUN pnpm install --prefer-offline --frozen-lockfile
 # Public, and built into the browser bundle.
 ARG VITE_API_URL=http://localhost:3000
-RUN VITE_API_URL="$VITE_API_URL" pnpm build
+ARG VITE_BASE_PATH=
+# The web build refuses a bad VITE_BASE_PATH, so sed only gets a good one.
+RUN VITE_API_URL="$VITE_API_URL" VITE_BASE_PATH="$VITE_BASE_PATH" pnpm build \
+  && sed -i "s|@BASE_PATH@|$VITE_BASE_PATH|g" apps/web/nginx.conf
 
 # Installs again without dev dependencies, web and the tests.
 FROM build AS server-files
@@ -36,5 +39,6 @@ RUN mkdir /data && chown node:node /data
 USER node
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6 AS web
-COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/apps/web/dist /usr/share/nginx/html
+ARG VITE_BASE_PATH=
+COPY --from=build /app/apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/apps/web/dist /usr/share/nginx/html$VITE_BASE_PATH/app

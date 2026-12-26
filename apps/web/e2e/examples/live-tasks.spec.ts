@@ -24,7 +24,7 @@ test('live tasks: another tab, a row being edited, a lost connection, a new sess
   const open = page.getByRole('list', { name: 'Open tasks' });
 
   const other = await page.context().newPage();
-  await other.goto('/examples/tasks');
+  await other.goto('examples/tasks');
   const form = other.getByRole('form', { name: 'Add a task' });
   const add = async (title: string, due = '') => {
     await form.getByLabel('Title').fill(title);
