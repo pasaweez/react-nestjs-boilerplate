@@ -161,3 +161,27 @@ test('a path that is not listed is a 404 of the gateway', async () => {
   ])
     expectGateway404(await send(BASE + rest), BASE + rest);
 });
+
+test('a path cannot be written so that it reaches an internal route', async () => {
+  for (const path of [
+    '//internal/api-keys/verify',
+    `${BASE}/api/../internal/api-keys/verify`,
+    `${BASE}/api/%2e%2e/internal/api-keys/verify`,
+    `${BASE}/api/..%2finternal%2fapi-keys%2fverify`,
+  ]) {
+    const answer = await verify(path);
+    expectGateway404(answer, path);
+    expect(answer.body, path).not.toContain('userId');
+  }
+  // These go on to api as the text they are. api does not resolve `..`, so it has no such route.
+  for (const path of [
+    `/internal/api-keys/verify/../../..${BASE}/api/v1/me`,
+    `/internal/api-keys/verify;/../../..${BASE}/api/v1/me`,
+    `${BASE}/api/..%252f..%252finternal/x`,
+  ]) {
+    const answer = await verify(path);
+    expect(answer.status, path).toBe(404);
+    expect(answer.headers['content-type'], path).toContain('application/json');
+    expect(answer.body, path).not.toContain('userId');
+  }
+});
