@@ -193,9 +193,11 @@ describe('Attachments', () => {
 
   it('the list has the files of one task', async () => {
     const { user, path } = await setup('list@example.test');
-    const ids = [];
-    for (const data of [pdf(), png()])
-      ids.push((await upload(user, path, ['file', data])).body!.id);
+    const ids: string[] = [];
+    for (const data of [pdf(), png()]) {
+      const { body } = await upload(user, path, ['file', data]);
+      ids.push(body!.id as string);
+    }
     const other = `/api/v1/tasks/${await addTask(user)}/attachments`;
     await upload(user, other, ['file', pdf()]);
     const list = await user.get(path);
@@ -309,7 +311,10 @@ describe('Attachments', () => {
     await expect.poll(() => files().length).toBe(before + 10);
     uploads.forEach(({ finish }) => finish());
     const statuses = await Promise.all(uploads.map(({ status }) => status));
-    expect(statuses.sort()).toEqual([201, ...Array(9).fill(409)]);
+    expect(statuses.toSorted((a, b) => a - b)).toEqual([
+      201,
+      ...Array<number>(9).fill(409),
+    ]);
     expect(files()).toHaveLength(before + 1);
     const me = (await user.get('/api/v1/me')).body!.id as string;
     const where = { ownerId: me };
@@ -333,7 +338,10 @@ describe('Attachments', () => {
     expect(await unfinished(a.user)).toBe(409);
 
     // Whole requests, as a browser sends them: the answer arrives, no reset.
-    const send = async (user: Client, request: RequestInit) => {
+    const send = async (
+      user: Client,
+      request: { body: Buffer | string; headers: Record<string, string> },
+    ) => {
       const response = await fetch(url + a.path, {
         ...request,
         method: 'POST',
@@ -407,7 +415,7 @@ describe('Attachments', () => {
     const second = `/api/v1/tasks/${await addTask(user)}/attachments`;
     await upload(user, second, ['file', pdf()]);
     const kept = await stored();
-    const ids = [];
+    const ids: string[] = [];
     for (const data of [pdf(), png()])
       ids.push((await upload(user, path, ['file', data])).body!.id as string);
     const before = await stored();
