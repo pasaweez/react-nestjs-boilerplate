@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import http from 'node:http';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -347,5 +347,20 @@ describe('Attachments', () => {
     expect(await send(b.user, json)).toBe(404);
     expect(await send(a.user, big)).toBe(409);
     expect(await stored()).toEqual(before);
+  });
+
+  it('it streams to disk, and a client that goes away leaves nothing', async () => {
+    const { user, path } = await setup('abort@example.test');
+    const before = await stored();
+    const half = startUpload(user, path, pdf(2_000_000));
+    const added = () => files().filter((id) => !before.files.includes(id));
+    await expect
+      .poll(() => added().map((id) => statSync(join(dir, id)).size > 0))
+      .toEqual([true]);
+    expect((await user.get(path)).body).toEqual([]);
+    half.destroy();
+    await expect.poll(added).toEqual([]);
+    expect(await stored()).toEqual(before);
+    expect((await upload(user, path, ['file', pdf()])).status).toBe(201);
   });
 });
