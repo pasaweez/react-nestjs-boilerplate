@@ -11,6 +11,8 @@
   },
   "scripts": {
     "build": "turbo run build",
+    "docs:dev": "pnpm --filter @repo/docs dev",
+    "docs:build": "pnpm --filter @repo/docs site:build",
     "test": "turbo run test",
     "test:repo": "turbo run generate && pnpm --filter @repo/cross-tests test:cross",
     "test:e2e": "turbo run test:e2e",

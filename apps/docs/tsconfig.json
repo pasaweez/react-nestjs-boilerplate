@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2023", "dom"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": ["@docusaurus/module-type-aliases"],
+    "noEmit": true
+  },
+  "include": ["src", "docusaurus.config.ts"]
+}
