@@ -172,6 +172,7 @@ What you must know before you go live:
 - **CSRF on `B/api/v1` rests on `SameSite=Lax`** and on CORS for one origin. Neither stops another product on the same origin (see [Deployment](DEPLOYMENT.md#several-products-on-one-domain)). Better Auth checks the origin of its own routes; our routes do not, and no test sends a write from another site. If you set `SameSite=None`, add an origin check.
 - **No account lockout.** The sign-in limit is per IP address and path.
 - **Tokens after sign-out.** An access token works until it expires (`MCP_ACCESS_TOKEN_TTL`, 900 s). A refresh token lives 30 days, each use starts a new 30 days, and it survives sign-out. Revoke is the control. After Revoke, a code that was issued but not used yet still works for up to 600 s.
+- **Attachments (example) are checked by their first bytes only.** A file that starts as a PDF can hold anything after that. There is no virus scan. A download is always an attachment with `nosniff`.
 - **Webhook secrets are plain text in MongoDB**, because the worker signs with them. There is no route to change a secret. The sender can sign with several.
 - **An endpoint is turned off only by a 410 answer**, not after many failures.
 
@@ -188,7 +189,7 @@ Run **one `api` process**. Five things depend on it:
 More limits:
 
 - Timed jobs run in the `api` process, so a slow job slows requests.
-- Users cannot be deleted yet. When you add it, also delete what has no relation to `User`: their API keys (a key would keep working), their endpoints and deliveries in MongoDB, and their example tasks.
+- Users cannot be deleted yet. When you add it, also delete what has no relation to `User`: their API keys (a key would keep working), their endpoints and deliveries in MongoDB, and their example tasks, attachments and attachment files.
 - A job that fails its last attempt logs `failed for good`. Set an alert on that text.
 - There is no load test, and no test that kills `api` between "add the job" and "mark the row".
 - Limits and intervals, such as 500 tasks or a scan every 60 s, are design choices, not measured. Change them when you need to.

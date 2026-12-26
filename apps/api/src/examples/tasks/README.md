@@ -1,4 +1,4 @@
-# Tasks (examples E1, E3, E4, E5 and E7)
+# Tasks (examples E1, E3, E4, E5, E7 and E8)
 
 ## What it shows
 
@@ -7,6 +7,7 @@
 - E4, live updates: Socket.IO.
 - E5, the `task.completed` webhook: the outbox, the queue and an outgoing webhook.
 - E7, the MCP tools: the MCP server.
+- E8, attachments: a file upload and download.
 
 ## Key files
 
@@ -16,6 +17,15 @@
 - `task-reminders.ts`: the timed job. Every 60 s it raises `task.reminder` for each open task due within 60 minutes, once per due date. A task whose due date passes before the next scan (it is under 60 s away, or api was down) gets none.
 - `tasks.repository.ts`: the storage interface.
 - `tasks.prisma-repository.ts`: SQLite storage. The task change and its event are one transaction.
+- `attachments.controller.ts`: the four file routes, and the guard that answers before the body is read.
+- `attachments.service.ts`: the file limit, the display name, and file removal after the row.
+- `attachments.files.ts`: streams to disk and reads the type from the first bytes.
+- `attachments.repository.ts` and `attachments.prisma-repository.ts`: the storage of the rows.
+- `attachments.config.ts`: `ATTACHMENTS_DIR`.
+- `apps/api/prisma/schema/examples/attachment.prisma`: the table.
+- `packages/schemas/src/examples/attachments.ts`: the zod schema, the types and the limits.
+- `apps/web/src/examples/tasks/attachments.tsx`: the files in a task row.
+- `apps/web/e2e/examples/attachments.spec.ts` and `attachments-compose.spec.ts`: the browser tests.
 - `tasks.module.ts`: the Nest module that `src/examples.ts` lists.
 - `apps/api/prisma/schema/examples/task.prisma`: the table.
 - `packages/schemas/src/examples/tasks.ts`: the zod schemas, the list query and page, and the limit.
@@ -42,3 +52,4 @@ pnpm --filter @repo/api test src/examples/tasks
 - E4: `live-tasks.test.ts`, "Changes and reminders reach the open pages of the owner only".
 - E5: `scripts/test/cross/examples/task-completed.test.ts`, "Completing a task writes one delivery per endpoint" (`pnpm test:repo`, needs Docker).
 - E7: `scripts/test/cross/examples/task-tools.test.ts`, "Inspector lists and calls every task tool" (`pnpm test:repo`, needs Docker).
+- E8: `attachments.test.ts`, "a file over 5 MB is a 413 and no part of it stays".
