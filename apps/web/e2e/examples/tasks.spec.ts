@@ -77,7 +77,7 @@ test('tasks: add, finish, edit and delete, and keep it after a reload', async ({
   // selectOption does not move the focus, a person does.
   await page.getByLabel('Status of Pay rent').focus();
   await page.getByLabel('Status of Pay rent').selectOption({ label: 'Done' });
-  const summary = page.locator('summary');
+  const summary = page.locator('summary', { hasText: 'Done' });
   await expect(summary).toBeFocused();
   await summary.click();
   const done = page.getByRole('list', { name: 'Done tasks' });
@@ -181,7 +181,7 @@ test('tasks: add, finish, edit and delete, and keep it after a reload', async ({
 
   await page.reload();
   await expect(page.getByText('No open tasks.')).toBeVisible();
-  await page.locator('summary').click();
+  await page.locator('summary', { hasText: 'Done' }).click();
   await expect(done).toContainText('Pay rent');
 });
 

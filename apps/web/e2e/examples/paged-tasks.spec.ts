@@ -70,7 +70,7 @@ test('each list keeps its own page', async ({ page }) => {
   await addTasks(page, numbered(1, 25));
   await page.goto('examples/tasks');
   const { open, done } = lists(page);
-  const summary = page.locator('summary');
+  const summary = page.locator('summary', { hasText: 'Done' });
 
   await open.next.click();
   await expect(open.rows).toHaveCount(5);
@@ -108,7 +108,7 @@ test('a cursor that the api refuses shows the way back', async ({ page }) => {
 
   const refused = page.getByText('cursor: Not a valid cursor');
   await expect(refused).toBeVisible();
-  await expect(page.locator('summary')).toBeVisible();
+  await expect(page.locator('summary', { hasText: 'Done' })).toBeVisible();
   await open.newest.click();
   await expect(open.rows).toHaveCount(1);
   await expect(refused).toHaveCount(0);
@@ -157,7 +157,7 @@ test('the focus follows a row that leaves its page', async ({ page }) => {
 
   // Older than 20 done tasks, so it goes to the second done page.
   await move('Task 22', 'Done');
-  await expect(page.locator('summary')).toBeFocused();
+  await expect(page.locator('summary', { hasText: 'Done' })).toBeFocused();
 
   await open.next.click();
   await move('Task 01', 'Doing');
@@ -166,7 +166,7 @@ test('the focus follows a row that leaves its page', async ({ page }) => {
   await expect(status('Task 01')).toBeFocused();
 
   // Reopened, it is on the newest open page, which is not on screen.
-  await page.locator('summary').click();
+  await page.locator('summary', { hasText: 'Done' }).click();
   await done.next.click();
   await move('Task 22', 'Doing');
   await expect(done.rows).toHaveCount(0);
@@ -239,7 +239,7 @@ test('a slow Add leaves the done list where it is', async ({ page }) => {
   await addTasks(page, numbered(1, 21));
   await page.goto('examples/tasks');
   const { open, done } = lists(page);
-  await page.locator('summary').click();
+  await page.locator('summary', { hasText: 'Done' }).click();
   await open.next.click();
   await expect(open.rows).toHaveCount(1);
 
