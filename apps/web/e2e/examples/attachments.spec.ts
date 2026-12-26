@@ -115,3 +115,22 @@ test('attachments: a clear text for each refusal', async ({ page }) => {
   await send('a.pdf', pdf());
   await expect(alert).toHaveText('The file is larger than 5 MB.');
 });
+
+test('attachments: an open list shows a file added elsewhere', async ({
+  page,
+  context,
+}) => {
+  const { summary, form, input } = await start(page, 'live@example.test');
+  await summary.click();
+  const other = await context.newPage();
+  await other.goto(page.url());
+  await other.getByText('Attachments', { exact: true }).click();
+  await expect(other.getByText('No files yet.')).toBeVisible();
+  await input.setInputFiles({
+    name: 'live.pdf',
+    mimeType: 'application/pdf',
+    buffer: pdf(),
+  });
+  await form.getByRole('button', { name: 'Add file' }).click();
+  await expect(other.getByRole('link', { name: 'live.pdf' })).toBeVisible();
+});
