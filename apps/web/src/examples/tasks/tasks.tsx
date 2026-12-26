@@ -7,6 +7,7 @@ import {
   getListTasksUrl,
   useCreateTask,
   useDeleteTask,
+  useGetTask,
   useListTasks,
   useUpdateTask,
 } from '../../api/gen/api.ts';
@@ -56,7 +57,7 @@ const newestFirst = (a: Task, b: Task) =>
   b.createdAt.localeCompare(a.createdAt) || (a.id < b.id ? 1 : -1);
 
 export function Tasks() {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const cursors = useSearch({ from: '/_authed/examples/tasks' });
   const navigate = useNavigate();
   const client = useQueryClient();
@@ -79,7 +80,9 @@ export function Tasks() {
   // Changes from elsewhere. They wait while the list loads: that answer can be older than the
   // change, and a second load would end the wait of the row that asked for the first.
   const [changes, setChanges] = useState(0);
-  const [reminded, setReminded] = useState<string[]>([]);
+  const [reminded, setReminded] = useState<{ taskId: string; dueAt: string }[]>(
+    [],
+  );
   const loaded = useRef(0);
   const isFetching = openPage.isFetching || donePage.isFetching;
   // Both lists. Ends when every answer is here, and does not throw.
@@ -91,7 +94,10 @@ export function Tasks() {
   useTaskEvents({
     change: () => setChanges((n) => n + 1),
     reminder: ({ taskId, dueAt }) =>
-      setReminded((keys) => [...keys, `${taskId} ${dueAt}`]),
+      setReminded((all) => [
+        ...all.filter((r) => r.taskId !== taskId || r.dueAt !== dueAt),
+        { taskId, dueAt },
+      ]),
   });
   useEffect(() => {
     if (loaded.current === changes || isFetching) return;
@@ -168,17 +174,10 @@ export function Tasks() {
         }}
       />
       <output className="text-sm empty:sr-only">{notice}</output>
-      {/* A reminder goes away when its task is done, deleted or gets another due date. */}
       <output className="text-sm font-semibold empty:sr-only">
-        {open.map(
-          ({ id, title, dueAt }) =>
-            dueAt &&
-            reminded.includes(`${id} ${dueAt}`) && (
-              <span key={id} className="block wrap-anywhere">
-                {t`Reminder: ${title} is due ${{ date: formatDue(dueAt, i18n.locale) }}.`}
-              </span>
-            ),
-        )}
+        {reminded.map(({ taskId, dueAt }) => (
+          <Reminder key={`${taskId} ${dueAt}`} taskId={taskId} dueAt={dueAt} />
+        ))}
       </output>
       <QueryState
         query={{
@@ -278,6 +277,21 @@ function TaskPage({
         </nav>
       )}
     </>
+  );
+}
+
+/** Loaded by id: the task can be on a page that is not on screen. */
+function Reminder({ taskId, dueAt }: { taskId: string; dueAt: string }) {
+  const { t, i18n } = useLingui();
+  const { data: task, error } = useGetTask(taskId, { query });
+  // It goes away when its task is done, deleted or gets another due date.
+  if (!task || gone(error) || task.status === 'done' || task.dueAt !== dueAt)
+    return null;
+  const { title } = task;
+  return (
+    <span className="block wrap-anywhere">
+      {t`Reminder: ${title} is due ${{ date: formatDue(dueAt, i18n.locale) }}.`}
+    </span>
   );
 }
 
