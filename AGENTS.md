@@ -38,7 +38,7 @@ Follow "Where new code goes" in `docs/ARCHITECTURE.md`. Short form:
 - Pages: `apps/web/src/routes/_authed/` for a signed-in page, else `apps/web/src/routes/`; feature parts in `apps/web/src/features/<feature>/`.
 - Core queue jobs: `apps/events/src/jobs/<job>/` (jobs that read api data run in api, ADR-0041); example code: `apps/<app>/src/examples/<example>/`, registered in `src/examples.ts`.
 - Timed jobs in api: a `JobDef`, listed in `src/main.ts` (core) or `src/examples.ts` (example).
-- A new environment variable: `.env.example`, the service in `compose.yaml`, and the config file. For web: `build.args` in `compose.yaml` and an `ARG` in the `Dockerfile`.
+- A new environment variable: `.env.example`, the service in `compose.yaml`, and the config file. For web: `build.args` in `compose.yaml` and an `ARG` in `apps/web/Dockerfile`.
 
 ## Rules
 
