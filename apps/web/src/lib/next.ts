@@ -14,3 +14,7 @@ export const nextFromLocation = () =>
     new URLSearchParams(window.location.search).get('next'),
     window.location.origin,
   );
+
+/** Where a sign-in that leaves the page comes back to. */
+export const returnUrl = () =>
+  nextFromLocation() ?? `${window.location.origin}/`;
