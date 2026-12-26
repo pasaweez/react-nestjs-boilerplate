@@ -356,4 +356,12 @@ describe('Paged lists', () => {
     expect(titles(second)).toEqual(['Task 6']);
     expect(second.nextCursor).toBeNull();
   });
+
+  it('pages the done tasks, newest created first', async () => {
+    const user = await signUp(test.app, 'state-done@example.test');
+    await withStatuses(user, ['done', 'todo', 'done', 'doing']);
+    const done = await list(user, '?state=done');
+    expect(titles(done)).toEqual(['Task 1', 'Task 3']);
+    expect(titles(await list(user))).toEqual(titled(1, 4));
+  });
 });
