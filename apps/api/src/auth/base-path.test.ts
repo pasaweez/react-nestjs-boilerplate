@@ -28,4 +28,11 @@ describe('BASE_PATH', { timeout: 60_000 }, () => {
       expect((await user.get('/api/v1/me')).status).toBe(404);
       expect((await user.get('/shop/v1/me')).status).toBe(404);
     }));
+
+  it('an empty B gives /api', () =>
+    withApp({}, async (app) => {
+      const user = await signUp(app, 'a@example.test');
+      expect((await user.get('/api/v1/me')).status).toBe(200);
+      expect((await user.get('/v1/me')).status).toBe(404);
+    }));
 });
