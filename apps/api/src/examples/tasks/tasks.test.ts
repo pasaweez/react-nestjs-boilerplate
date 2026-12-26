@@ -241,4 +241,16 @@ describe('Paged lists', () => {
     expect(page.items).toHaveLength(20);
     expect(page.nextCursor).toEqual(expect.any(String));
   });
+
+  it('follows the cursor to the end, each task once, also across equal times', async () => {
+    const user = await signUp(test.app, 'follow@example.test');
+    await seed(user, 45);
+    const first = await list(user);
+    const second = await list(user, `?cursor=${first.nextCursor}`);
+    const third = await list(user, `?cursor=${second.nextCursor}`);
+    expect(titles(first)).toEqual(titled(1, 20));
+    expect(titles(second)).toEqual(titled(21, 40));
+    expect(titles(third)).toEqual(titled(41, 45));
+    expect(third.nextCursor).toBeNull();
+  });
 });
