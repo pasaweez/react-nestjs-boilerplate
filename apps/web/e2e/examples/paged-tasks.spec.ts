@@ -96,3 +96,18 @@ test('each list keeps its own page', async ({ page }) => {
   await expect(page).not.toHaveURL(/[?&]open=/);
   await expect(page).toHaveURL(/[?&]done=/);
 });
+
+test('a cursor that the api refuses shows the way back', async ({ page }) => {
+  await signUp(page, 'bad-cursor@example.test');
+  await addTasks(page, ['Water plants']);
+  await addTasks(page, ['Pay rent'], 'done');
+  await page.goto('examples/tasks?open=not-a-cursor');
+  const { open } = lists(page);
+
+  const refused = page.getByText('cursor: Not a valid cursor');
+  await expect(refused).toBeVisible();
+  await expect(page.locator('summary')).toBeVisible();
+  await open.newest.click();
+  await expect(open.rows).toHaveCount(1);
+  await expect(refused).toHaveCount(0);
+});
