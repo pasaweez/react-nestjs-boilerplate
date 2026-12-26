@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, open, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Readable } from 'node:stream';
 import { finished, pipeline } from 'node:stream/promises';
@@ -76,6 +76,10 @@ export class AttachmentFiles implements MultipartStorageEngine {
       throw error;
     }
     return { id, type: type!, size: out.bytesWritten };
+  }
+
+  async read(id: string) {
+    return open(join(this.dir, id));
   }
 
   /** No error when the file is already gone. */

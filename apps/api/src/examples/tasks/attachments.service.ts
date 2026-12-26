@@ -78,4 +78,10 @@ export class AttachmentsService implements OnModuleInit {
     if (row === 'no-task') throw new NotFoundException();
     return view(row);
   }
+
+  async open(ownerId: string, id: string) {
+    const attachment = await this.attachments.find(ownerId, id);
+    if (!attachment) throw new NotFoundException();
+    return { attachment, file: await this.files.read(id) };
+  }
 }

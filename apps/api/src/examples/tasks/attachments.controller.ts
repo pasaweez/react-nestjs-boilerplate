@@ -2,11 +2,13 @@ import {
   BadRequestException,
   Controller,
   Get,
+  Header,
   Inject,
   Injectable,
   Param,
   Post,
   Req,
+  StreamableFile,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -90,5 +92,23 @@ export class AttachmentsController {
   ) {
     if (!file) throw new BadRequestException('Send one file in "file"');
     return this.attachments.create(user.id, id, file);
+  }
+
+  @Get('attachments/:id/file')
+  @Header('X-Content-Type-Options', 'nosniff')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiDoc({
+    id: 'downloadAttachment',
+    summary: 'Download a file',
+    description: 'Only your own. Always sent as an attachment.',
+    errors: [401, 404],
+  })
+  async download(@Req() { user }: SessionRequest, @Param('id') id: string) {
+    const { attachment, file } = await this.attachments.open(user.id, id);
+    return new StreamableFile(file.createReadStream(), {
+      type: attachment.type,
+      length: attachment.size,
+      disposition: 'attachment',
+    });
   }
 }
