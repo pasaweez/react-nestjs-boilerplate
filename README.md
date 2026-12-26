@@ -58,9 +58,9 @@ docker compose up --wait
 
 | URL                            | What          |
 | ------------------------------ | ------------- |
-| http://localhost:5173          | Web app       |
-| http://localhost:3000/api/docs | API reference |
-| http://localhost:3001/mcp      | MCP server    |
+| http://localhost:8080          | Web app       |
+| http://localhost:8080/api/docs | API reference |
+| http://localhost:8080/mcp      | MCP server    |
 
 To put every path under a prefix, such as `/shop/app`, set `BASE_PATH=/shop` in `.env` before the build ([Deployment](docs/DEPLOYMENT.md#public-paths)). Upgrading a copy of 0.4.0 or older breaks paths: follow the [upgrade steps](docs/DEPLOYMENT.md#upgrade-from-040).
 
@@ -81,6 +81,8 @@ git checkout v0.4.0
 cp .env.example .env
 VERSION=0.4.0 docker compose -f compose.yaml -f compose.images.yaml up --wait
 ```
+
+The 0.4.0 files use the old ports: the web app on 5173, the API on 3000 and MCP on 3001.
 
 </details>
 
@@ -112,9 +114,11 @@ printf %s "$PASSWORD" | docker compose exec -T api node scripts/seed-mcp-client.
 
 ```mermaid
 flowchart LR
-    user([Browser]) --> web[web<br/>React]
-    user -->|REST, Socket.IO| api[api<br/>NestJS]
-    agent([AI agent]) -->|MCP| mcp[mcp<br/>MCP SDK]
+    user([Browser]) --> gateway[gateway<br/>nginx]
+    agent([AI agent]) --> gateway
+    gateway --> web[web<br/>React]
+    gateway -->|REST, Socket.IO| api[api<br/>NestJS]
+    gateway -->|MCP| mcp[mcp<br/>MCP SDK]
     mcp --> api
     api --> sqlite[(SQLite)]
     api --> events[events<br/>NestJS]
@@ -125,6 +129,7 @@ flowchart LR
     worker -->|signed webhooks| endpoint([Webhook endpoint])
 ```
 
+- `gateway` is the way in to the stack. It sends the public paths on and answers 404 to the rest.
 - The browser sends every request for data to `api`, which owns users, sessions and the event outbox.
 - `events` stores webhook endpoints and deliveries. `worker` is a second entry point of the same app, and it sends the webhooks.
 - `api` and `events` each have their own database. Neither opens the other's.
@@ -135,6 +140,7 @@ apps/
   api/            REST API, auth, live updates, timed jobs
   events/         webhook endpoints, deliveries and the worker
   mcp/            MCP server
+gateway/          nginx config of the gateway
 packages/
   schemas/        zod schemas and types that all apps share
   nest-common/    code that the NestJS apps share
@@ -155,7 +161,7 @@ You need Node 26 and pnpm 11. Node 26 has no corepack, so install pnpm with `npm
 | `pnpm test`                        | Runs the unit tests                                                           |
 | `pnpm test:repo`                   | Runs the tests across services (needs Docker)                                 |
 | `pnpm test:e2e`                    | Runs the browser tests (webhook tests need Docker)                            |
-| `pnpm test:e2e:base-path`          | Runs one browser path against compose under `/demo` (needs Docker)            |
+| `pnpm test:e2e:base-path`          | Runs browser tests on two stacks, `/demo` and `/shop` (needs Docker)          |
 | `pnpm typecheck`                   | Checks types                                                                  |
 | `pnpm lint` and `pnpm format`      | Lints and formats the code                                                    |
 | `pnpm spec:generate`               | Updates the API documents after a route or schema change                      |
@@ -220,7 +226,7 @@ The [tasks](apps/api/src/examples/tasks/README.md) and [holidays](apps/api/src/e
 4. Remove the example packages and settings: `pnpm --filter @repo/api remove @nestjs/http-client @nestjs/throttler`, `pnpm --filter @repo/web remove socket.io-client`, and `HOLIDAY_COUNTRY` in `.env.example` (with its comment) and `compose.yaml`.
 5. Drop the example table, and the tasks in it, with a new migration: `pnpm --filter @repo/api exec prisma migrate dev --name remove-examples`
 6. In `AGENTS.md`, "How to work", name one of your own features in place of `apps/api/src/examples/tasks/`.
-7. The only test under a base path used the tasks example. Write one of your own in `apps/web/e2e/`, or remove the `test:e2e:base-path` script in `package.json`, its line in `.github/workflows/ci.yml`, and its rows in `README.md` and `AGENTS.md`.
+7. Step 1 deleted `apps/web/e2e/examples/base-path.spec.ts`, which used the tasks example. `apps/web/e2e/gateway.spec.ts` stays: remove only `examples/base-path` from the `test:e2e:base-path` script in `package.json`.
 
 ## Project status
 

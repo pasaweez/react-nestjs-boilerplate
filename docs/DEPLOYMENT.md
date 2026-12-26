@@ -1,14 +1,14 @@
 # Deployment
 
-`compose.yaml` runs the whole stack on one machine. `.env.example` holds public secrets, and the mock sign-in provider lets anyone sign in as anyone.
+`compose.yaml` runs the whole stack on one machine. Its `gateway` service is the way in, on `127.0.0.1:8080` (`GATEWAY_PORT`). `.env.example` holds public secrets, and the mock sign-in provider lets anyone sign in as anyone.
 
 ## Before you deploy
 
 1. Replace every secret.
 2. Use your own OIDC provider.
 3. Remove the `oidc` service from `compose.yaml`, and its line in `depends_on` of `api`.
-4. Set `API_URL`, `WEB_URL`, `MCP_URL` and `VITE_API_URL` to your public origins, such as `https://example.com`. A path in one of them stops the start.
-5. Serve over HTTPS.
+4. Set `PUBLIC_URL` to your public origin, such as `https://example.com`. A path in it stops the start.
+5. Put a reverse proxy in front of the gateway and serve over HTTPS. See [Reverse proxy](#reverse-proxy).
 
 ## Public paths
 
@@ -23,16 +23,17 @@
 | `/.well-known/oauth-authorization-serverB/api/auth` | `api` |
 | `/.well-known/oauth-protected-resourceB/mcp` | `mcp` |
 
-Do not make `/internal/`, `/health` or `events` public.
+The gateway sends these paths on, and `/` to `web`. It answers 404 to every other path, so `/internal/`, `/health` and `events` stay private. Without compose, do not make them public.
 
 ## Web and api addresses
 
-- The build writes `VITE_API_URL` and `BASE_PATH` into the web files. Run `docker compose build` after you change one. The published `web` image works only with an api on `http://localhost:3000` and an empty `BASE_PATH`. With `compose.images.yaml`, setting `BASE_PATH` breaks the web app. For your own release images, see [Releasing](RELEASING.md#in-your-own-copy).
+- The build writes `BASE_PATH` into the web files. Run `docker compose build` after you change it. With `compose.images.yaml`, setting `BASE_PATH` breaks the web app.
+- In compose and in release images, the web app calls the api on the origin of the page. So a `web` image built from these files works on any origin with an empty `BASE_PATH`. The 0.4.0 `web` image calls `http://localhost:3000`: use it only with the files of 0.4.0. For your own release images, see [Releasing](RELEASING.md#in-your-own-copy).
 - Web and api must be on the same site, because the session cookie is `SameSite=Lax`.
 
 ## Several products on one domain
 
-Give each product its own `BASE_PATH`, such as `/shop`. One proxy sends the paths above to the services of that product.
+Give each product its own `BASE_PATH`, such as `/shop`. One proxy sends the paths of each product to the gateway of that product. In nginx, one location such as `location ~ ^(/\.well-known/oauth-[a-z-]+)?/shop(/|$)` covers all of them.
 
 > [!WARNING]
 > The browser does not keep products on one origin apart. A script injected into one product can call the API of another with the user's cookie. Put only products you trust the same on one domain, or give each its own subdomain.
@@ -43,10 +44,68 @@ Give each product its own `BASE_PATH`, such as `/shop`. One proxy sends the path
 
 ## Reverse proxy
 
+Your proxy forwards to the gateway. This nginx example is for one product. Add your `listen`, `server_name` and TLS lines, and use your `GATEWAY_PORT`.
+
+```nginx
+map $http_upgrade $connection_upgrade {
+  default upgrade;
+  '' '';
+}
+server {
+  proxy_http_version 1.1;
+  proxy_set_header Host $http_host;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header Upgrade $http_upgrade;
+  proxy_set_header Connection $connection_upgrade;
+  proxy_buffering off;
+  location / {
+    proxy_pass http://127.0.0.1:8080;
+  }
+}
+```
+
+Rules for your proxy:
+
 - **Keep the path.** Do not remove `B`. In nginx, give `proxy_pass` no URI part.
-- **In front of mcp.** Keep the original `Host` header. In nginx, use `proxy_set_header Host $http_host;`. mcp answers 403 when `Host` differs from the host of `MCP_URL`.
+- **In front of mcp.** Keep the original `Host` header. In nginx, use `proxy_set_header Host $http_host;`. mcp answers 403 when `Host` differs from the host of `PUBLIC_URL` (without compose, of `MCP_URL`).
 - **In front of api.** Pass WebSocket upgrades on `B/socket.io/` and keep the `Origin` header. Without them the tasks page works, but shows changes from other tabs only after a reload.
-- **Rate limits.** Set `TRUST_PROXY` to the address of the proxy. Without it, all clients share one count. `.env.example` has the format.
+- **Rate limits.** With compose, set `GATEWAY_TRUSTED_PROXY`, as below. Without compose, set `TRUST_PROXY` to the address of the proxy. Without it, all clients share one count. `.env.example` has the format.
+
+### The client address
+
+The gateway must know the address that your proxy connects from. For a proxy on the same machine, that is the gateway address of the compose network, not `127.0.0.1`.
+
+1. Start the stack: `docker compose up --wait`.
+2. Read the address. The network is `<project>_default`:
+
+   ```sh
+   docker network inspect react-nestjs-boilerplate_default --format '{{(index .IPAM.Config 0).Gateway}}'
+   ```
+
+3. Set `GATEWAY_TRUSTED_PROXY` in `.env` to that one address, and run `docker compose up --wait` again.
+
+- Trust one address, not a range: any client inside the range can forge its address.
+- One proxy in front of the gateway is supported, not a chain. The gateway reads only the last address of `X-Forwarded-For`.
+- The address can change after `docker compose down`. Then all clients share one rate limit count, and nothing warns. Check it again.
+- This was seen on Docker Desktop and on Docker Engine inside a container, not on a bare Linux host.
+
+### Limits of the gateway
+
+- It refuses a request body over 1 MB with 413. When you raise the limit of `api`, raise it in `gateway/default.conf.template` and in your proxy too.
+- `api` trusts `X-Forwarded-For` from the private address ranges only. When your Docker networks use other addresses, all clients share one count. Change `TRUST_PROXY` in `compose.yaml`.
+
+## A second copy on one machine
+
+In the `.env` of the second copy, set:
+
+| Setting | Why | Example |
+|---|---|---|
+| `COMPOSE_PROJECT_NAME` | `compose.yaml` has a fixed name. Without this, the second copy replaces the containers of the first and uses its data. It also names the images. | `copy2` |
+| `GATEWAY_PORT` | The port of the gateway | `8081` |
+| `OIDC_PORT` | The port of the mock provider | `9091` |
+| `OIDC_ISSUER` | `.env.example` sets it, so it does not follow `OIDC_PORT` | `http://oidc.localhost:9091/default` |
+
+Set `PUBLIC_URL` too when the copy is behind a proxy. To use both copies in one browser on `localhost`, give one another `BASE_PATH`: browsers share cookies between ports.
 
 ## One origin in development
 
@@ -54,11 +113,14 @@ Start each app with its own `dev` script, such as `pnpm --filter @repo/web dev`.
 
 ## Upgrade from 0.4.0
 
-1. Remove the path from `MCP_URL`, `API_URL`, `WEB_URL`, `VITE_API_URL`, `EVENTS_URL` and `API_INTERNAL_URL`. A path in one stops the service or the web build, with the name of the setting. mcp is now always at `/mcp`.
-2. Move callers of `/v1` and `/docs` to `/api/v1` and `/api/docs`. `/api/auth` and `/socket.io` stay while `BASE_PATH` is empty.
-3. Pages are now under `/app`. Old links such as `/settings/security` are 404. Only `/` redirects.
-4. When you set `BASE_PATH`:
-   - Build `web` again.
-   - Register the new OIDC callback, `<API_URL>B/api/auth/callback/oidc`, at the provider.
-   - Users sign in again.
+1. With compose, `API_URL`, `WEB_URL`, `MCP_URL`, `VITE_API_URL` and `TRUST_PROXY` in `.env` are now ignored. Set `PUBLIC_URL`, with no path, in place of the URLs. Behind a proxy, set [`GATEWAY_TRUSTED_PROXY`](#the-client-address) in place of `TRUST_PROXY`.
+2. Without compose, remove the path from `MCP_URL`, `API_URL`, `WEB_URL`, `VITE_API_URL`, `EVENTS_URL` and `API_INTERNAL_URL`. A path in one stops the service or the web build, with the name of the setting.
+3. Ports 5173, 3000 and 3001 are closed. Point your proxy and your clients at the gateway port, 8080 by default.
+4. Build and start: `docker compose up --wait --build`.
+5. Move callers of `/v1` and `/docs` to `/api/v1` and `/api/docs`. `/api/auth` and `/socket.io` stay while `BASE_PATH` is empty. mcp is now always at `/mcp`.
+6. Pages are now under `/app`. Old links such as `/settings/security` are 404. Only `/` redirects.
+7. When your public origin or `BASE_PATH` changes:
+   - Register the new OIDC callback, `<PUBLIC_URL>B/api/auth/callback/oidc`, at the provider. Without compose, use `API_URL`.
+   - Users sign in again when the host name or `BASE_PATH` changes.
+   - The passkey origin follows `PUBLIC_URL`. When the host name changes, users register their passkeys again.
    - Create MCP clients again, with a new name. The seed script returns the old client for an old name.

@@ -6,6 +6,7 @@ How the services fit together, where new code goes, and what the design does not
 
 | Service | Stack | Owns |
 |---|---|---|
+| `gateway` | nginx, only in compose | Nothing. It sends the public paths to `web`, `api` and `mcp`. |
 | `web` | React, Vite, TanStack Router and Query, Lingui, served by nginx | Nothing. It calls `api` only. |
 | `api` | NestJS on Fastify, Prisma 7, SQLite | Users, sessions, API keys, OAuth clients, the event outbox, timed jobs, Socket.IO |
 | `events` | NestJS on Fastify, Prisma 6, MongoDB | Webhook endpoints, deliveries and their attempt log. Internal HTTP only. |
@@ -13,7 +14,8 @@ How the services fit together, where new code goes, and what the design does not
 | `mcp` | Official MCP TypeScript SDK | Nothing. It checks the caller, then calls `api`. |
 
 - No service opens the database of another service.
-- `api` is the only way in for a browser. It forwards webhook endpoint calls to `events`.
+- `gateway` is the way in to the stack. It answers 404 to a path that is not public, and writes no access log (ADR-0046).
+- The browser sends every request for data to `api`. `api` forwards webhook endpoint calls to `events`.
 - Redis holds only BullMQ queues. It is trusted: keep it on a private network.
 - MongoDB must run as a replica set, also with one node.
 - `api` uses Prisma 7, and `events` Prisma 6, because Prisma 7 has no MongoDB support. Keep one major version in each package (ADR-0008, ADR-0029).
@@ -73,6 +75,7 @@ apps/
 packages/
   schemas/                      zod schemas and types for all apps; no Nest imports
   nest-common/                  internal token guard, request log, webhook sender
+gateway/                        nginx config of the gateway
 scripts/test/cross/             tests over several services, with Docker
 ```
 
@@ -179,5 +182,5 @@ More limits:
 - Timed jobs run in the `api` process, so a slow job slows requests.
 - Users cannot be deleted yet. When you add it, also delete what has no relation to `User`: their API keys (a key would keep working), their endpoints and deliveries in MongoDB, and their example tasks.
 - A job that fails its last attempt logs `failed for good`. Set an alert on that text.
-- There is no load test, no test behind a real reverse proxy, and no test that kills `api` between "add the job" and "mark the row".
+- There is no load test, and no test that kills `api` between "add the job" and "mark the row".
 - Limits and intervals, such as 500 tasks or a scan every 60 s, are design choices, not measured. Change them when you need to.

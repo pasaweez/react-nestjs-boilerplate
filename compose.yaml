@@ -1,5 +1,5 @@
 # The whole stack on one machine: `cp .env.example .env && docker compose up --wait`.
-# Ports listen on 127.0.0.1 only. Each service gets only the variables it reads.
+# `gateway` is the way in. It and the mock provider listen on 127.0.0.1 only. Each service gets only the variables it reads.
 name: react-nestjs-boilerplate
 
 x-healthcheck: &healthcheck

@@ -28,4 +28,4 @@
 | `${SERVER_IMAGE}:${VERSION}` | `${SERVER_DIGEST}` |
 | `${WEB_IMAGE}:${VERSION}`    | `${WEB_DIGEST}`    |
 
-For `linux/amd64` and `linux/arm64`. The API address is built into the web image: this one calls an API on `http://localhost:3000`.
+For `linux/amd64` and `linux/arm64`. The web image calls the API on the origin of the page. It is built with an empty `BASE_PATH`.
