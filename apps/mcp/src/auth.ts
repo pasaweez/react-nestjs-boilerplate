@@ -68,9 +68,7 @@ const BAD_TOKEN = [
 
 export function createAuthenticator(
   config: Config,
-  jwks: JWTVerifyGetKey = createRemoteJWKSet(
-    new URL(config.JWKS_URL),
-  ),
+  jwks: JWTVerifyGetKey = createRemoteJWKSet(new URL(config.JWKS_URL)),
 ) {
   const internalApi = createInternalApi(config);
 
