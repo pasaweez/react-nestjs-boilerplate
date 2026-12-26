@@ -59,6 +59,10 @@ msgstr "Active"
 msgid "Add"
 msgstr "Add"
 
+#: src/examples/tasks/attachments.tsx
+msgid "Add a file to {title}"
+msgstr "Add a file to {title}"
+
 #: src/features/security/passkeys.tsx
 msgid "Add a passkey"
 msgstr "Add a passkey"
@@ -70,6 +74,10 @@ msgstr "Add a task"
 #: src/features/webhooks/webhooks.tsx
 msgid "Add endpoint"
 msgstr "Add endpoint"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Add file"
+msgstr "Add file"
 
 #: src/features/security/passkeys.tsx
 msgid "Added {date}"
@@ -103,6 +111,14 @@ msgstr "API keys"
 #: src/api/mutator.ts
 msgid "API request failed with status {status}"
 msgstr "API request failed with status {status}"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Attachments"
+msgstr "Attachments"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Attachments of {title}"
+msgstr "Attachments of {title}"
 
 #: src/features/auth/sign-in.tsx
 msgid "Authentication code"
@@ -177,10 +193,15 @@ msgstr "Create API key"
 msgid "Created"
 msgstr "Created"
 
+#: src/examples/tasks/attachments.tsx
 #: src/examples/tasks/tasks.tsx
 #: src/features/webhooks/webhooks.tsx
 msgid "Delete"
 msgstr "Delete"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Delete {name}? This cannot be undone."
+msgstr "Delete {name}? This cannot be undone."
 
 #: src/examples/tasks/tasks.tsx
 msgid "Delete {title}? This cannot be undone."
@@ -305,6 +326,14 @@ msgstr "Events"
 msgid "Failed"
 msgstr "Failed"
 
+#: src/examples/tasks/attachments.tsx
+msgid "File, PNG, JPEG or PDF, at most 5 MB"
+msgstr "File, PNG, JPEG or PDF, at most 5 MB"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Files of {title}"
+msgstr "Files of {title}"
+
 #: src/features/webhooks/deliveries.tsx
 msgid "Finished deliveries are kept for 30 days by default."
 msgstr "Finished deliveries are kept for 30 days by default."
@@ -402,6 +431,10 @@ msgstr "No deliveries yet. Send a test."
 #: src/features/webhooks/webhooks.tsx
 msgid "No endpoints yet."
 msgstr "No endpoints yet."
+
+#: src/examples/tasks/attachments.tsx
+msgid "No files yet."
+msgstr "No files yet."
 
 #: src/examples/tasks/tasks.tsx
 msgid "No open tasks."
@@ -704,6 +737,10 @@ msgstr "Turn off two-factor authentication? Password sign-in will need no code."
 #: src/features/security/two-factor.tsx
 msgid "Two-factor authentication"
 msgstr "Two-factor authentication"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Uploading..."
+msgstr "Uploading..."
 
 #: src/features/auth/sign-in.tsx
 msgid "Use a backup code"

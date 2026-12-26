@@ -59,6 +59,10 @@ msgstr "ใช้งานอยู่"
 msgid "Add"
 msgstr "เพิ่ม"
 
+#: src/examples/tasks/attachments.tsx
+msgid "Add a file to {title}"
+msgstr "เพิ่มไฟล์ใน {title}"
+
 #: src/features/security/passkeys.tsx
 msgid "Add a passkey"
 msgstr "เพิ่มพาสคีย์"
@@ -70,6 +74,10 @@ msgstr "เพิ่มงาน"
 #: src/features/webhooks/webhooks.tsx
 msgid "Add endpoint"
 msgstr "เพิ่ม endpoint"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Add file"
+msgstr "เพิ่มไฟล์"
 
 #: src/features/security/passkeys.tsx
 msgid "Added {date}"
@@ -103,6 +111,14 @@ msgstr "คีย์ API"
 #: src/api/mutator.ts
 msgid "API request failed with status {status}"
 msgstr "คำขอ API ไม่สำเร็จ สถานะ {status}"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Attachments"
+msgstr "ไฟล์แนบ"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Attachments of {title}"
+msgstr "ไฟล์แนบของ {title}"
 
 #: src/features/auth/sign-in.tsx
 msgid "Authentication code"
@@ -177,10 +193,15 @@ msgstr "สร้างคีย์ API"
 msgid "Created"
 msgstr "สร้างเมื่อ"
 
+#: src/examples/tasks/attachments.tsx
 #: src/examples/tasks/tasks.tsx
 #: src/features/webhooks/webhooks.tsx
 msgid "Delete"
 msgstr "ลบ"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Delete {name}? This cannot be undone."
+msgstr "ลบ {name} ไหม ย้อนกลับไม่ได้"
 
 #: src/examples/tasks/tasks.tsx
 msgid "Delete {title}? This cannot be undone."
@@ -305,6 +326,14 @@ msgstr "เหตุการณ์"
 msgid "Failed"
 msgstr "ส่งไม่สำเร็จ"
 
+#: src/examples/tasks/attachments.tsx
+msgid "File, PNG, JPEG or PDF, at most 5 MB"
+msgstr "ไฟล์ PNG, JPEG หรือ PDF ไม่เกิน 5 MB"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Files of {title}"
+msgstr "ไฟล์ของ {title}"
+
 #: src/features/webhooks/deliveries.tsx
 msgid "Finished deliveries are kept for 30 days by default."
 msgstr "โดยค่าเริ่มต้น ระบบเก็บรายการที่ส่งเสร็จแล้วไว้ 30 วัน"
@@ -402,6 +431,10 @@ msgstr "ยังไม่มีรายการส่ง ลองส่ง�
 #: src/features/webhooks/webhooks.tsx
 msgid "No endpoints yet."
 msgstr "ยังไม่มี endpoint"
+
+#: src/examples/tasks/attachments.tsx
+msgid "No files yet."
+msgstr "ยังไม่มีไฟล์"
 
 #: src/examples/tasks/tasks.tsx
 msgid "No open tasks."
@@ -704,6 +737,10 @@ msgstr "ปิดการยืนยันตัวตนแบบสองป
 #: src/features/security/two-factor.tsx
 msgid "Two-factor authentication"
 msgstr "การยืนยันตัวตนแบบสองปัจจัย"
+
+#: src/examples/tasks/attachments.tsx
+msgid "Uploading..."
+msgstr "กำลังอัปโหลด..."
 
 #: src/features/auth/sign-in.tsx
 msgid "Use a backup code"
