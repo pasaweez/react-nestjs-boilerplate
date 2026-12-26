@@ -65,6 +65,8 @@ export class AttachmentsService implements OnModuleInit {
   }
 
   async list(ownerId: string, taskId: string) {
+    if (!(await this.tasks.find(ownerId, taskId)))
+      throw new NotFoundException();
     return (await this.attachments.list(ownerId, taskId)).map(view);
   }
 
