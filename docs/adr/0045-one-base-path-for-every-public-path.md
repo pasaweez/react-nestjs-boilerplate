@@ -52,6 +52,7 @@ Chosen option: "One `BASE_PATH` setting". With `B` as its value:
 * Bad, because a new `B` needs a new web build. Nothing warns: the old page gets 404
 * Bad, because a new `B` changes the MCP resource. An MCP client made before gets `invalid_target`, and the seed script returns the old client for the same name. Use a new name
 * Bad, because a new `B` changes the OIDC callback, which you register again at the provider, and every user signs in again
+* Bad, because `openapi.json` has no `B`, so the API reference gets it through Scalar's `servers` option. "Try it" then sends `/health` to `B/health` too, which is 404
 * Bad, because `openapi.json` names the cookie `better-auth.session_token`, also when `B` changes it
 * Bad, because products on one host share the passkey `rpID` (a browser can offer the passkey of another one) and the saved language (`localStorage.locale`)
 * Bad, because `BASE_PATH=/better-auth` gives the default cookie prefix, so it collides with a product that has an empty `B`
