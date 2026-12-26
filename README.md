@@ -74,7 +74,7 @@ Open the web app and sign up with any email and a password of at least 8 charact
 <details>
 <summary>Run the published images, without a build</summary>
 
-Every [release](https://github.com/pasaweez/react-nestjs-boilerplate/releases) has a `server` and a `web` image. Use them with the files of the same release, from a clone of this repository:
+The 0.4.0 [release](https://github.com/pasaweez/react-nestjs-boilerplate/releases) has a `server` and a `web` image. Later releases have `api`, `events`, `mcp` and `web`. Use them with the files of the same release, from a clone of this repository:
 
 ```sh
 git checkout v0.4.0

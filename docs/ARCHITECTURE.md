@@ -45,6 +45,7 @@ How the services fit together, where new code goes, and what the design does not
 
 ```
 apps/
+  <app>/Dockerfile              the image of the app; worker uses the one of events
   web/
     src/routes/                 one file per page; _authed/ needs a session
     src/features/<feature>/     components and hooks of one feature
@@ -96,9 +97,9 @@ Each app and `packages/schemas` also has `src/examples.ts` and an `examples/` fo
 9. **MCP tool**: a `ToolDef` in `apps/mcp/src/tools.ts` (core) or `apps/mcp/src/examples/<example>/`, with a zod input schema (in `packages/schemas` when api uses it too). It calls api `/internal/*` only, with all input in the body, never in the path.
 10. **Internal route in api**: under `/internal/`, with `@Public()`, the internal token guard and `@ApiExcludeController()`. `@Public()` turns off the session check, so the route is open without the guard.
 11. **Page**: `apps/web/src/routes/_authed/<path>.tsx` for a signed-in page with the normal layout, else `routes/<path>.tsx`. `pnpm build` updates `routeTree.gen.ts`; commit it. The link goes in `src/features/layout/layout.tsx` (an example: in `src/examples.ts`). Feature parts go in `src/features/<feature>/`. Data comes through the orval hooks in `src/api/gen/`. A failed call throws an `Error`; an `ApiError` has the status and the body (`src/api/mutator.ts`). A call with no full answer after 15 s, or 120 s for a `FormData` body (an upload), fails too, and a write may still be saved. Every text the user reads goes through Lingui (see **Messages** below).
-12. **Environment variable**: `.env.example`, that service in `compose.yaml` (without it the container never gets the value), and that app's `src/config.ts`. An example reads its own in `src/examples/<example>/*.config.ts`. A variable for the web page is read at build time: it goes in `build.args` in `compose.yaml` and in an `ARG` in the `Dockerfile`. A public URL is an origin (`originSchema`): paths come from `BASE_PATH`.
+12. **Environment variable**: `.env.example`, that service in `compose.yaml` (without it the container never gets the value), and that app's `src/config.ts`. An example reads its own in `src/examples/<example>/*.config.ts`. A variable for the web page is read at build time: it goes in `build.args` in `compose.yaml` and in an `ARG` in `apps/web/Dockerfile`. A public URL is an origin (`originSchema`): paths come from `BASE_PATH`.
 13. **Tests**: unit tests beside the file as `<name>.test.ts`; tests over several services in `scripts/test/cross/`; browser tests in `apps/web/e2e/`.
-14. **Shared code**: in a package only when a second app needs it.
+14. **Shared code**: in a package only when a second app needs it. An app that uses a new package also needs it in its `Dockerfile`: one `COPY` of its `package.json` and one of its folder. A new file or folder that an app reads at run time also needs a `COPY` in the last stage of its `Dockerfile`.
 15. **Example code**: only under an `examples/` folder, registered only in `src/examples.ts`. Core code never imports from `examples/` (ADR-0040). Oxlint checks this.
 
 ## Patterns

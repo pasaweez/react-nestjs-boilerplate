@@ -8,12 +8,6 @@ x-healthcheck: &healthcheck
   retries: 24
   start_period: 30s
 
-# The same image for every Node service; `api` builds it.
-x-app: &app
-  image: ${COMPOSE_PROJECT_NAME}-server:local
-  pull_policy: never
-  restart: unless-stopped
-
 x-events-env: &events-env
   EVENTS_DATABASE_URL: mongodb://mongo:27017/events?replicaSet=rs0
   INTERNAL_TOKEN: ${INTERNAL_TOKEN:?set INTERNAL_TOKEN in .env}
@@ -73,13 +67,10 @@ services:
         ]
 
   api:
-    <<: *app
+    image: ${COMPOSE_PROJECT_NAME}-api:local
     pull_policy: build
-    build:
-      context: .
-      target: server
-      args:
-        VITE_BASE_PATH: ${BASE_PATH:-}
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    restart: unless-stopped
     working_dir: /app/apps/api
     command:
       [
@@ -126,7 +117,10 @@ services:
         ]
 
   events:
-    <<: *app
+    image: ${COMPOSE_PROJECT_NAME}-events:local
+    pull_policy: build
+    build: { context: ., dockerfile: apps/events/Dockerfile }
+    restart: unless-stopped
     working_dir: /app/apps/events
     # db push creates the unique (eventKey, endpointId) index, the guard against double sends.
     command:
@@ -151,8 +145,11 @@ services:
           "fetch('http://127.0.0.1:3002/health', { headers: { 'x-internal-token': process.env.INTERNAL_TOKEN } }).then((r) => process.exit(r.ok ? 0 : 1))",
         ]
 
+  # A second entry point of the events image, which `events` builds.
   worker:
-    <<: *app
+    image: ${COMPOSE_PROJECT_NAME}-events:local
+    pull_policy: never
+    restart: unless-stopped
     working_dir: /app/apps/events
     command: ['node', 'dist/worker.js']
     environment:
@@ -173,7 +170,10 @@ services:
         ]
 
   mcp:
-    <<: *app
+    image: ${COMPOSE_PROJECT_NAME}-mcp:local
+    pull_policy: build
+    build: { context: ., dockerfile: apps/mcp/Dockerfile }
+    restart: unless-stopped
     working_dir: /app/apps/mcp
     command: ['node', 'dist/main.js']
     environment:
@@ -201,7 +201,7 @@ services:
     pull_policy: build
     build:
       context: .
-      target: web
+      dockerfile: apps/web/Dockerfile
       args:
         VITE_BASE_PATH: ${BASE_PATH:-}
     restart: unless-stopped

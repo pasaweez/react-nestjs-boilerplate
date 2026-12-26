@@ -33,7 +33,7 @@ jobs:
     needs: ci
     strategy:
       matrix:
-        image: [server, web]
+        image: [api, events, mcp, web]
     permissions:
       contents: read
       packages: write
@@ -43,8 +43,9 @@ jobs:
     with:
       output: image
       push: true
-      target: ${{ matrix.image }}
+      file: apps/${{ matrix.image }}/Dockerfile
       platforms: linux/amd64,linux/arm64
+      # Only `web` has this argument. The other builds ignore it.
       build-args: |
         VITE_BASE_PATH=${{ vars.BASE_PATH }}
       meta-images: ghcr.io/${{ github.repository }}-${{ matrix.image }}
