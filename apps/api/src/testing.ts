@@ -112,9 +112,13 @@ export class Client {
   post = (url: string, body: object = {}) => this.send('POST', url, body);
 }
 
-export async function signUp(app: NestFastifyApplication, email: string) {
+export async function signUp(
+  app: NestFastifyApplication,
+  email: string,
+  basePath = '',
+) {
   const client = new Client(app);
-  const response = await client.post('/api/auth/sign-up/email', {
+  const response = await client.post(`${basePath}/api/auth/sign-up/email`, {
     email,
     password: PASSWORD,
     name: 'Test',
