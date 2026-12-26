@@ -628,6 +628,14 @@ msgstr "ชื่อยาวหรือสั้นเกินไป"
 msgid "The passkey request did not finish. Try again."
 msgstr "คำขอพาสคีย์ไม่เสร็จสมบูรณ์ ลองอีกครั้ง"
 
+#: src/api/mutator.ts
+msgid "The server took too long to answer. The change may or may not be saved: reload the page before you try again."
+msgstr "เซิร์ฟเวอร์ตอบช้าเกินไป การเปลี่ยนแปลงอาจบันทึกแล้วหรือยังไม่บันทึก ให้โหลดหน้านี้ใหม่ก่อนลองอีกครั้ง"
+
+#: src/api/mutator.ts
+msgid "The server took too long to answer. Try again."
+msgstr "เซิร์ฟเวอร์ตอบช้าเกินไป ลองอีกครั้ง"
+
 #: src/features/webhooks/webhooks.tsx
 msgid "There are no events to choose yet. The endpoint gets test deliveries."
 msgstr "ยังไม่มีเหตุการณ์ให้เลือก endpoint นี้จะได้รับเฉพาะการส่งทดสอบ"

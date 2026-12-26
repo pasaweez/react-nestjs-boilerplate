@@ -628,6 +628,14 @@ msgstr "The name length is either too large or too small."
 msgid "The passkey request did not finish. Try again."
 msgstr "The passkey request did not finish. Try again."
 
+#: src/api/mutator.ts
+msgid "The server took too long to answer. The change may or may not be saved: reload the page before you try again."
+msgstr "The server took too long to answer. The change may or may not be saved: reload the page before you try again."
+
+#: src/api/mutator.ts
+msgid "The server took too long to answer. Try again."
+msgstr "The server took too long to answer. Try again."
+
 #: src/features/webhooks/webhooks.tsx
 msgid "There are no events to choose yet. The endpoint gets test deliveries."
 msgstr "There are no events to choose yet. The endpoint gets test deliveries."

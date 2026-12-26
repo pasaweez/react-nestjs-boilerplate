@@ -22,21 +22,36 @@ export class ApiError extends Error {
 /** The error type of every orval hook. The body of an `ApiError` is `Body`, but unchecked. */
 export type ErrorType<_Body> = Error;
 
+/** Longer than the 10 s that api waits for events, so its answer comes first. */
+const TIMEOUT_MS = 15_000;
+
 /** The fetch behind every orval hook: sends the session cookie, throws on non-2xx. */
 export async function apiFetch<T>(
   url: string,
   options?: RequestInit,
 ): Promise<T> {
+  const limit = AbortSignal.timeout(TIMEOUT_MS);
+  const caller = options?.signal;
   let response: Response;
+  let text: string;
   try {
     response = await fetch(new URL(url, API_URL), {
       ...options,
       credentials: 'include',
+      signal: caller ? AbortSignal.any([caller, limit]) : limit,
     });
+    text = await response.text();
   } catch (error) {
-    throw new Error(unreachable(), { cause: error });
+    if (caller?.aborted) throw error;
+    if (!limit.aborted) throw new Error(unreachable(), { cause: error });
+    const isRead = (options?.method ?? 'GET').toUpperCase() === 'GET';
+    throw new Error(
+      isRead
+        ? t`The server took too long to answer. Try again.`
+        : t`The server took too long to answer. The change may or may not be saved: reload the page before you try again.`,
+      { cause: error },
+    );
   }
-  const text = await response.text();
   const json = response.headers.get('content-type')?.includes('json');
   const body: unknown = text && json ? JSON.parse(text) : text || undefined;
   if (!response.ok) throw new ApiError(response.status, body);
