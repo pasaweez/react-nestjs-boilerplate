@@ -1,6 +1,6 @@
 // Example E4: the open page follows changes from elsewhere.
 import { expect, test, type WebSocketRoute } from '@playwright/test';
-import { API, API_BASE, PASSWORD, WEB } from '../env.ts';
+import { API_BASE, PASSWORD, WEB } from '../env.ts';
 import { noSeriousAxeIssue, signUp } from '../helpers.ts';
 
 test('live tasks: another tab, a row being edited, a lost connection, a new session, a reminder', async ({

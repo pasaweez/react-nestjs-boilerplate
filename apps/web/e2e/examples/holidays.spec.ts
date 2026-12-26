@@ -1,6 +1,6 @@
 // Example E2: the holiday hint. The API answer is faked: no test calls the real holiday API.
 import { expect, test } from '@playwright/test';
-import { API, API_BASE } from '../env.ts';
+import { API_BASE } from '../env.ts';
 import { noSeriousAxeIssue, signUp } from '../helpers.ts';
 
 test('holidays: the due date says when it is a public holiday', async ({
