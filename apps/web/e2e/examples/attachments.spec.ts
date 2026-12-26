@@ -121,7 +121,7 @@ test('attachments: an open list shows a file added elsewhere', async ({
   page,
   context,
 }) => {
-  const { summary, form, input } = await start(page, 'live@example.test');
+  const { summary, form, input } = await start(page, 'live-files@example.test');
   await summary.click();
   const other = await context.newPage();
   await other.goto(page.url());
