@@ -127,4 +127,19 @@ describe('Attachments', () => {
       expect(existsSync(join(dir, '..', '..', 'x'))).toBe(false);
     }
   });
+
+  it('the list has the files of one task', async () => {
+    const { user, path } = await setup('list@example.test');
+    const ids = [];
+    for (const data of [pdf(), png()])
+      ids.push((await upload(user, path, ['file', data])).body!.id);
+    const other = `/api/v1/tasks/${await addTask(user)}/attachments`;
+    await upload(user, other, ['file', pdf()]);
+    const list = await user.get(path);
+    expect(list.status).toBe(200);
+    const listed = list.body as unknown as { id: string }[];
+    expect(listed.map(({ id }) => id).sort()).toEqual(ids.sort());
+    const empty = `/api/v1/tasks/${await addTask(user)}/attachments`;
+    expect((await user.get(empty)).body).toEqual([]);
+  });
 });
