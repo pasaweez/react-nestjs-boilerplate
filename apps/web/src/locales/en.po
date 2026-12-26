@@ -412,6 +412,10 @@ msgid "no response"
 msgstr "no response"
 
 #: src/examples/tasks/tasks.tsx
+msgid "No tasks on this page."
+msgstr "No tasks on this page."
+
+#: src/examples/tasks/tasks.tsx
 msgid "No tasks yet. Add your first task above."
 msgstr "No tasks yet. Add your first task above."
 

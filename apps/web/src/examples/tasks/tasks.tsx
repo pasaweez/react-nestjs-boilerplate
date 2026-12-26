@@ -199,6 +199,17 @@ export function Tasks() {
       >
         {open.map(row(openPage.dataUpdatedAt))}
       </TaskPage>
+      {/* One message when both lists fail. */}
+      {!openPage.error && (donePage.error || cursors.done) && (
+        <QueryState
+          query={{
+            isPending: donePage.isPending,
+            error: donePage.error,
+            data: done,
+          }}
+          empty={t`No tasks on this page.`}
+        />
+      )}
       {/* An open list stays while a page loads, so the focus can go to its new rows. */}
       {(!!done.length || cursors.done || (doneOpen && donePage.isPending)) && (
         <details

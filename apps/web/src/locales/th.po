@@ -412,6 +412,10 @@ msgid "no response"
 msgstr "ไม่มีการตอบกลับ"
 
 #: src/examples/tasks/tasks.tsx
+msgid "No tasks on this page."
+msgstr "ไม่มีงานในหน้านี้"
+
+#: src/examples/tasks/tasks.tsx
 msgid "No tasks yet. Add your first task above."
 msgstr "ยังไม่มีงาน เพิ่มงานแรกได้ที่ด้านบน"
 
