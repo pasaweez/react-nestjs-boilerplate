@@ -132,4 +132,18 @@ describe('BASE_PATH', { timeout: 60_000 }, () => {
         expect([...user.cookies.keys()]).toEqual([name]);
       });
   });
+
+  it('an https cookie name carries B after __Secure-', async () => {
+    for (const [basePath, name] of [
+      ['/shop', '__Secure-shop.session_token'],
+      ['', '__Secure-better-auth.session_token'],
+    ])
+      await withApp(
+        { BASE_PATH: basePath, API_URL: 'https://api.test' },
+        async (app) => {
+          const user = await signUp(app, 'a@example.test', basePath);
+          expect([...user.cookies.keys()]).toEqual([name]);
+        },
+      );
+  });
 });
