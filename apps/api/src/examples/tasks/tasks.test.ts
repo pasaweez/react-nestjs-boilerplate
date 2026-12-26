@@ -27,7 +27,10 @@ describe('Tasks', () => {
     const before = await row(id);
     expect(before.ownerId).toBe(await userId(a));
 
-    expect((await b.get('/api/v1/tasks')).body).toEqual([]);
+    expect((await b.get('/api/v1/tasks')).body).toEqual({
+      items: [],
+      nextCursor: null,
+    });
     expect((await b.get(`/api/v1/tasks/${id}`)).status).toBe(404);
     const patch = await b.send('PATCH', `/api/v1/tasks/${id}`, {
       title: 'Mine',
@@ -40,7 +43,9 @@ describe('Tasks', () => {
     expect((await b.post('/api/v1/tasks', forged)).status).toBe(400);
 
     // The same routes work for the owner.
-    expect((await a.get('/api/v1/tasks')).body).toMatchObject([{ id }]);
+    expect((await a.get('/api/v1/tasks')).body).toMatchObject({
+      items: [{ id }],
+    });
     expect((await a.get(`/api/v1/tasks/${id}`)).status).toBe(200);
     expect((await a.send('DELETE', `/api/v1/tasks/${id}`)).status).toBe(204);
     expect((await a.get(`/api/v1/tasks/${id}`)).status).toBe(404);
@@ -195,4 +200,45 @@ describe('Tasks', () => {
       MAX_TASKS_PER_USER,
     );
   }, 30_000);
+});
+
+/**
+ * `Task 1` is the newest, and each six in a row share one time. Written in a fixed shuffled order,
+ * and the ids go down as the number goes up.
+ */
+async function seed(user: Client, count: number) {
+  const ownerId = await userId(user);
+  const data = Array.from({ length: count }, (_, i) => ({
+    id: `${ownerId}-${999 - i}`,
+    ownerId,
+    title: `Task ${i + 1}`,
+    createdAt: new Date(Date.UTC(2026, 0, 1) - Math.floor(i / 6) * 60_000),
+  }));
+  let random = 37;
+  for (let i = data.length - 1; i > 0; i--) {
+    random = (random * 48_271) % 2_147_483_647;
+    const j = random % (i + 1);
+    [data[i], data[j]] = [data[j], data[i]];
+  }
+  await test.db.client.task.createMany({ data });
+}
+type TaskPage = { items: { title: string }[]; nextCursor: string | null };
+const list = async (user: Client, query = '') => {
+  const response = await user.get(`/api/v1/tasks${query}`);
+  expect(response.status).toBe(200);
+  return response.body as TaskPage;
+};
+/** `Task 1`, `Task 2`, ... */
+const titled = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => `Task ${from + i}`);
+const titles = (page: TaskPage) => page.items.map((task) => task.title);
+
+describe('Paged lists', () => {
+  it('gives 20 tasks and a cursor when there are more', async () => {
+    const user = await signUp(test.app, 'first@example.test');
+    await seed(user, 45);
+    const page = await list(user);
+    expect(page.items).toHaveLength(20);
+    expect(page.nextCursor).toEqual(expect.any(String));
+  });
 });
