@@ -61,3 +61,38 @@ test('pages of open tasks, kept in the URL', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Previous' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Previous' })).toHaveCount(0);
 });
+
+test('each list keeps its own page', async ({ page }) => {
+  await signUp(page, 'two-lists@example.test');
+  await addTasks(page, numbered(1, 25, 'Finished'), 'done');
+  await addTasks(page, numbered(1, 25));
+  await page.goto('examples/tasks');
+  const { open, done } = lists(page);
+  const summary = page.locator('summary');
+
+  await open.next.click();
+  await expect(open.rows).toHaveCount(5);
+  await summary.click();
+  await done.next.click();
+  await expect(done.rows).toHaveCount(5);
+  await expect(open.rows).toHaveCount(5);
+  await expect(page).toHaveURL(/[?&]open=/);
+  await expect(page).toHaveURL(/[?&]done=/);
+  await expect(summary).toHaveText('Done');
+
+  await open.newest.click();
+  await expect(open.rows).toHaveCount(20);
+  await expect(page).not.toHaveURL(/[?&]open=/);
+  await expect(done.rows).toHaveCount(5);
+  await expect(page).toHaveURL(/[?&]done=/);
+
+  // A new task is on the newest page, so the page goes there.
+  await open.next.click();
+  await expect(open.rows).toHaveCount(5);
+  const form = page.getByRole('form', { name: 'Add a task' });
+  await form.getByLabel('Title').fill('Just added');
+  await form.getByRole('button', { name: 'Add' }).click();
+  await expect(open.rows.first()).toContainText('Just added');
+  await expect(page).not.toHaveURL(/[?&]open=/);
+  await expect(page).toHaveURL(/[?&]done=/);
+});
