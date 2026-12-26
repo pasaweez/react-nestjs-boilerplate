@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import http from 'node:http';
 import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { LiveGateway } from '../../live/live.gateway.ts';
 import { Client, signUp, startTestApp, WEB } from '../../testing.ts';
@@ -299,5 +300,52 @@ describe('Attachments', () => {
     const me = (await user.get('/api/v1/me')).body!.id as string;
     const where = { ownerId: me };
     expect(await test.db.client.attachment.count({ where })).toBe(20);
+  });
+
+  it('a refusal comes before the body, and the client can read it', async () => {
+    const a = await fill('early@example.test', 20);
+    const b = await setup('early-other@example.test');
+    const before = await stored();
+    const unfinished = async (user: Client) => {
+      const upload = startUpload(user, a.path, pdf());
+      const answer = await Promise.race([
+        upload.status,
+        delay(2000, 'no answer'),
+      ]);
+      upload.destroy();
+      return answer;
+    };
+    expect(await unfinished(b.user)).toBe(404);
+    expect(await unfinished(a.user)).toBe(409);
+
+    // Whole requests, as a browser sends them: the answer arrives, no reset.
+    const send = async (user: Client, request: RequestInit) => {
+      const response = await fetch(url + a.path, {
+        ...request,
+        method: 'POST',
+        headers: {
+          ...request.headers,
+          cookie: user.cookieHeader(),
+          origin: WEB,
+        },
+      });
+      await response.arrayBuffer();
+      return response.status;
+    };
+    const file = async (data: Buffer) => {
+      const { body, type } = await multipart(['file', data]);
+      return { body, headers: { 'content-type': type } };
+    };
+    const big = await file(pdf(5_242_880));
+    const gif = await file(Buffer.from('GIF89a'));
+    const json = {
+      body: '{}',
+      headers: { 'content-type': 'application/json' },
+    };
+    expect(await send(b.user, big)).toBe(404);
+    expect(await send(b.user, gif)).toBe(404);
+    expect(await send(b.user, json)).toBe(404);
+    expect(await send(a.user, big)).toBe(409);
+    expect(await stored()).toEqual(before);
   });
 });
