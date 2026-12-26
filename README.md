@@ -76,7 +76,7 @@ Every [release](https://github.com/pasaweez/react-nestjs-boilerplate/releases) h
 
 ```sh
 cp .env.example .env
-VERSION=0.3.0 docker compose -f compose.yaml -f compose.images.yaml up --wait
+VERSION=0.4.0 docker compose -f compose.yaml -f compose.images.yaml up --wait
 ```
 
 </details>
