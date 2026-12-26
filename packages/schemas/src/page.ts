@@ -27,8 +27,10 @@ export const pageQuery = {
     .max(MAX_PAGE_SIZE)
     .default(20)
     .describe('How many rows at most.'),
+  // Stays text: mcp checks it and sends it on to api, which checks it again.
   cursor: z
     .string()
+    .refine((cursor) => decodeCursor(cursor) !== null, 'Not a valid cursor')
     .optional()
     .describe('`nextCursor` of the page before. Absent: the newest page.'),
 };
