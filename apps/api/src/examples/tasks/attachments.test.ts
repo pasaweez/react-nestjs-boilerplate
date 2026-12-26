@@ -31,6 +31,19 @@ const setup = async (email: string) => {
 const addTask = async (user: Client) =>
   (await user.post('/api/v1/tasks', { title: 'x' })).body!.id as string;
 
+/** `count` files of one user, over two tasks. */
+const fill = async (email: string, count: number) => {
+  const { user, path } = await setup(email);
+  const second = `/api/v1/tasks/${await addTask(user)}/attachments`;
+  let id = '';
+  for (let i = 0; i < count; i++) {
+    const response = await upload(user, i % 2 ? second : path, ['file', pdf()]);
+    expect(response.status).toBe(201);
+    id = response.body!.id as string;
+  }
+  return { user, path, id };
+};
+
 type Part = [field: string, data: Buffer | string, name?: string, type?: string];
 
 /** A multipart body, as a browser sends it. A string is a text field. */
@@ -223,5 +236,17 @@ describe('Attachments', () => {
       401, 401, 401, 401,
     ]);
     expect(await stored()).toEqual(before);
+  });
+
+  it('each user can have 20 files', async () => {
+    const { user, path, id } = await fill('limit@example.test', 20);
+    const before = await stored();
+    expect((await upload(user, path, ['file', pdf()])).status).toBe(409);
+    expect(await stored()).toEqual(before);
+    const other = await setup('free@example.test');
+    const theirs = await upload(other.user, other.path, ['file', pdf()]);
+    expect(theirs.status).toBe(201);
+    await user.send('DELETE', `/api/v1/attachments/${id}`);
+    expect((await upload(user, path, ['file', pdf()])).status).toBe(201);
   });
 });
