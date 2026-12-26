@@ -72,6 +72,7 @@ apps/
     src/jobs/<job>/             the jobs of worker
   mcp/
     src/tools.ts                the core tool
+  docs/                         the docs site; it shows the files in docs/
 packages/
   schemas/                      zod schemas and types for all apps; no Nest imports
   nest-common/                  internal token guard, request log, webhook sender
