@@ -125,15 +125,21 @@ Start each app with its own `dev` script, such as `pnpm --filter @repo/web dev`.
 
 ## External MongoDB
 
-`compose.external-mongo.yaml` gives `events` and `worker` your MongoDB replica set and starts no `mongo` container. It needs Docker Compose 2.24 or later. Set `MONGO_URL` in `.env`, then:
+`compose.external-mongo.yaml` gives `events` and `worker` your MongoDB replica set and starts no `mongo` container. It needs Docker Compose 2.24 or later.
 
-```sh
-docker compose -f compose.yaml -f compose.external-mongo.yaml up --wait
-```
+1. Set both lines in `.env`. The override comes after `compose.yaml`: in the other order it does nothing.
 
-With published images, set `VERSION` and use `-f compose.yaml -f compose.images.yaml -f compose.external-mongo.yaml`. A release that has no `compose.external-mongo.yaml` needs the file from a newer checkout.
+   ```sh
+   COMPOSE_FILE=compose.yaml:compose.external-mongo.yaml
+   MONGO_URL='mongodb+srv://user:password@cluster0.example.net/shop_events'
+   ```
 
-To keep the setting, put `COMPOSE_FILE=compose.yaml:compose.external-mongo.yaml` in `.env`. Then `docker compose up --wait` is enough. An `-f` on the command line replaces it.
+2. Start: `docker compose up --wait`. When it does not end, read `docker compose logs events`: the cause is there. In a script, add `--wait-timeout 180`.
+
+With published images, set `VERSION` and use `COMPOSE_FILE=compose.yaml:compose.images.yaml:compose.external-mongo.yaml`. A release that has no `compose.external-mongo.yaml` needs the file from a newer checkout.
+
+> [!WARNING]
+> Keep `COMPOSE_FILE` in `.env`. An `up` without the override moves `events` and `worker` back to a bundled `mongo`, with no message: the webhook endpoints are gone, and events of that time are not delivered. An `-f` on the command line replaces `COMPOSE_FILE`.
 
 > [!WARNING]
 > `events` runs `prisma db push` on that database at every start. Never point it at a database with other data.
@@ -141,12 +147,28 @@ To keep the setting, put `COMPOSE_FILE=compose.yaml:compose.external-mongo.yaml`
 The URL:
 
 - The cluster must be a replica set, also with one node.
-- Each product needs its own database name in the path, such as `/shop_events`.
-- Percent-encode special characters in the password: `p@ss` is `p%40ss`.
+- Each product needs its own database name in the path, such as `/shop_events`. With the same name, products send and delete the deliveries of each other, and nothing warns.
+- Keep the single quotes: without them, compose changes a password with `$`. Percent-encode special characters: `p@ss` is `p%40ss`.
 - A `mongodb://` URL with a user of the `admin` database needs `authSource=admin`.
 - Containers must reach every member address in the replica set config. For one node, `directConnection=true` skips that. `127.0.0.1` is the container itself.
+- For a private CA, mount its file in `events` and `worker`, and add `tlsCAFile=<path>` to the URL. The certificates of the image are not used.
 
-A stack that already runs: add `--remove-orphans` once, to remove the old `mongo` container. The new database starts empty, so copy your data first. The old volumes stay, and `down --volumes` with this file does not remove them.
+### Move a running stack to the cluster
+
+The new database starts empty. To take the endpoints and deliveries with you, do this before you change `.env`:
+
+1. Stop the services that write: `docker compose stop api events worker`.
+2. Copy. Here the URL has **no database name**: with one, `mongorestore` copies nothing and still ends well. Check that the last line does not say `0 document(s) restored`.
+
+   ```sh
+   docker compose exec -T mongo mongodump --db events --archive > events.archive
+   docker compose exec -T mongo mongorestore --uri 'mongodb+srv://user:password@cluster0.example.net/' \
+     --archive --nsFrom 'events.*' --nsTo 'shop_events.*' < events.archive
+   ```
+
+3. Set `.env` as above, and run `docker compose up --wait --remove-orphans` once. This removes the old `mongo` container. Its volumes stay, and `down --volumes` with the override does not remove them.
+
+To move back, copy in the other direction first: the old volume has only the old data.
 
 ## Upgrade from 0.4.0
 

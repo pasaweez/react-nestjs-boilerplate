@@ -85,11 +85,20 @@ test('a webhook is delivered with an external MongoDB', () => {
     chmodSync(certs, 0o755);
     chmodSync(join(certs, 'receiver.key'), 0o644);
     down();
-    outside(['up', '--detach', '--wait']);
+    outside(['up', '--detach', '--wait', '--wait-timeout', '180']);
     expect(product(['config', '--services']).split('\n')).not.toContain(
       'mongo',
     );
-    product(['up', '--detach', '--build', '--wait', 'events', 'worker']);
+    product([
+      'up',
+      '--detach',
+      '--build',
+      '--wait',
+      '--wait-timeout',
+      '180',
+      'events',
+      'worker',
+    ]);
     const delivery = product(
       ['exec', '-T', 'events', 'node', '--input-type=module'],
       DRIVE,

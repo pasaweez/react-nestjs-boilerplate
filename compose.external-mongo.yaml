@@ -1,6 +1,6 @@
 # Uses your own MongoDB replica set, and starts no `mongo` container. Needs Compose 2.24 or later.
-# Put it after compose.yaml. MONGO_URL is in .env: see docs/DEPLOYMENT.md.
-# docker compose -f compose.yaml -f compose.external-mongo.yaml up --wait
+# In .env: COMPOSE_FILE=compose.yaml:compose.external-mongo.yaml, in this order, and MONGO_URL.
+# See docs/DEPLOYMENT.md.
 x-events-env: &events-env
   EVENTS_DATABASE_URL: ${MONGO_URL:?set MONGO_URL in .env to the URL of your MongoDB replica set}
 
