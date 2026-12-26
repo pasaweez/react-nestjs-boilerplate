@@ -43,4 +43,15 @@ export class AttachmentsPrismaRepository implements AttachmentsRepository {
       return row(await tx.attachment.create({ data }));
     });
   }
+
+  delete(ownerId: string, id: string) {
+    return this.db.transaction(async (tx) => {
+      const attachment = await tx.attachment.findFirst({
+        where: { id, ownerId },
+      });
+      if (!attachment) return null;
+      await tx.attachment.delete({ where: { id } });
+      return row(attachment);
+    });
+  }
 }

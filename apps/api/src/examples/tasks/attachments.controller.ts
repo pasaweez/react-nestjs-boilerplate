@@ -1,8 +1,10 @@
 import {
   BadRequestException,
   Controller,
+  Delete,
   Get,
   Header,
+  HttpCode,
   Inject,
   Injectable,
   Param,
@@ -117,5 +119,18 @@ export class AttachmentsController {
       length: attachment.size,
       disposition: `attachment; filename*=UTF-8''${encodeName(attachment.name)}`,
     });
+  }
+
+  @Delete('attachments/:id')
+  @HttpCode(204)
+  @ApiDoc({
+    id: 'deleteAttachment',
+    summary: 'Delete a file',
+    description: 'Only your own.',
+    status: 204,
+    errors: [401, 404],
+  })
+  delete(@Req() { user }: SessionRequest, @Param('id') id: string) {
+    return this.attachments.delete(user.id, id);
   }
 }

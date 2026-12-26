@@ -5,6 +5,7 @@ import {
   type OnModuleInit,
 } from '@nestjs/common';
 import type { Attachment } from '@repo/schemas';
+import { LiveGateway } from '../../live/live.gateway.ts';
 import { AttachmentFiles, type StoredFile } from './attachments.files.ts';
 import {
   ATTACHMENTS_REPOSITORY,
@@ -35,19 +36,26 @@ export class AttachmentsService implements OnModuleInit {
   private readonly attachments: AttachmentsRepository;
   private readonly tasks: TasksRepository;
   private readonly files: AttachmentFiles;
+  private readonly live: LiveGateway;
   constructor(
     @Inject(ATTACHMENTS_REPOSITORY) attachments: AttachmentsRepository,
     @Inject(TASKS_REPOSITORY) tasks: TasksRepository,
     @Inject(AttachmentFiles) files: AttachmentFiles,
+    @Inject(LiveGateway) live: LiveGateway,
   ) {
     this.attachments = attachments;
     this.tasks = tasks;
     this.files = files;
+    this.live = live;
   }
 
   /** Before api listens: the folder must be there for the first upload. */
   async onModuleInit() {
     await this.files.prepare();
+  }
+
+  private changed(ownerId: string, taskId: string) {
+    void this.live.send(ownerId, 'task.changed', { taskId });
   }
 
   /** Before the body is read. `create` checks both again. */
@@ -76,6 +84,7 @@ export class AttachmentsService implements OnModuleInit {
       size,
     });
     if (row === 'no-task') throw new NotFoundException();
+    this.changed(ownerId, taskId);
     return view(row);
   }
 
@@ -90,5 +99,12 @@ export class AttachmentsService implements OnModuleInit {
         throw new NotFoundException();
       throw error;
     }
+  }
+
+  async delete(ownerId: string, id: string) {
+    const attachment = await this.attachments.delete(ownerId, id);
+    if (!attachment) throw new NotFoundException();
+    await this.files.remove(id);
+    this.changed(ownerId, attachment.taskId);
   }
 }
