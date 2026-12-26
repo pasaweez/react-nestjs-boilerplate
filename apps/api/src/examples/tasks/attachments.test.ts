@@ -142,4 +142,21 @@ describe('Attachments', () => {
     const empty = `/api/v1/tasks/${await addTask(user)}/attachments`;
     expect((await user.get(empty)).body).toEqual([]);
   });
+
+  it('a download is sent as an attachment with nosniff', async () => {
+    const { user, path } = await setup('download@example.test');
+    const { body } = await upload(user, path, ['file', pdf()]);
+    const response = await test.app.inject({
+      url: `/api/v1/attachments/${body!.id as string}/file`,
+      headers: { cookie: user.cookieHeader() },
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.rawPayload).toEqual(pdf());
+    expect(response.headers).toMatchObject({
+      'content-type': 'application/pdf',
+      'x-content-type-options': 'nosniff',
+      'cache-control': 'private, no-store',
+    });
+    expect(response.headers['content-disposition']).toMatch(/^attachment;/);
+  });
 });
