@@ -158,4 +158,27 @@ describe('BASE_PATH', { timeout: 60_000 }, () => {
       expect((await as('shop.session_token')).status).toBe(200);
       expect((await as('better-auth.session_token')).status).toBe(401);
     }));
+
+  it('sign-out under B clears the cookie and ends the session', () =>
+    shop(async (app) => {
+      const user = await signUp(app, 'a@example.test', '/shop');
+      const old = user.cookieHeader();
+      const out = await user.post('/shop/api/auth/sign-out');
+      expect(out.status).toBe(200);
+      expect([out.headers['set-cookie']].flat().join('\n')).toMatch(
+        /^shop\.session_token=;.*Max-Age=0/im,
+      );
+      const me = await new Client(app).send(
+        'GET',
+        '/shop/api/v1/me',
+        undefined,
+        { cookie: old },
+      );
+      expect(me.status).toBe(401);
+      await user.post('/shop/api/auth/sign-in/email', {
+        email: 'a@example.test',
+        password: PASSWORD,
+      });
+      expect((await user.get('/shop/api/v1/me')).status).toBe(200);
+    }));
 });
