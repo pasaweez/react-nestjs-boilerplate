@@ -1,17 +1,21 @@
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import http from 'node:http';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { LiveGateway } from '../../live/live.gateway.ts';
-import { Client, signUp, startTestApp } from '../../testing.ts';
+import { Client, signUp, startTestApp, WEB } from '../../testing.ts';
 import { pdf, png } from './attachments.fixtures.ts';
 
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/;
 
 let test: Awaited<ReturnType<typeof startTestApp>>;
 let dir: string;
+let url: string;
 beforeAll(async () => {
   test = await startTestApp();
   dir = process.env.ATTACHMENTS_DIR!;
+  await test.app.listen(0, '127.0.0.1');
+  url = await test.app.getUrl();
 }, 60_000);
 afterAll(() => test.close());
 
@@ -42,6 +46,36 @@ const fill = async (email: string, count: number) => {
     id = response.body!.id as string;
   }
   return { user, path, id };
+};
+
+/** An upload over a real socket. The body stays open until `finish`. */
+const startUpload = (user: Client, path: string, data: Buffer) => {
+  const request = http.request(url + path, {
+    method: 'POST',
+    headers: {
+      cookie: user.cookieHeader(),
+      origin: WEB,
+      'content-type': 'multipart/form-data; boundary=b',
+    },
+  });
+  const status = new Promise<number>((resolve, reject) => {
+    request.on('error', reject);
+    request.on('response', (response) => {
+      response.resume();
+      response.on('end', () => resolve(response.statusCode!));
+    });
+  });
+  // A test that destroys the request never reads the status.
+  status.catch(() => {});
+  request.write(
+    '--b\r\nContent-Disposition: form-data; name="file"; filename="a.pdf"\r\n\r\n',
+  );
+  request.write(data);
+  return {
+    status,
+    finish: () => request.end('\r\n--b--\r\n'),
+    destroy: () => request.destroy(),
+  };
 };
 
 type Part = [field: string, data: Buffer | string, name?: string, type?: string];
@@ -248,5 +282,22 @@ describe('Attachments', () => {
     expect(theirs.status).toBe(201);
     await user.send('DELETE', `/api/v1/attachments/${id}`);
     expect((await upload(user, path, ['file', pdf()])).status).toBe(201);
+  });
+
+  it('parallel uploads cannot pass the limit', async () => {
+    const { user, path } = await fill('parallel@example.test', 19);
+    const before = files().length;
+    const uploads = Array.from({ length: 10 }, () =>
+      startUpload(user, path, pdf()),
+    );
+    // All have passed the first check and are on disk before one is finished.
+    await expect.poll(() => files().length).toBe(before + 10);
+    uploads.forEach(({ finish }) => finish());
+    const statuses = await Promise.all(uploads.map(({ status }) => status));
+    expect(statuses.sort()).toEqual([201, ...Array(9).fill(409)]);
+    expect(files()).toHaveLength(before + 1);
+    const me = (await user.get('/api/v1/me')).body!.id as string;
+    const where = { ownerId: me };
+    expect(await test.db.client.attachment.count({ where })).toBe(20);
   });
 });
