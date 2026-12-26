@@ -395,11 +395,11 @@ describe('Paged lists', () => {
       dueBefore: '2028-01-01T00:00:00Z',
       limit: 1,
     };
-    const first = (await call(input)).json() as TaskPage;
+    const first = (await call(input)).json<TaskPage>();
     expect(titles(first)).toEqual(['newer match']);
     const second = (
       await call({ ...input, cursor: first.nextCursor })
-    ).json() as TaskPage;
+    ).json<TaskPage>();
     expect(titles(second)).toEqual(['older match']);
     expect(second.nextCursor).toBeNull();
     expect((await call({ limit: 101 })).statusCode).toBe(400);
