@@ -15,15 +15,16 @@ export interface TaskRow extends TaskData {
   updatedAt: Date;
 }
 
+export interface TaskFilter {
+  statuses?: TaskStatus[];
+  dueBefore?: Date;
+}
+
 export interface DueTask {
   id: string;
   ownerId: string;
   title: string;
   dueAt: Date;
-}
-
-export interface TaskFilter {
-  statuses?: TaskStatus[];
 }
 
 /** Scoped to one owner, except `remindDue`: another user's task does not exist here. */

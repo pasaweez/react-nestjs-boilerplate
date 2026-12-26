@@ -1,7 +1,11 @@
 import { z } from 'zod';
 
+/** One contract for every paged list: newest first by `createdAt`, then by `id`. */
+export const MAX_PAGE_SIZE = 100;
+
 /** The last row of a page. The next page starts after it, also when that row is deleted. */
 export type Position = { createdAt: Date; id: string };
+export type Page<T> = { items: T[]; nextCursor: string | null };
 
 /** For api and mcp only: a browser has no `Buffer`. */
 export const encodeCursor = ({ createdAt, id }: Position) =>
@@ -15,8 +19,6 @@ export function decodeCursor(cursor: string): Position | null {
   const position = { createdAt: new Date(time), id };
   return encodeCursor(position) === cursor ? position : null;
 }
-
-export const MAX_PAGE_SIZE = 100;
 
 /** Spread it into the strict query schema of a list. A query string has only text: `limit` is coerced. */
 export const pageQuery = {
@@ -34,8 +36,6 @@ export const pageQuery = {
     .optional()
     .describe('`nextCursor` of the page before. Absent: the newest page.'),
 };
-
-export type Page<T> = { items: T[]; nextCursor: string | null };
 
 export const pageSchema = <T extends z.ZodType>(item: T) =>
   z.object({ items: z.array(item), nextCursor: z.string().nullable() });

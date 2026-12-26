@@ -7,15 +7,15 @@ export const taskStatusSchema = z.enum(['todo', 'doing', 'done']);
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
 
 const title = z.string().trim().min(1).max(200);
-const dueAt = z.iso
+export const dueTimeSchema = z.iso
   .datetime({ offset: true })
   // An offset can move year 0000 or 9999 out of range in UTC; the response schema refuses that.
   // zod runs this on a bad format too. The year is then NaN, which passes, and only the format fails.
   .refine((v) => {
     const year = new Date(v).getUTCFullYear();
     return !(year < 0 || year > 9999);
-  }, 'Out of range')
-  .nullable();
+  }, 'Out of range');
+const dueAt = dueTimeSchema.nullable();
 
 // Strict: `ownerId`, `completedAt` and other server fields are refused, not ignored.
 export const createTaskSchema = z.strictObject({

@@ -32,13 +32,14 @@ export class TasksPrismaRepository implements TasksRepository {
 
   async list(
     ownerId: string,
-    { statuses }: TaskFilter,
+    { statuses, dueBefore }: TaskFilter,
     { after, take }: { after: Position | null; take: number },
   ) {
     const tasks = await this.db.client.task.findMany({
       where: {
         ownerId,
         status: { in: statuses },
+        dueAt: { lt: dueBefore },
         // Not Prisma's `cursor`: that one needs the row to exist.
         ...(after && {
           OR: [

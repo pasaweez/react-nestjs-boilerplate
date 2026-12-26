@@ -48,7 +48,8 @@ export class TasksController {
   @ApiDoc({
     id: 'listTasks',
     summary: 'List your tasks',
-    description: 'Newest first, in pages.',
+    description:
+      'Newest first, in pages. Send `nextCursor` as `cursor` to get the next page. It is null on the last page.',
     response: taskPageSchema,
     errors: [400, 401],
   })

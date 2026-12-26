@@ -10,7 +10,6 @@ import {
 } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import {
-  MAX_TASKS_PER_USER,
   completeTaskSchema,
   createTaskSchema,
   listTasksSchema,
@@ -39,18 +38,17 @@ export class TasksInternalController {
 
   @Post('list')
   @HttpCode(200)
-  async list(
+  list(
     @Body({ schema: listSchema }) { userId, input }: z.infer<typeof listSchema>,
   ) {
-    const { status, dueBefore } = input;
-    // Filtered here: the task limit bounds the list.
-    return (
-      await this.tasks.list(userId, {}, { limit: MAX_TASKS_PER_USER })
-    ).items.filter(
-      (task) =>
-        (!status || task.status === status) &&
-        (!dueBefore ||
-          (task.dueAt !== null && new Date(task.dueAt) < new Date(dueBefore))),
+    const { status, dueBefore, ...page } = input;
+    return this.tasks.list(
+      userId,
+      {
+        statuses: status && [status],
+        dueBefore: dueBefore ? new Date(dueBefore) : undefined,
+      },
+      page,
     );
   }
 
