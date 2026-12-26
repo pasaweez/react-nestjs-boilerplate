@@ -48,6 +48,8 @@ export async function startTestApp({
     env: { ...process.env, DATABASE_URL: url },
     stdio: 'pipe',
   });
+  // Of the tasks example: each app has its own folder of files.
+  process.env.ATTACHMENTS_DIR = join(dir, 'attachments');
   const config = parseConfig({ ...testEnv, ...env, DATABASE_URL: url });
   const app = await createApp(config, { adapter, imports });
   await app.init();

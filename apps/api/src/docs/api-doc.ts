@@ -11,6 +11,8 @@ const ERRORS = {
   401: 'No valid session.',
   404: 'Not found, or not yours.',
   409: 'The current state does not allow this.',
+  413: 'The body is too large.',
+  415: 'This type is not accepted.',
   429: 'Too many requests. Wait `Retry-After` seconds.',
   502: 'A service behind the API is unavailable.',
   503: 'Temporarily unavailable. Try again later.',
