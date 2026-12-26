@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { safeNext } from './next.ts';
 
 const ORIGIN = 'http://web.test';
@@ -30,4 +30,22 @@ it('keeps next inside the app under BASE_PATH', () => {
   );
   for (const bad of ['/../../other', '/%2e%2e/%2e%2e/other', '//evil.test'])
     expect(safeNext(bad, app), bad).toBeUndefined();
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+it.each([
+  ['/shop', 'http://web.test/shop/app/'],
+  ['', 'http://web.test/app/'],
+])('returns to the app home with no next: "%s"', async (basePath, expected) => {
+  vi.stubEnv('VITE_BASE_PATH', basePath);
+  vi.stubGlobal('window', {
+    location: { origin: 'http://web.test', search: '' },
+  });
+  vi.resetModules();
+  const fresh = await import('./next.ts');
+  expect(fresh.returnUrl()).toBe(expected);
 });
