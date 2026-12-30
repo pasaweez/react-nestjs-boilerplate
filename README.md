@@ -10,6 +10,8 @@ A full-stack TypeScript monorepo with sign-in, webhooks, background jobs, live u
 
 [Quick start](#quick-start) · [Features](#features) · [Architecture](#architecture) · [Development](#development) · [Documentation](#documentation)
 
+<img src="docs/showcase/app.gif" width="800" alt="The tasks page: add a task, set another one to Done, open the list of finished tasks, switch the page to Thai, and switch back to English.">
+
 </div>
 
 | Example app                                                           | API reference                                                                             |
